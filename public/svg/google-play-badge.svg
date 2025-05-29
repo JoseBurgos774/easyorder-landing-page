@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60" viewBox="0 0 512 160">
+  <rect width="512" height="160" rx="24" fill="#000"/>
+  <g transform="translate(20, 20)">
+    <path fill="#A6A6A6" d="M90 0l90 70-90 70z"/>
+    <path fill="#34A853" d="M90 0l120 100-30 20L90 0z"/>
+    <path fill="#FBBC04" d="M90 140l120-100-30-20-90 120z"/>
+    <path fill="#EA4335" d="M90 0v140l90-70z"/>
+    <text x="130" y="95" fill="#fff" font-size="28" font-family="Arial, sans-serif">Google Play</text>
+  </g>
+</svg>

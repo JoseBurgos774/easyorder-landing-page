@@ -1,0 +1,57 @@
+[
+  {
+    "label": "Permite registrar sucursales y sus datos de forma sencilla",
+    "image": "/Funcionamiento/Personal/funcionamientosucursal.png",
+    "link": "#"
+  },
+  {
+    "label": "Permite registra mesas, editarlas y desactivarlas, ademas deja descargar su codigo QR",
+    "image": "/Funcionamiento/Personal/funcionamientomesas.png",
+    "link": "#"
+  },
+  {
+    "label": "Permite registrar menus de forma sencilla y rapida",
+    "image": "/Funcionamiento/Personal/funcionamientomenu.png",
+    "link": "#"
+  },
+  {
+    "label": "Permite registar productos, editarlos, desactivarlos y asignarles categorias",
+    "image": "/Funcionamiento/Personal/funcionamientoproductos.png",
+    "link": "#"
+  },
+  {
+    "label": "Poder asignarle un producto a un menu de forma sencilla, permite añadir varios a la vez rapidamente",
+    "image": "/Funcionamiento/Personal/funcionamientomenuitemmenu.png",
+    "link": "#"
+  },
+  {
+    "label": "Puedes administrar las mesas de una sucursal, asignarle salas, cambiar la ubicacion de una mesa, etc.",
+    "image": "/Funcionamiento/Personal/funcionamientoadministrarmesas.png",
+    "link": "#"
+  },
+  {
+    "label": "Permite ver los pedidos realizados, su estado y la mesa a la que pertenecen, ademas de realizar un reporte de estos",
+    "image": "/Funcionamiento/Personal/funcionamientopedidos.png",
+    "link": "#"
+  },
+  {
+    "label": "Puedes ver los pagos que se realizan, tanto su estado como el metodo de pago utilizado, y poder ver un reporte por tiempos",
+    "image": "/Funcionamiento/Personal/funcionamientopagos1.png",
+    "link": "#"
+  },
+  {
+    "label": "Permite ver las estadisticas de la sucursal, tanto que ventas hay que dias, como los gastos y productos mas vendidos",
+    "image": "/Funcionamiento/Personal/funcionamientopagos.png",
+    "link": "#"
+  },
+  {
+    "label": "Permite registrar personal y asignarles un rol, ademas de poder editar sus datos y eliminarlo",
+    "image": "/Funcionamiento/Personal/funcionamientopersonal.png",
+    "link": "#"
+  },
+  {
+    "label": "Permite asignarle mesas a los meseros, y asignarles mesas de forma sencilla",
+    "image": "/Funcionamiento/Personal/funcionamientomesero.png",
+    "link": "#"
+  }
+]

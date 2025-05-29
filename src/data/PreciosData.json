@@ -1,0 +1,44 @@
+[
+  {
+    "titulo": "Primer mes Gratis",
+    "precio": "0",
+    "periodo": "mes",
+    "descripcion": "Realización de pedidos desde el celular",
+    "caracteristicas": [
+      "Pedidos ilimitados",
+      "Acceso desde móvil",
+      "Notificaciones en tiempo real"
+    ],
+    "contorno": true,
+    "textoBoton": "Comenzar Gratis"
+  },
+  {
+    "titulo": "Gestión",
+    "precio": "50",
+    "periodo": "mes",
+    "descripcion": "Gestión de usuarios, menús, mesas y órdenes",
+    "caracteristicas": [
+      "Control de usuarios y roles",
+      "Administración de menús",
+      "Asignación de mesas",
+      "Soporte vía ticket"
+    ],
+    "contorno": false,
+    "textoBoton": "Obtener Beneficios",
+    "popular": true
+  },
+  {
+    "titulo": "Métricas",
+    "precio": "100",
+    "periodo": "mes",
+    "descripcion": "Métricas y reportes detallados",
+    "caracteristicas": [
+      "Reportes de ventas",
+      "Análisis de ocupación",
+      "Historial financiero",
+      "Exportación CSV/PDF"
+    ],
+    "contorno": false,
+    "textoBoton": "Obtener Beneficios"
+  }
+]
