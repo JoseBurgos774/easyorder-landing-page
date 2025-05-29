@@ -212,8 +212,7 @@ export default function BarraNavegacion() {
             <button
               className="d-none d-lg-inline-flex"
               type="button"
-              onClick={() =>
-
+              onClick={
               }
               style={estiloCTA}
             >
