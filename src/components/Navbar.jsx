@@ -213,11 +213,7 @@ export default function BarraNavegacion() {
               className="d-none d-lg-inline-flex"
               type="button"
               onClick={() =>
-                window.open(
-                  "http://my-easyorder-frontend.s3-website.us-east-2.amazonaws.com/login",
-                  "_blank",
-                  "noopener"
-                )
+
               }
               style={estiloCTA}
             >
