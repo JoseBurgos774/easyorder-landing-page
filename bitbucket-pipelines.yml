@@ -2,7 +2,7 @@ image: node:18
 
 pipelines:
   branches:
-    main: # c�mbialo a dev si lo prefieres
+    dev: # c�mbialo a dev si lo prefieres
       - step:
           name: Build & Deploy Frontend to S3
           caches:
