@@ -1,5 +1,12 @@
 // src/components/Contacto.jsx
-import React, { useState } from "react";
+/**
+ * @author : Fabián Artemio Ibarra Rodríguez
+ * @description : Componente de contacto para la sección de contacto de la página,
+ * que permite a los usuarios enviar un mensaje y contactar por WhatsApp.
+ * @updated_at : 04/08/2025
+ */
+
+import React, { useState, useEffect } from "react";
 import { send } from "@emailjs/browser";
 import useOnScreen from "../hooks/useOnScreen.js";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
@@ -18,6 +25,7 @@ export default function SeccionContacto() {
   });
   const [enviado, setEnviado] = useState(false);
   const [ref, isVisible] = useOnScreen(0.2);
+  const [hubspotFormLoaded, setHubspotFormLoaded] = useState(false);
 
   const manejarCambio = (e) => {
     const { name, value } = e.target;
@@ -26,6 +34,8 @@ export default function SeccionContacto() {
 
   const manejarEnvio = async (e) => {
     e.preventDefault();
+    
+    // Enviar por EmailJS
     const params = {
       nombre: formulario.nombre,
       correo: formulario.correo,
@@ -41,6 +51,33 @@ export default function SeccionContacto() {
         params,
         EMAILJS_PUBLIC_KEY
       );
+      
+      // También enviar por HubSpot si está disponible
+      if (window.hbspt && hubspotFormLoaded) {
+        // Separar nombre en nombre y apellidos
+        const nombreParts = formulario.nombre.trim().split(' ');
+        const nombre = nombreParts[0] || '';
+        const apellidos = nombreParts.slice(1).join(' ') || '';
+        
+        window.hbspt.forms.getForm({
+          portalId: "50326574",
+          formId: "a05edaeb-188b-445a-b677-700f5c7f9cf8"
+        }).then((form) => {
+          if (form) {
+            const hubspotData = {
+              nombre: nombre,
+              apellidos: apellidos,
+              email: formulario.correo,
+              company: formulario.restaurante,
+              message: formulario.mensaje
+            };
+            form.submit(hubspotData);
+          }
+        }).catch((error) => {
+          console.warn("No se pudo enviar a HubSpot:", error);
+        });
+      }
+      
       setEnviado(true);
       setTimeout(() => setEnviado(false), 4000);
       setFormulario({ nombre: "", correo: "", restaurante: "", mensaje: "" });
@@ -48,6 +85,38 @@ export default function SeccionContacto() {
       console.error("Error al enviar el correo:", error);
     }
   };
+
+  useEffect(() => {
+    const script = document.createElement("script");
+    script.src = "//js.hsforms.net/forms/embed/v2.js";
+    script.type = "text/javascript";
+    script.charset = "utf-8";
+    script.onload = () => {
+      if (window.hbspt) {
+        window.hbspt.forms.create({
+          portalId: "50326574",
+          formId: "a05edaeb-188b-445a-b677-700f5c7f9cf8",
+          region: "na1",
+          target: "#hubspotForm",
+          onFormReady: () => {
+            setHubspotFormLoaded(true);
+            // Ocultar el formulario de HubSpot ya que usaremos el nuestro
+            const hubspotContainer = document.getElementById("hubspotForm");
+            if (hubspotContainer) {
+              hubspotContainer.style.display = "none";
+            }
+          }
+        });
+      }
+    };
+    document.body.appendChild(script);
+
+    return () => {
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, []);
 
   return (
     <section
@@ -89,6 +158,7 @@ export default function SeccionContacto() {
               {enviado && (
                 <div className="alert alert-success text-center py-2">
                   ¡Gracias! Pronto nos pondremos en contacto contigo.
+                  {hubspotFormLoaded && <small className="d-block mt-1">✅ Enviado correctamente</small>}
                 </div>
               )}
 
@@ -169,7 +239,7 @@ export default function SeccionContacto() {
                     fontSize: "1.2rem",
                   }}
                 >
-                  Enviar mensaje
+                  Enviar mensaje {hubspotFormLoaded}
                 </button>
 
                 <a
@@ -186,6 +256,8 @@ export default function SeccionContacto() {
                   <WhatsAppIcon /> Enviar por WhatsApp
                 </a>
               </form>
+
+              <div id="hubspotForm"></div>
 
               <p
                 className="text-center mt-3 text-muted"
