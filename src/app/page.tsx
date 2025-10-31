@@ -1,6 +1,6 @@
 'use client'
 
-import DemoForm from '@/components/sections/DemoForm'
+import DemoFormProgressive from '@/components/sections/DemoFormProgressive'
 import FAQ from '@/components/sections/FAQ'
 import Features from '@/components/sections/Features'
 import Hero from '@/components/sections/Hero'
@@ -23,7 +23,7 @@ export default function HomePage() {
         <Features />
         <Pricing />
         <Testimonials />
-        <DemoForm />
+        <DemoFormProgressive />
         <FAQ />
       </main>
       <Footer />
