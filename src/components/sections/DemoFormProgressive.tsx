@@ -411,7 +411,7 @@ export default function DemoFormProgressive() {
                                 >
                                   <input
                                     type="checkbox"
-                                    {...register(`interests.${item.key as keyof typeof watchedInterests}`)}
+                                    {...register(`interests.${item.key}` as `interests.${keyof typeof watchedInterests}`)}
                                     className="sr-only"
                                   />
                                   <div className={cn(
