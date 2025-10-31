@@ -77,9 +77,9 @@ Reducir fricción en el proceso de conversión mediante un formulario progresivo
 
 **Código**:
 ```tsx
-<StepIndicator 
-  currentStep={1} 
-  totalSteps={2} 
+<StepIndicator
+  currentStep={1}
+  totalSteps={2}
   steps={[
     { title: 'Contacto', description: 'Información básica' },
     { title: 'Detalles', description: 'Sobre tu negocio' }
@@ -163,7 +163,7 @@ const [currentStep, setCurrentStep] = useState(1)
 const handleNextStep = async () => {
   const fieldsToValidate = ['fullName', 'email', 'phone']
   const isValid = await trigger(fieldsToValidate)
-  
+
   if (isValid) {
     gtag.event({ action: 'form_step_complete', label: 'Step 1' })
     setCurrentStep(2)
@@ -473,7 +473,7 @@ const step2Schema = z.object({
 
 ---
 
-**Última actualización**: 30 de Octubre, 2025  
-**Versión**: 2.0.0 (Formulario Progresivo)  
+**Última actualización**: 30 de Octubre, 2025
+**Versión**: 2.0.0 (Formulario Progresivo)
 **Impacto esperado**: +15-30% en conversiones
 

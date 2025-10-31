@@ -7,17 +7,17 @@ import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowLeft,
-  ArrowRight,
-  Building2,
-  Check,
-  Mail,
-  MessageSquare,
-  Phone,
-  ShieldCheck,
-  Sparkles,
-  User,
-  Users
+    ArrowLeft,
+    ArrowRight,
+    Building2,
+    Check,
+    Mail,
+    MessageSquare,
+    Phone,
+    ShieldCheck,
+    Sparkles,
+    User,
+    Users
 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -34,9 +34,11 @@ const step2Schema = z.object({
   businessName: z.string().optional(),
   interests: z.object({
     menuDigital: z.boolean(),
-    comanderoLocal: z.boolean(),
     sistemaPOS: z.boolean(),
     deliveryPropio: z.boolean(),
+    inventarioAutomatico: z.boolean(),
+    reportesAnalytics: z.boolean(),
+    reducirNomina: z.boolean(),
   }).optional(),
   referralSource: z.string().optional(),
   monthlyOrders: z.string().optional(),
@@ -93,9 +95,11 @@ export default function DemoFormProgressive() {
     defaultValues: {
       interests: {
         menuDigital: false,
-        comanderoLocal: false,
         sistemaPOS: false,
         deliveryPropio: false,
+        inventarioAutomatico: false,
+        reportesAnalytics: false,
+        reducirNomina: false,
       },
     },
   })
@@ -105,7 +109,7 @@ export default function DemoFormProgressive() {
   // Navigate to next step
   const handleNextStep = async () => {
     let fieldsToValidate: (keyof DemoFormData)[] = []
-    
+
     if (currentStep === 1) {
       fieldsToValidate = ['fullName', 'email', 'phone']
     }
@@ -128,7 +132,7 @@ export default function DemoFormProgressive() {
   // Navigate to previous step
   const handlePreviousStep = () => {
     setCurrentStep(prev => prev - 1)
-    
+
     gtag.event({
       action: 'form_step_back',
       category: 'Demo Form',
@@ -143,7 +147,7 @@ export default function DemoFormProgressive() {
     gtag.trackDemoFormSubmit({
       businessName: data.businessName || 'No especificado',
       email: data.email,
-      interests: data.interests 
+      interests: data.interests
         ? Object.entries(data.interests)
             .filter(([_, value]) => value)
             .map(([key]) => key)
@@ -235,9 +239,9 @@ export default function DemoFormProgressive() {
             {!isSuccess ? (
               <>
                 {/* Step Indicator */}
-                <StepIndicator 
-                  currentStep={currentStep} 
-                  totalSteps={2} 
+                <StepIndicator
+                  currentStep={currentStep}
+                  totalSteps={2}
                   steps={formSteps}
                 />
 
@@ -387,12 +391,14 @@ export default function DemoFormProgressive() {
                               ¿En qué estás interesado?
                               <span className="text-white/50 ml-2">(opcional)</span>
                             </label>
-                            <div className="grid md:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                               {[
                                 { key: 'menuDigital', label: 'Menú Digital QR' },
-                                { key: 'comanderoLocal', label: 'Comandero para pedidos locales' },
                                 { key: 'sistemaPOS', label: 'Sistema POS completo' },
                                 { key: 'deliveryPropio', label: 'Delivery propio' },
+                                { key: 'inventarioAutomatico', label: 'Control de inventario automático' },
+                                { key: 'reportesAnalytics', label: 'Reportes y analytics en tiempo real' },
+                                { key: 'reducirNomina', label: 'Reducir gastos de nómina' },
                               ].map((item) => (
                                 <label
                                   key={item.key}

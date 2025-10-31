@@ -29,9 +29,11 @@ const demoFormSchema = z.object({
   email: z.string().email('Correo electrónico inválido'),
   interests: z.object({
     menuDigital: z.boolean(),
-    comanderoLocal: z.boolean(),
     sistemaPOS: z.boolean(),
     deliveryPropio: z.boolean(),
+    inventarioAutomatico: z.boolean(),
+    reportesAnalytics: z.boolean(),
+    reducirNomina: z.boolean(),
   }).refine(data => Object.values(data).some(value => value), {
     message: 'Selecciona al menos un producto de interés',
   }),
@@ -79,9 +81,11 @@ export default function DemoForm() {
     defaultValues: {
       interests: {
         menuDigital: false,
-        comanderoLocal: false,
         sistemaPOS: false,
         deliveryPropio: false,
+        inventarioAutomatico: false,
+        reportesAnalytics: false,
+        reducirNomina: false,
       },
     },
   })
@@ -259,12 +263,14 @@ export default function DemoForm() {
                     <Sparkles className="inline w-4 h-4 mr-2" />
                     ¿En qué estás interesado?* (Selecciona uno o más)
                   </label>
-                  <div className="grid md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {[
                       { key: 'menuDigital', label: 'Menú Digital QR' },
-                      { key: 'comanderoLocal', label: 'Comandero para pedidos locales' },
                       { key: 'sistemaPOS', label: 'Sistema POS completo' },
                       { key: 'deliveryPropio', label: 'Delivery propio' },
+                      { key: 'inventarioAutomatico', label: 'Control de inventario automático' },
+                      { key: 'reportesAnalytics', label: 'Reportes y analytics en tiempo real' },
+                      { key: 'reducirNomina', label: 'Reducir gastos de nómina' },
                     ].map((item) => (
                       <label
                         key={item.key}
