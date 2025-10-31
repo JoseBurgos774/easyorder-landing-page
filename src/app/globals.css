@@ -1,0 +1,392 @@
+/* Import Google Fonts - debe estar antes que Tailwind */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  /* Custom Colors */
+  --color-primary-yellow: #FFC107;
+  --color-primary-orange: #FF8C00;
+  --color-primary-red: #E74C3C;
+
+  --color-neutral-900: #1A1A1A;
+  --color-neutral-800: #2D3436;
+  --color-neutral-700: #636E72;
+  --color-neutral-100: #F8F9FA;
+
+  --color-success: #00B894;
+  --color-info: #0984E3;
+  --color-error: #D63031;
+
+  --color-white: #FFFFFF;
+
+  /* Font Family */
+  --font-family-sans: "Poppins", system-ui, sans-serif;
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 10%;
+
+  /* Gradients as CSS variables */
+  --gradient-primary: linear-gradient(135deg, #FFC107 0%, #FF8C00 50%, #E74C3C 100%);
+  --gradient-soft: linear-gradient(180deg, #FFF8F0 0%, #FFFFFF 100%);
+  --gradient-dark: linear-gradient(135deg, #1A1A1A 0%, #2D3436 100%);
+}
+
+/* Utility classes for gradients */
+.bg-gradient-primary {
+  background: linear-gradient(135deg, #FFC107 0%, #FF8C00 50%, #E74C3C 100%);
+}
+
+.bg-gradient-soft {
+  background: linear-gradient(180deg, #FFF8F0 0%, #FFFFFF 100%);
+}
+
+.bg-gradient-dark {
+  background: linear-gradient(135deg, #1A1A1A 0%, #2D3436 100%);
+}
+
+/* Text colors */
+.text-white {
+  color: #FFFFFF !important;
+}
+
+.text-neutral-900 {
+  color: #1A1A1A;
+}
+
+.text-neutral-800 {
+  color: #2D3436;
+}
+
+.text-neutral-700 {
+  color: #636E72;
+}
+
+.text-neutral-600 {
+  color: #6B7280;
+}
+
+.text-neutral-100 {
+  color: #F8F9FA;
+}
+
+.text-primary-yellow {
+  color: #FFC107;
+}
+
+.text-primary-orange {
+  color: #FF8C00;
+}
+
+.text-primary-red {
+  color: #E74C3C;
+}
+
+.text-success {
+  color: #00B894;
+}
+
+.text-info {
+  color: #0984E3;
+}
+
+.text-error {
+  color: #D63031;
+}
+
+/* Background colors */
+.bg-white {
+  background-color: #FFFFFF;
+}
+
+.bg-neutral-900 {
+  background-color: #1A1A1A;
+}
+
+.bg-neutral-800 {
+  background-color: #2D3436;
+}
+
+.bg-neutral-100 {
+  background-color: #F8F9FA;
+}
+
+.bg-primary-yellow {
+  background-color: #FFC107;
+}
+
+.bg-primary-orange {
+  background-color: #FF8C00;
+}
+
+/* Border colors */
+.border-neutral-200 {
+  border-color: #E5E7EB;
+}
+
+.border-primary-orange {
+  border-color: #FF8C00;
+}
+
+.border-white {
+  border-color: #FFFFFF;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: white;
+  color: var(--color-neutral-900);
+  font-family: var(--font-family-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Select elements styling */
+select {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.5;
+  background-color: white;
+}
+
+select option {
+  background-color: white;
+  color: #1A1A1A;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  min-height: 40px;
+}
+
+select option:hover {
+  background-color: #FFF8F0;
+  color: #FF8C00;
+}
+
+select option:checked,
+select option:focus {
+  background: linear-gradient(135deg, #FFC107 0%, #FF8C00 50%, #E74C3C 100%);
+  color: white !important;
+  font-weight: 500;
+}
+
+select option[disabled] {
+  color: #9CA3AF;
+  font-style: italic;
+  background-color: #F9FAFB;
+}
+
+/* Mejora visual del dropdown */
+select::-ms-expand {
+  display: none;
+}
+
+select optgroup {
+  font-weight: 600;
+  color: #636E72;
+  background-color: #F8F9FA;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--color-neutral-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gradient-primary);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  opacity: 0.8;
+}
+
+/* Component Styles - Removed to avoid conflicts with Tailwind components */
+
+/* Custom Select Dropdown Styling */
+.custom-select {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.custom-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: white;
+  border: 1px solid #E5E7EB;
+  border-radius: 0.5rem;
+  padding: 0.75rem 2.5rem 0.75rem 1rem;
+  font-size: 1rem;
+  color: #1A1A1A;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.custom-select select:hover {
+  border-color: #FF8C00;
+}
+
+.custom-select select:focus {
+  outline: none;
+  border-color: #FFC107;
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+}
+
+.custom-select::after {
+  content: '▼';
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #636E72;
+  font-size: 0.75rem;
+}
+
+/* Section padding */
+.section-padding {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+@media (min-width: 768px) {
+  .section-padding {
+    padding-top: 5rem;
+    padding-bottom: 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section-padding {
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+  }
+}
+
+/* Container with responsive padding */
+.container-custom {
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-custom {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-custom {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* Gradient text */
+.gradient-text {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Glass effect */
+.glass {
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Card hover effect */
+.card-hover {
+  transition: all 300ms;
+}
+
+.card-hover:hover {
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+  transform: translateY(-4px);
+}
+
+/* Animation delays */
+.animation-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animation-delay-400 {
+  animation-delay: 400ms;
+}
+
+.animation-delay-600 {
+  animation-delay: 600ms;
+}
+
+/* Custom shadow */
+.shadow-soft {
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.1);
+}
+
+/* Text balance */
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes bounceSoft {
+  0%, 100% {
+    transform: translateY(-5%);
+  }
+  50% {
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.5s ease-out;
+}
+
+.animate-bounce-soft {
+  animation: bounceSoft 2s infinite;
+}
