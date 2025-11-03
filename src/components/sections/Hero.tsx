@@ -151,7 +151,7 @@ export default function Hero() {
               <Button
                 size="xl"
                 onClick={() => scrollToSection('#demo')}
-                className="group"
+                className="group whitespace-nowrap"
               >
                 Demo Gratis
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -160,8 +160,10 @@ export default function Hero() {
                 variant="secondary"
                 size="xl"
                 onClick={() => scrollToSection('#precios')}
+                className="whitespace-nowrap"
               >
-                Ver Planes y Precios
+                <span className="hidden sm:inline">Ver Planes y Precios</span>
+                <span className="sm:hidden">Ver Precios</span>
               </Button>
             </motion.div>
 

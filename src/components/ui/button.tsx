@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import * as React from 'react'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 text-center leading-tight',
   {
     variants: {
       variant: {
@@ -14,11 +14,11 @@ const buttonVariants = cva(
         link: 'text-primary-orange underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-11 px-6 py-2.5 text-sm',
-        sm: 'h-9 px-4 text-sm',
-        lg: 'h-12 px-8 text-base',
-        xl: 'h-14 px-10 text-lg',
-        icon: 'h-10 w-10 text-sm',
+        default: 'min-h-[2.75rem] px-4 sm:px-6 py-2.5 text-xs sm:text-sm',
+        sm: 'min-h-[2.25rem] px-3 sm:px-4 text-xs sm:text-sm',
+        lg: 'min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base',
+        xl: 'min-h-[3.5rem] px-6 sm:px-10 py-3 text-sm sm:text-lg',
+        icon: 'h-10 w-10 text-sm flex-shrink-0',
       },
     },
     defaultVariants: {

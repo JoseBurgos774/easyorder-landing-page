@@ -235,7 +235,7 @@ export default function Pricing() {
                   {/* CTA Button */}
                   <Button
                     variant={plan.popular ? "primary" : "outline"}
-                    className="w-full"
+                    className="w-full h-auto py-3 px-4"
                     size="lg"
                     onClick={() => {
                       gtag.trackPricingClick(plan.name)
@@ -248,7 +248,7 @@ export default function Pricing() {
                       })
                     }}
                   >
-                    {plan.cta}
+                    <span className="text-center break-words">{plan.cta}</span>
                   </Button>
                 </div>
               </motion.div>
@@ -273,11 +273,12 @@ export default function Pricing() {
               el plan perfecto para tu restaurante. Sin compromiso.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg">
+              <Button size="lg" className="whitespace-nowrap">
                 Hablar con Ventas
               </Button>
-              <Button variant="secondary" size="lg">
-                Comparar Planes en Detalle
+              <Button variant="secondary" size="lg" className="h-auto py-3">
+                <span className="hidden md:inline">Comparar Planes en Detalle</span>
+                <span className="md:hidden">Comparar Planes</span>
               </Button>
             </div>
           </div>

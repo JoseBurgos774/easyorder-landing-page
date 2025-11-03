@@ -8,6 +8,7 @@ const footerSections = {
     links: [
       { label: 'Características', href: '#caracteristicas' },
       { label: 'Precios', href: '#precios' },
+      { label: 'Planes', href: '/planes' },
       { label: 'Demo', href: '/demo' },
       { label: 'Integraciones', href: '#' },
       { label: 'API', href: '#' },
@@ -26,11 +27,13 @@ const footerSections = {
   recursos: {
     title: 'Recursos',
     links: [
+      { label: 'Centro de Capacitación', href: '/capacitacion' },
       { label: 'Centro de Ayuda', href: '#' },
-      { label: 'Tutoriales', href: '#' },
+      { label: 'Tutoriales', href: '/capacitacion' },
       { label: 'Documentación', href: '#' },
       { label: 'Status', href: '#' },
-      { label: 'Términos', href: '#' },
+      { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
+      { label: 'Política de Privacidad', href: '/politica-privacidad' },
     ],
   },
 }
@@ -132,19 +135,25 @@ export default function Footer() {
             </p>
             <div className="flex gap-6">
               <Link
-                href="#"
+                href="/politica-privacidad"
                 className="text-neutral-100/60 hover:text-white text-sm transition-colors"
               >
                 Privacidad
               </Link>
               <Link
-                href="#"
+                href="/terminos-condiciones"
                 className="text-neutral-100/60 hover:text-white text-sm transition-colors"
               >
                 Términos
               </Link>
               <Link
-                href="#"
+                href="/planes"
+                className="text-neutral-100/60 hover:text-white text-sm transition-colors"
+              >
+                Planes
+              </Link>
+              <Link
+                href="/cookies"
                 className="text-neutral-100/60 hover:text-white text-sm transition-colors"
               >
                 Cookies

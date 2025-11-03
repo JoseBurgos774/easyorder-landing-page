@@ -15,8 +15,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/demo`,
       lastModified: currentDate,
+      changeFrequency: "daily" as const,
+      priority: 0.95,
+    },
+    {
+      url: `${baseUrl}/planes`,
+      lastModified: currentDate,
       changeFrequency: "weekly" as const,
       priority: 0.95,
+    },
+    {
+      url: `${baseUrl}/capacitacion`,
+      lastModified: currentDate,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/precios`,
@@ -59,16 +71,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Páginas legales
   const legalPages = [
     {
-      url: `${baseUrl}/privacidad`,
+      url: `${baseUrl}/politica-privacidad`,
       lastModified: currentDate,
       changeFrequency: "yearly" as const,
-      priority: 0.5,
+      priority: 0.6,
     },
     {
-      url: `${baseUrl}/terminos`,
+      url: `${baseUrl}/terminos-condiciones`,
       lastModified: currentDate,
-      changeFrequency: "yearly" as const,
-      priority: 0.5,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/cookies`,

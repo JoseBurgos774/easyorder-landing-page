@@ -8,12 +8,13 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 const navItems = [
-  { label: 'Inicio', href: '#inicio' },
-  { label: 'Características', href: '#caracteristicas' },
-  { label: 'Beneficios', href: '#beneficios' },
-  { label: 'Precios', href: '#precios' },
-  { label: 'Testimonios', href: '#testimonios' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Inicio', href: '#inicio', isAnchor: true },
+  { label: 'Características', href: '#caracteristicas', isAnchor: true },
+  { label: 'Beneficios', href: '#beneficios', isAnchor: true },
+  { label: 'Precios', href: '#precios', isAnchor: true },
+  { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
+  { label: 'Testimonios', href: '#testimonios', isAnchor: true },
+  { label: 'FAQ', href: '#faq', isAnchor: true },
 ]
 
 export default function Navbar() {
@@ -73,31 +74,45 @@ export default function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center gap-8">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={(e) => handleNavClick(e, item.href)}
-                className={cn(
-                  'text-sm font-medium transition-colors hover:text-primary-orange',
-                  isScrolled ? 'text-neutral-800' : 'text-white'
-                )}
-              >
-                {item.label}
-              </a>
-            ))}
+            {navItems.map((item) =>
+              item.isAnchor ? (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.href)}
+                  className={cn(
+                    'text-sm font-medium transition-colors hover:text-primary-orange',
+                    isScrolled ? 'text-neutral-800' : 'text-white'
+                  )}
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={cn(
+                    'text-sm font-medium transition-colors hover:text-primary-orange',
+                    isScrolled ? 'text-neutral-800' : 'text-white'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
           </div>
 
           {/* Desktop CTA Buttons */}
           <div className="hidden lg:flex items-center gap-4">
             <Button variant="ghost" className={cn(
+              'whitespace-nowrap',
               isScrolled ? 'text-neutral-800' : 'text-white hover:bg-white/10'
             )}>
               Iniciar Sesión
             </Button>
-            <Button size="lg">
+            <Link href="/demo" className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap">
               Demo Gratis
-            </Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -123,23 +138,38 @@ export default function Navbar() {
         >
           <div className="bg-white shadow-xl rounded-b-2xl">
             <div className="p-6 space-y-4">
-              {navItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  onClick={(e) => handleNavClick(e, item.href)}
-                  className="block py-2 text-neutral-800 font-medium hover:text-primary-orange transition-colors"
-                >
-                  {item.label}
-                </a>
-              ))}
+              {navItems.map((item) =>
+                item.isAnchor ? (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={(e) => handleNavClick(e, item.href)}
+                    className="block py-2 text-neutral-800 font-medium hover:text-primary-orange transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 text-neutral-800 font-medium hover:text-primary-orange transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                )
+              )}
               <div className="pt-4 space-y-3 border-t">
-                <Button variant="secondary" className="w-full">
+                <Button variant="secondary" className="w-full whitespace-nowrap">
                   Iniciar Sesión
                 </Button>
-                <Button className="w-full" size="lg">
+                <Link
+                  href="/demo"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
+                >
                   Demo Gratis
-                </Button>
+                </Link>
               </div>
             </div>
           </div>

@@ -355,17 +355,17 @@ export default function DemoForm() {
                     type="submit"
                     size="xl"
                     disabled={isSubmitting}
-                    className="w-full md:w-auto px-12"
+                    className="w-full md:w-auto md:px-12"
                   >
                     {isSubmitting ? (
                       <>
                         <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" />
-                        Procesando...
+                        <span>Procesando...</span>
                       </>
                     ) : (
                       <>
-                        Obtener Demo Gratis
-                        <ArrowRight className="ml-2 w-5 h-5" />
+                        <span>Obtener Demo Gratis</span>
+                        <ArrowRight className="ml-2 w-5 h-5 flex-shrink-0" />
                       </>
                     )}
                   </Button>
