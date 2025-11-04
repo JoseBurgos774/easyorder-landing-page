@@ -28,8 +28,8 @@ const footerSections = {
     title: 'Recursos',
     links: [
       { label: 'Centro de Capacitación', href: '/capacitacion' },
-      { label: 'Centro de Ayuda', href: '#' },
-      { label: 'Tutoriales', href: '/capacitacion' },
+      { label: 'Centro de Ayuda', href: '/centro-de-ayuda' },
+      // { label: 'Tutoriales', href: '/capacitacion' },
       { label: 'Documentación', href: '#' },
       { label: 'Status', href: '#' },
       { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
