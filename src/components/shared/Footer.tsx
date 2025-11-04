@@ -31,7 +31,7 @@ const footerSections = {
       { label: 'Centro de Ayuda', href: '#' },
       { label: 'Tutoriales', href: '/capacitacion' },
       { label: 'Documentación', href: '#' },
-      { label: 'Status', href: '#' },
+      { label: 'Status', href: '/status' },
       { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
       { label: 'Política de Privacidad', href: '/politica-privacidad' },
     ],
