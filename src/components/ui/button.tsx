@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { Slot } from '@radix-ui/react-slot'
 import * as React from 'react'
 
 const buttonVariants = cva(
@@ -35,14 +36,16 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, style, ...props }, ref) => {
+  ({ className, variant, size, style, asChild = false, ...props }, ref) => {
     // Asegurar que el texto sea visible en variante primary
     const buttonStyle = variant === 'primary'
       ? { ...style, color: '#FFFFFF' }
       : style;
 
+    const Comp = asChild ? Slot : 'button'
+
     return (
-      <button
+      <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         style={buttonStyle}

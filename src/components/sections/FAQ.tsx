@@ -1,10 +1,11 @@
-'use client'
+"use client"
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, HelpCircle, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
+import Link from 'next/link'
 
 const faqs = [
   {
@@ -168,14 +169,14 @@ export default function FAQ() {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3 flex-1">
-                        <HelpCircle className="w-5 h-5 text-primary-orange mt-0.5 flex-shrink-0" />
+                        <HelpCircle className="w-5 h-5 text-primary-orange mt-0.5 shrink-0" />
                         <h3 className="font-semibold text-lg text-neutral-900">
                           {item.q}
                         </h3>
                       </div>
                       <ChevronDown
                         className={cn(
-                          "w-5 h-5 text-neutral-400 flex-shrink-0 transition-transform duration-200",
+                          "w-5 h-5 text-neutral-400 shrink-0 transition-transform duration-200",
                           openQuestions.includes(`${activeCategory}-${index}`) && "rotate-180"
                         )}
                       />
@@ -223,8 +224,8 @@ export default function FAQ() {
               <Button size="lg">
                 Hablar con un Asesor
               </Button>
-              <Button variant="secondary" size="lg">
-                Ver Centro de Ayuda
+              <Button variant="secondary" size="lg" asChild>
+                <Link href="/centro-de-ayuda">Ver Centro de Ayuda</Link>
               </Button>
             </div>
           </div>
