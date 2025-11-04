@@ -1,0 +1,167 @@
+import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Twitter } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+
+const footerSections = {
+  producto: {
+    title: 'Producto',
+    links: [
+      { label: 'Características', href: '#caracteristicas' },
+      { label: 'Precios', href: '#precios' },
+      { label: 'Planes', href: '/planes' },
+      { label: 'Demo', href: '/demo' },
+      { label: 'Integraciones', href: '#' },
+      { label: 'API', href: '#' },
+    ],
+  },
+  empresa: {
+    title: 'Empresa',
+    links: [
+      { label: 'Acerca de', href: '#' },
+      { label: 'Blog', href: '#' },
+      { label: 'Carreras', href: '#' },
+      { label: 'Contacto', href: '#contacto' },
+      { label: 'Partners', href: '#' },
+    ],
+  },
+  recursos: {
+    title: 'Recursos',
+    links: [
+      { label: 'Centro de Capacitación', href: '/capacitacion' },
+      { label: 'Centro de Ayuda', href: '#' },
+      { label: 'Tutoriales', href: '/capacitacion' },
+      { label: 'Documentación', href: '#' },
+      { label: 'Status', href: '#' },
+      { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
+      { label: 'Política de Privacidad', href: '/politica-privacidad' },
+    ],
+  },
+}
+
+const socialLinks = [
+  { icon: Facebook, href: '#', label: 'Facebook' },
+  { icon: Instagram, href: '#', label: 'Instagram' },
+  { icon: Linkedin, href: '#', label: 'LinkedIn' },
+  { icon: Twitter, href: '#', label: 'Twitter' },
+]
+
+export default function Footer() {
+  return (
+    <footer className="bg-gradient-dark text-white">
+      <div className="container-custom py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+          {/* Company Info */}
+          <div className="lg:col-span-2">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="relative w-12 h-12">
+                <Image
+                  src="/EasyOrder.png"
+                  alt="EasyOrder Logo"
+                  fill
+                  className="object-contain brightness-0 invert"
+                  priority
+                />
+              </div>
+              <span className="font-bold text-xl">EasyOrder</span>
+            </div>
+            <p className="text-neutral-100/80 mb-6 max-w-sm">
+              Digitaliza tu restaurante con el sistema POS más moderno de México.
+              Gestión integral con IA, sin comisiones excesivas.
+            </p>
+
+            {/* Contact Info */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 text-sm">
+                <MapPin size={18} className="text-primary-yellow" />
+                <span className="text-neutral-100/80">Culiacán, Sinaloa, México</span>
+              </div>
+              <div className="flex items-center gap-3 text-sm">
+                <Phone size={18} className="text-primary-yellow" />
+                <a href="tel:+525512345678" className="text-neutral-100/80 hover:text-white transition-colors">
+                  +52 55 1234 5678
+                </a>
+              </div>
+              <div className="flex items-center gap-3 text-sm">
+                <Mail size={18} className="text-primary-yellow" />
+                <a href="mailto:admin@easyorder.mx" className="text-neutral-100/80 hover:text-white transition-colors">
+                  admin@easyorder.mx
+                </a>
+              </div>
+            </div>
+
+            {/* Social Links */}
+            <div className="flex gap-4 mt-6">
+              {socialLinks.map((social) => {
+                const Icon = social.icon
+                return (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    aria-label={social.label}
+                    className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gradient-primary transition-all duration-200 group"
+                  >
+                    <Icon size={18} className="group-hover:scale-110 transition-transform" />
+                  </a>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Footer Links */}
+          {Object.values(footerSections).map((section) => (
+            <div key={section.title}>
+              <h3 className="font-semibold text-lg mb-4">{section.title}</h3>
+              <ul className="space-y-3">
+                {section.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-neutral-100/70 hover:text-white transition-colors text-sm"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="border-t border-white/10 mt-12 pt-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-neutral-100/60 text-sm text-center md:text-left">
+              © {new Date().getFullYear()} EasyOrder. Todos los derechos reservados.
+            </p>
+            <div className="flex gap-6">
+              <Link
+                href="/politica-privacidad"
+                className="text-neutral-100/60 hover:text-white text-sm transition-colors"
+              >
+                Privacidad
+              </Link>
+              <Link
+                href="/terminos-condiciones"
+                className="text-neutral-100/60 hover:text-white text-sm transition-colors"
+              >
+                Términos
+              </Link>
+              <Link
+                href="/planes"
+                className="text-neutral-100/60 hover:text-white text-sm transition-colors"
+              >
+                Planes
+              </Link>
+              <Link
+                href="/cookies"
+                className="text-neutral-100/60 hover:text-white text-sm transition-colors"
+              >
+                Cookies
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}

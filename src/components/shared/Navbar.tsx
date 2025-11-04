@@ -1,0 +1,180 @@
+'use client'
+
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
+import { Menu, X } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+
+const navItems = [
+  { label: 'Inicio', href: '#inicio', isAnchor: true },
+  { label: 'Características', href: '#caracteristicas', isAnchor: true },
+  { label: 'Beneficios', href: '#beneficios', isAnchor: true },
+  { label: 'Precios', href: '#precios', isAnchor: true },
+  { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
+  { label: 'Testimonios', href: '#testimonios', isAnchor: true },
+  { label: 'FAQ', href: '#faq', isAnchor: true },
+]
+
+export default function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20)
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault()
+    const target = document.querySelector(href)
+    if (target) {
+      const offset = 80
+      const bodyRect = document.body.getBoundingClientRect().top
+      const elementRect = target.getBoundingClientRect().top
+      const elementPosition = elementRect - bodyRect
+      const offsetPosition = elementPosition - offset
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      })
+    }
+    setIsMobileMenuOpen(false)
+  }
+
+  return (
+    <nav
+      className={cn(
+        'fixed top-0 left-0 right-0 z-50 transition-all duration-300',
+        isScrolled
+          ? 'bg-white/95 backdrop-blur-md shadow-soft'
+          : 'bg-transparent'
+      )}
+    >
+      <div className="container-custom">
+        <div className="flex items-center justify-between h-20">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-3">
+            <div className="relative w-12 h-12">
+              <Image
+                src="/EasyOrder.png"
+                alt="EasyOrder Logo"
+                fill
+                className="object-contain"
+                priority
+              />
+            </div>
+            <span className="font-bold text-xl gradient-text">EasyOrder</span>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-8">
+            {navItems.map((item) =>
+              item.isAnchor ? (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.href)}
+                  className={cn(
+                    'text-sm font-medium transition-colors hover:text-primary-orange',
+                    isScrolled ? 'text-neutral-800' : 'text-white'
+                  )}
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={cn(
+                    'text-sm font-medium transition-colors hover:text-primary-orange',
+                    isScrolled ? 'text-neutral-800' : 'text-white'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
+          </div>
+
+          {/* Desktop CTA Buttons */}
+          <div className="hidden lg:flex items-center gap-4">
+            <Button variant="ghost" className={cn(
+              'whitespace-nowrap',
+              isScrolled ? 'text-neutral-800' : 'text-white hover:bg-white/10'
+            )}>
+              Iniciar Sesión
+            </Button>
+            <Link href="/demo" className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap">
+              Demo Gratis
+            </Link>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className={cn(
+              'lg:hidden p-2 rounded-lg transition-colors',
+              isScrolled ? 'text-neutral-800' : 'text-white'
+            )}
+          >
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {/* Mobile Menu */}
+        <div
+          className={cn(
+            'lg:hidden fixed inset-x-0 top-20 transition-all duration-300 transform',
+            isMobileMenuOpen
+              ? 'translate-y-0 opacity-100'
+              : '-translate-y-full opacity-0 pointer-events-none'
+          )}
+        >
+          <div className="bg-white shadow-xl rounded-b-2xl">
+            <div className="p-6 space-y-4">
+              {navItems.map((item) =>
+                item.isAnchor ? (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={(e) => handleNavClick(e, item.href)}
+                    className="block py-2 text-neutral-800 font-medium hover:text-primary-orange transition-colors"
+                  >
+                    {item.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="block py-2 text-neutral-800 font-medium hover:text-primary-orange transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                )
+              )}
+              <div className="pt-4 space-y-3 border-t">
+                <Button variant="secondary" className="w-full whitespace-nowrap">
+                  Iniciar Sesión
+                </Button>
+                <Link
+                  href="/demo"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
+                >
+                  Demo Gratis
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  )
+}

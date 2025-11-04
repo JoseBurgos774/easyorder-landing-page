@@ -1,0 +1,141 @@
+'use client'
+
+import { Button } from '@/components/ui/button'
+import { useDemo } from '@/contexts/DemoContext'
+import { motion } from 'framer-motion'
+import { ArrowLeft, RotateCcw } from 'lucide-react'
+import Image from 'next/image'
+import { ReactNode } from 'react'
+
+interface DemoWrapperProps {
+  children: ReactNode
+  type: 'mobile' | 'desktop'
+  title: string
+  onBack?: () => void
+  onReset?: () => void
+}
+
+export default function DemoWrapper({ children, type, title, onBack, onReset }: DemoWrapperProps) {
+  const { resetDemo } = useDemo()
+
+  const handleReset = () => {
+    if (onReset) onReset()
+    resetDemo()
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-soft py-8">
+      <div className="container-custom">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-4">
+            <Image
+              src="/EasyOrder.png"
+              alt="EasyOrder"
+              width={48}
+              height={48}
+              className="object-contain"
+            />
+            <div>
+              <h1 className="text-2xl font-bold gradient-text">Demo Interactiva</h1>
+              <p className="text-sm text-neutral-600">{title}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {onBack && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onBack}
+                className="hidden sm:flex"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Cambiar Rol
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleReset}
+            >
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Reiniciar
+            </Button>
+          </div>
+        </div>
+
+        {/* Device Frame */}
+        <div className="flex justify-center">
+          {type === 'mobile' ? (
+            // Mobile Frame (iPhone-like)
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="relative w-full max-w-md"
+            >
+              {/* Phone Frame */}
+              <div className="relative bg-neutral-900 rounded-[3rem] p-3 shadow-2xl">
+                <div className="bg-white rounded-[2.5rem] overflow-hidden">
+                  {/* Notch */}
+                  <div className="bg-neutral-900 h-8 flex items-center justify-center relative">
+                    <div className="w-28 h-6 bg-neutral-800 rounded-full" />
+                  </div>
+
+                  {/* Screen Content */}
+                  <div className="relative bg-white" style={{ height: '850px' }}>
+                    <div className="h-full overflow-hidden">
+                      {children}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          ) : (
+            // Desktop Frame (Browser-like)
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="w-full max-w-7xl"
+            >
+              {/* Browser Frame */}
+              <div className="bg-neutral-100 rounded-t-2xl p-3 flex items-center gap-2">
+                <div className="flex gap-2">
+                  <div className="w-3 h-3 bg-red-500 rounded-full" />
+                  <div className="w-3 h-3 bg-yellow-500 rounded-full" />
+                  <div className="w-3 h-3 bg-green-500 rounded-full" />
+                </div>
+                <div className="flex-1 mx-4 bg-white rounded-lg px-4 py-1 text-sm text-neutral-500">
+                  app.easyorder.mx/dashboard
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="bg-white shadow-2xl rounded-b-2xl overflow-hidden" style={{ minHeight: '700px' }}>
+                {children}
+              </div>
+            </motion.div>
+          )}
+        </div>
+
+        {/* CTA Footer */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="mt-12 text-center max-w-2xl mx-auto"
+        >
+          <div className="bg-white rounded-2xl p-6 shadow-soft">
+            <p className="text-neutral-700 mb-4">
+              ¿Te gusta lo que ves? Agenda una demo personalizada con datos de tu restaurante
+            </p>
+            <Button size="lg">
+              Solicitar Demo Personalizada
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  )
+}
+

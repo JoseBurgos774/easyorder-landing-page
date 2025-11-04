@@ -1,0 +1,23 @@
+{
+  "name": "EasyOrder - Sistema POS para Restaurantes",
+  "short_name": "EasyOrder",
+  "description": "Sistema POS completo con menú QR, pedidos automáticos y gestión integral para restaurantes",
+  "theme_color": "#FFC107",
+  "background_color": "#FFFFFF",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "/EasyOrder.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/EasyOrder.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
