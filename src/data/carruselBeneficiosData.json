@@ -1,0 +1,22 @@
+[
+  {
+    "icono": "bi-phone",
+    "titulo": "Compatibilidad con dispositivos móviles",
+    "texto": "Puedes acceder mediante la comodidad de tu celular"
+  },
+  {
+    "icono": "bi-speedometer2",
+    "titulo": "Mayor eficiencia al ordenar",
+    "texto": "El cliente ordena lo que quiera mediante el celular."
+  },
+  {
+    "icono": "bi-shop-window",
+    "titulo": "Apto para pequeños y grandes restaurantes",
+    "texto": "Se puede usar en pequeños y grandes restaurantes."
+  },
+  {
+    "icono": "bi-puzzle",
+    "titulo": "Facilidad de integración",
+    "texto": "Fácil instalación e integración a operaciones."
+  }
+]
