@@ -24,10 +24,16 @@ const features = [
     description: 'Código QR personalizado para que tus clientes ordenen directamente desde su mesa.',
     color: 'from-primary-yellow to-primary-orange',
   },
+  // {
+  //   icon: Package,
+  //   title: 'Control de Inventario',
+  //   description: 'Gestión automática de stock con alertas inteligentes cuando se agota un producto.',
+  //   color: 'from-primary-orange to-primary-red',
+  // },
   {
     icon: Package,
-    title: 'Control de Inventario',
-    description: 'Gestión automática de stock con alertas inteligentes cuando se agota un producto.',
+    title: 'Gestion de Menús',
+    description: 'Gestión completa de menús con opciones personalizables y actualizaciones en tiempo real.',
     color: 'from-primary-orange to-primary-red',
   },
   {
@@ -204,7 +210,7 @@ export default function Features() {
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-red-500 mt-1">✕</span>
-                        <span className="text-neutral-600">Sin control real del inventario</span>
+                        <span className="text-neutral-600">Sin actualizaciones en tiempo real</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-red-500 mt-1">✕</span>
@@ -230,7 +236,7 @@ export default function Features() {
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-success mt-1">✓</span>
-                        <span className="text-neutral-800 font-medium">Inventario actualizado en tiempo real</span>
+                        <span className="text-neutral-800 font-medium">Actualizaciones en tiempo real</span>
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="text-success mt-1">✓</span>

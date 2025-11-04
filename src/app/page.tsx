@@ -22,7 +22,7 @@ export default function HomePage() {
         <Hero />
         <Features />
         <Pricing />
-        <Testimonials />
+        {/* <Testimonials /> */}
         <DemoFormProgressive />
         <FAQ />
       </main>
