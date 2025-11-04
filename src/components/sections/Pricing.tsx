@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import * as gtag from '@/lib/gtag'
+import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Check, Crown, Rocket, Sparkles, TrendingUp, X } from 'lucide-react'
@@ -96,6 +97,7 @@ const plans = [
 
 export default function Pricing() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
 
   const getPrice = (price: number | null) => {
     if (price === null) return 'Custom'
@@ -104,6 +106,45 @@ export default function Pricing() {
       return `$${Math.round(price * 0.8)}`
     }
     return `$${price}`
+  }
+
+  const handlePlanClick = async (planName: string) => {
+    // Track analytics
+    gtag.trackPricingClick(planName)
+    gtag.event({
+      action: 'select_content',
+      category: 'Pricing',
+      label: `Plan ${planName}`,
+      value: plans.find(p => p.name === planName)?.price || 0,
+    })
+
+    // Manejar Free y Enterprise
+    if (planName === 'Free') {
+      // Redirigir a registro gratuito
+      window.location.href = '/demo' // O la URL de registro
+      return
+    }
+
+    if (planName === 'Enterprise') {
+      // Redirigir a contacto de ventas
+      window.location.href = 'mailto:ventas@easyorder.mx' // O abrir un modal de contacto
+      return
+    }
+
+    // Para Plus y Pro, redirigir a Stripe Checkout
+    if (planName === 'Plus' || planName === 'Pro') {
+      setLoadingPlan(planName)
+      try {
+        await redirectToCheckout(
+          planName.toLowerCase() as 'plus' | 'pro',
+          billingCycle
+        )
+      } catch (error) {
+        console.error('Error al procesar el pago:', error)
+      } finally {
+        setLoadingPlan(null)
+      }
+    }
   }
 
   return (
@@ -237,18 +278,12 @@ export default function Pricing() {
                     variant={plan.popular ? "primary" : "outline"}
                     className="w-full h-auto py-3 px-4"
                     size="lg"
-                    onClick={() => {
-                      gtag.trackPricingClick(plan.name)
-                      // También track el evento de conversión potencial
-                      gtag.event({
-                        action: 'select_content',
-                        category: 'Pricing',
-                        label: `Plan ${plan.name}`,
-                        value: plan.price || 0,
-                      })
-                    }}
+                    onClick={() => handlePlanClick(plan.name)}
+                    disabled={loadingPlan === plan.name}
                   >
-                    <span className="text-center break-words">{plan.cta}</span>
+                    <span className="text-center break-words">
+                      {loadingPlan === plan.name ? 'Procesando...' : plan.cta}
+                    </span>
                   </Button>
                 </div>
               </motion.div>

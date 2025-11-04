@@ -175,11 +175,25 @@ export default function Hero() {
               className="flex items-center gap-6"
             >
               <div className="flex -space-x-2">
-                {[1, 2, 3, 4, 5].map((i) => (
+                {[
+                  { name: 'Lilou', src: '/restaurantes/Lilou.png' },
+                  { name: 'San Lucero', src: '/restaurantes/San Lucero.jpg' },
+                  { name: 'Taberna del León', src: '/restaurantes/Taberna del Leon.png' },
+                  { name: 'Trastevere', src: '/restaurantes/Trastevere.png' },
+                  { name: 'Yoru', src: '/restaurantes/Yoru.jpg' },
+                ].map((restaurant, i) => (
                   <div
                     key={i}
-                    className="w-10 h-10 rounded-full bg-gradient-to-br from-neutral-200 to-neutral-300 border-2 border-white"
-                  />
+                    className="w-10 h-10 rounded-full border-2 border-white overflow-hidden bg-white shadow-sm"
+                  >
+                    <Image
+                      src={restaurant.src}
+                      alt={restaurant.name}
+                      width={40}
+                      height={40}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                 ))}
               </div>
               <div>

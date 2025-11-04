@@ -11,7 +11,8 @@
     "lint": "next lint",
     "analyze": "cross-env ANALYZE=true next build",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "verify-stripe": "node scripts/verify-stripe-config.js"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

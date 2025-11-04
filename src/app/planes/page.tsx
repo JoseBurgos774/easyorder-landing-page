@@ -4,6 +4,7 @@ import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button } from '@/components/ui/button'
 import * as gtag from '@/lib/gtag'
+import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -277,6 +278,30 @@ export default function PlanesPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [expandedCategory, setExpandedCategory] = useState<string | null>('General')
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
+  const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false)
+  const [showCancelMessage, setShowCancelMessage] = useState(false)
+
+  // Check for success/cancel parameters in URL
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('success') === 'true') {
+        setShowSuccessMessage(true)
+        // Remove parameter from URL
+        window.history.replaceState({}, '', '/planes')
+        // Auto hide after 10 seconds
+        setTimeout(() => setShowSuccessMessage(false), 10000)
+      }
+      if (params.get('canceled') === 'true') {
+        setShowCancelMessage(true)
+        // Remove parameter from URL
+        window.history.replaceState({}, '', '/planes')
+        // Auto hide after 8 seconds
+        setTimeout(() => setShowCancelMessage(false), 8000)
+      }
+    }
+  }, [])
 
   const getPrice = (plan: typeof plans[0]) => {
     if (plan.price === null) return 'Custom'
@@ -290,9 +315,108 @@ export default function PlanesPage() {
     return Math.round((plan.price - plan.annualPrice) * 12)
   }
 
+  const handlePlanClick = async (planId: string, planName: string) => {
+    // Track analytics
+    gtag.event({
+      action: 'click_plan_cta',
+      category: 'Pricing',
+      label: `${planName} - ${billingCycle}`,
+      value: plans.find(p => p.id === planId)?.price || 0,
+    })
+
+    // Manejar Free y Enterprise
+    if (planId === 'free') {
+      window.location.href = '/demo'
+      return
+    }
+
+    if (planId === 'enterprise') {
+      window.location.href = 'mailto:ventas@easyorder.mx'
+      return
+    }
+
+    // Para Plus y Pro, redirigir a Stripe Checkout
+    if (planId === 'plus' || planId === 'pro') {
+      setLoadingPlan(planId)
+      try {
+        await redirectToCheckout(
+          planId as 'plus' | 'pro',
+          billingCycle
+        )
+      } catch (error) {
+        console.error('Error al procesar el pago:', error)
+      } finally {
+        setLoadingPlan(null)
+      }
+    }
+  }
+
   return (
     <>
       <Navbar />
+
+      {/* Success Message */}
+      <AnimatePresence>
+        {showSuccessMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -100 }}
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md w-full mx-4"
+          >
+            <div className="bg-success text-white rounded-xl shadow-2xl p-6">
+              <div className="flex items-start gap-4">
+                <Check className="w-6 h-6 flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <h3 className="font-bold text-lg mb-1">¡Pago Exitoso!</h3>
+                  <p className="text-white/90 text-sm">
+                    Tu suscripción ha sido procesada correctamente. Recibirás un email de confirmación pronto.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowSuccessMessage(false)}
+                  className="text-white/80 hover:text-white transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Cancel Message */}
+      <AnimatePresence>
+        {showCancelMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -100 }}
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md w-full mx-4"
+          >
+            <div className="bg-neutral-800 text-white rounded-xl shadow-2xl p-6">
+              <div className="flex items-start gap-4">
+                <div className="w-6 h-6 flex-shrink-0 mt-0.5 bg-white/20 rounded-full flex items-center justify-center">
+                  <X className="w-4 h-4" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-bold text-lg mb-1">Pago Cancelado</h3>
+                  <p className="text-white/80 text-sm">
+                    No te preocupes, no se realizó ningún cargo. Puedes intentar de nuevo cuando estés listo.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowCancelMessage(false)}
+                  className="text-white/60 hover:text-white transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <main className="bg-white">
         {/* Hero Section */}
         <section className="section-padding bg-gradient-soft">
@@ -433,16 +557,10 @@ export default function PlanesPage() {
                           variant={plan.popular ? 'primary' : 'outline'}
                           className="w-full"
                           size="lg"
-                          onClick={() => {
-                            gtag.event({
-                              action: 'click_plan_cta',
-                              category: 'Pricing',
-                              label: `${plan.name} - ${billingCycle}`,
-                              value: plan.price || 0,
-                            })
-                          }}
+                          onClick={() => handlePlanClick(plan.id, plan.name)}
+                          disabled={loadingPlan === plan.id}
                         >
-                          {plan.cta}
+                          {loadingPlan === plan.id ? 'Procesando...' : plan.cta}
                         </Button>
                         {/* Tooltip */}
                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-neutral-900 text-white text-xs rounded-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
