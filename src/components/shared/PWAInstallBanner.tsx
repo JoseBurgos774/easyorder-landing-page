@@ -2,7 +2,7 @@
 
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Download, Smartphone, X } from 'lucide-react'
+import { Download, X } from 'lucide-react'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
