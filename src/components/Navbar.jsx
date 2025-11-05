@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export default function BarraNavegacion() {
   const [desplazado, setDesplazado] = useState(false);
@@ -150,9 +150,14 @@ export default function BarraNavegacion() {
             <button
               className="navbar-brand btn btn-link d-flex align-items-center p-0"
               onClick={() => scrollConOffset("inicio")}
-              style={{ color: colorEnlace, textDecoration: "none" }}
+              style={{ textDecoration: "none" }}
             >
-              <img src="/logoNexgen.png" width="40" alt="Nexgen" />
+              <img
+                src="/Logos/SIN FONDO/SIN FONDO_Mesa de trabajo 1 copia 16.png"
+                height="45"
+                alt="EasyOrder"
+                style={{ objectFit: "contain" }}
+              />
             </button>
 
             {/* -------- toggler -------- */}
@@ -187,7 +192,6 @@ export default function BarraNavegacion() {
 
               <ul className="navbar-nav text-center">
                 {[
-                  { texto: "INICIO", id: "inicio" },
                   { texto: "CARACTERISTICAS", id: "caracteristicas" },
                   { texto: "FUNCIONAMIENTO", id: "funcionamiento" },
                   { texto: "PRECIOS", id: "precios" },

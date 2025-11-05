@@ -8,13 +8,12 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 const navItems = [
-  { label: 'Inicio', href: '#inicio', isAnchor: true },
   { label: 'Características', href: '#caracteristicas', isAnchor: true },
   { label: 'Beneficios', href: '#beneficios', isAnchor: true },
   { label: 'Precios', href: '#precios', isAnchor: true },
   { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
   { label: 'Próximamente', href: '/proximamente', isAnchor: false },
-  { label: 'Testimonios', href: '#testimonios', isAnchor: true },
+  // { label: 'Testimonios', href: '#testimonios', isAnchor: true },
   { label: 'FAQ', href: '#faq', isAnchor: true },
 ]
 
@@ -74,7 +73,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-8 ml-12">
             {navItems.map((item) =>
               item.isAnchor ? (
                 <a
