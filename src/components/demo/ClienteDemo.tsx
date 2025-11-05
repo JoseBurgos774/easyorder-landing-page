@@ -1,80 +1,97 @@
-'use client'
+"use client";
 
-import DemoWrapper from '@/components/demo/DemoWrapper'
-import ProductCard from '@/components/demo/ProductCard'
-import { Button } from '@/components/ui/button'
-import { useDemo } from '@/contexts/DemoContext'
-import { categorias, getProductosByCategoria, Producto } from '@/data/demoMockup'
-import { cn } from '@/lib/utils'
-import { AnimatePresence, motion } from 'framer-motion'
+import DemoWrapper from "@/components/demo/DemoWrapper";
+import ProductCard from "@/components/demo/ProductCard";
+import { Button } from "@/components/ui/button";
+import { useDemo } from "@/contexts/DemoContext";
 import {
-    Check,
-    ChevronRight,
-    Clock,
-    Minus,
-    Plus,
-    QrCode,
-    ShoppingCart,
-    Trash2,
-    X
-} from 'lucide-react'
-import { useState } from 'react'
+  categorias,
+  getProductosByCategoria,
+  Producto,
+} from "@/data/demoMockup";
+import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Check,
+  ChevronRight,
+  Clock,
+  Minus,
+  Plus,
+  QrCode,
+  ShoppingCart,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useState } from "react";
 
-type ClienteStep = 'qr-scan' | 'menu' | 'cart' | 'confirmation'
+type ClienteStep = "qr-scan" | "menu" | "cart" | "confirmation";
 
 export default function ClienteDemo() {
-  const [step, setStep] = useState<ClienteStep>('qr-scan')
-  const [selectedCategoria, setSelectedCategoria] = useState(categorias[0].id)
-  const [showCart, setShowCart] = useState(false)
-  const [selectedProduct, setSelectedProduct] = useState<Producto | null>(null)
+  const [step, setStep] = useState<ClienteStep>("qr-scan");
+  const [selectedCategoria, setSelectedCategoria] = useState(categorias[0].id);
+  const [showCart, setShowCart] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Producto | null>(null);
 
-  const { cart, addToCart, removeFromCart, getCartTotal, clearCart, setIsOrderPlaced, setOrderNumber, updateCartItem } = useDemo()
+  const {
+    cart,
+    addToCart,
+    removeFromCart,
+    getCartTotal,
+    clearCart,
+    setIsOrderPlaced,
+    setOrderNumber,
+    updateCartItem,
+    setShowRoleSelector,
+  } = useDemo();
 
   const handleScanQR = () => {
-    setTimeout(() => setStep('menu'), 1500)
-  }
+    setTimeout(() => setStep("menu"), 1500);
+  };
 
   const handleAddProduct = (producto: Producto) => {
     // Si tiene modificadores, mostrar selector
     if (producto.modificadores && producto.modificadores.length > 0) {
-      setSelectedProduct(producto)
+      setSelectedProduct(producto);
     } else {
       // Agregar directamente
-      addToCart({ producto, cantidad: 1 })
+      addToCart({ producto, cantidad: 1 });
     }
-  }
+  };
 
-  const handleAddToCartWithModifiers = (producto: Producto, modificadores: Record<string, string>) => {
-    addToCart({ producto, cantidad: 1, modificadores })
-    setSelectedProduct(null)
-  }
+  const handleAddToCartWithModifiers = (
+    producto: Producto,
+    modificadores: Record<string, string>
+  ) => {
+    addToCart({ producto, cantidad: 1, modificadores });
+    setSelectedProduct(null);
+  };
 
   const handlePlaceOrder = () => {
-    const orderNum = `#${Math.floor(Math.random() * 9000) + 1000}`
-    setOrderNumber(orderNum)
-    setIsOrderPlaced(true)
-    setShowCart(false) // Cerrar el modal del carrito
-    setStep('confirmation')
-  }
+    const orderNum = `#${Math.floor(Math.random() * 9000) + 1000}`;
+    setOrderNumber(orderNum);
+    setIsOrderPlaced(true);
+    setShowCart(false); // Cerrar el modal del carrito
+    setStep("confirmation");
+  };
 
   const handleResetDemo = () => {
-    setStep('qr-scan')
-    clearCart()
-    setIsOrderPlaced(false)
-    setOrderNumber(null)
-    setShowCart(false)
-  }
+    setStep("qr-scan");
+    clearCart();
+    setIsOrderPlaced(false);
+    setOrderNumber(null);
+    setShowCart(false);
+  };
 
   return (
     <DemoWrapper
       type="mobile"
       title="Vista de Cliente - Menú Digital"
-      onBack={() => handleResetDemo()}
+      onBack={() => setShowRoleSelector(true)}
       onReset={handleResetDemo}
     >
       <div className="relative h-full">
         {/* QR Scan Step */}
-        {step === 'qr-scan' && (
+        {step === "qr-scan" && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -102,7 +119,7 @@ export default function ClienteDemo() {
         )}
 
         {/* Menu Step */}
-        {step === 'menu' && (
+        {step === "menu" && (
           <div className="flex flex-col h-full">
             {/* Header */}
             <div className="bg-gradient-primary text-white p-6 sticky top-0 z-10 shadow-lg">
@@ -112,15 +129,15 @@ export default function ClienteDemo() {
 
             {/* Categories Tabs */}
             <div className="sticky top-[88px] bg-white border-b z-10 px-4 py-3 flex gap-2 overflow-x-auto">
-              {categorias.map(cat => (
+              {categorias.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategoria(cat.id)}
                   className={cn(
-                    'px-4 py-2 rounded-lg font-semibold text-sm whitespace-nowrap transition-all',
+                    "px-4 py-2 rounded-lg font-semibold text-sm whitespace-nowrap transition-all",
                     selectedCategoria === cat.id
-                      ? 'bg-gradient-primary text-white'
-                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                      ? "bg-gradient-primary text-white"
+                      : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
                   )}
                 >
                   <span className="mr-2">{cat.icono}</span>
@@ -132,7 +149,7 @@ export default function ClienteDemo() {
             {/* Products Grid */}
             <div className="flex-1 overflow-y-auto p-4">
               <div className="grid grid-cols-2 gap-4 pb-24">
-                {getProductosByCategoria(selectedCategoria).map(producto => (
+                {getProductosByCategoria(selectedCategoria).map((producto) => (
                   <ProductCard
                     key={producto.id}
                     producto={producto}
@@ -166,7 +183,7 @@ export default function ClienteDemo() {
         )}
 
         {/* Confirmation Step */}
-        {step === 'confirmation' && (
+        {step === "confirmation" && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -175,7 +192,7 @@ export default function ClienteDemo() {
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: 'spring' }}
+              transition={{ delay: 0.2, type: "spring" }}
               className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mb-6"
             >
               <Check className="w-12 h-12 text-white" />
@@ -190,7 +207,7 @@ export default function ClienteDemo() {
               <div className="flex items-center justify-between mb-4 pb-4 border-b">
                 <span className="text-neutral-600">Número de orden</span>
                 <span className="text-2xl font-bold gradient-text">
-                  {cart.length > 0 ? `#${1234}` : '#0000'}
+                  {cart.length > 0 ? `#${1234}` : "#0000"}
                 </span>
               </div>
               <div className="flex items-center gap-2 text-neutral-600">
@@ -218,10 +235,10 @@ export default function ClienteDemo() {
               />
 
               <motion.div
-                initial={{ y: '100%' }}
+                initial={{ y: "100%" }}
                 animate={{ y: 0 }}
-                exit={{ y: '100%' }}
-                transition={{ type: 'spring', damping: 30 }}
+                exit={{ y: "100%" }}
+                transition={{ type: "spring", damping: 30 }}
                 className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl max-h-[70%] flex flex-col"
               >
                 {/* Header */}
@@ -245,17 +262,24 @@ export default function ClienteDemo() {
                   ) : (
                     <div className="space-y-4">
                       {cart.map((item, index) => (
-                        <div key={index} className="flex gap-4 bg-neutral-50 rounded-lg p-4">
+                        <div
+                          key={index}
+                          className="flex gap-4 bg-neutral-50 rounded-lg p-4"
+                        >
                           <div className="flex-1">
-                            <h4 className="font-semibold mb-1">{item.producto.nombre}</h4>
+                            <h4 className="font-semibold mb-1">
+                              {item.producto.nombre}
+                            </h4>
                             <p className="text-sm text-neutral-600 mb-2">
                               ${item.producto.precio} c/u
                             </p>
                             {item.modificadores && (
                               <div className="text-xs text-neutral-500 space-y-1">
-                                {Object.entries(item.modificadores).map(([key, value]) => (
-                                  <p key={key}>• {value}</p>
-                                ))}
+                                {Object.entries(item.modificadores).map(
+                                  ([key, value]) => (
+                                    <p key={key}>• {value}</p>
+                                  )
+                                )}
                               </div>
                             )}
                           </div>
@@ -270,14 +294,24 @@ export default function ClienteDemo() {
 
                             <div className="flex items-center gap-2">
                               <button
-                                onClick={() => updateCartItem(item.producto.id, { cantidad: Math.max(1, item.cantidad - 1) })}
+                                onClick={() =>
+                                  updateCartItem(item.producto.id, {
+                                    cantidad: Math.max(1, item.cantidad - 1),
+                                  })
+                                }
                                 className="w-7 h-7 bg-white rounded flex items-center justify-center border"
                               >
                                 <Minus className="w-4 h-4" />
                               </button>
-                              <span className="font-semibold w-8 text-center">{item.cantidad}</span>
+                              <span className="font-semibold w-8 text-center">
+                                {item.cantidad}
+                              </span>
                               <button
-                                onClick={() => updateCartItem(item.producto.id, { cantidad: item.cantidad + 1 })}
+                                onClick={() =>
+                                  updateCartItem(item.producto.id, {
+                                    cantidad: item.cantidad + 1,
+                                  })
+                                }
                                 className="w-7 h-7 bg-white rounded flex items-center justify-center border"
                               >
                                 <Plus className="w-4 h-4" />
@@ -333,39 +367,51 @@ export default function ClienteDemo() {
                 <X className="w-5 h-5" />
               </button>
 
-              <h3 className="text-xl font-bold mb-2">{selectedProduct.nombre}</h3>
-              <p className="text-neutral-600 mb-6">{selectedProduct.descripcion}</p>
+              <h3 className="text-xl font-bold mb-2">
+                {selectedProduct.nombre}
+              </h3>
+              <p className="text-neutral-600 mb-6">
+                {selectedProduct.descripcion}
+              </p>
 
-              {selectedProduct.modificadores && selectedProduct.modificadores.length > 0 && (
-                <div className="space-y-4 mb-6">
-                  {selectedProduct.modificadores.map((mod, modIndex) => (
-                    <div key={modIndex}>
-                      <p className="font-semibold mb-2">{mod.nombre}</p>
-                      <div className="space-y-2">
-                        {mod.opciones.map((opt, optIndex) => (
-                          <button
-                            key={optIndex}
-                            onClick={() => {
-                              const mods = { [mod.nombre]: opt.nombre }
-                              handleAddToCartWithModifiers(selectedProduct, mods)
-                            }}
-                            className="w-full flex items-center justify-between p-3 bg-neutral-50 hover:bg-neutral-100 rounded-lg transition-colors"
-                          >
-                            <span>{opt.nombre}</span>
-                            {opt.precioExtra > 0 && (
-                              <span className="text-sm text-neutral-600">+${opt.precioExtra}</span>
-                            )}
-                          </button>
-                        ))}
+              {selectedProduct.modificadores &&
+                selectedProduct.modificadores.length > 0 && (
+                  <div className="space-y-4 mb-6">
+                    {selectedProduct.modificadores.map((mod, modIndex) => (
+                      <div key={modIndex}>
+                        <p className="font-semibold mb-2">{mod.nombre}</p>
+                        <div className="space-y-2">
+                          {mod.opciones.map((opt, optIndex) => (
+                            <button
+                              key={optIndex}
+                              onClick={() => {
+                                const mods = { [mod.nombre]: opt.nombre };
+                                handleAddToCartWithModifiers(
+                                  selectedProduct,
+                                  mods
+                                );
+                              }}
+                              className="w-full flex items-center justify-between p-3 bg-neutral-50 hover:bg-neutral-100 rounded-lg transition-colors"
+                            >
+                              <span>{opt.nombre}</span>
+                              {opt.precioExtra > 0 && (
+                                <span className="text-sm text-neutral-600">
+                                  +${opt.precioExtra}
+                                </span>
+                              )}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
 
               <Button
                 size="lg"
-                onClick={() => handleAddToCartWithModifiers(selectedProduct, {})}
+                onClick={() =>
+                  handleAddToCartWithModifiers(selectedProduct, {})
+                }
                 className="w-full"
               >
                 Agregar al Carrito - ${selectedProduct.precio}
@@ -375,6 +421,5 @@ export default function ClienteDemo() {
         )}
       </div>
     </DemoWrapper>
-  )
+  );
 }
-

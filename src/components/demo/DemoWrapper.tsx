@@ -1,33 +1,39 @@
-'use client'
+"use client";
 
-import { Button } from '@/components/ui/button'
-import { useDemo } from '@/contexts/DemoContext'
-import { motion } from 'framer-motion'
-import { ArrowLeft, RotateCcw } from 'lucide-react'
-import Image from 'next/image'
-import { ReactNode } from 'react'
+import { Button } from "@/components/ui/button";
+import { useDemo } from "@/contexts/DemoContext";
+import { motion } from "framer-motion";
+import { ArrowLeft, RotateCcw } from "lucide-react";
+import Image from "next/image";
+import { ReactNode } from "react";
 
 interface DemoWrapperProps {
-  children: ReactNode
-  type: 'mobile' | 'desktop'
-  title: string
-  onBack?: () => void
-  onReset?: () => void
+  children: ReactNode;
+  type: "mobile" | "desktop";
+  title: string;
+  onBack?: () => void;
+  onReset?: () => void;
 }
 
-export default function DemoWrapper({ children, type, title, onBack, onReset }: DemoWrapperProps) {
-  const { resetDemo } = useDemo()
+export default function DemoWrapper({
+  children,
+  type,
+  title,
+  onBack,
+  onReset,
+}: DemoWrapperProps) {
+  const { resetDemo } = useDemo();
 
   const handleReset = () => {
-    if (onReset) onReset()
-    resetDemo()
-  }
+    if (onReset) onReset();
+    resetDemo();
+  };
 
   return (
     <div className="min-h-screen bg-gradient-soft py-8">
       <div className="container-custom">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 mb-8">
           <div className="flex items-center gap-4">
             <Image
               src="/EasyOrder.png"
@@ -37,18 +43,20 @@ export default function DemoWrapper({ children, type, title, onBack, onReset }: 
               className="object-contain"
             />
             <div>
-              <h1 className="text-2xl font-bold gradient-text">Demo Interactiva</h1>
+              <h1 className="text-2xl font-bold gradient-text">
+                Demo Interactiva
+              </h1>
               <p className="text-sm text-neutral-600">{title}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 sm:ml-auto">
             {onBack && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={onBack}
-                className="hidden sm:flex"
+                className="cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Cambiar Rol
@@ -58,6 +66,7 @@ export default function DemoWrapper({ children, type, title, onBack, onReset }: 
               variant="outline"
               size="sm"
               onClick={handleReset}
+              className="cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 mr-2" />
               Reiniciar
@@ -67,7 +76,7 @@ export default function DemoWrapper({ children, type, title, onBack, onReset }: 
 
         {/* Device Frame */}
         <div className="flex justify-center">
-          {type === 'mobile' ? (
+          {type === "mobile" ? (
             // Mobile Frame (iPhone-like)
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
@@ -83,10 +92,8 @@ export default function DemoWrapper({ children, type, title, onBack, onReset }: 
                   </div>
 
                   {/* Screen Content */}
-                  <div className="relative bg-white" style={{ height: '850px' }}>
-                    <div className="h-full overflow-hidden">
-                      {children}
-                    </div>
+                  <div className="relative bg-white h-[700px] sm:h-[850px]">
+                    <div className="h-full overflow-hidden">{children}</div>
                   </div>
                 </div>
               </div>
@@ -111,7 +118,7 @@ export default function DemoWrapper({ children, type, title, onBack, onReset }: 
               </div>
 
               {/* Content */}
-              <div className="bg-white shadow-2xl rounded-b-2xl overflow-hidden" style={{ minHeight: '700px' }}>
+              <div className="bg-white shadow-2xl rounded-b-2xl overflow-hidden min-h-[500px] sm:min-h-[700px]">
                 {children}
               </div>
             </motion.div>
@@ -127,15 +134,15 @@ export default function DemoWrapper({ children, type, title, onBack, onReset }: 
         >
           <div className="bg-white rounded-2xl p-6 shadow-soft">
             <p className="text-neutral-700 mb-4">
-              ¿Te gusta lo que ves? Agenda una demo personalizada con datos de tu restaurante
+              ¿Te gusta lo que ves? Agenda una demo personalizada con datos de
+              tu restaurante
             </p>
-            <Button size="lg">
+            <Button size="lg" className="cursor-pointer">
               Solicitar Demo Personalizada
             </Button>
           </div>
         </motion.div>
       </div>
     </div>
-  )
+  );
 }
-

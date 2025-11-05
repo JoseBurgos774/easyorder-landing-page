@@ -1,54 +1,68 @@
-'use client'
+"use client";
 
-import ChartMockup from '@/components/demo/ChartMockup'
-import DemoWrapper from '@/components/demo/DemoWrapper'
-import MetricCard from '@/components/demo/MetricCard'
-import { useDemo } from '@/contexts/DemoContext'
-import { calcularCambio, getTotalesConsolidados, sucursales } from '@/data/demoMockup'
-import { cn } from '@/lib/utils'
-import { motion } from 'framer-motion'
+import ChartMockup from "@/components/demo/ChartMockup";
+import DemoWrapper from "@/components/demo/DemoWrapper";
+import MetricCard from "@/components/demo/MetricCard";
+import { useDemo } from "@/contexts/DemoContext";
 import {
-    AlertTriangle,
-    BarChart3,
-    Building2,
-    DollarSign,
-    Home,
-    Package,
-    Receipt,
-    ShoppingBag,
-    Store,
-    Users
-} from 'lucide-react'
+  calcularCambio,
+  getTotalesConsolidados,
+  sucursales,
+} from "@/data/demoMockup";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+import {
+  AlertTriangle,
+  BarChart3,
+  Building2,
+  DollarSign,
+  Home,
+  Package,
+  Receipt,
+  ShoppingBag,
+  Store,
+  Users,
+} from "lucide-react";
 
 export default function AdminDemo() {
-  const { selectedSucursal, setSelectedSucursal, adminView, setAdminView } = useDemo()
+  const {
+    selectedSucursal,
+    setSelectedSucursal,
+    adminView,
+    setAdminView,
+    setShowRoleSelector,
+  } = useDemo();
 
   // Obtener datos según sucursal seleccionada
   const getSucursalData = () => {
-    if (selectedSucursal === 'todas') {
-      return getTotalesConsolidados()
+    if (selectedSucursal === "todas") {
+      return getTotalesConsolidados();
     }
-    return sucursales.find(s => s.id === selectedSucursal)?.metricas || getTotalesConsolidados()
-  }
+    return (
+      sucursales.find((s) => s.id === selectedSucursal)?.metricas ||
+      getTotalesConsolidados()
+    );
+  };
 
-  const currentData = getSucursalData()
-  const sucursalActual = selectedSucursal === 'todas'
-    ? null
-    : sucursales.find(s => s.id === selectedSucursal)
+  const currentData = getSucursalData();
+  const sucursalActual =
+    selectedSucursal === "todas"
+      ? null
+      : sucursales.find((s) => s.id === selectedSucursal);
 
   const sidebarItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: Home },
-    { id: 'sucursales', label: 'Sucursales', icon: Store },
-    { id: 'reportes', label: 'Reportes', icon: BarChart3 },
-    { id: 'inventario', label: 'Inventario', icon: Package },
-    { id: 'personal', label: 'Personal', icon: Users },
-  ]
+    { id: "dashboard", label: "Dashboard", icon: Home },
+    { id: "sucursales", label: "Sucursales", icon: Store },
+    { id: "reportes", label: "Reportes", icon: BarChart3 },
+    { id: "inventario", label: "Inventario", icon: Package },
+    { id: "personal", label: "Personal", icon: Users },
+  ];
 
   return (
     <DemoWrapper
       type="desktop"
       title="Vista de Administrador - Dashboard Multi-sucursal"
-      onBack={() => {}}
+      onBack={() => setShowRoleSelector(true)}
     >
       <div className="flex h-full">
         {/* Sidebar */}
@@ -59,24 +73,24 @@ export default function AdminDemo() {
           </div>
 
           <nav className="space-y-2">
-            {sidebarItems.map(item => {
-              const Icon = item.icon
-              const isActive = adminView === item.id
+            {sidebarItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = adminView === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setAdminView(item.id as any)}
                   className={cn(
-                    'w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all',
+                    "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all",
                     isActive
-                      ? 'bg-white/20 text-white font-semibold'
-                      : 'text-white/70 hover:bg-white/10 hover:text-white'
+                      ? "bg-white/20 text-white font-semibold"
+                      : "text-white/70 hover:bg-white/10 hover:text-white"
                   )}
                 >
                   <Icon className="w-5 h-5" />
                   {item.label}
                 </button>
-              )
+              );
             })}
           </nav>
         </div>
@@ -87,11 +101,11 @@ export default function AdminDemo() {
           <div className="bg-white border-b p-6">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold">
-                {adminView === 'dashboard' && 'Dashboard General'}
-                {adminView === 'sucursales' && 'Gestión de Sucursales'}
-                {adminView === 'reportes' && 'Reportes y Analytics'}
-                {adminView === 'inventario' && 'Control de Inventario'}
-                {adminView === 'personal' && 'Gestión de Personal'}
+                {adminView === "dashboard" && "Dashboard General"}
+                {adminView === "sucursales" && "Gestión de Sucursales"}
+                {adminView === "reportes" && "Reportes y Analytics"}
+                {adminView === "inventario" && "Control de Inventario"}
+                {adminView === "personal" && "Gestión de Personal"}
               </h1>
 
               {/* Sucursal Selector */}
@@ -101,9 +115,9 @@ export default function AdminDemo() {
                 className="px-4 py-2 border border-neutral-200 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary-orange"
               >
                 <option value="todas">Todas las Sucursales</option>
-                {sucursales.map(suc => (
+                {sucursales.map((suc) => (
                   <option key={suc.id} value={suc.id}>
-                    {suc.nombre.replace('Taquería Los Compadres - ', '')}
+                    {suc.nombre.replace("Taquería Los Compadres - ", "")}
                   </option>
                 ))}
               </select>
@@ -111,14 +125,17 @@ export default function AdminDemo() {
           </div>
 
           {/* Dashboard View */}
-          {adminView === 'dashboard' && (
+          {adminView === "dashboard" && (
             <div className="p-6 space-y-6">
               {/* KPIs */}
               <div className="grid grid-cols-4 gap-4">
                 <MetricCard
                   titulo="Ventas Hoy"
                   valor={currentData.ventasHoy}
-                  cambio={calcularCambio(currentData.ventasHoy, currentData.ventasAyer)}
+                  cambio={calcularCambio(
+                    currentData.ventasHoy,
+                    currentData.ventasAyer
+                  )}
                   icono={DollarSign}
                   formato="moneda"
                   delay={0}
@@ -126,7 +143,10 @@ export default function AdminDemo() {
                 <MetricCard
                   titulo="Pedidos"
                   valor={currentData.pedidosHoy}
-                  cambio={calcularCambio(currentData.pedidosHoy, currentData.pedidosAyer)}
+                  cambio={calcularCambio(
+                    currentData.pedidosHoy,
+                    currentData.pedidosAyer
+                  )}
                   icono={ShoppingBag}
                   color="from-blue-500 to-cyan-500"
                   delay={0.1}
@@ -155,18 +175,18 @@ export default function AdminDemo() {
                     <ChartMockup
                       type="line"
                       title="Ventas por Hora"
-                      data={sucursalActual.ventasPorHora.map(v => ({
+                      data={sucursalActual.ventasPorHora.map((v) => ({
                         label: v.hora,
-                        value: v.ventas
+                        value: v.ventas,
                       }))}
                       height={250}
                     />
                     <ChartMockup
                       type="bar"
                       title="Productos Más Vendidos"
-                      data={sucursalActual.productosTopVentas.map(p => ({
+                      data={sucursalActual.productosTopVentas.map((p) => ({
                         label: p.nombre,
-                        value: p.cantidad
+                        value: p.cantidad,
                       }))}
                       height={250}
                     />
@@ -181,41 +201,61 @@ export default function AdminDemo() {
                     type="pie"
                     title="Métodos de Pago"
                     data={[
-                      { label: 'Efectivo', value: sucursalActual.metodosPago.efectivo, color: '#4ECDC4' },
-                      { label: 'Tarjeta', value: sucursalActual.metodosPago.tarjeta, color: '#FF6B35' },
-                      { label: 'Digital', value: sucursalActual.metodosPago.digital, color: '#FDBA12' },
+                      {
+                        label: "Efectivo",
+                        value: sucursalActual.metodosPago.efectivo,
+                        color: "#4ECDC4",
+                      },
+                      {
+                        label: "Tarjeta",
+                        value: sucursalActual.metodosPago.tarjeta,
+                        color: "#FF6B35",
+                      },
+                      {
+                        label: "Digital",
+                        value: sucursalActual.metodosPago.digital,
+                        color: "#FDBA12",
+                      },
                     ]}
                   />
                 )}
 
                 {/* Alertas de Inventario */}
-                {sucursalActual && sucursalActual.inventarioCritico.length > 0 && (
-                  <div className="bg-white rounded-xl p-6 shadow-soft">
-                    <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-                      <AlertTriangle className="w-5 h-5 text-yellow-500" />
-                      Inventario Crítico
-                    </h4>
-                    <div className="space-y-3">
-                      {sucursalActual.inventarioCritico.map((item, index) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border border-yellow-200">
-                          <div>
-                            <p className="font-semibold text-sm">{item.producto}</p>
-                            <p className="text-xs text-neutral-600">Mínimo: {item.minimo} unidades</p>
+                {sucursalActual &&
+                  sucursalActual.inventarioCritico.length > 0 && (
+                    <div className="bg-white rounded-xl p-6 shadow-soft">
+                      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+                        <AlertTriangle className="w-5 h-5 text-yellow-500" />
+                        Inventario Crítico
+                      </h4>
+                      <div className="space-y-3">
+                        {sucursalActual.inventarioCritico.map((item, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center justify-between p-3 bg-yellow-50 rounded-lg border border-yellow-200"
+                          >
+                            <div>
+                              <p className="font-semibold text-sm">
+                                {item.producto}
+                              </p>
+                              <p className="text-xs text-neutral-600">
+                                Mínimo: {item.minimo} unidades
+                              </p>
+                            </div>
+                            <span className="text-lg font-bold text-yellow-700">
+                              {item.stock}
+                            </span>
                           </div>
-                          <span className="text-lg font-bold text-yellow-700">
-                            {item.stock}
-                          </span>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
               </div>
             </div>
           )}
 
           {/* Sucursales View */}
-          {adminView === 'sucursales' && (
+          {adminView === "sucursales" && (
             <div className="p-6 space-y-6">
               <div className="grid gap-6">
                 {sucursales.map((suc, index) => (
@@ -234,13 +274,21 @@ export default function AdminDemo() {
                           {suc.ubicacion}
                         </p>
                       </div>
-                      <div className={cn(
-                        'px-3 py-1 rounded-full text-xs font-semibold',
-                        suc.metricas.mesasOcupadas / suc.metricas.mesasTotal > 0.7
-                          ? 'bg-green-100 text-green-700'
-                          : 'bg-yellow-100 text-yellow-700'
-                      )}>
-                        {Math.round((suc.metricas.mesasOcupadas / suc.metricas.mesasTotal) * 100)}% ocupación
+                      <div
+                        className={cn(
+                          "px-3 py-1 rounded-full text-xs font-semibold",
+                          suc.metricas.mesasOcupadas / suc.metricas.mesasTotal >
+                            0.7
+                            ? "bg-green-100 text-green-700"
+                            : "bg-yellow-100 text-yellow-700"
+                        )}
+                      >
+                        {Math.round(
+                          (suc.metricas.mesasOcupadas /
+                            suc.metricas.mesasTotal) *
+                            100
+                        )}
+                        % ocupación
                       </div>
                     </div>
 
@@ -277,10 +325,16 @@ export default function AdminDemo() {
           )}
 
           {/* Personal View */}
-          {adminView === 'personal' && sucursalActual && (
+          {adminView === "personal" && sucursalActual && (
             <div className="p-6">
               <div className="bg-white rounded-xl p-6 shadow-soft">
-                <h3 className="text-xl font-bold mb-6">Personal Activo - {sucursalActual.nombre.replace('Taquería Los Compadres - ', '')}</h3>
+                <h3 className="text-xl font-bold mb-6">
+                  Personal Activo -{" "}
+                  {sucursalActual.nombre.replace(
+                    "Taquería Los Compadres - ",
+                    ""
+                  )}
+                </h3>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {sucursalActual.personalActivo.map((persona, index) => (
                     <motion.div
@@ -295,8 +349,12 @@ export default function AdminDemo() {
                       </div>
                       <div>
                         <p className="font-semibold">{persona.nombre}</p>
-                        <p className="text-sm text-neutral-600">{persona.rol}</p>
-                        <p className="text-xs text-neutral-500">{persona.turno}</p>
+                        <p className="text-sm text-neutral-600">
+                          {persona.rol}
+                        </p>
+                        <p className="text-xs text-neutral-500">
+                          {persona.turno}
+                        </p>
                       </div>
                     </motion.div>
                   ))}
@@ -306,18 +364,23 @@ export default function AdminDemo() {
           )}
 
           {/* Inventario View */}
-          {adminView === 'inventario' && sucursalActual && (
+          {adminView === "inventario" && sucursalActual && (
             <div className="p-6">
               <div className="bg-white rounded-xl p-6 shadow-soft">
-                <h3 className="text-xl font-bold mb-2">Alertas de Inventario</h3>
+                <h3 className="text-xl font-bold mb-2">
+                  Alertas de Inventario
+                </h3>
                 <p className="text-neutral-600 mb-6">
-                  {sucursalActual.nombre.replace('Taquería Los Compadres - ', '')}
+                  {sucursalActual.nombre.replace(
+                    "Taquería Los Compadres - ",
+                    ""
+                  )}
                 </p>
 
                 {sucursalActual.inventarioCritico.length > 0 ? (
                   <div className="space-y-4">
                     {sucursalActual.inventarioCritico.map((item, index) => {
-                      const porcentaje = (item.stock / item.minimo) * 100
+                      const porcentaje = (item.stock / item.minimo) * 100;
                       return (
                         <motion.div
                           key={index}
@@ -332,7 +395,8 @@ export default function AdminDemo() {
                               <div>
                                 <p className="font-semibold">{item.producto}</p>
                                 <p className="text-sm text-neutral-600">
-                                  Stock actual: {item.stock} | Mínimo: {item.minimo}
+                                  Stock actual: {item.stock} | Mínimo:{" "}
+                                  {item.minimo}
                                 </p>
                               </div>
                             </div>
@@ -347,13 +411,15 @@ export default function AdminDemo() {
                             />
                           </div>
                         </motion.div>
-                      )
+                      );
                     })}
                   </div>
                 ) : (
                   <div className="text-center py-12">
                     <Package className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
-                    <p className="text-neutral-500">Sin alertas de inventario</p>
+                    <p className="text-neutral-500">
+                      Sin alertas de inventario
+                    </p>
                   </div>
                 )}
               </div>
@@ -361,7 +427,7 @@ export default function AdminDemo() {
           )}
 
           {/* Reportes View */}
-          {adminView === 'reportes' && sucursalActual && (
+          {adminView === "reportes" && sucursalActual && (
             <div className="p-6 space-y-6">
               <div className="bg-white rounded-xl p-6 shadow-soft">
                 <h3 className="text-xl font-bold mb-6">Top 5 Productos</h3>
@@ -380,7 +446,9 @@ export default function AdminDemo() {
                         </div>
                         <div>
                           <p className="font-semibold">{producto.nombre}</p>
-                          <p className="text-sm text-neutral-600">{producto.cantidad} vendidos</p>
+                          <p className="text-sm text-neutral-600">
+                            {producto.cantidad} vendidos
+                          </p>
                         </div>
                       </div>
                       <div className="text-right">
@@ -398,6 +466,5 @@ export default function AdminDemo() {
         </div>
       </div>
     </DemoWrapper>
-  )
+  );
 }
-
