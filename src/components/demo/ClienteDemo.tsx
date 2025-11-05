@@ -45,7 +45,7 @@ export default function ClienteDemo() {
   } = useDemo();
 
   const handleScanQR = () => {
-    setTimeout(() => setStep("menu"), 1500);
+    setTimeout(() => setStep("menu"), 400);
   };
 
   const handleAddProduct = (producto: Producto) => {
