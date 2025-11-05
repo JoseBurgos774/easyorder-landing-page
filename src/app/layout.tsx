@@ -20,11 +20,11 @@ export const metadata: Metadata = {
   description: 'Digitaliza tu restaurante con EasyOrder. Sistema POS con menú QR, pedidos WhatsApp, gestión de inventario y analytics. 0% comisiones. Demo gratis sin tarjeta.',
   applicationName: 'EasyOrder',
   keywords: [
-    'pos restaurante', 
-    'sistema restaurante', 
-    'menu digital qr', 
-    'pedidos whatsapp', 
-    'gestion restaurante', 
+    'pos restaurante',
+    'sistema restaurante',
+    'menu digital qr',
+    'pedidos whatsapp',
+    'gestion restaurante',
     'software restaurante',
     'pos mexico',
     'punto de venta restaurante',
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.png', type: 'image/png' },
       { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
