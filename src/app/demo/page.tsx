@@ -21,28 +21,32 @@ import {
 import { useEffect, useState } from "react";
 
 function DemoContent() {
-  const { selectedRole, showRoleSelector, setShowRoleSelector } = useDemo();
+  const { selectedRole } = useDemo();
+  const [showRoleSelector, setShowRoleSelector] = useState(!selectedRole);
+
+  // When role is cleared (null), automatically open the role selector modal
+  useEffect(() => {
+    if (!selectedRole) {
+      setShowRoleSelector(true);
+    }
+  }, [selectedRole]);
 
   // Mostrar demo según rol seleccionado
-  return (
-    <>
-      {selectedRole === "cliente" ? (
-        <ClienteDemo />
-      ) : selectedRole === "admin" ? (
-        <AdminDemo />
-      ) : (
-        <DemoLanding
-          onStart={() => setShowRoleSelector(true)}
-          showRoleSelector={showRoleSelector}
-          setShowRoleSelector={setShowRoleSelector}
-        />
-      )}
+  if (selectedRole === "cliente") {
+    return <ClienteDemo />;
+  }
 
-      {/* Role Selector Modal (siempre disponible sobre cualquier vista) */}
-      {showRoleSelector && (
-        <RoleSelectorModal onClose={() => setShowRoleSelector(false)} />
-      )}
-    </>
+  if (selectedRole === "admin") {
+    return <AdminDemo />;
+  }
+
+  // Si no hay rol seleccionado, mostrar landing
+  return (
+    <DemoLanding
+      onStart={() => setShowRoleSelector(true)}
+      showRoleSelector={showRoleSelector}
+      setShowRoleSelector={setShowRoleSelector}
+    />
   );
 }
 

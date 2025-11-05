@@ -30,7 +30,7 @@ export default function AdminDemo() {
     setSelectedSucursal,
     adminView,
     setAdminView,
-    setShowRoleSelector,
+    resetDemo,
   } = useDemo();
 
   // Obtener datos según sucursal seleccionada
@@ -62,7 +62,7 @@ export default function AdminDemo() {
     <DemoWrapper
       type="desktop"
       title="Vista de Administrador - Dashboard Multi-sucursal"
-      onBack={() => setShowRoleSelector(true)}
+      onBack={() => resetDemo()}
     >
       <div className="flex h-full">
         {/* Sidebar */}

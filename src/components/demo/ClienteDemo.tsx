@@ -41,7 +41,7 @@ export default function ClienteDemo() {
     setIsOrderPlaced,
     setOrderNumber,
     updateCartItem,
-    setShowRoleSelector,
+    resetDemo,
   } = useDemo();
 
   const handleScanQR = () => {
@@ -86,7 +86,7 @@ export default function ClienteDemo() {
     <DemoWrapper
       type="mobile"
       title="Vista de Cliente - Menú Digital"
-      onBack={() => setShowRoleSelector(true)}
+      onBack={() => resetDemo()}
       onReset={handleResetDemo}
     >
       <div className="relative h-full">

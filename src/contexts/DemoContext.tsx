@@ -23,10 +23,6 @@ interface DemoContextType {
   selectedRole: DemoRole;
   setSelectedRole: (role: DemoRole) => void;
 
-  // Role selector modal
-  showRoleSelector: boolean;
-  setShowRoleSelector: (value: boolean) => void;
-
   // Admin state
   selectedSucursal: string | "todas";
   setSelectedSucursal: (id: string | "todas") => void;
@@ -55,7 +51,6 @@ const DemoContext = createContext<DemoContextType | undefined>(undefined);
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [selectedRole, setSelectedRole] = useState<DemoRole>(null);
-  const [showRoleSelector, setShowRoleSelector] = useState(false);
   const [selectedSucursal, setSelectedSucursal] = useState<string | "todas">(
     "todas"
   );
@@ -126,7 +121,6 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setCart([]);
     setIsOrderPlaced(false);
     setOrderNumber(null);
-    // No abrimos el modal automáticamente aquí; onBack lo controla explícitamente
   };
 
   return (
@@ -138,8 +132,6 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         setSelectedSucursal,
         adminView,
         setAdminView,
-        showRoleSelector,
-        setShowRoleSelector,
         cart,
         addToCart,
         removeFromCart,
