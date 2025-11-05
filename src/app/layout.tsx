@@ -18,7 +18,21 @@ export const metadata: Metadata = {
     template: '%s | EasyOrder'
   },
   description: 'Digitaliza tu restaurante con EasyOrder. Sistema POS con menú QR, pedidos WhatsApp, gestión de inventario y analytics. 0% comisiones. Demo gratis sin tarjeta.',
-  keywords: ['pos restaurante', 'sistema restaurante', 'menu digital qr', 'pedidos whatsapp', 'gestion restaurante', 'software restaurante'],
+  applicationName: 'EasyOrder',
+  keywords: [
+    'pos restaurante', 
+    'sistema restaurante', 
+    'menu digital qr', 
+    'pedidos whatsapp', 
+    'gestion restaurante', 
+    'software restaurante',
+    'pos mexico',
+    'punto de venta restaurante',
+    'menu qr restaurante',
+    'sistema pedidos restaurante',
+    'gestion mesas restaurante',
+    'inventario restaurante'
+  ],
   authors: [{ name: 'EasyOrder', url: 'https://easyorder.mx' }],
   creator: 'EasyOrder',
   publisher: 'EasyOrder',
@@ -27,6 +41,17 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
+  manifest: '/manifest.json',
   openGraph: {
     title: 'EasyOrder - Digitaliza tu Restaurante en Minutos',
     description: 'Sistema POS moderno con IA para restaurantes. Menú QR, pedidos automáticos, gestión completa. Sin comisiones ocultas.',
@@ -38,10 +63,12 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         alt: 'EasyOrder - Sistema POS para Restaurantes',
+        type: 'image/png',
       },
     ],
     locale: 'es_MX',
     type: 'website',
+    countryName: 'México',
   },
   twitter: {
     card: 'summary_large_image',
@@ -78,6 +105,9 @@ export const metadata: Metadata = {
   },
   category: 'technology',
   classification: 'Business Software',
+  other: {
+    'google-site-verification': 'pending',
+  },
 }
 
 export default function RootLayout({
@@ -88,9 +118,11 @@ export default function RootLayout({
   return (
     <html lang="es-MX" className={poppins.variable}>
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#FFC107" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="EasyOrder" />
 
         {/* Preconnect to external domains */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -109,6 +141,9 @@ export default function RootLayout({
               description: 'Sistema POS y gestión integral para restaurantes',
               applicationCategory: 'BusinessApplication',
               operatingSystem: 'Web, iOS, Android',
+              url: 'https://easyorder.mx',
+              logo: 'https://easyorder.mx/og-image.png',
+              image: 'https://easyorder.mx/og-image.png',
               offers: {
                 '@type': 'AggregateOffer',
                 priceCurrency: 'MXN',
@@ -121,6 +156,26 @@ export default function RootLayout({
                 ratingValue: '4.9',
                 ratingCount: '500',
               },
+              publisher: {
+                '@type': 'Organization',
+                name: 'EasyOrder',
+                url: 'https://easyorder.mx',
+                logo: {
+                  '@type': 'ImageObject',
+                  url: 'https://easyorder.mx/og-image.png',
+                  width: 1200,
+                  height: 630,
+                },
+              },
+              screenshot: 'https://easyorder.mx/og-image.png',
+              featureList: [
+                'Menú Digital QR',
+                'Pedidos WhatsApp Automáticos',
+                'Gestión de Inventario',
+                'Control de Mesas',
+                'Analytics y Reportes',
+                'Punto de Venta POS',
+              ],
             }),
           }}
         />
