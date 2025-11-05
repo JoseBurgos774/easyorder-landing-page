@@ -47,6 +47,11 @@ export default function Navbar() {
     setIsMobileMenuOpen(false)
   }
 
+  const handleLinkClick = () => {
+    window.scrollTo(0, 0)
+    setIsMobileMenuOpen(false)
+  }
+
   return (
     <nav
       className={cn(
@@ -91,6 +96,7 @@ export default function Navbar() {
                 <Link
                   key={item.label}
                   href={item.href}
+                  onClick={handleLinkClick}
                   className={cn(
                     'text-sm font-medium transition-colors hover:text-primary-orange',
                     isScrolled ? 'text-neutral-800' : 'text-'
@@ -112,7 +118,7 @@ export default function Navbar() {
                 Iniciar Sesión
               </a>
             </Button>
-            <Link href="/demo" className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap">
+            <Link href="/demo" onClick={handleLinkClick} className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap">
               Demo Gratis
             </Link>
           </div>
@@ -154,7 +160,7 @@ export default function Navbar() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
+                    onClick={handleLinkClick}
                     className="block py-2 text-neutral-800 font-medium hover:text-primary-orange transition-colors"
                   >
                     {item.label}
@@ -169,7 +175,7 @@ export default function Navbar() {
                 </Button>
                 <Link
                   href="/demo"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={handleLinkClick}
                   className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
                 >
                   Demo Gratis
