@@ -1,4 +1,6 @@
 import GoogleAnalytics from '@/components/GoogleAnalytics'
+import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
+import PWARegister from '@/components/shared/PWARegister'
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
@@ -185,6 +187,13 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>
+
+        {/* PWA Service Worker Registration */}
+        <PWARegister />
+
+        {/* PWA Install Banner */}
+        <PWAInstallBanner />
+
         <main>{children}</main>
       </body>
     </html>
