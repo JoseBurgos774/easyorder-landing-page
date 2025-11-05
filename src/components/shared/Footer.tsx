@@ -10,6 +10,7 @@ const footerSections = {
       { label: 'Precios', href: '#precios' },
       { label: 'Planes', href: '/planes' },
       { label: 'Demo', href: '/demo' },
+      { label: 'Próximamente', href: '/proximamente' },
       { label: 'Integraciones', href: '#' },
       { label: 'API', href: '#' },
     ],

@@ -13,6 +13,7 @@ const navItems = [
   { label: 'Beneficios', href: '#beneficios', isAnchor: true },
   { label: 'Precios', href: '#precios', isAnchor: true },
   { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
+  { label: 'Próximamente', href: '/proximamente', isAnchor: false },
   { label: 'Testimonios', href: '#testimonios', isAnchor: true },
   { label: 'FAQ', href: '#faq', isAnchor: true },
 ]
