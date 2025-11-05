@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useDemo } from "@/contexts/DemoContext";
 import { motion } from "framer-motion";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import Image from "next/image";
@@ -22,11 +21,8 @@ export default function DemoWrapper({
   onBack,
   onReset,
 }: DemoWrapperProps) {
-  const { resetDemo } = useDemo();
-
   const handleReset = () => {
     if (onReset) onReset();
-    resetDemo();
   };
 
   return (

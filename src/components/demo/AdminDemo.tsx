@@ -63,6 +63,10 @@ export default function AdminDemo() {
       type="desktop"
       title="Vista de Administrador - Dashboard Multi-sucursal"
       onBack={() => resetDemo()}
+      onReset={() => {
+        setSelectedSucursal("todas");
+        setAdminView("dashboard");
+      }}
     >
       <div className="flex h-full">
         {/* Sidebar */}
