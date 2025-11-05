@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { ReactNode } from "react";
 
 interface DemoWrapperProps {
@@ -21,8 +22,18 @@ export default function DemoWrapper({
   onBack,
   onReset,
 }: DemoWrapperProps) {
+  const router = useRouter();
   const handleReset = () => {
     if (onReset) onReset();
+  };
+
+  const goToDemoOnHome = () => {
+    try {
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("scrollToDemo", "1");
+      }
+    } catch {}
+    router.push("/");
   };
 
   return (
@@ -133,7 +144,11 @@ export default function DemoWrapper({
               ¿Te gusta lo que ves? Agenda una demo personalizada con datos de
               tu restaurante
             </p>
-            <Button size="lg" className="cursor-pointer">
+            <Button
+              size="lg"
+              onClick={goToDemoOnHome}
+              className="cursor-pointer"
+            >
               Solicitar Demo Personalizada
             </Button>
           </div>
