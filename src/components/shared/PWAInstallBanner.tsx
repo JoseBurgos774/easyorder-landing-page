@@ -72,59 +72,51 @@ export default function PWAInstallBanner() {
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
           >
-            <div className="bg-white border-t-2 border-primary-yellow shadow-2xl">
-              <div className="p-4">
-                <div className="flex items-start gap-3">
+            <div className="bg-white border-t border-neutral-200 shadow-2xl">
+              <div className="px-4 py-3">
+                <div className="flex items-center gap-3">
                   {/* Logo */}
-                  <div className="flex-shrink-0 w-12 h-12 bg-gradient-primary rounded-xl flex items-center justify-center shadow-lg">
+                  <div className="flex-shrink-0 w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-md border border-neutral-200">
                     <Image
                       src="/favicon.png"
                       alt="EasyOrder"
-                      width={32}
-                      height={32}
-                      className="w-8 h-8"
+                      width={48}
+                      height={48}
+                      className="w-12 h-12"
                     />
                   </div>
 
                   {/* Content */}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-neutral-900 mb-1">
+                    <h3 className="font-bold text-neutral-900 text-base mb-0.5">
                       Instalar EasyOrder
                     </h3>
-                    <p className="text-sm text-neutral-600 mb-3">
+                    <p className="text-xs text-neutral-600 mb-0">
                       {isIOS
-                        ? 'Toca el botón Compartir y luego "Agregar a pantalla de inicio"'
-                        : 'Instala la app para acceso rápido y experiencia mejorada'
+                        ? 'Toca el botón Compartir y luego "Agregar a inicio"'
+                        : 'Instala la app para acceso rápido'
                       }
                     </p>
-
-                    {/* Buttons */}
-                    <div className="flex gap-2">
-                      {!isIOS && (
-                        <button
-                          onClick={handleInstall}
-                          className="flex-1 bg-gradient-primary text-white font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 hover:shadow-lg transition-shadow"
-                        >
-                          <Download className="w-4 h-4" />
-                          Instalar
-                        </button>
-                      )}
-                      <button
-                        onClick={handleDismiss}
-                        className="px-4 py-2.5 text-neutral-600 font-medium hover:bg-neutral-100 rounded-lg transition-colors"
-                      >
-                        Ahora no
-                      </button>
-                    </div>
                   </div>
 
-                  {/* Close Button */}
-                  <button
-                    onClick={handleDismiss}
-                    className="flex-shrink-0 w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-full transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
+                  {/* Buttons */}
+                  <div className="flex-shrink-0 flex gap-2">
+                    {!isIOS && (
+                      <button
+                        onClick={handleInstall}
+                        className="bg-gradient-primary text-white font-semibold py-2 px-4 rounded-lg flex items-center justify-center gap-1.5 hover:shadow-lg transition-shadow text-sm"
+                      >
+                        <Download className="w-4 h-4" />
+                        Instalar
+                      </button>
+                    )}
+                    <button
+                      onClick={handleDismiss}
+                      className="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-full transition-colors"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -136,25 +128,31 @@ export default function PWAInstallBanner() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 400, opacity: 0 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="hidden md:block fixed top-24 right-6 z-50 w-96"
+            className="hidden md:block fixed top-24 right-6 z-50 w-80"
           >
             <div className="bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden">
-              {/* Header con gradiente */}
-              <div className="bg-gradient-primary p-4 flex items-center gap-3">
-                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                  <Smartphone className="w-6 h-6 text-white" />
+              {/* Header */}
+              <div className="p-4 flex items-center gap-3 border-b border-neutral-100">
+                <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-md border border-neutral-200">
+                  <Image
+                    src="/favicon.png"
+                    alt="EasyOrder"
+                    width={48}
+                    height={48}
+                    className="w-12 h-12"
+                  />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-white text-lg">
+                  <h3 className="font-bold text-neutral-900 text-base">
                     Instalar EasyOrder
                   </h3>
-                  <p className="text-white/90 text-sm">
+                  <p className="text-neutral-600 text-sm">
                     Acceso rápido desde tu escritorio
                   </p>
                 </div>
                 <button
                   onClick={handleDismiss}
-                  className="w-8 h-8 flex items-center justify-center text-white/80 hover:text-white hover:bg-white/20 rounded-full transition-colors"
+                  className="w-8 h-8 flex items-center justify-center text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-full transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -179,7 +177,7 @@ export default function PWAInstallBanner() {
 
                 <button
                   onClick={handleInstall}
-                  className="w-full bg-gradient-primary text-white font-semibold py-3 px-4 rounded-lg flex items-center justify-center gap-2 hover:shadow-lg transition-all transform hover:scale-[1.02]"
+                  className="w-full bg-gradient-primary text-white font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 hover:shadow-lg transition-all transform hover:scale-[1.02]"
                 >
                   <Download className="w-5 h-5" />
                   Instalar Aplicación
