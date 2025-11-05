@@ -44,7 +44,7 @@ export default function NotificationForm() {
     return (
       <section
         id="notificaciones"
-        className="section-padding bg-gradient-soft"
+        className="py-12 md:py-16 lg:py-20 bg-gradient-soft"
       >
         <div className="container-custom">
           <motion.div
@@ -76,7 +76,7 @@ export default function NotificationForm() {
   }
 
   return (
-    <section id="notificaciones" className="section-padding bg-gradient-soft">
+    <section id="notificaciones" className="py-12 md:py-16 lg:py-20 bg-gradient-soft">
       <div className="container-custom">
         <div className="max-w-4xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-12 items-center">

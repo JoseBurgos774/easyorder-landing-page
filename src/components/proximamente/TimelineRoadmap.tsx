@@ -122,7 +122,7 @@ function QuarterCard({ quarter }: { quarter: RoadmapQuarter }) {
 
 export default function TimelineRoadmap() {
   return (
-    <section className="section-padding bg-white">
+    <section className="py-12 md:py-16 lg:py-20 bg-white">
       <div className="container-custom">
         {/* Header */}
         <motion.div

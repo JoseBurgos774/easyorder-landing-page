@@ -19,7 +19,7 @@ export default function GeoInsightsDemo() {
   }
 
   return (
-    <section id="geoinsights-demo" className="section-padding bg-gradient-soft">
+    <section id="geoinsights-demo" className="py-12 md:py-16 lg:py-20 bg-gradient-soft">
       <div className="container-custom">
         {/* Header */}
         <motion.div
@@ -53,7 +53,7 @@ export default function GeoInsightsDemo() {
         </motion.div>
 
         {/* Main Demo Layout */}
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-4 md:gap-6">
           {/* Map - 2 columns */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -61,7 +61,7 @@ export default function GeoInsightsDemo() {
             viewport={{ once: true }}
             className="lg:col-span-2"
           >
-            <div className="bg-white rounded-3xl p-6 shadow-soft">
+            <div className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-soft">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xl font-bold text-neutral-900">
                   Mapa de Mercado
@@ -133,7 +133,7 @@ export default function GeoInsightsDemo() {
             viewport={{ once: true }}
             className="lg:col-span-1"
           >
-            <div className="bg-white rounded-3xl p-6 shadow-soft sticky top-24 max-h-[800px] overflow-y-auto">
+            <div className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-soft lg:sticky lg:top-24 max-h-[600px] lg:max-h-[800px] overflow-y-auto">
               <InsightsPanel
                 selectedRubro={selectedRubro}
                 selectedHorizonte={selectedHorizonte}

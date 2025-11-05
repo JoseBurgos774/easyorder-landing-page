@@ -33,7 +33,7 @@ export default function FeaturesGrid() {
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null)
 
   return (
-    <section id="funcionalidades" className="section-padding bg-white">
+    <section id="funcionalidades" className="py-12 md:py-16 lg:py-20 bg-white">
       <div className="container-custom">
         {/* Header */}
         <motion.div

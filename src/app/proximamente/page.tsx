@@ -8,9 +8,15 @@ import TimelineRoadmap from '@/components/proximamente/TimelineRoadmap'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { useScrollTracking } from '@/hooks/useScrollTracking'
+import { useEffect } from 'react'
 
 export default function ProximamentePage() {
   useScrollTracking()
+
+  // Asegurar que la página inicie desde arriba
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
 
   return (
     <>

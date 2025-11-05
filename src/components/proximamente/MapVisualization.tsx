@@ -51,7 +51,7 @@ export default function MapVisualization({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Map Container */}
       <MapContainer
         selectedRubro={selectedRubro}
@@ -217,23 +217,24 @@ export default function MapVisualization({
       </div>
 
       {/* Info adicional */}
-      <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
-        <div className="flex gap-3">
-          <div className="flex-shrink-0">
-            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-              <ZoomIn className="w-5 h-5 text-blue-600" />
+      <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-3 md:p-4">
+        <div className="flex gap-2 md:gap-3">
+          <div className="flex-shrink-0 hidden sm:block">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-blue-100 rounded-full flex items-center justify-center">
+              <ZoomIn className="w-4 h-4 md:w-5 md:h-5 text-blue-600" />
             </div>
           </div>
           <div>
-            <p className="text-sm font-semibold text-blue-900 mb-1">
+            <p className="text-xs md:text-sm font-semibold text-blue-900 mb-1">
               Mapa Interactivo de Culiacán, Sinaloa
             </p>
             <p className="text-xs text-blue-700 leading-relaxed">
-              • Haz clic en los marcadores para ver detalles de cada sucursal
-              <br />
-              • Usa los controles de zoom o el scroll para acercarte
-              <br />
-              • Las capas se pueden activar/desactivar desde los botones superiores
+              • Haz clic en los marcadores para ver detalles
+              <br className="hidden md:block" />
+              <span className="md:hidden">• Usa zoom para acercarte</span>
+              <span className="hidden md:inline">• Usa los controles de zoom o el scroll para acercarte</span>
+              <br className="hidden md:block" />
+              <span className="hidden md:inline">• Las capas se pueden activar/desactivar desde los botones</span>
             </p>
           </div>
         </div>

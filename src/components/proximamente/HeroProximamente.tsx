@@ -22,7 +22,7 @@ export default function HeroProximamente() {
   }
 
   return (
-    <section className="relative min-h-[90vh] flex items-center overflow-hidden">
+    <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden pt-16 md:pt-0">
       {/* Background Gradient */}
       <div className="absolute inset-0 bg-gradient-soft" />
 
@@ -66,7 +66,7 @@ export default function HeroProximamente() {
         />
       </div>
 
-      <div className="container-custom relative z-10 pt-32 pb-20">
+      <div className="container-custom relative z-10 pt-20 md:pt-32 pb-12 md:pb-20">
         <div className="max-w-4xl mx-auto text-center">
           {/* Badge */}
           <motion.div
@@ -81,13 +81,13 @@ export default function HeroProximamente() {
             </span>
           </motion.div>
 
-          {/* Main Headline */}
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight"
-          >
+            {/* Main Headline */}
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-4 md:mb-6 leading-tight"
+            >
             Innovaciones que
             <br />
             <span className="gradient-text">transformarán</span>
@@ -95,13 +95,13 @@ export default function HeroProximamente() {
             tu restaurante
           </motion.h1>
 
-          {/* Subheadline */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="text-xl md:text-2xl text-neutral-700 mb-12 leading-relaxed max-w-3xl mx-auto"
-          >
+            {/* Subheadline */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="text-lg md:text-xl lg:text-2xl text-neutral-700 mb-8 md:mb-12 leading-relaxed max-w-3xl mx-auto px-4"
+            >
             Descubre las próximas funcionalidades impulsadas por{' '}
             <span className="font-semibold text-primary-orange">
               Inteligencia Artificial
@@ -109,13 +109,13 @@ export default function HeroProximamente() {
             que llevarán tu negocio al siguiente nivel
           </motion.p>
 
-          {/* Feature Pills */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="flex flex-wrap justify-center gap-3 mb-12"
-          >
+            {/* Feature Pills */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="flex flex-wrap justify-center gap-2 md:gap-3 mb-8 md:mb-12 px-4"
+            >
             {[
               { icon: Sparkles, text: 'GeoInsights' },
               { icon: Zap, text: 'IA Predictiva' },
@@ -133,13 +133,13 @@ export default function HeroProximamente() {
             ))}
           </motion.div>
 
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-            className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
-          >
+            {/* CTA Buttons */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+              className="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center mb-8 md:mb-16 px-4"
+            >
             <Button
               size="xl"
               onClick={() => scrollToSection('#geoinsights-demo')}
@@ -158,13 +158,13 @@ export default function HeroProximamente() {
             </Button>
           </motion.div>
 
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mx-auto"
-          >
+            {/* Stats */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7 }}
+              className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 max-w-3xl mx-auto px-4"
+            >
             {[
               { value: '12+', label: 'Funcionalidades nuevas' },
               { value: 'Q2 2026', label: 'Primer lanzamiento' },
