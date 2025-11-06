@@ -16,6 +16,7 @@ import {
 } from "../config.js";
 import useOnScreen from "../hooks/useOnScreen.js";
 import { trackContactFormSubmit as trackFBContact, trackWhatsAppClick as trackFBWhatsApp } from "../lib/facebook-pixel";
+import { trackCBQContact, trackCBQContactFormInteraction } from "../lib/signals-gateway";
 
 export default function SeccionContacto() {
   const [formulario, setFormulario] = useState({
@@ -58,6 +59,14 @@ export default function SeccionContacto() {
         nombre: formulario.nombre,
         correo: formulario.correo,
         restaurante: formulario.restaurante,
+      });
+
+      // Track en Signals Gateway
+      trackCBQContact({
+        contentName: 'Contact Form',
+        contactMethod: 'email',
+        value: 50,
+        source: 'contact_section'
       });
 
       // También enviar por HubSpot si está disponible
@@ -184,6 +193,12 @@ export default function SeccionContacto() {
                     className="form-control"
                     value={formulario.nombre}
                     onChange={manejarCambio}
+                    onFocus={() => {
+                      trackCBQContactFormInteraction({
+                        formType: 'contact',
+                        interactionType: 'field_focus'
+                      });
+                    }}
                     required
                   />
                 </div>
@@ -255,7 +270,15 @@ export default function SeccionContacto() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2"
-                  onClick={() => trackFBWhatsApp('contact_form')}
+                  onClick={() => {
+                    trackFBWhatsApp('contact_form');
+                    trackCBQContact({
+                      contentName: 'WhatsApp Contact',
+                      contactMethod: 'whatsapp',
+                      value: 75,
+                      source: 'contact_form'
+                    });
+                  }}
                   style={{
                     backgroundColor: "#25D366",
                     color: "#fff",

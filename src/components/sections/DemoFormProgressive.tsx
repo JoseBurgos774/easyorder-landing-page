@@ -7,6 +7,14 @@ import {
   trackFBEvent
 } from '@/lib/facebook-pixel'
 import * as gtag from '@/lib/gtag'
+import {
+  trackCBQCompleteRegistration,
+  trackCBQCustomizeProduct,
+  trackCBQFormNavigation,
+  trackCBQFormStarted,
+  trackCBQLead,
+  trackCBQSubmitApplication
+} from '@/lib/signals-gateway'
 import { saveUserData } from '@/lib/user-session'
 import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -166,7 +174,24 @@ export default function DemoFormProgressive() {
           first_name: firstName,
           last_name: lastName,
         }, leadEventId) // ✅ Event ID para vincular
+
+        // Track en Signals Gateway también
+        trackCBQLead({
+          contentName: 'Demo Form Step 1',
+          contentCategory: 'Demo Request',
+          value: 50,
+          status: true,
+          eventId: leadEventId
+        })
       }
+
+      // Track navegación entre pasos en Signals Gateway
+      trackCBQFormNavigation({
+        formName: 'Demo Form',
+        action: 'next_step',
+        fromStep: currentStep,
+        toStep: currentStep + 1
+      })
 
       setCurrentStep(prev => prev + 1)
     }
@@ -174,6 +199,14 @@ export default function DemoFormProgressive() {
 
   // Navigate to previous step
   const handlePreviousStep = () => {
+    // Track navegación hacia atrás en Signals Gateway
+    trackCBQFormNavigation({
+      formName: 'Demo Form',
+      action: 'previous_step',
+      fromStep: currentStep,
+      toStep: currentStep - 1
+    })
+
     setCurrentStep(prev => prev - 1)
 
     gtag.event({
@@ -227,6 +260,40 @@ export default function DemoFormProgressive() {
       monthlyOrders: data.monthlyOrders || 'No especificado',
       referralSource: data.referralSource || 'No especificado',
       eventId: leadEventId, // ✅ Mismo Event ID para vincular con Paso 1
+    })
+
+    // Track en Signals Gateway
+    const selectedInterests = data.interests
+      ? Object.entries(data.interests)
+          .filter(([_, value]) => value)
+          .map(([key]) => key)
+          .join(',')
+      : ''
+
+    // Track CustomizeProduct si seleccionó intereses
+    if (selectedInterests) {
+      trackCBQCustomizeProduct({
+        contentName: 'Demo Customization',
+        interests: selectedInterests,
+        customizationLevel: selectedInterests.split(',').length > 2 ? 'high' : 'medium',
+        eventId: leadEventId
+      })
+    }
+
+    // Track CompleteRegistration
+    trackCBQCompleteRegistration({
+      contentName: 'Demo Form Completed',
+      value: 100,
+      registrationMethod: 'progressive_form',
+      eventId: leadEventId
+    })
+
+    // Track SubmitApplication
+    trackCBQSubmitApplication({
+      contentName: 'Demo Application',
+      applicationType: 'demo_request',
+      value: 100,
+      eventId: leadEventId
     })
 
     // Simulate API call
@@ -346,6 +413,13 @@ export default function DemoFormProgressive() {
                               className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors"
                               placeholder="Juan Pérez"
                               autoFocus
+                              onFocus={() => {
+                                // Track form started solo la primera vez
+                                trackCBQFormStarted({
+                                  formName: 'Demo Progressive Form',
+                                  formStep: 1
+                                })
+                              }}
                             />
                             {errors.fullName && (
                               <p className="text-red-400 text-sm mt-1">{errors.fullName.message}</p>

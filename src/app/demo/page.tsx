@@ -7,6 +7,10 @@ import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button } from '@/components/ui/button'
 import { DemoProvider, useDemo } from '@/contexts/DemoContext'
+import {
+  trackCBQActivateApp,
+  trackCBQDemoRoleSelected
+} from '@/lib/signals-gateway'
 import { motion } from 'framer-motion'
 import {
     BarChart3,
@@ -18,11 +22,21 @@ import {
     Users,
     Zap
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 function DemoContent() {
   const { selectedRole } = useDemo()
   const [showRoleSelector, setShowRoleSelector] = useState(!selectedRole)
+
+  // Track cuando se selecciona un rol
+  useEffect(() => {
+    if (selectedRole) {
+      trackCBQDemoRoleSelected({
+        role: selectedRole,
+        demoType: 'interactive'
+      })
+    }
+  }, [selectedRole])
 
   // Mostrar demo según rol seleccionado
   if (selectedRole === 'cliente') {
@@ -70,6 +84,15 @@ const benefits = [
 ]
 
 function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onStart: () => void; showRoleSelector: boolean; setShowRoleSelector: (value: boolean) => void }) {
+  const handleDemoStart = () => {
+    // Track ActivateApp cuando el usuario inicia la demo
+    trackCBQActivateApp({
+      appName: 'EasyOrder Demo',
+      demoType: 'interactive'
+    })
+    onStart()
+  }
+
   return (
     <>
       <Navbar />
@@ -124,7 +147,7 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
               >
               <Button
                 size="xl"
-                onClick={onStart}
+                onClick={handleDemoStart}
                 className="group text-lg px-12 py-6 h-auto"
               >
                 <Play className="mr-3 w-6 h-6 group-hover:scale-110 transition-transform" />
@@ -216,7 +239,7 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
               </p>
               <Button
                 size="xl"
-                onClick={onStart}
+                onClick={handleDemoStart}
               >
                 Comenzar Ahora
               </Button>

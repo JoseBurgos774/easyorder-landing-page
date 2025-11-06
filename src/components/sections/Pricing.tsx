@@ -2,6 +2,15 @@
 
 import { Button } from '@/components/ui/button'
 import * as gtag from '@/lib/gtag'
+import {
+  trackCBQAddPaymentInfo,
+  trackCBQBillingCycleChange,
+  trackCBQContact,
+  trackCBQInitiateCheckout,
+  trackCBQLead,
+  trackCBQStartTrial,
+  trackCBQViewContent
+} from '@/lib/signals-gateway'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
@@ -109,32 +118,75 @@ export default function Pricing() {
   }
 
   const handlePlanClick = async (planName: string) => {
+    const plan = plans.find(p => p.name === planName)
+    
     // Track analytics
     gtag.trackPricingClick(planName)
     gtag.event({
       action: 'select_content',
       category: 'Pricing',
       label: `Plan ${planName}`,
-      value: plans.find(p => p.name === planName)?.price || 0,
+      value: plan?.price || 0,
     })
 
     // Manejar Free y Enterprise
     if (planName === 'Free') {
+      // Track Lead para plan Free
+      trackCBQLead({
+        contentName: 'Free Plan Selected',
+        contentCategory: 'Pricing',
+        value: 0
+      })
+      
       // Redirigir a registro gratuito
-      window.location.href = '/demo' // O la URL de registro
+      window.location.href = '/demo'
       return
     }
 
     if (planName === 'Enterprise') {
+      // Track Contact de alto valor
+      trackCBQContact({
+        contentName: 'Enterprise Sales Contact',
+        contactMethod: 'email',
+        value: 200,
+        source: 'pricing_section'
+      })
+      
       // Redirigir a contacto de ventas
-      window.location.href = 'mailto:ventas@easyorder.mx' // O abrir un modal de contacto
+      window.location.href = 'mailto:ventas@easyorder.mx'
       return
     }
 
     // Para Plus y Pro, redirigir a Stripe Checkout
     if (planName === 'Plus' || planName === 'Pro') {
+      const price = plan?.price || 0
+      const finalPrice = billingCycle === 'annual' ? Math.round(price * 0.8) : price
+      
+      // Track StartTrial si tiene prueba gratuita
+      if (plan?.cta.includes('Prueba')) {
+        trackCBQStartTrial({
+          contentName: `Plan ${planName} Trial`,
+          predictedLtv: 4188
+        })
+      }
+      
+      // Track InitiateCheckout
+      trackCBQInitiateCheckout({
+        contentName: `Plan ${planName}`,
+        value: finalPrice,
+        contentIds: [planName.toLowerCase()],
+        numItems: 1,
+        billingCycle: billingCycle
+      })
+      
       setLoadingPlan(planName)
       try {
+        // Track AddPaymentInfo antes de redirigir a Stripe
+        trackCBQAddPaymentInfo({
+          contentName: `Plan ${planName} Checkout`,
+          value: finalPrice
+        })
+        
         await redirectToCheckout(
           planName.toLowerCase() as 'plus' | 'pro',
           billingCycle
@@ -145,6 +197,30 @@ export default function Pricing() {
         setLoadingPlan(null)
       }
     }
+  }
+
+  const handlePlanHover = (planName: string) => {
+    const plan = plans.find(p => p.name === planName)
+    if (plan && plan.price) {
+      const finalPrice = billingCycle === 'annual' ? Math.round(plan.price * 0.8) : plan.price
+      
+      // Track ViewContent cuando hacen hover
+      trackCBQViewContent({
+        contentName: `Plan ${planName}`,
+        contentCategory: 'Pricing Plan',
+        contentType: 'product',
+        value: finalPrice,
+        contentIds: [planName.toLowerCase()]
+      })
+    }
+  }
+
+  const handleBillingToggle = () => {
+    const newCycle = billingCycle === 'monthly' ? 'annual' : 'monthly'
+    setBillingCycle(newCycle)
+    
+    // Track cambio de ciclo de facturación
+    trackCBQBillingCycleChange(newCycle)
   }
 
   return (
@@ -180,7 +256,7 @@ export default function Pricing() {
               Mensual
             </span>
             <button
-              onClick={() => setBillingCycle(billingCycle === 'monthly' ? 'annual' : 'monthly')}
+              onClick={handleBillingToggle}
               className="relative w-16 h-8 bg-neutral-200 rounded-full transition-colors data-[checked=true]:bg-gradient-primary"
               data-checked={billingCycle === 'annual'}
             >
@@ -211,6 +287,7 @@ export default function Pricing() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
+                onMouseEnter={() => handlePlanHover(plan.name)}
                 className={cn(
                   "relative bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300",
                   plan.popular && "ring-2 ring-primary-orange scale-105"

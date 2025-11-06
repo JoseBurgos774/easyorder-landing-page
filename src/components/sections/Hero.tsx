@@ -1,6 +1,13 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
+import {
+  trackCBQBadgeClick,
+  trackCBQCTAClick,
+  trackCBQLead,
+  trackCBQVideoPlay,
+  trackCBQViewContent
+} from '@/lib/signals-gateway'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -47,6 +54,47 @@ export default function Hero() {
     }
   }
 
+  const handleBadgeClick = () => {
+    trackCBQBadgeClick({
+      badgeText: '#1 Sistema POS en México',
+      location: 'hero_section'
+    })
+  }
+
+  const handleDemoCTAClick = () => {
+    trackCBQLead({
+      contentName: 'Hero CTA Demo',
+      contentCategory: 'CTA',
+      value: 20
+    })
+    trackCBQCTAClick({
+      ctaName: 'Demo Gratis',
+      ctaLocation: 'hero_main_cta'
+    })
+    scrollToSection('#demo')
+  }
+
+  const handlePricingCTAClick = () => {
+    trackCBQViewContent({
+      contentName: 'Pricing Link',
+      contentCategory: 'Navigation',
+      contentType: 'button'
+    })
+    trackCBQCTAClick({
+      ctaName: 'Ver Planes y Precios',
+      ctaLocation: 'hero_secondary_cta'
+    })
+    scrollToSection('#precios')
+  }
+
+  const handleVideoClick = () => {
+    trackCBQVideoPlay({
+      videoTitle: 'EasyOrder Demo',
+      videoLocation: 'hero'
+    })
+    setVideoModalOpen(true)
+  }
+
   return (
     <section id="inicio" className="relative min-h-screen flex items-center overflow-hidden">
       {/* Background Gradient */}
@@ -91,7 +139,8 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 mb-6 shadow-soft"
+              className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 mb-6 shadow-soft cursor-pointer hover:scale-105 transition-transform"
+              onClick={handleBadgeClick}
             >
               <Sparkles className="w-4 h-4 text-primary-yellow" />
               <span className="text-sm font-medium text-neutral-800">
@@ -150,7 +199,7 @@ export default function Hero() {
             >
               <Button
                 size="xl"
-                onClick={() => scrollToSection('#demo')}
+                onClick={handleDemoCTAClick}
                 className="group whitespace-nowrap"
               >
                 Demo Gratis
@@ -159,7 +208,7 @@ export default function Hero() {
               <Button
                 variant="secondary"
                 size="xl"
-                onClick={() => scrollToSection('#precios')}
+                onClick={handlePricingCTAClick}
                 className="whitespace-nowrap"
               >
                 <span className="hidden sm:inline">Ver Planes y Precios</span>
@@ -249,7 +298,7 @@ export default function Hero() {
 
                       {/* Play Button Overlay */}
                       <button
-                        onClick={() => setVideoModalOpen(true)}
+                        onClick={handleVideoClick}
                         className="absolute inset-0 flex items-center justify-center group"
                       >
                         <div className="w-20 h-20 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
