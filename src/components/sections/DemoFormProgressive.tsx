@@ -2,22 +2,27 @@
 
 import { Button } from '@/components/ui/button'
 import StepIndicator from '@/components/ui/StepIndicator'
+import {
+  trackDemoFormSubmit as trackFBDemoSubmit,
+  trackFBEvent
+} from '@/lib/facebook-pixel'
 import * as gtag from '@/lib/gtag'
+import { saveUserData } from '@/lib/user-session'
 import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-    ArrowLeft,
-    ArrowRight,
-    Building2,
-    Check,
-    Mail,
-    MessageSquare,
-    Phone,
-    ShieldCheck,
-    Sparkles,
-    User,
-    Users
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Mail,
+  MessageSquare,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  User,
+  Users
 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -82,6 +87,8 @@ export default function DemoFormProgressive() {
   const [currentStep, setCurrentStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  // ID único del lead para vincular eventos del Paso 1 y Paso 2
+  const [leadEventId] = useState(() => `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`)
 
   const {
     register,
@@ -117,13 +124,49 @@ export default function DemoFormProgressive() {
     const isValid = await trigger(fieldsToValidate)
 
     if (isValid) {
-      // Track step completion
+      // Obtener los datos del paso 1
+      const formData = watch()
+
+      // Track step 1 completion en Google Analytics
       gtag.event({
         action: 'form_step_complete',
         category: 'Demo Form',
         label: `Step ${currentStep}`,
         value: currentStep,
       })
+
+      // Track step 1 completion en Facebook Pixel
+      if (currentStep === 1) {
+        // Separar nombre en firstName y lastName
+        const [firstName, ...lastNameParts] = formData.fullName.trim().split(' ')
+        const lastName = lastNameParts.join(' ')
+
+        // Guardar datos de usuario para Advanced Matching en futuros eventos
+        saveUserData({
+          email: formData.email,
+          phone: formData.phone,
+          firstName: firstName,
+          lastName: lastName,
+        })
+
+        // Evento de Lead con Advanced Matching (Paso 1 completado)
+        // Usamos leadEventId para vincular con el Paso 2
+        trackFBEvent('Lead', {
+          content_name: 'Demo Form Step 1 - Contact Information',
+          content_category: 'Demo Request',
+          value: 50, // Valor parcial del lead
+          currency: 'MXN',
+          status: true,
+          predicted_ltv: 4188, // LTV estimado si se convierte
+          // Parámetro para diferenciar paso 1 vs paso 2
+          form_step: 'step_1_contact_info',
+          // Advanced Matching parameters (Facebook los hashea automáticamente)
+          email: formData.email,
+          phone: formData.phone,
+          first_name: firstName,
+          last_name: lastName,
+        }, leadEventId) // ✅ Event ID para vincular
+      }
 
       setCurrentStep(prev => prev + 1)
     }
@@ -143,7 +186,11 @@ export default function DemoFormProgressive() {
   const onSubmit = async (data: DemoFormData) => {
     setIsSubmitting(true)
 
-    // Track form submission
+    // Separar nombre en firstName y lastName para Advanced Matching
+    const [firstName, ...lastNameParts] = data.fullName.trim().split(' ')
+    const lastName = lastNameParts.join(' ')
+
+    // Track form submission en Google Analytics
     gtag.trackDemoFormSubmit({
       businessName: data.businessName || 'No especificado',
       email: data.email,
@@ -157,12 +204,29 @@ export default function DemoFormProgressive() {
       orders: data.monthlyOrders || 'No especificado',
     })
 
-    // Track conversion event
+    // Track conversion event en Google Analytics
     gtag.event({
       action: 'conversion',
       category: 'Demo',
       label: 'Demo Form Submitted - Progressive',
       value: 1,
+    })
+
+    // Track Lead completo en Facebook Pixel con Advanced Matching
+    // Usamos el MISMO leadEventId para que Facebook vincule ambos pasos
+    trackFBDemoSubmit({
+      businessName: data.businessName || 'No especificado',
+      email: data.email,
+      phone: data.phone,
+      interests: data.interests
+        ? Object.entries(data.interests)
+            .filter(([_, value]) => value)
+            .map(([key]) => key)
+            .join(',')
+        : 'No especificado',
+      monthlyOrders: data.monthlyOrders || 'No especificado',
+      referralSource: data.referralSource || 'No especificado',
+      eventId: leadEventId, // ✅ Mismo Event ID para vincular con Paso 1
     })
 
     // Simulate API call
@@ -184,11 +248,14 @@ export default function DemoFormProgressive() {
       orders: data.monthlyOrders || '',
     })
 
-    // Redirect to demo site
-    window.location.href = `https://demo.easyorder.mx?${queryParams.toString()}`
-
     setIsSuccess(true)
-    setIsSubmitting(false)
+
+    // Pequeño delay para que se registren los eventos antes del redirect
+    setTimeout(() => {
+      // Redirect to demo site
+      window.location.href = `https://demo.easyorder.mx?${queryParams.toString()}`
+      setIsSubmitting(false)
+    }, 500)
   }
 
   return (

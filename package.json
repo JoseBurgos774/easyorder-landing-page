@@ -12,7 +12,8 @@
     "analyze": "cross-env ANALYZE=true next build",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
     "type-check": "tsc --noEmit",
-    "verify-stripe": "node scripts/verify-stripe-config.js"
+    "verify-stripe": "node scripts/verify-stripe-config.js",
+    "verify-fb-pixel": "node scripts/verify-facebook-pixel.cjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

@@ -6,15 +6,16 @@
  * @updated_at : 04/08/2025
  */
 
-import React, { useState, useEffect } from "react";
 import { send } from "@emailjs/browser";
-import useOnScreen from "../hooks/useOnScreen.js";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import React, { useEffect, useState } from "react";
 import {
+  EMAILJS_PUBLIC_KEY,
   EMAILJS_SERVICE_ID,
   EMAILJS_TEMPLATE_ID,
-  EMAILJS_PUBLIC_KEY,
 } from "../config.js";
+import useOnScreen from "../hooks/useOnScreen.js";
+import { trackContactFormSubmit as trackFBContact, trackWhatsAppClick as trackFBWhatsApp } from "../lib/facebook-pixel";
 
 export default function SeccionContacto() {
   const [formulario, setFormulario] = useState({
@@ -34,7 +35,7 @@ export default function SeccionContacto() {
 
   const manejarEnvio = async (e) => {
     e.preventDefault();
-    
+
     // Enviar por EmailJS
     const params = {
       nombre: formulario.nombre,
@@ -51,14 +52,21 @@ export default function SeccionContacto() {
         params,
         EMAILJS_PUBLIC_KEY
       );
-      
+
+      // Track en Facebook Pixel
+      trackFBContact({
+        nombre: formulario.nombre,
+        correo: formulario.correo,
+        restaurante: formulario.restaurante,
+      });
+
       // También enviar por HubSpot si está disponible
       if (window.hbspt && hubspotFormLoaded) {
         // Separar nombre en nombre y apellidos
         const nombreParts = formulario.nombre.trim().split(' ');
         const nombre = nombreParts[0] || '';
         const apellidos = nombreParts.slice(1).join(' ') || '';
-        
+
         window.hbspt.forms.getForm({
           portalId: "50326574",
           formId: "a05edaeb-188b-445a-b677-700f5c7f9cf8"
@@ -77,7 +85,7 @@ export default function SeccionContacto() {
           console.warn("No se pudo enviar a HubSpot:", error);
         });
       }
-      
+
       setEnviado(true);
       setTimeout(() => setEnviado(false), 4000);
       setFormulario({ nombre: "", correo: "", restaurante: "", mensaje: "" });
@@ -247,6 +255,7 @@ export default function SeccionContacto() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2"
+                  onClick={() => trackFBWhatsApp('contact_form')}
                   style={{
                     backgroundColor: "#25D366",
                     color: "#fff",

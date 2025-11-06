@@ -1,3 +1,4 @@
+import FacebookPixel from '@/components/FacebookPixel'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
 import PWARegister from '@/components/shared/PWARegister'
@@ -186,6 +187,11 @@ export default function RootLayout({
         {/* Google Analytics con Suspense para evitar bloqueo de renderizado */}
         <Suspense fallback={null}>
           <GoogleAnalytics />
+        </Suspense>
+
+        {/* Facebook Pixel */}
+        <Suspense fallback={null}>
+          <FacebookPixel />
         </Suspense>
 
         {/* PWA Service Worker Registration */}

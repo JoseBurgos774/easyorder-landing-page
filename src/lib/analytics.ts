@@ -1,4 +1,11 @@
 // Event tracking para conversiones y objetivos específicos
+import {
+  trackCTAClick as trackFBCTAClick,
+  trackFAQInteraction as trackFBFAQClick,
+  trackNavigation as trackFBNavigation,
+  trackTimeOnPage as trackFBTimeOnPage,
+  trackVideoPlay as trackFBVideoPlay,
+} from "./facebook-pixel";
 import * as gtag from "./gtag";
 
 // Tracking de navegación
@@ -8,6 +15,9 @@ export const trackNavigation = (section: string) => {
     category: "User Interaction",
     label: section,
   });
+
+  // Track en Facebook Pixel
+  trackFBNavigation(section);
 };
 
 // Tracking de interacciones con videos
@@ -17,6 +27,9 @@ export const trackVideoPlay = (videoId: string) => {
     category: "Video",
     label: videoId,
   });
+
+  // Track en Facebook Pixel
+  trackFBVideoPlay(videoId);
 };
 
 // Tracking de FAQ
@@ -26,6 +39,9 @@ export const trackFAQClick = (question: string, category: string) => {
     category: "FAQ",
     label: `${category}: ${question}`,
   });
+
+  // Track en Facebook Pixel
+  trackFBFAQClick(question, category);
 };
 
 // Tracking de testimonios
@@ -54,6 +70,9 @@ export const trackTimeOnPage = (seconds: number, page: string) => {
     label: page,
     value: seconds,
   });
+
+  // Track en Facebook Pixel
+  trackFBTimeOnPage(seconds);
 };
 
 // Tracking de profundidad de scroll
@@ -73,6 +92,9 @@ export const trackCTAClick = (ctaName: string, location: string) => {
     category: "CTA",
     label: `${ctaName} - ${location}`,
   });
+
+  // Track en Facebook Pixel
+  trackFBCTAClick(ctaName, location);
 };
 
 // Enhanced Ecommerce tracking para planes
