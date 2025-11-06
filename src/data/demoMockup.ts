@@ -46,7 +46,6 @@ export interface Producto {
 export interface Categoria {
   id: string;
   nombre: string;
-  icono: string;
   orden: number;
 }
 
@@ -214,49 +213,23 @@ export const sucursales: Sucursal[] = [
 
 // Categorías del menú
 export const categorias: Categoria[] = [
-  { id: "cat-001", nombre: "Tacos", icono: "🌮", orden: 1 },
-  { id: "cat-002", nombre: "Bebidas", icono: "🥤", orden: 2 },
-  { id: "cat-003", nombre: "Postres", icono: "🍰", orden: 3 },
-  { id: "cat-004", nombre: "Extras", icono: "🥑", orden: 4 },
+  { id: "cat-001", nombre: "Platillos", orden: 1 },
+  { id: "cat-002", nombre: "Bebidas", orden: 2 },
+  { id: "cat-003", nombre: "Postres", orden: 3 },
+  { id: "cat-004", nombre: "Ensaladas", orden: 4 },
+  { id: "cat-005", nombre: "Extras", orden: 5 },
 ];
 
 // Productos del menú digital
 export const productos: Producto[] = [
-  // TACOS
-  {
-    id: "prod-001",
-    nombre: "Tacos al Pastor",
-    descripcion: "Tacos tradicionales de cerdo marinado con piña",
-    precio: 50,
-    imagen: "/Menu/menuitem1.jpg",
-    categoria: "cat-001",
-    popular: true,
-    modificadores: [
-      {
-        nombre: "Cantidad de Tacos",
-        opciones: [
-          { nombre: "3 tacos", precioExtra: 0 },
-          { nombre: "5 tacos", precioExtra: 30 },
-          { nombre: "10 tacos", precioExtra: 80 },
-        ],
-      },
-      {
-        nombre: "Nivel de Picante",
-        opciones: [
-          { nombre: "Sin picante", precioExtra: 0 },
-          { nombre: "Poco picante", precioExtra: 0 },
-          { nombre: "Medio", precioExtra: 0 },
-          { nombre: "Muy picante", precioExtra: 0 },
-        ],
-      },
-    ],
-  },
+  // PLATILLOS
   {
     id: "prod-002",
-    nombre: "Tacos de Asada",
-    descripcion: "Carne de res asada al carbón con cebolla y cilantro",
-    precio: 55,
-    imagen: "/Menu/menuitem2.jpg",
+    nombre: "Mole poblano con arroz rojo",
+    descripcion:
+      "Pieza de pollo bañada en mole artesanal de chiles, especias, semillas y un toque de chocolate; servida con arroz rojo y tortillas.",
+    precio: 110,
+    imagen: "/Menu/MOLE.png",
     categoria: "cat-001",
     popular: true,
     modificadores: [
@@ -272,10 +245,11 @@ export const productos: Producto[] = [
   },
   {
     id: "prod-003",
-    nombre: "Tacos de Suadero",
-    descripcion: "Suadero de res cocido a fuego lento",
-    precio: 50,
-    imagen: "/Menu/menuitem3.jpg",
+    nombre: "Cochinita pibil",
+    descripcion:
+      "Cerdo marinado en achiote y cítricos, cocción lenta en hoja de plátano; se sirve deshebrado con cebolla morada en escabeche y tortillas calientes.",
+    precio: 125,
+    imagen: "/Menu/PIBIL.png",
     categoria: "cat-001",
     modificadores: [
       {
@@ -289,10 +263,11 @@ export const productos: Producto[] = [
   },
   {
     id: "prod-004",
-    nombre: "Tacos de Arrachera",
-    descripcion: "Arrachera premium con guacamole y queso",
-    precio: 60,
-    imagen: "/Menu/menuitem4.jpg",
+    nombre: "Pozole rojo",
+    descripcion:
+      "Caldo tradicional de maíz cacahuazintle con carne de cerdo, acompañado de lechuga, rábano, orégano, cebolla, limón y tostadas.",
+    precio: 110,
+    imagen: "/Menu/POZOLE.png",
     categoria: "cat-001",
     nuevo: true,
     modificadores: [
@@ -307,10 +282,11 @@ export const productos: Producto[] = [
   },
   {
     id: "prod-005",
-    nombre: "Quesadillas",
-    descripcion: "Quesadillas de queso Oaxaca con tortilla hecha a mano",
-    precio: 60,
-    imagen: "/Menu/menuitem1.jpg",
+    nombre: "Enchiladas verdes",
+    descripcion:
+      "Tres tortillas rellenas (pollo o queso) bañadas en salsa de tomatillo y chile verde, con crema, queso y cebolla; opción de gratinar.",
+    precio: 95,
+    imagen: "/Menu/VERDES.png",
     categoria: "cat-001",
     modificadores: [
       {
@@ -329,9 +305,10 @@ export const productos: Producto[] = [
   {
     id: "prod-006",
     nombre: "Agua de Jamaica",
-    descripcion: "Agua fresca natural de jamaica",
-    precio: 20,
-    imagen: "/Menu/menuitem2.jpg",
+    descripcion:
+      "Infusión de flor de Jamaica de color rubí, sabor cítrico y ligeramente ácido; servida bien fría.",
+    precio: 25,
+    imagen: "/Menu/jamaica.png",
     categoria: "cat-002",
     modificadores: [
       {
@@ -346,9 +323,10 @@ export const productos: Producto[] = [
   {
     id: "prod-007",
     nombre: "Agua de Horchata",
-    descripcion: "Agua fresca de arroz con canela",
-    precio: 20,
-    imagen: "/Menu/menuitem3.jpg",
+    descripcion:
+      "Bebida cremosa de arroz con canela y vainilla, ligeramente endulzada; refrescante y aromática.",
+    precio: 25,
+    imagen: "/Menu/horcha.png",
     categoria: "cat-002",
     modificadores: [
       {
@@ -362,10 +340,11 @@ export const productos: Producto[] = [
   },
   {
     id: "prod-008",
-    nombre: "Refresco",
-    descripcion: "Coca-Cola, Sprite, Fanta",
-    precio: 20,
-    imagen: "/Menu/menuitem4.jpg",
+    nombre: "Agua de tamarindo",
+    descripcion:
+      "Bebida ámbar de pulpa de tamarindo con notas agridulces y toques de piloncillo; ideal para acompañar comidas especiadas.",
+    precio: 25,
+    imagen: "/Menu/tamarindo.png",
     categoria: "cat-002",
     modificadores: [
       {
@@ -380,83 +359,130 @@ export const productos: Producto[] = [
   },
   {
     id: "prod-009",
-    nombre: "Michelada",
-    descripcion: "Cerveza preparada con limón, sal y salsas",
+    nombre: "Limonada con chía",
+    descripcion:
+      "Limonada ligera con semillas de chía hidratadas; textura divertida, fuente de fibra y muy hidratante. (Dulzor: medio-bajo)",
     precio: 60,
-    imagen: "/Menu/menuitem1.jpg",
+    imagen: "/Menu/limonada.png",
     categoria: "cat-002",
     popular: true,
-  },
-  {
-    id: "prod-010",
-    nombre: "Cerveza Artesanal",
-    descripcion: "Cerveza artesanal local IPA",
-    precio: 60,
-    imagen: "/Menu/menuitem2.jpg",
-    categoria: "cat-002",
-    nuevo: true,
   },
 
   // POSTRES
   {
     id: "prod-011",
-    nombre: "Flan Napolitano",
-    descripcion: "Flan casero con cajeta",
-    precio: 40,
-    imagen: "/Menu/menuitem3.jpg",
+    nombre: "Flan napolitano",
+    descripcion:
+      "Flan cremoso de vainilla horneado a baño María con caramelo ámbar; textura sedosa y final mantequilloso. Se sirve frío con frutos rojos.",
+    precio: 45,
+    imagen: "/Menu/flan.png",
     categoria: "cat-003",
   },
   {
     id: "prod-012",
-    nombre: "Churros con Chocolate",
-    descripcion: "Churros recién hechos con chocolate caliente",
-    precio: 45,
-    imagen: "/Menu/menuitem4.jpg",
+    nombre: "Pastel de tres leches",
+    descripcion:
+      "Bizcocho esponjoso embebido en mezcla de tres leches, cubierto con crema batida y canela; dulce, húmedo y refrescante. Opción con fresas.",
+    precio: 55,
+    imagen: "/Menu/3leches.png",
     categoria: "cat-003",
     popular: true,
   },
   {
     id: "prod-013",
-    nombre: "Nieve de Limón",
-    descripcion: "Nieve artesanal de limón con chile",
-    precio: 35,
-    imagen: "/Menu/menuitem1.jpg",
+    nombre: "Jericalla tapatía",
+    descripcion:
+      "Flan horneado estilo Guadalajara, con costrita dorada en la superficie, notas de vainilla y canela. Textura suave y cremosa; se sirve frío.",
+    precio: 45,
+    imagen: "/Menu/jericalla.png",
     categoria: "cat-003",
   },
-
-  // EXTRAS
   {
     id: "prod-014",
-    nombre: "Guacamole",
-    descripcion: "Guacamole fresco con totopos",
-    precio: 60,
-    imagen: "/Menu/menuitem2.jpg",
-    categoria: "cat-004",
+    nombre: "Buñuelos de viento con miel de piloncillo",
+    descripcion:
+      "Buñuelos ligeros y crujientes espolvoreados con azúcar y canela, acompañados de miel tibia de piloncillo y cítricos. Ideales para compartir.",
+    precio: 35,
+    imagen: "/Menu/bunoelos.png",
+    categoria: "cat-003",
     popular: true,
   },
+
+  // ENSALADAS
   {
     id: "prod-015",
-    nombre: "Salsa Trio",
-    descripcion: "Verde, roja y habanero",
+    nombre: "Ensalada de nopales asados",
+    descripcion:
+      "Tiras de nopal a la plancha con jitomate, cebolla morada, cilantro y queso fresco; aderezo de limón y orégano. ",
     precio: 15,
-    imagen: "/Menu/menuitem3.jpg",
+    imagen: "/Menu/NOPAL.png",
     categoria: "cat-004",
   },
   {
     id: "prod-016",
-    nombre: "Totopos con Queso",
-    descripcion: "Totopos con queso fundido y jalapeños",
+    nombre: "Ensalada César (estilo Tijuana)",
+    descripcion:
+      "Lechuga romana crujiente, aderezo César artesanal con ajo y anchoa, crutones de pan rústico y parmesano. ",
     precio: 50,
-    imagen: "/Menu/menuitem4.jpg",
+    imagen: "/Menu/CESAR.png",
     categoria: "cat-004",
   },
   {
     id: "prod-017",
-    nombre: "Cebollitas Asadas",
-    descripcion: "Cebollas cambray asadas con limón",
+    nombre: "Ensalada de jícama y pepino",
+    descripcion:
+      "Julianas de jícama y pepino con chile en polvo, limón y sal de mar; toque de menta.",
     precio: 25,
-    imagen: "/Menu/menuitem1.jpg",
+    imagen: "/Menu/JICAMA.png",
     categoria: "cat-004",
+  },
+  {
+    id: "prod-018",
+    nombre: "Ensalada de mango con chile y pepita",
+    descripcion:
+      "Cubos de mango, mezcla de hojas verdes, pepita tostada y cebolla morada; vinagreta de chile guajillo y cítricos. ",
+    precio: 25,
+    imagen: "/Menu/MANGO.png",
+    categoria: "cat-004",
+  },
+
+  // EXTRAS
+  {
+    id: "prod-019",
+    nombre: "Guacamole clásico",
+    descripcion:
+      "Aguacate machacado con jitomate, cebolla, cilantro y limón; cremoso y fresco. Ideal para compartir con totopos.",
+    precio: 85,
+    imagen: "/Menu/guaca.png",
+    categoria: "cat-005",
+  },
+  {
+    id: "prod-020",
+    nombre: "Totopos con salsas",
+    descripcion:
+      "Totopos crujientes de maíz acompañados de salsa roja tatemada y salsa verde de tomatillo. (Picor: suave medio)",
+    precio: 60,
+    imagen: "/Menu/totos.png",
+    categoria: "cat-005",
+    popular: true,
+  },
+  {
+    id: "prod-021",
+    nombre: "Frijoles charros",
+    descripcion:
+      "Frijoles caldosos con tocino, chorizo y chile; ahumados, especiados y reconfortantes.",
+    precio: 65,
+    imagen: "/Menu/rancheros.png",
+    categoria: "cat-005",
+  },
+  {
+    id: "prod-022",
+    nombre: "Queso fundido con chorizo",
+    descripcion:
+      "Queso derretido estilo norteño con chorizo dorado y toque de orégano; servido burbujeante en cazuela, acompañado de tortillas calientes.",
+    precio: 105,
+    imagen: "/Menu/fundido.png",
+    categoria: "cat-005",
   },
 ];
 

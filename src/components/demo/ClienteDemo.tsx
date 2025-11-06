@@ -21,17 +21,191 @@ import {
   ShoppingCart,
   Trash2,
   X,
+  Search,
+  Menu,
+  Home,
+  CircleHelp,
+  HandCoins,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 type ClienteStep = "qr-scan" | "menu" | "cart" | "confirmation";
 
 export default function ClienteDemo() {
   const [step, setStep] = useState<ClienteStep>("qr-scan");
-  const [selectedCategoria, setSelectedCategoria] = useState(categorias[0].id);
-  const [showCart, setShowCart] = useState(false);
+  const [selectedCategoria, setSelectedCategoria] = useState(categorias[0].id); // categoría activa (scroll spy)
   const [selectedProduct, setSelectedProduct] = useState<Producto | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const [activeNav, setActiveNav] = useState<"menu" | "order" | "help" | "pay">(
+    "menu"
+  );
+  // Dirección de transición entre pantallas de flujo (menu -> cart / cart -> menu)
+  const [transitionDir, setTransitionDir] = useState<number>(1);
+  // Orden lógico de pantallas para calcular dirección de transición
+  const STEP_INDEX: Record<ClienteStep, number> = {
+    "qr-scan": -1,
+    menu: 0,
+    cart: 1,
+    confirmation: 2,
+  };
+  // Offset para adelantar el cambio de categoría al hacer scroll.
+  // Aumentar este valor hace que la categoría activa cambie antes de que su encabezado llegue a la parte superior.
+  // Disminuirlo hace el cambio más tardío (casi cuando el título toca el top).
+  const CATEGORY_SWITCH_OFFSET = 125; // px
+  // Duraciones y configuración de transición de pantallas (inspirado en snippet de referencia)
+  const DUR_ENTRADA = 0.42;
+  const DUR_SALIDA_OP = 0.28;
+  const SALIDA_PARCIAL_PORC = 12; // % desplazamiento parcial al salir
+
+  // Refs para scroll y secciones por categoría
+  const productsScrollRef = useRef<HTMLDivElement | null>(null);
+  const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const categoriesBarRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const suppressSpyRef = useRef(false);
+  const suppressTimeoutRef = useRef<number | null>(null);
+  const waitRafRef = useRef<number | null>(null);
+  const lastTargetYRef = useRef<number | null>(null);
+
+  // Animaciones de scroll rápidas (X e Y)
+  // Animación con cancelación para evitar condiciones de carrera al hacer clic rápido
+  const currentAnimRef = useRef<{ cancel: () => void } | null>(null);
+  const animateScroll = (
+    el: HTMLElement,
+    key: "scrollTop" | "scrollLeft",
+    to: number,
+    duration = 220,
+    onComplete?: () => void
+  ) => {
+    // Cancelar animación previa si existe
+    if (currentAnimRef.current) currentAnimRef.current.cancel();
+    const start = el[key];
+    const change = to - start;
+    const startTime = performance.now();
+    let cancelled = false;
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+    const step = (now: number) => {
+      if (cancelled) return;
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const eased = easeOutCubic(progress);
+      el[key] = start + change * eased;
+      if (progress < 1) requestAnimationFrame(step);
+      else if (!cancelled && onComplete) onComplete();
+    };
+    currentAnimRef.current = {
+      cancel: () => {
+        cancelled = true;
+        currentAnimRef.current = null;
+      },
+    };
+    requestAnimationFrame(step);
+  };
+
+  // Scroll spy basado en scrollTop del contenedor (más responsivo que IO en contenedores)
+  const rafIdRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (step !== "menu" || !productsScrollRef.current) return;
+    const container = productsScrollRef.current;
+    const onScroll = () => {
+      if (suppressSpyRef.current) return;
+      if (rafIdRef.current) return;
+      rafIdRef.current = requestAnimationFrame(() => {
+        rafIdRef.current = null;
+        // Usamos un offset mayor para detectar antes la siguiente sección.
+        // Esto simula que el usuario "entra" a la siguiente categoría cuando su encabezado
+        // aún está algo más abajo en la pantalla (scroll anticipado).
+        const pos = container.scrollTop + CATEGORY_SWITCH_OFFSET;
+        let activeId = categorias[0].id;
+        for (let i = 0; i < categorias.length; i++) {
+          const cat = categorias[i];
+          const el = sectionRefs.current[cat.id];
+          if (!el) continue;
+          if (el.offsetTop <= pos) {
+            activeId = cat.id;
+          } else {
+            break;
+          }
+        }
+        if (activeId !== selectedCategoria) {
+          setSelectedCategoria(activeId);
+        }
+      });
+    };
+    container.addEventListener("scroll", onScroll, { passive: true });
+    // Ejecutar una vez para estado inicial
+    onScroll();
+    return () => {
+      container.removeEventListener("scroll", onScroll);
+      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    };
+  }, [step, selectedCategoria]);
+
+  const ensureActiveTabInView = (id: string) => {
+    const bar = categoriesBarRef.current;
+    const btn = tabRefs.current[id];
+    if (!bar || !btn) return;
+    const barWidth = bar.clientWidth;
+    const target = btn.offsetLeft + btn.clientWidth / 2 - barWidth / 2;
+    const clamped = Math.max(0, Math.min(target, bar.scrollWidth - barWidth));
+    animateScroll(bar, "scrollLeft", clamped, 160);
+  };
+
+  const scrollToCategoria = (id: string) => {
+    const target = sectionRefs.current[id];
+    const container = productsScrollRef.current;
+    if (!target || !container) return;
+    // Calcular desplazamiento relativo dentro del contenedor de scroll
+    const top = target.offsetTop;
+    const headerH = headerRef.current?.clientHeight ?? 0;
+    const barH = categoriesBarRef.current?.clientHeight ?? 0;
+    const offset = headerH + barH + 25;
+    const targetY = Math.max(top - offset, 0);
+    lastTargetYRef.current = targetY;
+    suppressSpyRef.current = true;
+    // cancelar timers/raf previos
+    if (suppressTimeoutRef.current) {
+      window.clearTimeout(suppressTimeoutRef.current);
+      suppressTimeoutRef.current = null;
+    }
+    if (waitRafRef.current) {
+      cancelAnimationFrame(waitRafRef.current);
+      waitRafRef.current = null;
+    }
+    setSelectedCategoria(id);
+
+    const isCoarse =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(pointer: coarse)").matches;
+    const distance = Math.abs(container.scrollTop - targetY);
+    const base = isCoarse ? 320 : 220;
+    const duration = Math.min(
+      Math.max(base + Math.min(distance * 0.15, 180), 220),
+      700
+    );
+
+    animateScroll(container, "scrollTop", targetY, duration, () => {
+      const startTime = performance.now();
+      const maxWait = 900;
+      const check = (now: number) => {
+        const cur = productsScrollRef.current?.scrollTop ?? 0;
+        const near = Math.abs(cur - (lastTargetYRef.current ?? cur)) < 3;
+        const expired = now - startTime > maxWait;
+        if (near || expired) {
+          suppressSpyRef.current = false;
+          setSelectedCategoria(id);
+          ensureActiveTabInView(id);
+          waitRafRef.current = null;
+        } else {
+          waitRafRef.current = requestAnimationFrame(check);
+        }
+      };
+      waitRafRef.current = requestAnimationFrame(check);
+    });
+  };
 
   const {
     cart,
@@ -44,6 +218,9 @@ export default function ClienteDemo() {
     updateCartItem,
     resetDemo,
   } = useDemo();
+
+  // Total de unidades en el carrito (no solo ítems distintos)
+  const totalCartQty = cart.reduce((sum, it) => sum + (it.cantidad ?? 0), 0);
 
   const handleScanQR = (useAnimation = true) => {
     if (useAnimation) setIsScanning(true);
@@ -76,7 +253,8 @@ export default function ClienteDemo() {
     const orderNum = `#${Math.floor(Math.random() * 9000) + 1000}`;
     setOrderNumber(orderNum);
     setIsOrderPlaced(true);
-    setShowCart(false); // Cerrar el modal del carrito
+    // transición hacia adelante a "pagar" (confirmación)
+    setTransitionDir(Math.sign(STEP_INDEX["confirmation"] - STEP_INDEX[step]));
     setStep("confirmation");
   };
 
@@ -85,8 +263,26 @@ export default function ClienteDemo() {
     clearCart();
     setIsOrderPlaced(false);
     setOrderNumber(null);
-    setShowCart(false);
+    setActiveNav("menu");
   };
+
+  // Sincronizar navbar activo según la vista
+  useEffect(() => {
+    if (step === "menu") setActiveNav("menu");
+    if (step === "cart") setActiveNav("order");
+    if (step === "confirmation") setActiveNav("pay");
+  }, [step]);
+
+  // Helpers para navegación con dirección
+  const goTo = (next: ClienteStep) => {
+    if (next === step) return;
+    const dir = Math.sign(STEP_INDEX[next] - STEP_INDEX[step]);
+    setTransitionDir(dir === 0 ? 1 : dir);
+    setStep(next);
+  };
+  const goToMenu = () => goTo("menu");
+  const goToCart = () => goTo("cart");
+  const goToConfirmation = () => goTo("confirmation");
 
   return (
     <DemoWrapper
@@ -153,235 +349,472 @@ export default function ClienteDemo() {
           </motion.div>
         )}
 
-        {/* Menu Step */}
-        {step === "menu" && (
-          <div className="flex flex-col h-full">
+        {/* Pantallas con transición: Menú y Orden (Carrito) */}
+        {(step === "menu" || step === "cart" || step === "confirmation") && (
+          <div className="relative h-full">
             {/* Header */}
-            <div className="bg-gradient-primary text-white p-6 sticky top-0 z-10 shadow-lg">
-              <h2 className="text-xl font-bold mb-1">Taquería Los Compadres</h2>
-              <p className="text-sm text-white/80">Mesa 12 - Centro CDMX</p>
+            <div
+              ref={headerRef}
+              className="flex bg-gradient-white text-primary-orange p-4 sticky top-0 z-10 shadow-sm border-b"
+            >
+              <Menu className="w-6 h-6 mr-auto invisible" />
+              <h2 className="text-xl font-semibold">
+                Sendaruría Los Compadres
+              </h2>
+              <Search className="ml-auto w-6 h-6" />
             </div>
-
-            {/* Categories Tabs */}
-            <div className="sticky top-[88px] bg-white border-b z-10 px-4 py-3 flex gap-2 overflow-x-auto">
-              {categorias.map((cat) => (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategoria(cat.id)}
-                  className={cn(
-                    "px-4 py-2 rounded-lg font-semibold text-sm whitespace-nowrap transition-all",
-                    selectedCategoria === cat.id
-                      ? "bg-gradient-primary text-white"
-                      : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
-                  )}
-                >
-                  <span className="mr-2">{cat.icono}</span>
-                  {cat.nombre}
-                </button>
-              ))}
-            </div>
-
-            {/* Products Grid */}
-            <div className="flex-1 overflow-y-auto p-4">
-              <div className="grid grid-cols-2 gap-4 pb-24">
-                {getProductosByCategoria(selectedCategoria).map((producto) => (
-                  <ProductCard
-                    key={producto.id}
-                    producto={producto}
-                    onAdd={handleAddProduct}
-                  />
-                ))}
-              </div>
-            </div>
-
-            {/* Cart Button (Absolute dentro del frame) */}
-            {cart.length > 0 && (
+            <AnimatePresence initial={false} custom={transitionDir}>
               <motion.div
-                initial={{ y: 100 }}
-                animate={{ y: 0 }}
-                className="absolute bottom-4 left-4 right-4 z-40"
+                key={step}
+                custom={transitionDir}
+                variants={{
+                  enter: (dir: number) => ({
+                    opacity: 0,
+                    x: dir >= 0 ? "100%" : "-100%",
+                    y: 0,
+                  }),
+                  center: { opacity: 1, x: 0, y: 0 },
+                  exit: (dir: number) => ({
+                    opacity: 0,
+                    x:
+                      dir >= 0
+                        ? `-${SALIDA_PARCIAL_PORC}%`
+                        : `${SALIDA_PARCIAL_PORC}%`,
+                    y: 0,
+                  }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{
+                  x: { duration: DUR_ENTRADA, ease: [0.33, 0.75, 0.28, 0.97] },
+                  opacity: { duration: DUR_SALIDA_OP, ease: [0.4, 0, 0.2, 1] },
+                }}
+                className="absolute inset-0 top-15"
+                style={{ willChange: "transform,opacity" }}
               >
-                <Button
-                  size="lg"
-                  onClick={() => setShowCart(true)}
-                  className="w-full flex items-center justify-between shadow-xl"
-                >
-                  <div className="flex items-center gap-2">
-                    <ShoppingCart className="w-5 h-5" />
-                    <span>{cart.length} productos</span>
+                {step === "menu" ? (
+                  <div className="flex flex-col h-full">
+                    {/* Categories Tabs con subrayado dinámico */}
+                    <div className="sticky top-0 bg-white z-10 p-1 px-3 shadow-sm">
+                      <div
+                        ref={categoriesBarRef}
+                        className="flex gap-6 overflow-x-auto relative p-1 no-scrollbar"
+                      >
+                        {categorias.map((cat) => (
+                          <button
+                            key={cat.id}
+                            onClick={() => {
+                              setSelectedCategoria(cat.id);
+                              scrollToCategoria(cat.id);
+                            }}
+                            ref={(el) => {
+                              tabRefs.current[cat.id] = el;
+                            }}
+                            className={cn(
+                              "relative pb-2 text-md font-medium whitespace-nowrap transition-colors focus-visible:outline-none cursor-pointer",
+                              "text-primary-orange hover:text-neutral-900"
+                            )}
+                          >
+                            {cat.nombre}
+                            {/* Línea debajo */}
+                            <span
+                              className={cn(
+                                "absolute left-0 right-0 -bottom-0.5 h-[3px] rounded-full transition-opacity",
+                                selectedCategoria === cat.id
+                                  ? "bg-gradient-primary opacity-100"
+                                  : "opacity-0"
+                              )}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Products agrupados por categoría con scroll spy */}
+                    <div
+                      ref={productsScrollRef}
+                      className="flex-1 overflow-y-auto p-4 space-y-10"
+                    >
+                      {categorias.map((cat) => (
+                        <div
+                          key={cat.id}
+                          id={cat.id}
+                          data-cat-id={cat.id}
+                          ref={(el) => {
+                            sectionRefs.current[cat.id] = el;
+                          }}
+                          className="scroll-mt-20"
+                        >
+                          <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                            <span className="text-primary-orange">•</span>{" "}
+                            {cat.nombre}
+                          </h3>
+                          <div className="grid grid-cols-2 gap-4">
+                            {getProductosByCategoria(cat.id).map((producto) => (
+                              <ProductCard
+                                key={producto.id}
+                                producto={producto}
+                                onAdd={handleAddProduct}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                      <div className="pb-24" />
+                    </div>
+
+                    {/* Cart Button (Absolute dentro del frame) */}
+                    {cart.length > 0 && (
+                      <motion.div
+                        initial={{ y: 100 }}
+                        animate={{ y: 0 }}
+                        className="absolute bottom-20 left-4 right-4 z-40"
+                      >
+                        <Button
+                          size="lg"
+                          onClick={goToCart}
+                          className="w-full flex items-center justify-between shadow-xl"
+                        >
+                          <div className="flex items-center gap-2">
+                            <ShoppingCart className="w-5 h-5" />
+                            <span>{cart.length} productos</span>
+                          </div>
+                          <span className="font-bold">${getCartTotal()}</span>
+                        </Button>
+                      </motion.div>
+                    )}
                   </div>
-                  <span className="font-bold">${getCartTotal()}</span>
-                </Button>
+                ) : step === "cart" ? (
+                  // Pantalla Cart (Orden) completa
+                  <div className="flex flex-col h-full">
+                    <div className="flex items-center justify-between p-4 border-b sticky top-0 bg-white z-10 shadow-sm">
+                      <h3 className="text-xl font-bold">Tu Pedido</h3>
+                      <button
+                        onClick={goToMenu}
+                        className="w-8 h-8 bg-neutral-100 rounded-full flex items-center justify-center hover:bg-neutral-200 transition-colors"
+                      >
+                        <X className="w-5 h-5" />
+                      </button>
+                    </div>
+                    <div className="flex-1 overflow-y-auto no-scrollbar p-4">
+                      {cart.length === 0 ? (
+                        <div className="text-center py-12">
+                          <ShoppingCart className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
+                          <p className="text-neutral-500">
+                            Tu carrito está vacío
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          {cart.map((item, index) => (
+                            <div
+                              key={index}
+                              className="flex gap-4 bg-neutral-50 rounded-lg p-4"
+                            >
+                              <div className="flex-1">
+                                <h4 className="font-semibold mb-1">
+                                  {item.producto.nombre}
+                                </h4>
+                                <p className="text-sm text-neutral-600 mb-2">
+                                  ${item.producto.precio} c/u
+                                </p>
+                                {item.modificadores && (
+                                  <div className="text-xs text-neutral-500 space-y-1">
+                                    {Object.entries(item.modificadores).map(
+                                      ([key, value]) => (
+                                        <p key={key}>• {value}</p>
+                                      )
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="flex flex-col items-end justify-between">
+                                <button
+                                  onClick={() =>
+                                    removeFromCart(item.producto.id)
+                                  }
+                                  className="text-red-500 hover:bg-red-50 p-1 rounded"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    onClick={() =>
+                                      updateCartItem(item.producto.id, {
+                                        cantidad: Math.max(
+                                          1,
+                                          item.cantidad - 1
+                                        ),
+                                      })
+                                    }
+                                    className="w-7 h-7 bg-white rounded flex items-center justify-center border"
+                                  >
+                                    <Minus className="w-4 h-4" />
+                                  </button>
+                                  <span className="font-semibold w-8 text-center">
+                                    {item.cantidad}
+                                  </span>
+                                  <button
+                                    onClick={() =>
+                                      updateCartItem(item.producto.id, {
+                                        cantidad: item.cantidad + 1,
+                                      })
+                                    }
+                                    className="w-7 h-7 bg-white rounded flex items-center justify-center border"
+                                  >
+                                    <Plus className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="pb-28" />
+                    </div>
+                    {cart.length > 0 && (
+                      <div className="border-t p-6 space-y-4 sticky bottom-0 bg-white z-10">
+                        <div className="flex items-center justify-between text-lg">
+                          <span className="font-semibold">Total</span>
+                          <span className="text-2xl font-bold gradient-text">
+                            ${getCartTotal()}
+                          </span>
+                        </div>
+                        <Button
+                          size="lg"
+                          onClick={handlePlaceOrder}
+                          className="w-full"
+                        >
+                          Enviar Pedido a Cocina
+                          <ChevronRight className="ml-2 w-5 h-5" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  // Pantalla Confirmación (Pagar)
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="flex flex-col items-center justify-center h-full p-8"
+                  >
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ delay: 0.2, type: "spring" }}
+                      className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mb-6"
+                    >
+                      <Check className="w-12 h-12 text-white" />
+                    </motion.div>
+
+                    <h2 className="text-2xl font-bold mb-2">
+                      ¡Pedido Enviado!
+                    </h2>
+                    <p className="text-neutral-600 mb-6 text-center">
+                      Tu orden ha sido enviada a la cocina
+                    </p>
+
+                    <div className="bg-neutral-50 rounded-2xl p-6 w-full mb-8">
+                      <div className="flex items-center justify-between mb-4 pb-4 border-b">
+                        <span className="text-neutral-600">
+                          Número de orden
+                        </span>
+                        <span className="text-2xl font-bold gradient-text">
+                          {cart.length > 0 ? `#${1234}` : "#0000"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 text-neutral-600">
+                        <Clock className="w-5 h-5" />
+                        <span>Tiempo estimado: 10-15 minutos</span>
+                      </div>
+                    </div>
+
+                    <Button
+                      size="lg"
+                      onClick={handleResetDemo}
+                      className="w-full"
+                    >
+                      Hacer Otro Pedido
+                    </Button>
+                  </motion.div>
+                )}
               </motion.div>
+            </AnimatePresence>
+
+            {/* Bottom Navbar */}
+            {step !== "confirmation" && (
+              <div className="absolute bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur shadow-2xl">
+                <div className="grid grid-cols-4 text-center py-2">
+                  {/* Menú */}
+                  <button
+                    onClick={() => {
+                      setActiveNav("menu");
+                      const container = productsScrollRef.current;
+                      if (container)
+                        animateScroll(container, "scrollTop", 0, 220);
+                      goToMenu();
+                    }}
+                    className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none"
+                  >
+                    <motion.div
+                      animate={{ scale: activeNav === "menu" ? 1.1 : 1 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 500,
+                        damping: 28,
+                      }}
+                      className="flex flex-col items-center justify-center gap-1"
+                    >
+                      <Home
+                        className={cn(
+                          "w-5 h-5",
+                          activeNav === "menu"
+                            ? "text-primary-orange"
+                            : "text-neutral-800"
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          "text-xs font-medium",
+                          activeNav === "menu"
+                            ? "text-primary-orange"
+                            : "text-neutral-800"
+                        )}
+                      >
+                        Menú
+                      </span>
+                    </motion.div>
+                  </button>
+                  {/* Enviar Orden */}
+                  <button
+                    onClick={() => {
+                      setActiveNav("order");
+                      goToCart();
+                    }}
+                    className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none"
+                  >
+                    <motion.div
+                      animate={{ scale: activeNav === "order" ? 1.1 : 1 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 500,
+                        damping: 28,
+                      }}
+                      className="flex flex-col items-center justify-center gap-1"
+                    >
+                      <div className="relative">
+                        <ShoppingCart
+                          className={cn(
+                            "w-5 h-5",
+                            activeNav === "order"
+                              ? "text-primary-orange"
+                              : "text-neutral-800"
+                          )}
+                        />
+                        {totalCartQty > 0 && (
+                          <span
+                            aria-label={`${totalCartQty} artículos en el carrito`}
+                            className="absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] leading-[18px] font-bold text-center"
+                          >
+                            {totalCartQty}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={cn(
+                          "text-xs font-medium",
+                          activeNav === "order"
+                            ? "text-primary-orange"
+                            : "text-neutral-800"
+                        )}
+                      >
+                        Enviar Orden
+                      </span>
+                    </motion.div>
+                  </button>
+                  {/* Ayuda */}
+                  <button
+                    onClick={() => {
+                      setActiveNav("help");
+                    }}
+                    className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none"
+                  >
+                    <motion.div
+                      animate={{ scale: activeNav === "help" ? 1.1 : 1 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 500,
+                        damping: 28,
+                      }}
+                      className="flex flex-col items-center justify-center gap-1"
+                    >
+                      <CircleHelp
+                        className={cn(
+                          "w-5 h-5",
+                          activeNav === "help"
+                            ? "text-primary-orange"
+                            : "text-neutral-800"
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          "text-xs font-medium",
+                          activeNav === "help"
+                            ? "text-primary-orange"
+                            : "text-neutral-800"
+                        )}
+                      >
+                        Ayuda
+                      </span>
+                    </motion.div>
+                  </button>
+                  {/* Pagar */}
+                  <button
+                    onClick={() => {
+                      setActiveNav("pay");
+                      // Por ahora dirigir a Orden; al confirmar se irá a "pagar" con transición hacia adelante
+                      goToCart();
+                    }}
+                    className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none"
+                  >
+                    <motion.div
+                      animate={{ scale: activeNav === "pay" ? 1.1 : 1 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 500,
+                        damping: 28,
+                      }}
+                      className="flex flex-col items-center justify-center gap-1"
+                    >
+                      <HandCoins
+                        className={cn(
+                          "w-5 h-5",
+                          activeNav === "pay"
+                            ? "text-primary-orange"
+                            : "text-neutral-800"
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          "text-xs font-medium",
+                          activeNav === "pay"
+                            ? "text-primary-orange"
+                            : "text-neutral-800"
+                        )}
+                      >
+                        Pagar
+                      </span>
+                    </motion.div>
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         )}
 
-        {/* Confirmation Step */}
-        {step === "confirmation" && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col items-center justify-center h-full p-8"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring" }}
-              className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mb-6"
-            >
-              <Check className="w-12 h-12 text-white" />
-            </motion.div>
-
-            <h2 className="text-2xl font-bold mb-2">¡Pedido Enviado!</h2>
-            <p className="text-neutral-600 mb-6 text-center">
-              Tu orden ha sido enviada a la cocina
-            </p>
-
-            <div className="bg-neutral-50 rounded-2xl p-6 w-full mb-8">
-              <div className="flex items-center justify-between mb-4 pb-4 border-b">
-                <span className="text-neutral-600">Número de orden</span>
-                <span className="text-2xl font-bold gradient-text">
-                  {cart.length > 0 ? `#${1234}` : "#0000"}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-neutral-600">
-                <Clock className="w-5 h-5" />
-                <span>Tiempo estimado: 10-15 minutos</span>
-              </div>
-            </div>
-
-            <Button size="lg" onClick={handleResetDemo} className="w-full">
-              Hacer Otro Pedido
-            </Button>
-          </motion.div>
-        )}
-
-        {/* Cart Sheet */}
-        <AnimatePresence>
-          {showCart && (
-            <div className="absolute inset-0 z-50">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setShowCart(false)}
-                className="absolute inset-0 bg-black/50"
-              />
-
-              <motion.div
-                initial={{ y: "100%" }}
-                animate={{ y: 0 }}
-                exit={{ y: "100%" }}
-                transition={{ type: "spring", damping: 30 }}
-                className="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl max-h-[70%] flex flex-col"
-              >
-                {/* Header */}
-                <div className="flex items-center justify-between p-6 border-b">
-                  <h3 className="text-xl font-bold">Tu Pedido</h3>
-                  <button
-                    onClick={() => setShowCart(false)}
-                    className="w-8 h-8 bg-neutral-100 rounded-full flex items-center justify-center hover:bg-neutral-200 transition-colors"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                {/* Cart Items */}
-                <div className="flex-1 overflow-y-auto p-6">
-                  {cart.length === 0 ? (
-                    <div className="text-center py-12">
-                      <ShoppingCart className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
-                      <p className="text-neutral-500">Tu carrito está vacío</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {cart.map((item, index) => (
-                        <div
-                          key={index}
-                          className="flex gap-4 bg-neutral-50 rounded-lg p-4"
-                        >
-                          <div className="flex-1">
-                            <h4 className="font-semibold mb-1">
-                              {item.producto.nombre}
-                            </h4>
-                            <p className="text-sm text-neutral-600 mb-2">
-                              ${item.producto.precio} c/u
-                            </p>
-                            {item.modificadores && (
-                              <div className="text-xs text-neutral-500 space-y-1">
-                                {Object.entries(item.modificadores).map(
-                                  ([key, value]) => (
-                                    <p key={key}>• {value}</p>
-                                  )
-                                )}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col items-end justify-between">
-                            <button
-                              onClick={() => removeFromCart(item.producto.id)}
-                              className="text-red-500 hover:bg-red-50 p-1 rounded"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={() =>
-                                  updateCartItem(item.producto.id, {
-                                    cantidad: Math.max(1, item.cantidad - 1),
-                                  })
-                                }
-                                className="w-7 h-7 bg-white rounded flex items-center justify-center border"
-                              >
-                                <Minus className="w-4 h-4" />
-                              </button>
-                              <span className="font-semibold w-8 text-center">
-                                {item.cantidad}
-                              </span>
-                              <button
-                                onClick={() =>
-                                  updateCartItem(item.producto.id, {
-                                    cantidad: item.cantidad + 1,
-                                  })
-                                }
-                                className="w-7 h-7 bg-white rounded flex items-center justify-center border"
-                              >
-                                <Plus className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Footer */}
-                {cart.length > 0 && (
-                  <div className="border-t p-6 space-y-4">
-                    <div className="flex items-center justify-between text-lg">
-                      <span className="font-semibold">Total</span>
-                      <span className="text-2xl font-bold gradient-text">
-                        ${getCartTotal()}
-                      </span>
-                    </div>
-                    <Button
-                      size="lg"
-                      onClick={handlePlaceOrder}
-                      className="w-full"
-                    >
-                      Enviar Pedido a Cocina
-                      <ChevronRight className="ml-2 w-5 h-5" />
-                    </Button>
-                  </div>
-                )}
-              </motion.div>
-            </div>
-          )}
-        </AnimatePresence>
+        {/* (Cart Sheet eliminado: ahora pantalla completa con transición) */}
 
         {/* Product Modifier Modal */}
         {selectedProduct && (
@@ -393,7 +826,7 @@ export default function ClienteDemo() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative bg-white rounded-2xl p-6 w-[calc(100%-2rem)] max-h-[80%] overflow-y-auto"
+              className="relative bg-white rounded-2xl p-6 w-[calc(100%-2rem)] max-h-[80%] overflow-y-auto no-scrollbar"
             >
               <button
                 onClick={() => setSelectedProduct(null)}

@@ -1,24 +1,24 @@
 /* Import Google Fonts - debe estar antes que Tailwind */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap");
 
 @import "tailwindcss";
 
 @theme {
   /* Custom Colors */
-  --color-primary-yellow: #FFC107;
-  --color-primary-orange: #FF8C00;
-  --color-primary-red: #E74C3C;
+  --color-primary-yellow: #ffc107;
+  --color-primary-orange: #ff8c00;
+  --color-primary-red: #e74c3c;
 
-  --color-neutral-900: #1A1A1A;
-  --color-neutral-800: #2D3436;
-  --color-neutral-700: #636E72;
-  --color-neutral-100: #F8F9FA;
+  --color-neutral-900: #1a1a1a;
+  --color-neutral-800: #2d3436;
+  --color-neutral-700: #636e72;
+  --color-neutral-100: #f8f9fa;
 
-  --color-success: #00B894;
-  --color-info: #0984E3;
-  --color-error: #D63031;
+  --color-success: #00b894;
+  --color-info: #0984e3;
+  --color-error: #d63031;
 
-  --color-white: #FFFFFF;
+  --color-white: #ffffff;
 
   /* Font Family */
   --font-family-sans: "Poppins", system-ui, sans-serif;
@@ -29,109 +29,114 @@
   --foreground: 0 0% 10%;
 
   /* Gradients as CSS variables */
-  --gradient-primary: linear-gradient(135deg, #FFC107 0%, #FF8C00 50%, #E74C3C 100%);
-  --gradient-soft: linear-gradient(180deg, #FFF8F0 0%, #FFFFFF 100%);
-  --gradient-dark: linear-gradient(135deg, #1A1A1A 0%, #2D3436 100%);
+  --gradient-primary: linear-gradient(
+    135deg,
+    #ffc107 0%,
+    #ff8c00 50%,
+    #e74c3c 100%
+  );
+  --gradient-soft: linear-gradient(180deg, #fff8f0 0%, #ffffff 100%);
+  --gradient-dark: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
 }
 
 /* Utility classes for gradients */
 .bg-gradient-primary {
-  background: linear-gradient(135deg, #FFC107 0%, #FF8C00 50%, #E74C3C 100%);
+  background: linear-gradient(135deg, #ffc107 0%, #ff8c00 50%, #e74c3c 100%);
 }
 
 .bg-gradient-soft {
-  background: linear-gradient(180deg, #FFF8F0 0%, #FFFFFF 100%);
+  background: linear-gradient(180deg, #fff8f0 0%, #ffffff 100%);
 }
 
 .bg-gradient-dark {
-  background: linear-gradient(135deg, #1A1A1A 0%, #2D3436 100%);
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
 }
 
 /* Text colors */
 .text-white {
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 .text-neutral-900 {
-  color: #1A1A1A;
+  color: #1a1a1a;
 }
 
 .text-neutral-800 {
-  color: #2D3436;
+  color: #2d3436;
 }
 
 .text-neutral-700 {
-  color: #636E72;
+  color: #636e72;
 }
 
 .text-neutral-600 {
-  color: #6B7280;
+  color: #6b7280;
 }
 
 .text-neutral-100 {
-  color: #F8F9FA;
+  color: #f8f9fa;
 }
 
 .text-primary-yellow {
-  color: #FFC107;
+  color: #ffc107;
 }
 
 .text-primary-orange {
-  color: #FF8C00;
+  color: #ff8c00;
 }
 
 .text-primary-red {
-  color: #E74C3C;
+  color: #e74c3c;
 }
 
 .text-success {
-  color: #00B894;
+  color: #00b894;
 }
 
 .text-info {
-  color: #0984E3;
+  color: #0984e3;
 }
 
 .text-error {
-  color: #D63031;
+  color: #d63031;
 }
 
 /* Background colors */
 .bg-white {
-  background-color: #FFFFFF;
+  background-color: #ffffff;
 }
 
 .bg-neutral-900 {
-  background-color: #1A1A1A;
+  background-color: #1a1a1a;
 }
 
 .bg-neutral-800 {
-  background-color: #2D3436;
+  background-color: #2d3436;
 }
 
 .bg-neutral-100 {
-  background-color: #F8F9FA;
+  background-color: #f8f9fa;
 }
 
 .bg-primary-yellow {
-  background-color: #FFC107;
+  background-color: #ffc107;
 }
 
 .bg-primary-orange {
-  background-color: #FF8C00;
+  background-color: #ff8c00;
 }
 
 /* Border colors */
 .border-neutral-200 {
-  border-color: #E5E7EB;
+  border-color: #e5e7eb;
 }
 
 .border-primary-orange {
-  border-color: #FF8C00;
+  border-color: #ff8c00;
 }
 
 .border-white {
-  border-color: #FFFFFF;
+  border-color: #ffffff;
 }
 
 html {
@@ -156,7 +161,7 @@ select {
 
 select option {
   background-color: white;
-  color: #1A1A1A;
+  color: #1a1a1a;
   padding: 10px 12px;
   font-size: 15px;
   font-weight: 400;
@@ -165,21 +170,21 @@ select option {
 }
 
 select option:hover {
-  background-color: #FFF8F0;
-  color: #FF8C00;
+  background-color: #fff8f0;
+  color: #ff8c00;
 }
 
 select option:checked,
 select option:focus {
-  background: linear-gradient(135deg, #FFC107 0%, #FF8C00 50%, #E74C3C 100%);
+  background: linear-gradient(135deg, #ffc107 0%, #ff8c00 50%, #e74c3c 100%);
   color: white !important;
   font-weight: 500;
 }
 
 select option[disabled] {
-  color: #9CA3AF;
+  color: #9ca3af;
   font-style: italic;
-  background-color: #F9FAFB;
+  background-color: #f9fafb;
 }
 
 /* Mejora visual del dropdown */
@@ -189,8 +194,8 @@ select::-ms-expand {
 
 select optgroup {
   font-weight: 600;
-  color: #636E72;
-  background-color: #F8F9FA;
+  color: #636e72;
+  background-color: #f8f9fa;
 }
 
 /* Custom scrollbar */
@@ -212,6 +217,15 @@ select optgroup {
   opacity: 0.8;
 }
 
+/* Utility: hide scrollbars but allow scrolling */
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
 /* Component Styles - Removed to avoid conflicts with Tailwind components */
 
 /* Custom Select Dropdown Styling */
@@ -226,34 +240,34 @@ select optgroup {
   -webkit-appearance: none;
   -moz-appearance: none;
   background-color: white;
-  border: 1px solid #E5E7EB;
+  border: 1px solid #e5e7eb;
   border-radius: 0.5rem;
   padding: 0.75rem 2.5rem 0.75rem 1rem;
   font-size: 1rem;
-  color: #1A1A1A;
+  color: #1a1a1a;
   cursor: pointer;
   transition: all 0.2s;
   width: 100%;
 }
 
 .custom-select select:hover {
-  border-color: #FF8C00;
+  border-color: #ff8c00;
 }
 
 .custom-select select:focus {
   outline: none;
-  border-color: #FFC107;
+  border-color: #ffc107;
   box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
 }
 
 .custom-select::after {
-  content: '▼';
+  content: "▼";
   position: absolute;
   right: 1rem;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  color: #636E72;
+  color: #636e72;
   font-size: 0.75rem;
 }
 
@@ -371,7 +385,8 @@ select optgroup {
 }
 
 @keyframes bounceSoft {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(-5%);
   }
   50% {
