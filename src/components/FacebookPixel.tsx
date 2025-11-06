@@ -27,28 +27,38 @@ export default function FacebookPixel() {
 
   return (
     <>
-      {/* Meta Pixel Code - Pixel 1 */}
+      {/* Signals Gateway Pixel + Meta Pixel Code - Unified Integration */}
       <Script
-        id="facebook-pixel"
+        id="unified-pixel-gateway"
         strategy="afterInteractive"
         dangerouslySetInnerHTML={{
           __html: `
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
+            !(function(f,b,e,v,vv,n,nn,t,s,tt,ss){
+              if (!f.cbq){nn = f.cbq = function(){nn.initialized ? nn.apply(f.cbq, arguments) : nn.queue.push(arguments);};
+              if(!f._cbq) f._cbq = nn;
+              nn.push = nn; nn.loaded = !0; nn.version = '2.0'; nn.queue = [];
+              tt = b.createElement(e); tt.async = !0; tt.src = vv; ss=b.getElementsByTagName(e)[0]; ss.parentNode.insertBefore(tt,ss);}
+              if (f.xbq) return; if (f.fbq) f.xbq=f.fbq;
+              n = f.fbq = function()
+              {if(arguments[0].startsWith('track')){n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);f.cbq.initialized ? f.cbq.apply(f.cbq, arguments) : f.cbq.queue.push(arguments);}
+              else{n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);}};
+              if(!f._fbq) f._fbq = n;
+              n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = (f.xbq)?f.xbq.queue:[];
+              t = b.createElement(e); t.async = !0; t.src = v;s=b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t,s);
+            })
+            (window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js', 'https://d2uxrh81yqdxy0.cloudfront.net/sdk/6792880440803059747/events.js');
             fbq('init', '${FB_PIXEL_ID}');
             fbq('init', '1384355869971933');
             fbq('track', 'PageView');
+            cbq('setHost', 'https://meta-api-routing.easyorder.mx/');
+            cbq('init', '6792880440803059747');
+            cbq('set', 'integrationMethod', 'forkFromSnippetCode');
+            cbq('track', 'PageView');
           `,
         }}
       />
 
-      {/* Noscript fallback - Pixel 1 */}
+      {/* Noscript fallback for Meta Pixels */}
       <noscript>
         <img
           height="1"
@@ -65,25 +75,6 @@ export default function FacebookPixel() {
           alt="fb-pixel-2"
         />
       </noscript>
-
-      {/* Signals Gateway Pixel Code */}
-      <Script
-        id="signals-gateway-pixel"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            !function(a,h,e,v,n,t,s){
-              if(a.cbq)return;
-              n=a.cbq=function(){n.callMethod ? n.callMethod.apply(n,arguments) : n.queue.push(arguments);};
-              if(!a._cbq)a._cbq=n;
-              n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
-              t=h.createElement(e);t.async=!0; t.src=v;s=h.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s);
-            }(window, document,'script', 'https://d2uxrh81yqdxy0.cloudfront.net/sdk/6792880440803059747/events.js');
-            cbq('setHost', 'https://meta-api-routing.easyorder.mx/');
-            cbq('init', '6792880440803059747');
-          `,
-        }}
-      />
     </>
   )
 }
