@@ -31,6 +31,7 @@ export default function ClienteDemo() {
   const [selectedCategoria, setSelectedCategoria] = useState(categorias[0].id);
   const [showCart, setShowCart] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Producto | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
 
   const {
     cart,
@@ -44,8 +45,13 @@ export default function ClienteDemo() {
     resetDemo,
   } = useDemo();
 
-  const handleScanQR = () => {
-    setTimeout(() => setStep("menu"), 400);
+  const handleScanQR = (useAnimation = true) => {
+    if (useAnimation) setIsScanning(true);
+    // short delay to simulate scanning; keep previous 400ms feeling
+    setTimeout(() => {
+      setStep("menu");
+      if (useAnimation) setIsScanning(false);
+    }, 1800);
   };
 
   const handleAddProduct = (producto: Producto) => {
@@ -101,9 +107,38 @@ export default function ClienteDemo() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2 }}
-              className="w-48 h-48 bg-gradient-primary rounded-3xl flex items-center justify-center mb-6"
+              className="w-48 h-48 bg-gradient-primary rounded-3xl flex items-center justify-center mb-6 cursor-pointer relative"
+              onClick={() => handleScanQR()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") handleScanQR();
+              }}
             >
-              <QrCode className="w-24 h-24 text-white" />
+              <QrCode className="w-36 h-36 text-white" />
+
+              {/* Scanning overlay */}
+              {isScanning && (
+                <div className="absolute inset-0 pointer-events-none">
+                  {/* Corner markers */}
+                  <div className="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-white/80 rounded-tl-lg" />
+                  <div className="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-white/80 rounded-tr-lg" />
+                  <div className="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-white/80 rounded-bl-lg" />
+                  <div className="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-white/80 rounded-br-lg" />
+
+                  {/* Vertical sweeping scan bar */}
+                  <motion.div
+                    initial={{ top: "0%" }}
+                    animate={{ top: "80%" }}
+                    transition={{
+                      repeat: Infinity,
+                      duration: 0.9,
+                      ease: "linear",
+                    }}
+                    className="absolute left-0 w-full h-12 bg-linear-to-b from-transparent via-white/60 to-transparent"
+                  />
+                </div>
+              )}
             </motion.div>
             <h2 className="text-2xl font-bold mb-3 text-center">
               Escanea el código QR
@@ -111,7 +146,7 @@ export default function ClienteDemo() {
             <p className="text-neutral-600 mb-6 text-center">
               En tu restaurante, cada mesa tiene su código QR
             </p>
-            <Button size="lg" onClick={handleScanQR}>
+            <Button size="lg" onClick={() => handleScanQR()}>
               Simular Escaneo
               <ChevronRight className="ml-2 w-5 h-5" />
             </Button>
