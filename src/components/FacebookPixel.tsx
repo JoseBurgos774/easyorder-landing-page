@@ -65,6 +65,25 @@ export default function FacebookPixel() {
           alt="fb-pixel-2"
         />
       </noscript>
+
+      {/* Signals Gateway Pixel Code */}
+      <Script
+        id="signals-gateway-pixel"
+        strategy="afterInteractive"
+        dangerouslySetInnerHTML={{
+          __html: `
+            !function(a,h,e,v,n,t,s){
+              if(a.cbq)return;
+              n=a.cbq=function(){n.callMethod ? n.callMethod.apply(n,arguments) : n.queue.push(arguments);};
+              if(!a._cbq)a._cbq=n;
+              n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];
+              t=h.createElement(e);t.async=!0; t.src=v;s=h.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s);
+            }(window, document,'script', 'https://d2uxrh81yqdxy0.cloudfront.net/sdk/6792880440803059747/events.js');
+            cbq('setHost', 'https://meta-api-routing.easyorder.mx/');
+            cbq('init', '6792880440803059747');
+          `,
+        }}
+      />
     </>
   )
 }
