@@ -1,3 +1,5 @@
+'use client'
+
 import {
   trackCBQContact,
   trackCBQFooterNavigation,
@@ -106,8 +108,8 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Phone size={18} className="text-primary-yellow" />
-                <a 
-                  href="tel:+526673029470" 
+                <a
+                  href="tel:+526673029470"
                   className="text-neutral-100/80 hover:text-white transition-colors"
                   onClick={() => handleContactClick('Phone')}
                 >
@@ -116,8 +118,8 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Mail size={18} className="text-primary-yellow" />
-                <a 
-                  href="mailto:admin@easyorder.mx" 
+                <a
+                  href="mailto:admin@easyorder.mx"
                   className="text-neutral-100/80 hover:text-white transition-colors"
                   onClick={() => handleContactClick('Email')}
                 >
