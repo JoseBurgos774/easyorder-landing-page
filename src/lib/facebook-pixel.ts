@@ -43,6 +43,64 @@ declare global {
 }
 
 /**
+ * Helper para enviar evento también al servidor (Conversions API)
+ */
+async function sendToConversionsAPI(
+  eventName: string,
+  eventId: string,
+  params: FacebookEventParams,
+  userData: {
+    email?: string;
+    phone?: string;
+    firstName?: string;
+    lastName?: string;
+  }
+) {
+  try {
+    // Obtener cookies de Facebook (fbp, fbc)
+    const fbp = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("_fbp="))
+      ?.split("=")[1];
+
+    const fbc = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("_fbc="))
+      ?.split("=")[1];
+
+    const response = await fetch("/api/facebook-conversions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventName,
+        eventId,
+        userData: {
+          email: userData.email,
+          phone: userData.phone,
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          fbp,
+          fbc,
+        },
+        customData: params,
+        sourceUrl: window.location.href,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      console.log("✅ Evento enviado a Conversions API:", eventName);
+    } else {
+      console.warn("⚠️ Error en Conversions API:", result.error);
+    }
+  } catch (error) {
+    // No bloquear si falla el servidor
+    console.warn("⚠️ No se pudo enviar a Conversions API:", error);
+  }
+}
+
+/**
  * Inicializar el Pixel de Facebook
  */
 export const initFacebookPixel = () => {
@@ -150,6 +208,13 @@ export const trackFBEvent = (
       "| User ID:",
       userId
     );
+
+    // Enviar también a Conversions API (server-side)
+    sendToConversionsAPI(event, finalEventId, enhancedParams, userData).catch(
+      () => {
+        // Error silencioso, no bloquear
+      }
+    );
   }
 };
 
@@ -195,6 +260,16 @@ export const trackFBCustomEvent = (
       "| User ID:",
       userId
     );
+
+    // Enviar también a Conversions API (server-side)
+    sendToConversionsAPI(
+      eventName,
+      finalEventId,
+      enhancedParams,
+      userData
+    ).catch(() => {
+      // Error silencioso, no bloquear
+    });
   }
 };
 
