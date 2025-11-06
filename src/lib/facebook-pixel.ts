@@ -57,6 +57,12 @@ async function sendToConversionsAPI(
   }
 ) {
   try {
+    // URL del microservicio según entorno
+    const API_URL =
+      process.env.NODE_ENV === "production"
+        ? "https://conversions.easyorder.mx/conversions"
+        : "http://localhost:3003/conversions";
+
     // Obtener cookies de Facebook (fbp, fbc)
     const fbp = document.cookie
       .split("; ")
@@ -68,7 +74,7 @@ async function sendToConversionsAPI(
       .find((row) => row.startsWith("_fbc="))
       ?.split("=")[1];
 
-    const response = await fetch("/api/facebook-conversions", {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
