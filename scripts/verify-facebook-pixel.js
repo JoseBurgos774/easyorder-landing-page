@@ -7,8 +7,13 @@
  * Uso: node scripts/verify-facebook-pixel.js
  */
 
-const fs = require("fs");
-const path = require("path");
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.join(__dirname, "..");
 
 const colors = {
   reset: "\x1b[0m",
@@ -39,12 +44,13 @@ console.log(`${blue}[1/6]${reset} Verificando archivos del pixel...`);
 
 const requiredFiles = [
   "src/lib/facebook-pixel.ts",
+  "src/lib/signals-gateway.ts",
   "src/components/FacebookPixel.tsx",
   ".env.example",
 ];
 
 requiredFiles.forEach((file) => {
-  const filePath = path.join(process.cwd(), file);
+  const filePath = path.join(rootDir, file);
   if (fs.existsSync(filePath)) {
     console.log(`  ${green}✓${reset} ${file}`);
   } else {
@@ -56,7 +62,7 @@ requiredFiles.forEach((file) => {
 // Verificar .env.local
 console.log(`\n${blue}[2/6]${reset} Verificando variables de entorno...`);
 
-const envPath = path.join(process.cwd(), ".env.local");
+const envPath = path.join(rootDir, ".env.local");
 if (fs.existsSync(envPath)) {
   console.log(`  ${green}✓${reset} .env.local existe`);
 
@@ -104,7 +110,7 @@ if (fs.existsSync(envPath)) {
 // Verificar que .env.local está en .gitignore
 console.log(`\n${blue}[3/6]${reset} Verificando .gitignore...`);
 
-const gitignorePath = path.join(process.cwd(), ".gitignore");
+const gitignorePath = path.join(rootDir, ".gitignore");
 if (fs.existsSync(gitignorePath)) {
   const gitignoreContent = fs.readFileSync(gitignorePath, "utf8");
 
@@ -130,7 +136,7 @@ if (fs.existsSync(gitignorePath)) {
 // Verificar integración en layout.tsx
 console.log(`\n${blue}[4/6]${reset} Verificando integración en layout.tsx...`);
 
-const layoutPath = path.join(process.cwd(), "src/app/layout.tsx");
+const layoutPath = path.join(rootDir, "src/app/layout.tsx");
 if (fs.existsSync(layoutPath)) {
   const layoutContent = fs.readFileSync(layoutPath, "utf8");
 
@@ -181,14 +187,29 @@ if (fs.existsSync(layoutPath)) {
 console.log(`\n${blue}[5/6]${reset} Verificando archivos modificados...`);
 
 const modifiedFiles = [
-  { path: "src/lib/analytics.ts", search: "facebook-pixel" },
   { path: "src/hooks/useScrollTracking.ts", search: "trackFBScrollMilestone" },
+  { path: "src/hooks/useScrollTracking.ts", search: "trackCBQScrollDepth" },
   { path: "src/components/SeccionContacto.jsx", search: "trackFBContact" },
-  { path: "src/components/sections/DemoForm.tsx", search: "trackFBDemoSubmit" },
+  { path: "src/components/SeccionContacto.jsx", search: "trackCBQContact" },
+  {
+    path: "src/components/sections/DemoFormProgressive.tsx",
+    search: "trackFBDemoSubmit",
+  },
+  {
+    path: "src/components/sections/DemoFormProgressive.tsx",
+    search: "trackCBQCompleteRegistration",
+  },
+  { path: "src/components/sections/Hero.tsx", search: "trackCBQ" },
+  { path: "src/components/sections/Pricing.tsx", search: "trackCBQ" },
+  { path: "src/components/shared/Navbar.tsx", search: "trackCBQNavigation" },
+  {
+    path: "src/components/shared/Footer.tsx",
+    search: "trackCBQFooterNavigation",
+  },
 ];
 
 modifiedFiles.forEach(({ path: filePath, search }) => {
-  const fullPath = path.join(process.cwd(), filePath);
+  const fullPath = path.join(rootDir, filePath);
   if (fs.existsSync(fullPath)) {
     const content = fs.readFileSync(fullPath, "utf8");
     if (content.includes(search)) {
@@ -212,10 +233,11 @@ const docFiles = [
   "FACEBOOK_PIXEL_IMPLEMENTATION_PLAN.md",
   "FACEBOOK_PIXEL_QUICKSTART.md",
   "IMPLEMENTACION_PIXEL_RESUMEN.md",
+  "SIGNALS_GATEWAY_IMPLEMENTACION.md",
 ];
 
 docFiles.forEach((file) => {
-  const filePath = path.join(process.cwd(), file);
+  const filePath = path.join(rootDir, file);
   if (fs.existsSync(filePath)) {
     const stats = fs.statSync(filePath);
     const sizeKB = (stats.size / 1024).toFixed(1);
