@@ -291,7 +291,7 @@ export default function ClienteDemo() {
                     menuApiRef.current?.scrollToTop();
                     goToMenu();
                   }}
-                  className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none"
+                  className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none cursor-pointer"
                 >
                   <motion.div
                     animate={{ scale: activeNav === "menu" ? 1.1 : 1 }}
@@ -324,7 +324,7 @@ export default function ClienteDemo() {
                     setActiveNav("order");
                     goToCart();
                   }}
-                  className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none"
+                  className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none cursor-pointer"
                 >
                   <motion.div
                     animate={{ scale: activeNav === "order" ? 1.1 : 1 }}
@@ -366,7 +366,7 @@ export default function ClienteDemo() {
                   onClick={() => {
                     setActiveNav("help");
                   }}
-                  className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none"
+                  className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none cursor-pointer"
                 >
                   <motion.div
                     animate={{ scale: activeNav === "help" ? 1.1 : 1 }}
@@ -400,7 +400,7 @@ export default function ClienteDemo() {
                     if (isOrderPlaced) goToPayment();
                     else goToCart();
                   }}
-                  className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none"
+                  className="flex flex-col items-center justify-center gap-1 py-1 focus-visible:outline-none cursor-pointer"
                 >
                   <motion.div
                     animate={{ scale: activeNav === "pay" ? 1.1 : 1 }}
