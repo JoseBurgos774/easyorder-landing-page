@@ -67,6 +67,19 @@ export default function ClienteDemo() {
   const suppressTimeoutRef = useRef<number | null>(null);
   const waitRafRef = useRef<number | null>(null);
   const lastTargetYRef = useRef<number | null>(null);
+  // Estado para modal de producto (cantidad, instrucciones, modificadores)
+  const [modalQty, setModalQty] = useState<number>(1);
+  const [modalInstructions, setModalInstructions] = useState<string>("");
+  const [modalMods, setModalMods] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    // Resetear estados del modal cuando se abre/cambia el producto seleccionado
+    if (selectedProduct) {
+      setModalQty(1);
+      setModalInstructions("");
+      setModalMods({});
+    }
+  }, [selectedProduct]);
 
   // Animaciones de scroll rápidas (X e Y)
   // Animación con cancelación para evitar condiciones de carrera al hacer clic rápido
@@ -246,6 +259,19 @@ export default function ClienteDemo() {
     modificadores: Record<string, string>
   ) => {
     addToCart({ producto, cantidad: 1, modificadores });
+    setSelectedProduct(null);
+  };
+
+  const handleConfirmAddProduct = () => {
+    if (!selectedProduct) return;
+    const mods: Record<string, string> = { ...modalMods };
+    if (modalInstructions.trim())
+      mods["Instrucciones"] = modalInstructions.trim();
+    addToCart({
+      producto: selectedProduct,
+      cantidad: modalQty,
+      modificadores: mods,
+    });
     setSelectedProduct(null);
   };
 
@@ -434,7 +460,7 @@ export default function ClienteDemo() {
                     {/* Products agrupados por categoría con scroll spy */}
                     <div
                       ref={productsScrollRef}
-                      className="flex-1 overflow-y-auto p-4 space-y-10"
+                      className="flex-1 overflow-y-auto p-4 space-y-10 no-scrollbar"
                     >
                       {categorias.map((cat) => (
                         <div
@@ -487,22 +513,16 @@ export default function ClienteDemo() {
                   </div>
                 ) : step === "cart" ? (
                   // Pantalla Cart (Orden) completa
-                  <div className="flex flex-col h-full">
-                    <div className="flex items-center justify-between p-4 border-b sticky top-0 bg-white z-10 shadow-sm">
-                      <h3 className="text-xl font-bold">Tu Pedido</h3>
-                      <button
-                        onClick={goToMenu}
-                        className="w-8 h-8 bg-neutral-100 rounded-full flex items-center justify-center hover:bg-neutral-200 transition-colors"
-                      >
-                        <X className="w-5 h-5" />
-                      </button>
+                  <div className="flex flex-col h-full p-4">
+                    <div className="flex items-center justify-center sticky top-0 bg-white z-10 mb-4">
+                      <h3 className="text-xl font-bold">Tu Orden</h3>
                     </div>
-                    <div className="flex-1 overflow-y-auto no-scrollbar p-4">
+                    <div className="flex-1 overflow-y-auto">
                       {cart.length === 0 ? (
                         <div className="text-center py-12">
                           <ShoppingCart className="w-16 h-16 text-neutral-300 mx-auto mb-4" />
                           <p className="text-neutral-500">
-                            Tu carrito está vacío
+                            Tu Orden está vacía
                           </p>
                         </div>
                       ) : (
@@ -512,59 +532,88 @@ export default function ClienteDemo() {
                               key={index}
                               className="flex gap-4 bg-neutral-50 rounded-lg p-4"
                             >
-                              <div className="flex-1">
-                                <h4 className="font-semibold mb-1">
-                                  {item.producto.nombre}
-                                </h4>
-                                <p className="text-sm text-neutral-600 mb-2">
-                                  ${item.producto.precio} c/u
-                                </p>
-                                {item.modificadores && (
-                                  <div className="text-xs text-neutral-500 space-y-1">
-                                    {Object.entries(item.modificadores).map(
-                                      ([key, value]) => (
-                                        <p key={key}>• {value}</p>
-                                      )
+                              {/* Imagen del producto */}
+                              <img
+                                src={item.producto.imagen}
+                                alt={item.producto.nombre}
+                                className="w-16 h-16 rounded-lg object-cover shrink-0"
+                                onError={(e) => {
+                                  (
+                                    e.currentTarget as HTMLImageElement
+                                  ).style.display = "none";
+                                }}
+                              />
+                              {/* Detalles y controles */}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <h4 className="font-semibold mb-1 leading-snug line-clamp-1">
+                                      {item.producto.nombre}
+                                    </h4>
+                                    <p className="text-sm text-neutral-600 mb-2">
+                                      ${item.producto.precio} c/u
+                                    </p>
+                                    {item.modificadores && (
+                                      <div className="text-xs text-neutral-500 space-y-1">
+                                        {Object.entries(item.modificadores).map(
+                                          ([key, value]) => (
+                                            <p key={key} className="truncate">
+                                              • {value}
+                                            </p>
+                                          )
+                                        )}
+                                      </div>
                                     )}
                                   </div>
-                                )}
-                              </div>
-                              <div className="flex flex-col items-end justify-between">
-                                <button
-                                  onClick={() =>
-                                    removeFromCart(item.producto.id)
-                                  }
-                                  className="text-red-500 hover:bg-red-50 p-1 rounded"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                                <div className="flex items-center gap-2">
                                   <button
                                     onClick={() =>
-                                      updateCartItem(item.producto.id, {
-                                        cantidad: Math.max(
-                                          1,
-                                          item.cantidad - 1
-                                        ),
-                                      })
+                                      removeFromCart(item.producto.id)
                                     }
-                                    className="w-7 h-7 bg-white rounded flex items-center justify-center border"
+                                    className="text-red-500 hover:bg-red-50 p-1 rounded"
+                                    aria-label="Quitar del carrito"
                                   >
-                                    <Minus className="w-4 h-4" />
+                                    <Trash2 className="w-4 h-4" />
                                   </button>
-                                  <span className="font-semibold w-8 text-center">
-                                    {item.cantidad}
-                                  </span>
-                                  <button
-                                    onClick={() =>
-                                      updateCartItem(item.producto.id, {
-                                        cantidad: item.cantidad + 1,
-                                      })
-                                    }
-                                    className="w-7 h-7 bg-white rounded flex items-center justify-center border"
-                                  >
-                                    <Plus className="w-4 h-4" />
-                                  </button>
+                                </div>
+                                <div className="mt-3 flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      onClick={() =>
+                                        updateCartItem(item.producto.id, {
+                                          cantidad: Math.max(
+                                            1,
+                                            item.cantidad - 1
+                                          ),
+                                        })
+                                      }
+                                      className="w-7 h-7 bg-white rounded flex items-center justify-center border"
+                                      aria-label="Disminuir cantidad"
+                                    >
+                                      <Minus className="w-4 h-4" />
+                                    </button>
+                                    <span className="font-semibold w-8 text-center">
+                                      {item.cantidad}
+                                    </span>
+                                    <button
+                                      onClick={() =>
+                                        updateCartItem(item.producto.id, {
+                                          cantidad: item.cantidad + 1,
+                                        })
+                                      }
+                                      className="w-7 h-7 bg-white rounded flex items-center justify-center border"
+                                      aria-label="Aumentar cantidad"
+                                    >
+                                      <Plus className="w-4 h-4" />
+                                    </button>
+                                  </div>
+                                  <div className="text-right">
+                                    <span className="block text-xs text-neutral-500">
+                                      Subtotal
+                                    </span>
+                                    <span className="block font-semibold">
+                                      ${item.producto.precio * item.cantidad}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -574,8 +623,8 @@ export default function ClienteDemo() {
                       <div className="pb-28" />
                     </div>
                     {cart.length > 0 && (
-                      <div className="border-t p-6 space-y-4 sticky bottom-0 bg-white z-10">
-                        <div className="flex items-center justify-between text-lg">
+                      <div className="border-t p-2 space-y-4 sticky bg-white z-10 mb-13">
+                        <div className="flex items-center justify-between text-lg mt-2">
                           <span className="font-semibold">Total</span>
                           <span className="text-2xl font-bold gradient-text">
                             ${getCartTotal()}
@@ -586,7 +635,7 @@ export default function ClienteDemo() {
                           onClick={handlePlaceOrder}
                           className="w-full"
                         >
-                          Enviar Pedido a Cocina
+                          Enviar Orden a Cocina
                           <ChevronRight className="ml-2 w-5 h-5" />
                         </Button>
                       </div>
@@ -816,77 +865,126 @@ export default function ClienteDemo() {
 
         {/* (Cart Sheet eliminado: ahora pantalla completa con transición) */}
 
-        {/* Product Modifier Modal */}
-        {selectedProduct && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center p-4">
-            <div
-              onClick={() => setSelectedProduct(null)}
-              className="absolute inset-0 bg-black/50"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="relative bg-white rounded-2xl p-6 w-[calc(100%-2rem)] max-h-[80%] overflow-y-auto no-scrollbar"
-            >
-              <button
+        {/* Product Detail Modal (con cantidad, instrucciones y modificadores) */}
+        <AnimatePresence>
+          {selectedProduct && (
+            <div className="absolute inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
                 onClick={() => setSelectedProduct(null)}
-                className="absolute top-4 right-4 w-8 h-8 bg-neutral-100 rounded-full flex items-center justify-center"
+                className="absolute inset-0 bg-black/55"
+              />
+              {/* Modal */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+                className="relative bg-white rounded-2xl shadow-2xl w-full max-w-[640px] max-h-[90%] flex flex-col overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
               >
-                <X className="w-5 h-5" />
-              </button>
+                {/* Header */}
+                <div className="relative flex items-center justify-center border-b bg-white px-4 py-3">
+                  <button
+                    onClick={() => setSelectedProduct(null)}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-neutral-100 rounded-full flex items-center justify-center hover:bg-neutral-200"
+                    aria-label="Cerrar"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                  <span className="text-sm font-extrabold gradient-text">
+                    Detalle del producto
+                  </span>
+                </div>
 
-              <h3 className="text-xl font-bold mb-2">
-                {selectedProduct.nombre}
-              </h3>
-              <p className="text-neutral-600 mb-6">
-                {selectedProduct.descripcion}
-              </p>
+                {/* Body con scroll interno */}
+                <div className="flex-1 min-h-0 overflow-y-auto">
+                  {/* Imagen */}
+                  <img
+                    src={selectedProduct.imagen}
+                    alt={selectedProduct.nombre}
+                    className="w-full h-56 object-cover"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display =
+                        "none";
+                    }}
+                  />
+                  {/* Info */}
+                  <div className="px-4 pt-3 pb-2 space-y-2">
+                    <h3 className="text-xl font-bold leading-snug line-clamp-2">
+                      {selectedProduct.nombre}
+                    </h3>
+                    {selectedProduct.descripcion && (
+                      <p className="text-neutral-600 text-sm">
+                        {selectedProduct.descripcion}
+                      </p>
+                    )}
+                    <p className="font-semibold mt-1">
+                      Precio: ${selectedProduct.precio}
+                    </p>
 
-              {selectedProduct.modificadores &&
-                selectedProduct.modificadores.length > 0 && (
-                  <div className="space-y-4 mb-6">
-                    {selectedProduct.modificadores.map((mod, modIndex) => (
-                      <div key={modIndex}>
-                        <p className="font-semibold mb-2">{mod.nombre}</p>
-                        <div className="space-y-2">
-                          {mod.opciones.map((opt, optIndex) => (
-                            <button
-                              key={optIndex}
-                              onClick={() => {
-                                const mods = { [mod.nombre]: opt.nombre };
-                                handleAddToCartWithModifiers(
-                                  selectedProduct,
-                                  mods
-                                );
-                              }}
-                              className="w-full flex items-center justify-between p-3 bg-neutral-50 hover:bg-neutral-100 rounded-lg transition-colors"
-                            >
-                              <span>{opt.nombre}</span>
-                              {opt.precioExtra > 0 && (
-                                <span className="text-sm text-neutral-600">
-                                  +${opt.precioExtra}
-                                </span>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+                    {/* Instrucciones */}
+                    <div className="mt-3">
+                      <textarea
+                        placeholder="¿Instrucciones especiales?"
+                        value={modalInstructions}
+                        onChange={(e) => setModalInstructions(e.target.value)}
+                        rows={3}
+                        className="w-full min-h-24 max-h-48 p-2 rounded-lg border border-neutral-200 outline-none focus:ring-2 focus:ring-primary-orange/30 resize-none overflow-y-auto"
+                        aria-label="Instrucciones especiales"
+                      />
+                    </div>
                   </div>
-                )}
+                </div>
 
-              <Button
-                size="lg"
-                onClick={() =>
-                  handleAddToCartWithModifiers(selectedProduct, {})
-                }
-                className="w-full"
-              >
-                Agregar al Carrito - ${selectedProduct.precio}
-              </Button>
-            </motion.div>
-          </div>
-        )}
+                {/* Footer */}
+                <div className="border-t bg-white p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-neutral-600">Cantidad</span>
+                    <div className="flex items-center gap-1 bg-neutral-50 border border-neutral-200 rounded-full px-1 py-0.5">
+                      <button
+                        disabled={modalQty <= 1}
+                        onClick={() => setModalQty((c) => Math.max(1, c - 1))}
+                        className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-neutral-100 disabled:opacity-50"
+                        aria-label="Disminuir"
+                      >
+                        <Minus className="w-4 h-4" />
+                      </button>
+                      <span className="w-8 text-center font-semibold">
+                        {modalQty}
+                      </span>
+                      <button
+                        onClick={() => setModalQty((c) => c + 1)}
+                        className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-neutral-100"
+                        aria-label="Aumentar"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold">Subtotal:</span>
+                    <span className="text-xl font-extrabold gradient-text">
+                      ${Number(selectedProduct.precio) * modalQty}
+                    </span>
+                  </div>
+                  <Button
+                    size="lg"
+                    onClick={handleConfirmAddProduct}
+                    className="w-full"
+                  >
+                    Agregar a mi Orden
+                    <ChevronRight className="ml-2 w-5 h-5" />
+                  </Button>
+                </div>
+              </motion.div>
+            </div>
+          )}
+        </AnimatePresence>
       </div>
     </DemoWrapper>
   );
