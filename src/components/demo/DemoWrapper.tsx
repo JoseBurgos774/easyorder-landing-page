@@ -90,6 +90,18 @@ export default function DemoWrapper({
               animate={{ opacity: 1, scale: 1 }}
               className="relative w-full max-w-md"
             >
+              {/* Browser Frame */}
+              <div className="bg-neutral-100 rounded-t-2xl p-3 flex items-center">
+                <div className="flex gap-2">
+                  <div className="w-3 h-3 bg-red-500 rounded-full" />
+                  <div className="w-3 h-3 bg-yellow-500 rounded-full" />
+                  <div className="w-3 h-3 bg-green-500 rounded-full" />
+                </div>
+                <div className="flex-1 mx-2 bg-white rounded-lg px-4 py-1 text-sm text-neutral-500">
+                  app.easyorder.mx/cenaduria-los-compadres
+                </div>
+              </div>
+
               {/* Phone Frame */}
               <div className="relative bg-neutral-900 rounded-[3rem] p-3 shadow-2xl">
                 <div className="bg-white rounded-[2.5rem] overflow-hidden">
