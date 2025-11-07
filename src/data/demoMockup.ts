@@ -362,7 +362,7 @@ export const productos: Producto[] = [
     nombre: "Limonada con chía",
     descripcion:
       "Limonada ligera con semillas de chía hidratadas; textura divertida, fuente de fibra y muy hidratante. (Dulzor: medio-bajo)",
-    precio: 60,
+    precio: 25,
     imagen: "/Menu/limonada.png",
     categoria: "cat-002",
     popular: true,

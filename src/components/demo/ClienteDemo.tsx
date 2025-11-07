@@ -33,7 +33,7 @@ type ClienteStep = "qr-scan" | "menu" | "cart" | "confirmation";
 
 export default function ClienteDemo() {
   const [step, setStep] = useState<ClienteStep>("qr-scan");
-  const [selectedCategoria, setSelectedCategoria] = useState(categorias[0].id); // categoría activa (scroll spy)
+  const [selectedCategoria, setSelectedCategoria] = useState(categorias[0].id);
   const [selectedProduct, setSelectedProduct] = useState<Producto | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [activeNav, setActiveNav] = useState<"menu" | "order" | "help" | "pay">(
@@ -55,7 +55,7 @@ export default function ClienteDemo() {
   // Duraciones y configuración de transición de pantallas (inspirado en snippet de referencia)
   const DUR_ENTRADA = 0.42;
   const DUR_SALIDA_OP = 0.28;
-  const SALIDA_PARCIAL_PORC = 12; // % desplazamiento parcial al salir
+  const SALIDA_PARCIAL_PORC = 12;
 
   // Refs para scroll y secciones por categoría
   const productsScrollRef = useRef<HTMLDivElement | null>(null);
@@ -170,12 +170,14 @@ export default function ClienteDemo() {
     const target = sectionRefs.current[id];
     const container = productsScrollRef.current;
     if (!target || !container) return;
-    // Calcular desplazamiento relativo dentro del contenedor de scroll
-    const top = target.offsetTop;
-    const headerH = headerRef.current?.clientHeight ?? 0;
-    const barH = categoriesBarRef.current?.clientHeight ?? 0;
-    const offset = headerH + barH + 25;
-    const targetY = Math.max(top - offset, 0);
+    // Calcular posición RELATIVA al viewport del contenedor, sin depender de header/tabs externos
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const gap = 12; // pequeño margen para que no quede pegado duro
+    const targetY = Math.max(
+      container.scrollTop + (targetRect.top - containerRect.top) - gap,
+      0
+    );
     lastTargetYRef.current = targetY;
     suppressSpyRef.current = true;
     // cancelar timers/raf previos
@@ -245,13 +247,8 @@ export default function ClienteDemo() {
   };
 
   const handleAddProduct = (producto: Producto) => {
-    // Si tiene modificadores, mostrar selector
-    if (producto.modificadores && producto.modificadores.length > 0) {
-      setSelectedProduct(producto);
-    } else {
-      // Agregar directamente
-      addToCart({ producto, cantidad: 1 });
-    }
+    // Siempre abrir el modal de detalle para permitir cantidad e instrucciones
+    setSelectedProduct(producto);
   };
 
   const handleAddToCartWithModifiers = (
