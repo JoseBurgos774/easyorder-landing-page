@@ -188,7 +188,7 @@ export default function MenuScreen({
       {/* Products */}
       <div
         ref={productsScrollRef}
-        className="flex-1 overflow-y-auto p-4 space-y-10 no-scrollbar"
+        className="flex-1 overflow-y-auto p-4 space-y-10 mb-16 no-scrollbar"
       >
         {categorias.map((cat) => (
           <div
@@ -214,7 +214,7 @@ export default function MenuScreen({
             </div>
           </div>
         ))}
-        <div className="pb-24" />
+        <div className="pb-6" />
       </div>
 
       {/* Cart Button */}

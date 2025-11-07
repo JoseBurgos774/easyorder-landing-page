@@ -11,16 +11,18 @@ export default function OrderScreen({
   view = "cart",
   onRestart,
   onGoToMenu,
+  onGoToPayment,
 }: {
   onPlaceOrder: () => void;
   view?: "cart" | "confirmation";
   onRestart?: () => void;
   onGoToMenu?: () => void;
+  onGoToPayment?: () => void;
 }) {
   const {
     cart,
-    updateCartItem,
-    removeFromCart,
+    updateCartItemAt,
+    removeFromCartAt,
     getCartTotal,
     orderNumber,
     resetDemo,
@@ -131,7 +133,7 @@ export default function OrderScreen({
                         )}
                       </div>
                       <button
-                        onClick={() => removeFromCart(item.producto.id)}
+                        onClick={() => removeFromCartAt(idx)}
                         className="text-red-500 hover:bg-red-50 p-1 rounded cursor-pointer"
                         aria-label="Quitar del carrito"
                       >
@@ -143,7 +145,7 @@ export default function OrderScreen({
                         <button
                           onClick={() => {
                             if (item.cantidad > 1) {
-                              updateCartItem(item.producto.id, {
+                              updateCartItemAt(idx, {
                                 cantidad: item.cantidad - 1,
                               });
                             }
@@ -159,7 +161,7 @@ export default function OrderScreen({
                         </span>
                         <button
                           onClick={() =>
-                            updateCartItem(item.producto.id, {
+                            updateCartItemAt(idx, {
                               cantidad: item.cantidad + 1,
                             })
                           }
@@ -199,7 +201,7 @@ export default function OrderScreen({
             disabled={cart.length === 0}
             onClick={onPlaceOrder}
           >
-            Enviar Orden a Cocina
+            Enviar Orden
           </Button>
         </div>
       )}
@@ -209,13 +211,13 @@ export default function OrderScreen({
           <div className="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center mb-6">
             <Check className="w-12 h-12 text-white" />
           </div>
-          <h2 className="text-2xl font-bold mb-2">¡Pedido Enviado!</h2>
+          <h2 className="text-2xl font-bold mb-2">¡Orden Enviado!</h2>
           <p className="text-neutral-600 text-center">
             Tu orden ha sido enviada a la cocina
           </p>
           <div className="bg-neutral-50 rounded-2xl px-6 py-8 w-full max-w-md mb-6">
             <div className="flex items-center justify-between">
-              <span className="text-neutral-600">Número de orden</span>
+              <span className="text-neutral-600">Número de pedido</span>
               <span className="text-2xl font-bold gradient-text">
                 {orderNumber ?? "#0000"}
               </span>
@@ -223,10 +225,10 @@ export default function OrderScreen({
           </div>
           <Button
             size="lg"
-            onClick={() => (onRestart ? onRestart() : resetDemo())}
+            onClick={() => (onGoToPayment ? onGoToPayment() : resetDemo())}
             className="w-full max-w-md cursor-pointer"
           >
-            Hacer Otro Pedido
+            Ir a Pagar
           </Button>
         </div>
       )}

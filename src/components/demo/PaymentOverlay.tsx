@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,25 +15,10 @@ export default function PaymentOverlay({
   onClose,
 }: PaymentOverlayProps) {
   const { getCartTotal } = useDemo();
-  const [state, setState] = useState<"instrucciones" | "confirmado">(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.sessionStorage.getItem("pago.estado") === "confirmado"
-    )
-      return "confirmado";
-    return "instrucciones";
-  });
+  const [state, setState] = useState<"instrucciones" | "confirmado">(
+    "instrucciones"
+  );
   const [sending, setSending] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (typeof window !== "undefined") {
-        window.sessionStorage.setItem("pago.overlayAbierto", "1");
-        if (method) window.sessionStorage.setItem("pago.metodo", method);
-        window.sessionStorage.setItem("pago.estado", state);
-      }
-    } catch {}
-  }, [method, state]);
 
   const total = getCartTotal();
   const tipTexto =
@@ -47,13 +32,6 @@ export default function PaymentOverlay({
     // Simulación de notificación al mesero
     setTimeout(() => {
       setState("confirmado");
-      try {
-        if (typeof window !== "undefined") {
-          window.sessionStorage.setItem("pago.estado", "confirmado");
-          if (method)
-            window.sessionStorage.setItem("pago.metodoNotificado", method);
-        }
-      } catch {}
       setSending(false);
     }, 900);
   };
@@ -78,7 +56,7 @@ export default function PaymentOverlay({
           </p>
 
           {/* Total */}
-          <div className="w-full max-w-md border rounded-xl p-4 flex items-start justify-between shadow-sm mb-6 bg-white">
+          <div className="w-full max-w-md rounded-xl p-4 flex items-start justify-between shadow-md mb-6 bg-white">
             <div>
               <p className="font-semibold text-slate-600 mb-1">
                 Total a pagar:
@@ -89,7 +67,7 @@ export default function PaymentOverlay({
           </div>
 
           {state === "instrucciones" ? (
-            <div className="w-full max-w-md border rounded-xl p-6 mb-4">
+            <div className="w-full max-w-md rounded-xl p-6 mb-4 shadow-md">
               <div className="w-20 h-20 mx-auto rounded-full bg-orange-50 flex items-center justify-center mb-4">
                 <BellRing className="w-10 h-10 text-orange-500" />
               </div>
@@ -110,7 +88,7 @@ export default function PaymentOverlay({
               </Button>
             </div>
           ) : (
-            <div className="w-full max-w-md border rounded-xl p-6 mb-4 text-center">
+            <div className="w-full max-w-md rounded-xl p-6 mb-4 text-center shadow-md">
               <div className="w-20 h-20 mx-auto rounded-full bg-green-100 flex items-center justify-center mb-4">
                 <Check className="w-10 h-10 text-green-600" strokeWidth={2.5} />
               </div>
@@ -128,22 +106,6 @@ export default function PaymentOverlay({
               </div>
             </div>
           )}
-
-          <button
-            onClick={() => {
-              try {
-                if (typeof window !== "undefined") {
-                  window.sessionStorage.removeItem("pago.overlayAbierto");
-                  window.sessionStorage.removeItem("pago.metodo");
-                  window.sessionStorage.removeItem("pago.estado");
-                }
-              } catch {}
-              onClose();
-            }}
-            className="text-sm font-medium text-orange-600 hover:text-orange-700 mt-1"
-          >
-            Cambiar método de pago
-          </button>
         </motion.div>
       )}
     </AnimatePresence>

@@ -34,6 +34,9 @@ interface DemoContextType {
   addToCart: (item: CartItem) => void;
   removeFromCart: (productId: string) => void;
   updateCartItem: (productId: string, updates: Partial<CartItem>) => void;
+  // Preciso por índice para no mezclar variantes (mismo producto con distintas notas/mods)
+  removeFromCartAt: (index: number) => void;
+  updateCartItemAt: (index: number, updates: Partial<CartItem>) => void;
   clearCart: () => void;
   getCartTotal: () => number;
 
@@ -89,6 +92,17 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  // Operaciones por índice para items con mismas IDs pero distintas notas/modificadores
+  const removeFromCartAt = (index: number) => {
+    setCart((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const updateCartItemAt = (index: number, updates: Partial<CartItem>) => {
+    setCart((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, ...updates } : item))
+    );
+  };
+
   const clearCart = () => {
     setCart([]);
   };
@@ -136,6 +150,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         addToCart,
         removeFromCart,
         updateCartItem,
+        removeFromCartAt,
+        updateCartItemAt,
         clearCart,
         getCartTotal,
         isOrderPlaced,

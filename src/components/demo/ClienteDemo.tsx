@@ -187,7 +187,11 @@ export default function ClienteDemo() {
             <p className="text-neutral-600 mb-6 text-center">
               En tu restaurante, cada mesa tiene su código QR
             </p>
-            <Button size="lg" onClick={() => handleScanQR()}>
+            <Button
+              size="lg"
+              className="cursor-pointer"
+              onClick={() => handleScanQR()}
+            >
               Simular Escaneo
               <ChevronRight className="ml-2 w-5 h-5" />
             </Button>
@@ -203,7 +207,7 @@ export default function ClienteDemo() {
             <div className="flex bg-gradient-white text-primary-orange p-4 sticky top-0 z-10 shadow-sm border-b">
               <MenuIcon className="w-6 h-6 mr-auto invisible" />
               <h2 className="text-xl font-semibold">
-                Sendaruría Los Compadres
+                Cendaruría Los Compadres
               </h2>
               <Search className="ml-auto w-6 h-6" />
             </div>
@@ -271,7 +275,11 @@ export default function ClienteDemo() {
                         <OrderScreen
                           onPlaceOrder={handlePlaceOrder}
                           view={"confirmation"}
-                          onRestart={handleResetDemo}
+                          onGoToPayment={() => {
+                            // Ir a la pantalla de pago
+                            setActiveNav("pay");
+                            goToPayment();
+                          }}
                         />
                       );
                     default:
@@ -281,8 +289,11 @@ export default function ClienteDemo() {
               </motion.div>
             </AnimatePresence>
 
-            {/* Bottom Navbar */}
-            <div className="absolute bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur shadow-2xl">
+            {/* Bottom Navbar (disabled interactions but visible) */}
+            <div
+              className="absolute bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur shadow-2xl pointer-events-none"
+              aria-disabled="true"
+            >
               <div className="grid grid-cols-4 text-center py-2">
                 {/* Menú */}
                 <button

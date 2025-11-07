@@ -127,7 +127,7 @@ export default function RoleSelectorModal({ onClose }: RoleSelectorModalProps) {
                   {/* Preview Image */}
                   <div className="relative w-full h-40 sm:h-48 md:h-56 bg-white/10 backdrop-blur-sm rounded-xl overflow-hidden mb-6">
                     <Image
-                      src="/Beneficios/Cliente/menu.png"
+                      src="/Beneficios/Cliente/menu4.gif"
                       alt="Menú Digital Demo"
                       fill
                       className="object-cover opacity-80"

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CreditCard, Banknote } from "lucide-react";
 import PaymentOverlay from "./PaymentOverlay";
@@ -10,21 +10,7 @@ export default function PaymentScreen() {
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [method, setMethod] = useState<"efectivo" | "tarjeta" | null>(null);
 
-  // Rehidratar estado desde sessionStorage, similar a la implementación con MUI
-  useEffect(() => {
-    try {
-      if (typeof window === "undefined") return;
-      const abierto = window.sessionStorage.getItem("pago.overlayAbierto");
-      const metodo = window.sessionStorage.getItem("pago.metodo") as
-        | "efectivo"
-        | "tarjeta"
-        | null;
-      if (abierto && metodo) {
-        setMethod(metodo);
-        setOverlayOpen(true);
-      }
-    } catch {}
-  }, []);
+  // Sin persistencia: la demo es lineal, no rehidratar nada
 
   return (
     <div className="relative h-full w-full bg-white p-4 max-w-[680px] mx-auto">
