@@ -33,7 +33,7 @@ export default function ProductCard({ producto, onAdd }: ProductCardProps) {
 
       {/* Content */}
       <div className="p-4 flex-1 flex flex-col">
-        <h4 className="font-bold text-lg mb-1 group-hover:text-primary-orange transition-colors">
+        <h4 className="font-bold text-lg mb-1 group-hover:text-primary-orange transition-colors line-clamp-2">
           {producto.nombre}
         </h4>
         <p className="text-sm text-neutral-600 mb-3 line-clamp-2">
