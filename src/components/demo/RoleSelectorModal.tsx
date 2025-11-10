@@ -93,9 +93,7 @@ export default function RoleSelectorModal({ onClose }: RoleSelectorModalProps) {
               >
                 Elige tu <span className="gradient-text">perspectiva</span>
               </h2>
-              <p className="text-lg text-neutral-600">
-                Experimenta EasyOrder desde el rol que más te interese
-              </p>
+              <p className="text-lg text-neutral-600">Experimenta EasyOrder</p>
             </div>
 
             {/* Role Cards */}
@@ -119,7 +117,7 @@ export default function RoleSelectorModal({ onClose }: RoleSelectorModalProps) {
                   </div>
 
                   {/* Content */}
-                  <h3 className="text-2xl font-bold mb-3">Soy Cliente</h3>
+                  <h3 className="text-2xl font-bold mb-3">Vista Comensal</h3>
                   <p className="text-white/90 mb-6 text-lg">
                     Experimenta ordenar desde tu mesa con el menú digital QR
                   </p>
@@ -156,7 +154,7 @@ export default function RoleSelectorModal({ onClose }: RoleSelectorModalProps) {
                   {/* CTA */}
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-lg">
-                      Probar como Cliente
+                      Probar como Comensal
                     </span>
                     <ChevronRight className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
                   </div>
@@ -183,7 +181,7 @@ export default function RoleSelectorModal({ onClose }: RoleSelectorModalProps) {
 
                   {/* Content */}
                   <h3 className="text-2xl font-bold mb-3">
-                    Soy Dueño/Administrador
+                    Vista Dueño/Administrador
                   </h3>
                   <p className="text-white/90 mb-6 text-lg">
                     Explora el dashboard con métricas de 3 sucursales

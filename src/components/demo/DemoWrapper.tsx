@@ -6,6 +6,7 @@ import { ArrowLeft, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ReactNode } from "react";
+import ResponsiveViewport from "@/components/demo/ResponsiveViewport";
 
 interface DemoWrapperProps {
   children: ReactNode;
@@ -13,6 +14,8 @@ interface DemoWrapperProps {
   title: string;
   onBack?: () => void;
   onReset?: () => void;
+  resizableViewport?: boolean;
+  viewportInitialWidth?: number;
 }
 
 export default function DemoWrapper({
@@ -21,6 +24,8 @@ export default function DemoWrapper({
   title,
   onBack,
   onReset,
+  resizableViewport = false,
+  viewportInitialWidth,
 }: DemoWrapperProps) {
   const router = useRouter();
   const handleReset = () => {
@@ -112,7 +117,13 @@ export default function DemoWrapper({
 
                   {/* Screen Content */}
                   <div className="relative bg-white h-[700px] sm:h-[850px]">
-                    <div className="h-full overflow-hidden">{children}</div>
+                    <div className="h-full overflow-hidden">
+                      {resizableViewport
+                        ? // For mobile we still allow width control, but bound by device frame width
+                          // We'll just render children directly here to keep the phone frame
+                          children
+                        : children}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -138,7 +149,20 @@ export default function DemoWrapper({
 
               {/* Content */}
               <div className="bg-white shadow-2xl rounded-b-2xl overflow-hidden min-h-[500px] sm:min-h-[700px]">
-                {children}
+                {resizableViewport ? (
+                  // Use responsive viewport iframe to simulate real viewport width
+                  <div className="py-4">
+                    <ResponsiveViewport
+                      initialWidth={viewportInitialWidth ?? 1024}
+                      minWidth={360}
+                      maxWidth={1100}
+                    >
+                      {children}
+                    </ResponsiveViewport>
+                  </div>
+                ) : (
+                  children
+                )}
               </div>
             </motion.div>
           )}
