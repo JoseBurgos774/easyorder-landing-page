@@ -48,7 +48,7 @@ export default function MetricCard({
       transition={{ delay }}
       className={cn(
         "rounded-xl p-6 shadow-soft hover:shadow-lg transition-shadow",
-        isDark ? "bg-neutral-800 border border-neutral-700" : "bg-white"
+        isDark ? "bg-neutral-900 border border-neutral-800" : "bg-white"
       )}
     >
       <div className="flex items-start justify-between mb-4">

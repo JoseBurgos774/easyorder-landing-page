@@ -28,6 +28,7 @@ import {
   Utensils,
   BarChart,
 } from "lucide-react";
+import SucursalesTabs from "./SucursalesTabs";
 
 export default function AdminDemo() {
   const [isDark, setIsDark] = useState(false);
@@ -57,6 +58,56 @@ export default function AdminDemo() {
     selectedSucursal === "todas"
       ? null
       : sucursales.find((s) => s.id === selectedSucursal);
+
+  // Datos consolidados para la vista "todas"
+  const ventasPorHoraAll = useMemo(() => {
+    const map = new Map<string, number>();
+    sucursales.forEach((s) => {
+      s.ventasPorHora.forEach((v) => {
+        map.set(v.hora, (map.get(v.hora) ?? 0) + v.ventas);
+      });
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([hora, ventas]) => ({ label: hora, value: ventas }));
+  }, []);
+
+  const productosTopAll = useMemo(() => {
+    const map = new Map<string, number>();
+    sucursales.forEach((s) => {
+      s.productosTopVentas.forEach((p) => {
+        map.set(p.nombre, (map.get(p.nombre) ?? 0) + p.cantidad);
+      });
+    });
+    const arr = Array.from(map.entries()).map(([nombre, cantidad]) => ({
+      label: nombre,
+      value: cantidad,
+    }));
+    arr.sort((a, b) => b.value - a.value);
+    return arr.slice(0, 5);
+  }, []);
+
+  const metodosPagoAll = useMemo(() => {
+    let efectivo = 0,
+      tarjeta = 0,
+      digital = 0;
+    sucursales.forEach((s) => {
+      efectivo += s.metodosPago.efectivo;
+      tarjeta += s.metodosPago.tarjeta;
+      digital += s.metodosPago.digital;
+    });
+    return [
+      { label: "Efectivo", value: efectivo, color: "#FFC107" },
+      { label: "Tarjeta", value: tarjeta, color: "#FF8C00" },
+      { label: "Digital", value: digital, color: "#E74C3C" },
+    ];
+  }, []);
+
+  const inventarioCriticoAll = useMemo(() => {
+    return sucursales.flatMap((s) =>
+      s.inventarioCritico.map((i) => ({ ...i }))
+    );
+  }, []);
 
   const sidebarItems: { id: AdminView; label: string; icon: any }[] = [
     { id: "dashboard", label: "Dashboard", icon: BarChart3 },
@@ -197,6 +248,14 @@ export default function AdminDemo() {
           {/* Dashboard View */}
           {adminView === "dashboard" && (
             <div className="p-6 space-y-6">
+              {/* Sucursales Tabs */}
+              <SucursalesTabs
+                sucursales={sucursales}
+                selected={selectedSucursal}
+                onSelect={(id) => setSelectedSucursal(id)}
+                isDark={isDark}
+              />
+
               {/* KPIs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <MetricCard
@@ -244,108 +303,121 @@ export default function AdminDemo() {
 
               {/* Charts */}
               <div className="grid lg:grid-cols-2 gap-6">
-                {sucursalActual && (
-                  <>
-                    <ChartMockup
-                      type="line"
-                      title="Ventas por Hora"
-                      data={sucursalActual.ventasPorHora.map((v) => ({
-                        label: v.hora,
-                        value: v.ventas,
-                      }))}
-                      height={250}
-                      isDark={isDark}
-                    />
-                    <ChartMockup
-                      type="bar"
-                      title="Productos Más Vendidos"
-                      data={sucursalActual.productosTopVentas.map((p) => ({
-                        label: p.nombre,
-                        value: p.cantidad,
-                      }))}
-                      height={250}
-                      isDark={isDark}
-                    />
-                  </>
-                )}
+                <ChartMockup
+                  type="line"
+                  title="Ventas por Hora"
+                  data={
+                    selectedSucursal === "todas"
+                      ? ventasPorHoraAll
+                      : (sucursalActual?.ventasPorHora || []).map((v) => ({
+                          label: v.hora,
+                          value: v.ventas,
+                        }))
+                  }
+                  height={250}
+                  isDark={isDark}
+                />
+                <ChartMockup
+                  type="bar"
+                  title="Productos Más Vendidos"
+                  data={
+                    selectedSucursal === "todas"
+                      ? productosTopAll
+                      : (sucursalActual?.productosTopVentas || []).map((p) => ({
+                          label: p.nombre,
+                          value: p.cantidad,
+                        }))
+                  }
+                  height={250}
+                  isDark={isDark}
+                />
               </div>
 
               {/* Métodos de Pago y Alertas */}
               <div className="grid lg:grid-cols-2 gap-6">
-                {sucursalActual && (
-                  <ChartMockup
-                    type="pie"
-                    title="Métodos de Pago"
-                    data={[
-                      {
-                        label: "Efectivo",
-                        value: sucursalActual.metodosPago.efectivo,
-                        color: "#FFC107", // primary yellow
-                      },
-                      {
-                        label: "Tarjeta",
-                        value: sucursalActual.metodosPago.tarjeta,
-                        color: "#FF8C00", // primary orange
-                      },
-                      {
-                        label: "Digital",
-                        value: sucursalActual.metodosPago.digital,
-                        color: "#E74C3C", // primary red
-                      },
-                    ]}
-                    isDark={isDark}
-                  />
-                )}
+                <ChartMockup
+                  type="pie"
+                  title="Métodos de Pago"
+                  data={
+                    selectedSucursal === "todas"
+                      ? metodosPagoAll
+                      : [
+                          {
+                            label: "Efectivo",
+                            value: sucursalActual?.metodosPago.efectivo || 0,
+                            color: "#FFC107",
+                          },
+                          {
+                            label: "Tarjeta",
+                            value: sucursalActual?.metodosPago.tarjeta || 0,
+                            color: "#FF8C00",
+                          },
+                          {
+                            label: "Digital",
+                            value: sucursalActual?.metodosPago.digital || 0,
+                            color: "#E74C3C",
+                          },
+                        ]
+                  }
+                  isDark={isDark}
+                />
 
                 {/* Alertas de Inventario */}
-                {sucursalActual &&
-                  sucursalActual.inventarioCritico.length > 0 && (
-                    <div
-                      className={cn(
-                        "rounded-xl p-6 shadow-soft",
-                        isDark
-                          ? "bg-neutral-900 border border-neutral-800 text-neutral-100"
-                          : "bg-white border border-neutral-200 text-neutral-900"
-                      )}
-                    >
-                      <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-                        <AlertTriangle className="w-5 h-5 text-primary-yellow" />
-                        Inventario Crítico
-                      </h4>
-                      <div className="space-y-3">
-                        {sucursalActual.inventarioCritico.map((item, index) => (
-                          <div
-                            key={index}
-                            className={cn(
-                              "flex items-center justify-between p-3 rounded-lg border",
-                              isDark
-                                ? "bg-neutral-800 border-neutral-700"
-                                : "bg-white/50 backdrop-blur-sm border-primary-orange/20"
-                            )}
-                          >
-                            <div>
-                              <p className="font-semibold text-sm">
-                                {item.producto}
-                              </p>
-                              <p
-                                className={cn(
-                                  "text-xs",
-                                  isDark
-                                    ? "text-neutral-400"
-                                    : "text-neutral-600"
-                                )}
-                              >
-                                Mínimo: {item.minimo} unidades
-                              </p>
+                {(() => {
+                  const inventarioData =
+                    selectedSucursal === "todas"
+                      ? inventarioCriticoAll
+                      : sucursalActual?.inventarioCritico || [];
+                  return (
+                    inventarioData.length > 0 && (
+                      <div
+                        className={cn(
+                          "rounded-xl p-6 shadow-soft",
+                          isDark
+                            ? "bg-neutral-900 border border-neutral-800 text-neutral-100"
+                            : "bg-white border border-neutral-200 text-neutral-900"
+                        )}
+                      >
+                        <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
+                          <AlertTriangle className="w-5 h-5 text-primary-yellow" />
+                          Inventario Crítico
+                        </h4>
+                        <div className="space-y-3">
+                          {inventarioData.map((item, index) => (
+                            <div
+                              key={index}
+                              className={cn(
+                                "flex items-center justify-between p-3 rounded-lg border",
+                                isDark
+                                  ? "bg-neutral-800 border-neutral-700"
+                                  : "bg-white/50 backdrop-blur-sm border-primary-orange/20"
+                              )}
+                            >
+                              <div>
+                                <p className="font-semibold text-sm">
+                                  {item.producto}
+                                </p>
+                                <p
+                                  className={cn(
+                                    "text-xs",
+                                    isDark
+                                      ? "text-neutral-400"
+                                      : "text-neutral-600"
+                                  )}
+                                >
+                                  Mínimo: {item.minimo} unidades
+                                </p>
+                              </div>
+                              <span className="text-lg font-bold text-primary-orange">
+                                {item.stock}
+                              </span>
                             </div>
-                            <span className="text-lg font-bold text-primary-orange">
-                              {item.stock}
-                            </span>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )
+                  );
+                })()}
               </div>
             </div>
           )}
