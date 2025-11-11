@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import ResponsiveViewport from "@/components/demo/ResponsiveViewport";
 
 interface DemoWrapperProps {
@@ -28,7 +28,24 @@ export default function DemoWrapper({
   viewportInitialWidth,
 }: DemoWrapperProps) {
   const router = useRouter();
+  const [resetKey, setResetKey] = useState(0);
+  const [isPhone, setIsPhone] = useState(false);
+
+  // Detect real device viewport to force phone-only experience
+  useEffect(() => {
+    const compute = () => {
+      if (typeof window === "undefined") return;
+      const w = window.innerWidth;
+      // Use a conservative threshold so tablets fall into non-phone branch
+      setIsPhone(w <= 500);
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, []);
   const handleReset = () => {
+    // Bump key to force remount of the demo subtree and viewport
+    setResetKey((k) => k + 1);
     if (onReset) onReset();
   };
 
@@ -43,7 +60,7 @@ export default function DemoWrapper({
 
   return (
     <div className="min-h-screen bg-gradient-soft py-8">
-      <div className="container-custom">
+      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 mb-8">
           <div className="flex items-center gap-4">
@@ -88,7 +105,12 @@ export default function DemoWrapper({
 
         {/* Device Frame */}
         <div className="flex justify-center">
-          {type === "mobile" ? (
+          {isPhone ? (
+            // Phone-only: render content directly, no frames, no resizer, full width
+            <div className="w-full" key={resetKey}>
+              {children}
+            </div>
+          ) : type === "mobile" ? (
             // Mobile Frame (iPhone-like)
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
@@ -117,7 +139,7 @@ export default function DemoWrapper({
 
                   {/* Screen Content */}
                   <div className="relative bg-white h-[700px] sm:h-[850px]">
-                    <div className="h-full overflow-hidden">
+                    <div className="h-full overflow-hidden" key={resetKey}>
                       {resizableViewport
                         ? // For mobile we still allow width control, but bound by device frame width
                           // We'll just render children directly here to keep the phone frame
@@ -133,7 +155,7 @@ export default function DemoWrapper({
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="w-full max-w-7xl"
+              className="w-full max-w-[1440px]"
             >
               {/* Browser Frame */}
               <div className="bg-neutral-100 rounded-t-2xl p-3 flex items-center gap-2">
@@ -143,7 +165,7 @@ export default function DemoWrapper({
                   <div className="w-3 h-3 bg-green-500 rounded-full" />
                 </div>
                 <div className="flex-1 mx-4 bg-white rounded-lg px-4 py-1 text-sm text-neutral-500">
-                  app.easyorder.mx/dashboard
+                  admin.easyorder.mx/dashboard
                 </div>
               </div>
 
@@ -153,15 +175,16 @@ export default function DemoWrapper({
                   // Use responsive viewport iframe to simulate real viewport width
                   <div className="py-4">
                     <ResponsiveViewport
+                      key={resetKey}
                       initialWidth={viewportInitialWidth ?? 1024}
                       minWidth={360}
-                      maxWidth={1100}
+                      maxWidth={1280}
                     >
                       {children}
                     </ResponsiveViewport>
                   </div>
                 ) : (
-                  children
+                  <div key={resetKey}>{children}</div>
                 )}
               </div>
             </motion.div>

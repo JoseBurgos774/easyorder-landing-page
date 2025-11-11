@@ -77,9 +77,11 @@ export default function AdminDemo() {
         setAdminView("dashboard");
       }}
       resizableViewport
-      viewportInitialWidth={1200}
+      viewportInitialWidth={1260}
     >
-      <div className={cn("flex h-full", mobileOpen && "overflow-hidden")}>
+      <div
+        className={cn("flex h-full relative", mobileOpen && "overflow-hidden")}
+      >
         {/* Sidebar - escritorio (colapsable) */}
         <SidebarDesktop
           isDark={isDark}
@@ -118,7 +120,7 @@ export default function AdminDemo() {
           {/* Top Bar */}
           <div
             className={cn(
-              "border-b p-4 md:p-6 sticky top-0 z-10",
+              "border-b p-2.5 pl-5 sticky top-0 z-10",
               isDark
                 ? "bg-neutral-900 border-neutral-800 text-white"
                 : "bg-white border-neutral-200 text-neutral-900"
@@ -886,13 +888,10 @@ function SidebarMobile({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="lg:hidden fixed inset-0 z-40"
+      className="lg:hidden absolute inset-0 z-40"
     >
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={onClose}
-      />
+      {/* Backdrop (solo dentro del área del demo) */}
+      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
       {/* Panel */}
       <motion.div
         initial={{ x: -280 }}

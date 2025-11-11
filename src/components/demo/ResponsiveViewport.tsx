@@ -61,7 +61,7 @@ export default function ResponsiveViewport({
   children,
   initialWidth = 1024,
   minWidth = 360,
-  maxWidth = 1200, // limitado a escritorio
+  maxWidth = 1280, // límite escritorio ampliado
   className,
 }: ResponsiveViewportProps) {
   const [width, setWidth] = useState(() =>
@@ -71,6 +71,8 @@ export default function ResponsiveViewport({
   const startX = useRef(0);
   const startW = useRef(width);
   const trackRef = useRef<HTMLDivElement>(null);
+  const rafScheduled = useRef(false);
+  const pendingWidth = useRef(width);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -104,20 +106,71 @@ export default function ResponsiveViewport({
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent) => {
+      e.preventDefault();
       dragging.current = true;
       startX.current = e.clientX;
       startW.current = width;
       (e.target as Element).setPointerCapture?.(e.pointerId);
+      // Perf: disable iframe interactions while dragging and prevent text selection
+      if (iframeRef.current) iframeRef.current.style.pointerEvents = "none";
+      try {
+        document.body.style.userSelect = "none";
+        document.body.style.cursor = "ew-resize";
+      } catch {}
+      // Attach global listeners to keep tracking even if pointer leaves handle (helps on tablets)
+      // Use non-passive to allow preventDefault in move handler (avoids scroll/jank on tablets)
+      window.addEventListener("pointermove", handleWindowPointerMove, {
+        passive: false,
+      });
+      window.addEventListener("pointerup", handleWindowPointerUp);
     },
     [width]
   );
+
+  // Global handlers for smoother dragging on touch/tablet
+  const handleWindowPointerMove = (e: PointerEvent) => {
+    // Prevent page scroll/pan while resizing on touch devices
+    try {
+      e.preventDefault();
+    } catch {}
+    if (!dragging.current) return;
+    const dx = e.clientX - startX.current;
+    const next = Math.min(Math.max(startW.current + dx, minWidth), maxWidth);
+    pendingWidth.current = next;
+    if (!rafScheduled.current) {
+      rafScheduled.current = true;
+      requestAnimationFrame(() => {
+        rafScheduled.current = false;
+        setWidth(pendingWidth.current);
+      });
+    }
+  };
+
+  const handleWindowPointerUp = (e: PointerEvent) => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    if (iframeRef.current) iframeRef.current.style.pointerEvents = "auto";
+    try {
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+    } catch {}
+    window.removeEventListener("pointermove", handleWindowPointerMove);
+    window.removeEventListener("pointerup", handleWindowPointerUp);
+  };
 
   const onPointerMove = useCallback(
     (e: React.PointerEvent) => {
       if (!dragging.current) return;
       const dx = e.clientX - startX.current;
       const next = Math.min(Math.max(startW.current + dx, minWidth), maxWidth);
-      setWidth(next);
+      pendingWidth.current = next;
+      if (!rafScheduled.current) {
+        rafScheduled.current = true;
+        requestAnimationFrame(() => {
+          rafScheduled.current = false;
+          setWidth(pendingWidth.current);
+        });
+      }
     },
     [minWidth, maxWidth]
   );
@@ -125,6 +178,13 @@ export default function ResponsiveViewport({
   const onPointerUp = useCallback((e: React.PointerEvent) => {
     dragging.current = false;
     (e.target as Element).releasePointerCapture?.(e.pointerId);
+    if (iframeRef.current) iframeRef.current.style.pointerEvents = "auto";
+    try {
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+    } catch {}
+    window.removeEventListener("pointermove", handleWindowPointerMove);
+    window.removeEventListener("pointerup", handleWindowPointerUp);
   }, []);
 
   const setPreset = (w: number) =>
@@ -133,12 +193,12 @@ export default function ResponsiveViewport({
   // Determine which preset is active (phone / tablet / desktop)
   const activePreset = useMemo(() => {
     if (width < 600) return "phone";
-    if (width < 1000) return "tablet";
+    if (width < 1150) return "tablet";
     return "desktop";
   }, [width]);
 
   return (
-    <div className={cn("w-full p-4 bg-neutral-50", className)}>
+    <div className={cn("w-full p-2 bg-neutral-50", className)}>
       {/* Controles simples: Teléfono / Tableta / Escritorio */}
       <div className="flex items-center justify-center gap-2 mb-3">
         <button
@@ -153,7 +213,7 @@ export default function ResponsiveViewport({
           Teléfono
         </button>
         <button
-          onClick={() => setPreset(768)}
+          onClick={() => setPreset(1024)}
           className={cn(
             "px-3 py-1.5 text-xs font-medium rounded-full transition-colors",
             activePreset === "tablet"
@@ -164,7 +224,7 @@ export default function ResponsiveViewport({
           Tableta
         </button>
         <button
-          onClick={() => setPreset(1200)}
+          onClick={() => setPreset(1280)}
           className={cn(
             "px-3 py-1.5 text-xs font-medium rounded-full transition-colors",
             activePreset === "desktop"
@@ -180,7 +240,7 @@ export default function ResponsiveViewport({
       <div ref={trackRef} className="relative w-full">
         <div
           className="relative mx-auto rounded-xl border border-neutral-200 bg-white shadow-soft overflow-hidden"
-          style={{ width }}
+          style={{ width, willChange: "width" }}
         >
           <iframe
             ref={iframeRef}
@@ -197,7 +257,7 @@ export default function ResponsiveViewport({
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            className="absolute right-0 top-0 h-full w-2 cursor-ew-resize bg-transparent"
+            className="absolute right-0 top-0 h-full w-5 cursor-ew-resize bg-transparent touch-none select-none z-10"
           >
             <div className="absolute right-0 top-1/2 -translate-y-1/2 h-8 w-1.5 rounded bg-neutral-300" />
           </div>
