@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import { cn } from "@/lib/utils";
-import { createRoot } from "react-dom/client";
+import { createRoot, Root } from "react-dom/client";
 
 interface ResponsiveViewportProps {
   children: ReactNode;
@@ -76,32 +76,59 @@ export default function ResponsiveViewport({
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<Root | null>(null);
 
   useSyncStyles(iframeRef);
 
-  // Mount children into iframe using React root
+  // Setup iframe root once and keep it; avoid full remounts (prevents flicker on UI state changes)
   useEffect(() => {
     const iframe = iframeRef.current;
     if (!iframe) return;
-    const doc = iframe.contentDocument;
-    if (!doc) return;
 
-    // Create mount root inside iframe body
-    const mount = doc.createElement("div");
-    mount.style.minHeight = "700px"; // ensure decent height
-    mount.style.background = "transparent";
-    doc.body.innerHTML = "";
-    doc.body.appendChild(mount);
-
-    const root = createRoot(mount);
-    root.render(<>{children}</>);
-
-    mountRef.current = mount;
-    return () => {
+    const setup = () => {
+      const doc = iframe.contentDocument;
+      if (!doc) return;
+      // Create or reuse mount
+      let mount = doc.getElementById("rv-mount") as HTMLDivElement | null;
+      if (!mount) {
+        mount = doc.createElement("div");
+        mount.id = "rv-mount";
+        mount.style.minHeight = "700px";
+        mount.style.background = "transparent";
+        doc.body.innerHTML = "";
+        doc.body.appendChild(mount);
+      }
+      mountRef.current = mount;
+      if (!rootRef.current) {
+        rootRef.current = createRoot(mount);
+      }
+      // Initial render if children already available
       try {
-        root.unmount();
+        rootRef.current.render(<>{children}</>);
       } catch {}
     };
+
+    // If iframe already loaded
+    setup();
+    // Also setup on load to be safe
+    iframe.addEventListener("load", setup);
+    return () => {
+      iframe.removeEventListener("load", setup);
+      try {
+        rootRef.current?.unmount();
+      } catch {}
+      rootRef.current = null;
+      mountRef.current = null;
+    };
+  }, []);
+
+  // Render updates when children change without remounting the whole tree
+  useEffect(() => {
+    if (rootRef.current) {
+      try {
+        rootRef.current.render(<>{children}</>);
+      } catch {}
+    }
   }, [children]);
 
   const onPointerDown = useCallback(
@@ -204,7 +231,7 @@ export default function ResponsiveViewport({
         <button
           onClick={() => setPreset(400)}
           className={cn(
-            "px-3 py-1.5 text-xs font-medium rounded-full transition-colors",
+            "px-3 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer",
             activePreset === "phone"
               ? "bg-primary-orange text-white shadow"
               : "bg-neutral-200 hover:bg-neutral-300 text-neutral-700"
@@ -215,7 +242,7 @@ export default function ResponsiveViewport({
         <button
           onClick={() => setPreset(1024)}
           className={cn(
-            "px-3 py-1.5 text-xs font-medium rounded-full transition-colors",
+            "px-3 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer",
             activePreset === "tablet"
               ? "bg-primary-orange text-white shadow"
               : "bg-neutral-200 hover:bg-neutral-300 text-neutral-700"
@@ -226,7 +253,7 @@ export default function ResponsiveViewport({
         <button
           onClick={() => setPreset(1280)}
           className={cn(
-            "px-3 py-1.5 text-xs font-medium rounded-full transition-colors",
+            "px-3 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer",
             activePreset === "desktop"
               ? "bg-primary-orange text-white shadow"
               : "bg-neutral-200 hover:bg-neutral-300 text-neutral-700"

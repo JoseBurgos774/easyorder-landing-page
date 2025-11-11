@@ -15,19 +15,18 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
-  BarChart3,
   Building2,
   DollarSign,
-  Home,
   Package,
   Receipt,
   ShoppingBag,
   Store,
   Users,
-  Moon,
-  Sun,
   Menu,
   X,
+  BarChart3,
+  Utensils,
+  BarChart,
 } from "lucide-react";
 
 export default function AdminDemo() {
@@ -60,11 +59,11 @@ export default function AdminDemo() {
       : sucursales.find((s) => s.id === selectedSucursal);
 
   const sidebarItems: { id: AdminView; label: string; icon: any }[] = [
-    { id: "dashboard", label: "Dashboard", icon: Home },
-    { id: "sucursales", label: "Sucursales", icon: Store },
-    { id: "reportes", label: "Reportes", icon: BarChart3 },
-    { id: "inventario", label: "Inventario", icon: Package },
-    { id: "personal", label: "Personal", icon: Users },
+    { id: "dashboard", label: "Dashboard", icon: BarChart3 },
+    { id: "sucursales", label: "Estadísticas de Sucursales", icon: Store },
+    { id: "personal", label: "Gestión de Trabajadores", icon: Users },
+    { id: "mesas", label: "Gestión de Mesas", icon: Utensils },
+    { id: "reportes", label: "Estadísticas de Productos", icon: BarChart },
   ];
 
   return (
@@ -122,7 +121,7 @@ export default function AdminDemo() {
             className={cn(
               "border-b p-2.5 pl-5 sticky top-0 z-10",
               isDark
-                ? "bg-neutral-900 border-neutral-800 text-white"
+                ? "bg-[#1f1f1f] border-neutral-800 text-white"
                 : "bg-white border-neutral-200 text-neutral-900"
             )}
           >
@@ -142,11 +141,11 @@ export default function AdminDemo() {
                   <Menu className="h-6 w-6" />
                 </button>
                 <h1 className="text-xl md:text-2xl font-bold">
-                  {adminView === "dashboard" && "Dashboard General"}
-                  {adminView === "sucursales" && "Gestión de Sucursales"}
-                  {adminView === "reportes" && "Reportes y Analytics"}
-                  {adminView === "inventario" && "Control de Inventario"}
-                  {adminView === "personal" && "Gestión de Personal"}
+                  {adminView === "dashboard" && "Dashboard"}
+                  {adminView === "sucursales" && "Estadísticas de Sucursales"}
+                  {adminView === "personal" && "Gestión de Trabajadores"}
+                  {adminView === "mesas" && "Gestión de Mesas"}
+                  {adminView === "reportes" && "Estadísticas de Productos"}
                 </h1>
               </div>
 
@@ -736,7 +735,7 @@ function SidebarDesktop({
       className={cn(
         "hidden lg:flex flex-col min-h-0 border-r shadow-lg inset-y-0",
         isDark
-          ? "bg-neutral-900 border-neutral-800 text-white"
+          ? "bg-[#1f1f1f] border-neutral-800 text-white"
           : "bg-white border-neutral-200 text-neutral-800"
       )}
       style={{ height: "100%" }}
@@ -801,22 +800,28 @@ function SidebarDesktop({
                 >
                   <span
                     className={cn(
-                      "inline-flex h-9 w-9 items-center justify-center rounded-md bg-linear-to-br",
+                      "inline-flex h-9 w-9 items-center justify-center rounded-md",
                       isActive
-                        ? "from-primary-yellow via-primary-orange to-primary-red"
+                        ? isDark
+                          ? "bg-primary-orange/25 ring-1 ring-primary-orange/40"
+                          : "bg-primary-orange/15 ring-1 ring-primary-orange/30"
                         : isDark
-                        ? "from-neutral-800 to-neutral-700"
-                        : "from-neutral-100 to-neutral-200"
+                        ? "bg-neutral-800/70"
+                        : "bg-neutral-100"
                     )}
                   >
                     <Icon
                       className={cn(
                         "h-5 w-5",
-                        isActive ? "text-white" : "text-primary-orange"
+                        isActive
+                          ? "text-primary-orange"
+                          : isDark
+                          ? "text-primary-orange"
+                          : "text-primary-orange"
                       )}
                     />
                   </span>
-                  <span className="text-base">{item.label}</span>
+                  <span className="text-sm">{item.label}</span>
                 </button>
               );
             })}
@@ -843,18 +848,24 @@ function SidebarDesktop({
                 >
                   <span
                     className={cn(
-                      "inline-flex h-9 w-9 items-center justify-center rounded-md bg-linear-to-br cursor-pointer",
+                      "inline-flex h-9 w-9 items-center justify-center rounded-md cursor-pointer",
                       isActive
-                        ? "from-primary-yellow via-primary-orange to-primary-red"
+                        ? isDark
+                          ? "bg-primary-orange/25 ring-1 ring-primary-orange/40"
+                          : "bg-primary-orange/15 ring-1 ring-primary-orange/30"
                         : isDark
-                        ? "from-neutral-800 to-neutral-700"
-                        : "from-neutral-100 to-neutral-200"
+                        ? "bg-neutral-800/70"
+                        : "bg-neutral-100"
                     )}
                   >
                     <Icon
                       className={cn(
                         "h-5 w-5",
-                        isActive ? "text-white" : "text-primary-orange"
+                        isActive
+                          ? "text-primary-orange"
+                          : isDark
+                          ? "text-primary-orange"
+                          : "text-primary-orange"
                       )}
                     />
                   </span>
@@ -901,7 +912,7 @@ function SidebarMobile({
         className={cn(
           "relative w-72 h-full flex flex-col border-r shadow-xl",
           isDark
-            ? "bg-neutral-900 border-neutral-800 text-white"
+            ? "bg-[#1f1f1f] border-neutral-800 text-white"
             : "bg-white border-neutral-200 text-neutral-800"
         )}
       >
@@ -944,8 +955,8 @@ function SidebarMobile({
                   "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
                   isActive
                     ? isDark
-                      ? "bg-white/10 text-white"
-                      : "bg-primary-orange/10 text-primary-orange"
+                      ? "bg-white/5 text-white"
+                      : "bg-primary-orange/5 text-primary-orange"
                     : isDark
                     ? "text-white/70 hover:bg-white/5 hover:text-white"
                     : "text-neutral-700 hover:bg-neutral-100"
@@ -953,18 +964,24 @@ function SidebarMobile({
               >
                 <span
                   className={cn(
-                    "inline-flex h-9 w-9 items-center justify-center rounded-md bg-linear-to-br",
+                    "inline-flex h-9 w-9 items-center justify-center rounded-md",
                     isActive
-                      ? "from-primary-yellow via-primary-orange to-primary-red"
+                      ? isDark
+                        ? "bg-primary-orange/25 ring-1 ring-primary-orange/40"
+                        : "bg-primary-orange/15 ring-1 ring-primary-orange/30"
                       : isDark
-                      ? "from-neutral-800 to-neutral-700"
-                      : "from-neutral-100 to-neutral-200"
+                      ? "bg-neutral-800/70"
+                      : "bg-neutral-100"
                   )}
                 >
                   <Icon
                     className={cn(
                       "h-5 w-5",
-                      isActive ? "text-white" : "text-primary-orange"
+                      isActive
+                        ? "text-primary-orange"
+                        : isDark
+                        ? "text-primary-orange"
+                        : "text-primary-orange"
                     )}
                   />
                 </span>

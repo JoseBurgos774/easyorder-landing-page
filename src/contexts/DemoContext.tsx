@@ -9,7 +9,8 @@ export type AdminView =
   | "sucursales"
   | "reportes"
   | "inventario"
-  | "personal";
+  | "personal"
+  | "mesas";
 
 export interface CartItem {
   producto: Producto;
