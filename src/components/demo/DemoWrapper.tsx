@@ -16,6 +16,9 @@ interface DemoWrapperProps {
   onReset?: () => void;
   resizableViewport?: boolean;
   viewportInitialWidth?: number;
+  // When true, keep showing the mobile phone frame even on real phones
+  // (used for the Cliente demo to preserve the original look on mobile devices)
+  alwaysShowFrameOnPhone?: boolean;
 }
 
 export default function DemoWrapper({
@@ -26,6 +29,7 @@ export default function DemoWrapper({
   onReset,
   resizableViewport = false,
   viewportInitialWidth,
+  alwaysShowFrameOnPhone = false,
 }: DemoWrapperProps) {
   const router = useRouter();
   const [resetKey, setResetKey] = useState(0);
@@ -105,7 +109,7 @@ export default function DemoWrapper({
 
         {/* Device Frame */}
         <div className="flex justify-center">
-          {isPhone ? (
+          {isPhone && !alwaysShowFrameOnPhone ? (
             // Phone-only: render content directly, no frames, no resizer, full width
             <div className="w-full" key={resetKey}>
               {children}
