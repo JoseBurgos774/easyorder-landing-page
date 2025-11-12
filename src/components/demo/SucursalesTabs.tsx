@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { Plus } from "lucide-react";
 
 interface SucursalesTabsProps {
   sucursales: Array<{ id: string; nombre: string }>;
@@ -21,19 +20,19 @@ export default function SucursalesTabs({
   return (
     <div
       className={cn(
-        "flex gap-2 whitespace-nowrap pr-2 items-center overflow-x-auto pb-2"
+        "flex gap-2 whitespace-nowrap pr-2 items-center overflow-x-auto no-scrollbar"
       )}
     >
       {/* Tab "Todas" */}
       <button
         onClick={() => onSelect("todas")}
         className={cn(
-          "rounded-full px-4 py-1.5 text-sm shrink-0 transition-colors",
+          "rounded-full px-4 py-1.5 text-sm transition-colors border border-transparent outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 cursor-pointer",
           selected === "todas"
-            ? "bg-orange-500 text-white shadow-sm"
+            ? "bg-orange-500 text-white"
             : isDark
-            ? "bg-neutral-700 text-white hover:bg-neutral-600"
-            : "bg-neutral-100 text-gray-800 hover:bg-neutral-200"
+            ? "bg-neutral-800 text-white hover:bg-neutral-600"
+            : "bg-neutral-200/30 text-gray-800 hover:bg-neutral-200"
         )}
       >
         Todas
@@ -45,12 +44,12 @@ export default function SucursalesTabs({
           key={sucursal.id}
           onClick={() => onSelect(sucursal.id)}
           className={cn(
-            "rounded-full px-4 py-1.5 text-sm shrink-0 transition-colors",
+            "rounded-full px-4 py-1.5 text-sm transition-colors border border-transparent outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 cursor-pointer",
             selected === sucursal.id
-              ? "bg-orange-500 text-white shadow-sm"
+              ? "bg-orange-500 text-white"
               : isDark
-              ? "bg-neutral-700 text-white hover:bg-neutral-600"
-              : "bg-neutral-100 text-gray-800 hover:bg-neutral-200"
+              ? "bg-neutral-800 text-white hover:bg-neutral-600"
+              : "bg-neutral-200/30 text-gray-800 hover:bg-neutral-200"
           )}
         >
           {sucursal.nombre}

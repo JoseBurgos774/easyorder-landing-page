@@ -1,7 +1,20 @@
 "use client";
 
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import {
+  LineChart as ReLineChart,
+  Line,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip,
+  BarChart as ReBarChart,
+  Bar,
+  PieChart as RePieChart,
+  Pie,
+  Cell,
+} from "recharts";
 
 interface ChartMockupProps {
   type: "line" | "bar" | "pie";
@@ -18,8 +31,63 @@ export default function ChartMockup({
   height = 300,
   isDark = false,
 }: ChartMockupProps) {
-  const maxValue = Math.max(...data.map((d) => d.value));
-  const gridStroke = isDark ? "#2f2f2f" : "#e5e5e5";
+  // Measure container width manually to avoid ResponsiveContainer issues in iframes
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [chartWidth, setChartWidth] = useState(0);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    // Initial measure
+    const rect = el.getBoundingClientRect();
+    setChartWidth(rect.width);
+
+    // Observe size changes without triggering loops
+    const ro = new (window as any).ResizeObserver((entries: any[]) => {
+      const entry = entries[0];
+      const w = entry.contentRect?.width ?? el.getBoundingClientRect().width;
+      setChartWidth((prev) => (Math.abs(prev - w) > 1 ? w : prev));
+    });
+    try {
+      ro.observe(el);
+    } catch {}
+
+    // Also listen to window resize (for iframe resize events)
+    const handle = () => {
+      const w = el.getBoundingClientRect().width;
+      setChartWidth((prev) => (Math.abs(prev - w) > 1 ? w : prev));
+    };
+    window.addEventListener("resize", handle);
+
+    return () => {
+      try {
+        ro.disconnect();
+      } catch {}
+      window.removeEventListener("resize", handle);
+    };
+  }, []);
+  // Force a resize once on mount to help Recharts measure width in some layouts
+  // (e.g., inside grid/flex containers).
+  // Safe on client only because of "use client" at top.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("resize"));
+      }
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
+  // Adapt data to recharts expected keys like in the snippet
+  const chartData = data.map((d) => ({
+    fecha: d.label,
+    valor: d.value,
+    color: d.color,
+  }));
+
+  const isCurrency = Boolean(
+    title && (title.includes("Ventas") || title.includes("Ingreso"))
+  );
+  const gridStroke = isDark ? "#333" : "#eee";
 
   return (
     <div
@@ -32,276 +100,154 @@ export default function ChartMockup({
     >
       {title && <h4 className="font-bold text-lg mb-4">{title}</h4>}
 
-      <div className="relative" style={{ height }}>
-        {type === "line" && (
-          <LineChart
-            data={data}
-            maxValue={maxValue}
+      <div ref={wrapRef} className="relative w-full min-w-0" style={{ height }}>
+        {type === "line" && chartWidth > 0 && (
+          <ReLineChart
+            width={chartWidth}
             height={height}
-            gridStroke={gridStroke}
-            isDark={isDark}
-          />
+            data={chartData}
+            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+            <XAxis dataKey="fecha" stroke={isDark ? "#aaa" : "#888"} />
+            <YAxis
+              tickFormatter={(v) =>
+                isCurrency
+                  ? v >= 1000
+                    ? `$${(v / 1000).toFixed(0)}K`
+                    : `$${v}`
+                  : Math.round(v).toString()
+              }
+              domain={isCurrency ? undefined : [0, "dataMax"]}
+              allowDecimals={isCurrency}
+              stroke={isDark ? "#aaa" : "#888"}
+            />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: isDark ? "#111" : "#111",
+                borderRadius: 6,
+                border: "none",
+              }}
+              labelStyle={{ color: "white" }}
+              formatter={(valor: any) =>
+                isCurrency
+                  ? `$${valor.toLocaleString()}`
+                  : `${Math.round(valor)} clientes`
+              }
+            />
+            <Line
+              type="monotone"
+              dataKey="valor"
+              stroke="#ff0000"
+              strokeWidth={3}
+              dot={{ r: 3 }}
+              activeDot={{ r: 4 }}
+            />
+          </ReLineChart>
         )}
-        {type === "bar" && (
-          <BarChart
-            data={data}
-            maxValue={maxValue}
+
+        {type === "bar" && chartWidth > 0 && (
+          <ReBarChart
+            width={chartWidth}
             height={height}
-            gridStroke={gridStroke}
-            isDark={isDark}
-          />
+            data={chartData}
+            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+            <XAxis dataKey="fecha" stroke={isDark ? "#aaa" : "#888"} />
+            <YAxis
+              tickFormatter={(v) =>
+                isCurrency
+                  ? v >= 1000
+                    ? `$${(v / 1000).toFixed(0)}K`
+                    : `$${v}`
+                  : Math.round(v).toString()
+              }
+              domain={isCurrency ? undefined : [0, "dataMax"]}
+              allowDecimals={isCurrency}
+              stroke={isDark ? "#aaa" : "#888"}
+            />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: isDark ? "#111" : "#111",
+                borderRadius: 6,
+                border: "none",
+              }}
+              labelStyle={{ color: "white" }}
+              formatter={(valor: any) =>
+                isCurrency
+                  ? `$${valor.toLocaleString()}`
+                  : `${Math.round(valor)}`
+              }
+            />
+            <Bar dataKey="valor" radius={[4, 4, 0, 0]} fill="#f97316" />
+          </ReBarChart>
         )}
-        {type === "pie" && <PieChart data={data} isDark={isDark} />}
-      </div>
-    </div>
-  );
-}
 
-// Line Chart Component
-function LineChart({
-  data,
-  maxValue,
-  height,
-  gridStroke,
-  isDark,
-}: {
-  data: any[];
-  maxValue: number;
-  height: number;
-  gridStroke: string;
-  isDark: boolean;
-}) {
-  const padding = 40;
-  const chartHeight = height - padding * 2;
-  const chartWidth = 100 / (data.length - 1);
-
-  const points = data
-    .map((d, i) => {
-      const x = i * chartWidth;
-      const y = padding + (chartHeight - (d.value / maxValue) * chartHeight);
-      return `${x},${y}`;
-    })
-    .join(" ");
-
-  return (
-    <svg width="100%" height={height} className="overflow-visible">
-      {/* Grid lines */}
-      {[0, 25, 50, 75, 100].map((percent) => (
-        <line
-          key={percent}
-          x1="0"
-          y1={padding + (chartHeight * (100 - percent)) / 100}
-          x2="100%"
-          y2={padding + (chartHeight * (100 - percent)) / 100}
-          stroke={gridStroke}
-          strokeWidth="1"
-        />
-      ))}
-
-      {/* Line */}
-      <motion.polyline
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 1.5, ease: "easeOut" }}
-        points={points}
-        fill="none"
-        stroke="url(#lineGradient)"
-        strokeWidth="3"
-        vectorEffect="non-scaling-stroke"
-      />
-
-      {/* Gradient Definition */}
-      <defs>
-        <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#FDBA12" />
-          <stop offset="100%" stopColor="#FF6B35" />
-        </linearGradient>
-      </defs>
-
-      {/* Points */}
-      {data.map((d, i) => {
-        const x = `${i * chartWidth}%`;
-        const y = padding + (chartHeight - (d.value / maxValue) * chartHeight);
-        return (
-          <motion.circle
-            key={i}
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.5 + i * 0.1 }}
-            cx={x}
-            cy={y}
-            r="4"
-            fill="#FF6B35"
-          />
-        );
-      })}
-
-      {/* Labels */}
-      {data.map((d, i) => (
-        <text
-          key={i}
-          x={`${i * chartWidth}%`}
-          y={height - 10}
-          textAnchor="middle"
-          className={cn(
-            "text-xs",
-            isDark ? "fill-neutral-500" : "fill-neutral-500"
-          )}
-        >
-          {d.label}
-        </text>
-      ))}
-    </svg>
-  );
-}
-
-// Bar Chart Component
-function BarChart({
-  data,
-  maxValue,
-  height,
-  gridStroke,
-  isDark,
-}: {
-  data: any[];
-  maxValue: number;
-  height: number;
-  gridStroke: string;
-  isDark: boolean;
-}) {
-  const padding = 40;
-  const chartHeight = height - padding * 2;
-  const barWidth = 80 / data.length;
-
-  return (
-    <svg width="100%" height={height}>
-      {data.map((d, i) => {
-        const barHeight = (d.value / maxValue) * chartHeight;
-        const x = `${i * barWidth + 10}%`;
-        const y = padding + (chartHeight - barHeight);
-
-        return (
-          <g key={i}>
-            <motion.rect
-              initial={{ height: 0, y: height - padding }}
-              animate={{ height: barHeight, y }}
-              transition={{ delay: i * 0.1, duration: 0.5 }}
-              x={x}
-              width={`${barWidth * 0.7}%`}
-              fill={d.color || "url(#barGradient)"}
-              rx="4"
-            />
-            <text
-              x={`${i * barWidth + barWidth / 2 + 10}%`}
-              y={height - 10}
-              textAnchor="middle"
-              className={cn(
-                "text-xs",
-                isDark ? "fill-neutral-500" : "fill-neutral-600"
-              )}
-            >
-              {d.label.length > 12 ? d.label.substring(0, 10) + "..." : d.label}
-            </text>
-            <text
-              x={`${i * barWidth + barWidth / 2 + 10}%`}
-              y={y - 5}
-              textAnchor="middle"
-              className={cn(
-                "text-xs font-semibold",
-                isDark ? "fill-neutral-400" : "fill-neutral-700"
-              )}
-            >
-              {d.value}
-            </text>
-          </g>
-        );
-      })}
-
-      <defs>
-        <linearGradient id="barGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#FDBA12" />
-          <stop offset="100%" stopColor="#FF6B35" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-// Pie Chart Component
-function PieChart({ data, isDark }: { data: any[]; isDark: boolean }) {
-  const total = data.reduce((sum, d) => sum + d.value, 0);
-  let currentAngle = -90;
-
-  const colors = ["#FF6B35", "#FDBA12", "#4ECDC4", "#45B7D1", "#96CEB4"];
-
-  return (
-    <div className="flex items-center justify-center gap-8">
-      <svg width="200" height="200" viewBox="0 0 200 200">
-        {data.map((d, i) => {
-          const percentage = (d.value / total) * 100;
-          const angle = (percentage / 100) * 360;
-          const startAngle = currentAngle;
-          const endAngle = currentAngle + angle;
-
-          const startRad = (startAngle * Math.PI) / 180;
-          const endRad = (endAngle * Math.PI) / 180;
-
-          const x1 = 100 + 80 * Math.cos(startRad);
-          const y1 = 100 + 80 * Math.sin(startRad);
-          const x2 = 100 + 80 * Math.cos(endRad);
-          const y2 = 100 + 80 * Math.sin(endRad);
-
-          const largeArc = angle > 180 ? 1 : 0;
-
-          const pathData = [
-            `M 100 100`,
-            `L ${x1} ${y1}`,
-            `A 80 80 0 ${largeArc} 1 ${x2} ${y2}`,
-            `Z`,
-          ].join(" ");
-
-          currentAngle = endAngle;
-
-          return (
-            <motion.path
-              key={i}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: i * 0.2 }}
-              d={pathData}
-              fill={d.color || colors[i % colors.length]}
-            />
-          );
-        })}
-      </svg>
-
-      {/* Legend */}
-      <div className="space-y-3">
-        {data.map((d, i) => {
-          const percentage = ((d.value / total) * 100).toFixed(1);
-          return (
-            <div key={i} className="flex items-center gap-3">
-              <div
-                className="w-4 h-4 rounded"
-                style={{
-                  backgroundColor: d.color || colors[i % colors.length],
+        {type === "pie" && (
+          <div
+            className="flex items-center justify-center gap-8"
+            style={{ height: "100%" }}
+          >
+            <RePieChart width={260} height={260}>
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: isDark ? "#111" : "#111",
+                  borderRadius: 6,
+                  border: "none",
                 }}
+                labelStyle={{ color: "white" }}
+                formatter={(valor: any) => `$${Number(valor).toLocaleString()}`}
               />
-              <div>
-                <p className="font-semibold text-sm">{d.label}</p>
-                <p
-                  className={cn(
-                    "text-xs",
-                    isDark ? "text-neutral-400" : "text-neutral-600"
-                  )}
-                >
-                  ${d.value.toLocaleString()} ({percentage}%)
-                </p>
-              </div>
+              <Pie
+                data={data}
+                dataKey="value"
+                nameKey="label"
+                innerRadius={55}
+                outerRadius={95}
+                paddingAngle={2}
+              >
+                {data.map((entry, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={entry.color || pieColors[index % pieColors.length]}
+                  />
+                ))}
+              </Pie>
+            </RePieChart>
+            <div className="space-y-3">
+              {data.map((d, i) => {
+                const total = data.reduce((sum, it) => sum + it.value, 0);
+                const percentage = ((d.value / total) * 100).toFixed(1);
+                return (
+                  <div key={i} className="flex items-center gap-3">
+                    <div
+                      className="w-4 h-4 rounded"
+                      style={{
+                        backgroundColor:
+                          d.color || pieColors[i % pieColors.length],
+                      }}
+                    />
+                    <div>
+                      <p className="font-semibold text-sm">{d.label}</p>
+                      <p
+                        className={cn(
+                          "text-xs",
+                          isDark ? "text-neutral-400" : "text-neutral-600"
+                        )}
+                      >
+                        ${d.value.toLocaleString()} ({percentage}%)
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
+          </div>
+        )}
       </div>
     </div>
   );
 }
+
+const pieColors = ["#FF6B35", "#FDBA12", "#4ECDC4", "#45B7D1", "#96CEB4"];

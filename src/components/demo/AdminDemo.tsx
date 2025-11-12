@@ -11,7 +11,6 @@ import {
 } from "@/data/demoMockup";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -163,7 +162,7 @@ export default function AdminDemo() {
           className={cn(
             "flex-1 overflow-y-auto",
             isDark
-              ? "bg-neutral-950 text-neutral-100"
+              ? "bg-[#1f1f1f] text-neutral-100"
               : "bg-neutral-100 text-neutral-900"
           )}
         >
@@ -278,8 +277,18 @@ export default function AdminDemo() {
                     currentData.pedidosAyer
                   )}
                   icono={ShoppingBag}
-                  color="from-primary-yellow via-primary-orange to-primary-red"
                   delay={0.1}
+                  isDark={isDark}
+                />
+                <MetricCard
+                  titulo="Clientes Hoy"
+                  valor={currentData.clientesHoy}
+                  cambio={calcularCambio(
+                    currentData.clientesHoy,
+                    currentData.clientesAyer
+                  )}
+                  icono={Users}
+                  delay={0.3}
                   isDark={isDark}
                 />
                 <MetricCard
@@ -287,22 +296,13 @@ export default function AdminDemo() {
                   valor={currentData.ticketPromedio}
                   icono={Receipt}
                   formato="moneda"
-                  color="from-primary-yellow via-primary-orange to-primary-red"
                   delay={0.2}
-                  isDark={isDark}
-                />
-                <MetricCard
-                  titulo="Mesas Ocupadas"
-                  valor={`${currentData.mesasOcupadas}/${currentData.mesasTotal}`}
-                  icono={Users}
-                  color="from-primary-yellow via-primary-orange to-primary-red"
-                  delay={0.3}
                   isDark={isDark}
                 />
               </div>
 
               {/* Charts */}
-              <div className="grid lg:grid-cols-2 gap-6">
+              <div className="grid gap-6">
                 <ChartMockup
                   type="line"
                   title="Ventas por Hora"

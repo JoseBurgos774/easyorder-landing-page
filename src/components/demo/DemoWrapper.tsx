@@ -6,8 +6,6 @@ import { ArrowLeft, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ReactNode, useEffect, useState } from "react";
-import ResponsiveViewport from "@/components/demo/ResponsiveViewport";
-
 interface DemoWrapperProps {
   children: ReactNode;
   type: "mobile" | "desktop";
@@ -27,8 +25,7 @@ export default function DemoWrapper({
   title,
   onBack,
   onReset,
-  resizableViewport = false,
-  viewportInitialWidth,
+  // removed desktop/tablet presets for simplicity
   alwaysShowFrameOnPhone = false,
 }: DemoWrapperProps) {
   const router = useRouter();
@@ -64,7 +61,7 @@ export default function DemoWrapper({
 
   return (
     <div className="min-h-screen bg-gradient-soft py-8">
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6 mb-8">
           <div className="flex items-center gap-4">
@@ -111,7 +108,7 @@ export default function DemoWrapper({
         <div className="flex justify-center">
           {isPhone && !alwaysShowFrameOnPhone ? (
             // Phone-only: render content directly, no frames, no resizer, full width
-            <div className="w-full" key={resetKey}>
+            <div className="w-full max-h-[80vh] overflow-y-auto" key={resetKey}>
               {children}
             </div>
           ) : type === "mobile" ? (
@@ -143,12 +140,8 @@ export default function DemoWrapper({
 
                   {/* Screen Content */}
                   <div className="relative bg-white h-[700px] sm:h-[850px]">
-                    <div className="h-full overflow-hidden" key={resetKey}>
-                      {resizableViewport
-                        ? // For mobile we still allow width control, but bound by device frame width
-                          // We'll just render children directly here to keep the phone frame
-                          children
-                        : children}
+                    <div className="h-full overflow-y-auto" key={resetKey}>
+                      {children}
                     </div>
                   </div>
                 </div>
@@ -157,9 +150,9 @@ export default function DemoWrapper({
           ) : (
             // Desktop Frame (Browser-like)
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.99 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="w-full max-w-[1440px]"
+              className="w-full"
             >
               {/* Browser Frame */}
               <div className="bg-neutral-100 rounded-t-2xl p-3 flex items-center gap-2">
@@ -174,22 +167,8 @@ export default function DemoWrapper({
               </div>
 
               {/* Content */}
-              <div className="bg-white shadow-2xl rounded-b-2xl overflow-hidden min-h-[500px] sm:min-h-[700px]">
-                {resizableViewport ? (
-                  // Use responsive viewport iframe to simulate real viewport width
-                  <div className="py-4">
-                    <ResponsiveViewport
-                      key={resetKey}
-                      initialWidth={viewportInitialWidth ?? 1024}
-                      minWidth={360}
-                      maxWidth={1280}
-                    >
-                      {children}
-                    </ResponsiveViewport>
-                  </div>
-                ) : (
-                  <div key={resetKey}>{children}</div>
-                )}
+              <div className="bg-white shadow-2xl rounded-b-2xl max-h-[80vh] overflow-y-auto">
+                <div key={resetKey}>{children}</div>
               </div>
             </motion.div>
           )}

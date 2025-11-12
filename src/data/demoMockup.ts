@@ -12,6 +12,8 @@ export interface Sucursal {
     ticketPromedio: number;
     mesasOcupadas: number;
     mesasTotal: number;
+    clientesHoy: number;
+    clientesAyer: number;
   };
   ventasPorHora: Array<{ hora: string; ventas: number }>;
   productosTopVentas: Array<{
@@ -63,6 +65,8 @@ export const sucursales: Sucursal[] = [
       ticketPromedio: 200,
       mesasOcupadas: 18,
       mesasTotal: 25,
+      clientesHoy: 90,
+      clientesAyer: 80,
     },
     ventasPorHora: [
       { hora: "08:00", ventas: 850 },
@@ -115,6 +119,8 @@ export const sucursales: Sucursal[] = [
       ticketPromedio: 210,
       mesasOcupadas: 22,
       mesasTotal: 30,
+      clientesHoy: 110,
+      clientesAyer: 100,
     },
     ventasPorHora: [
       { hora: "08:00", ventas: 1200 },
@@ -167,6 +173,8 @@ export const sucursales: Sucursal[] = [
       ticketPromedio: 220,
       mesasOcupadas: 28,
       mesasTotal: 35,
+      clientesHoy: 130,
+      clientesAyer: 120,
     },
     ventasPorHora: [
       { hora: "08:00", ventas: 1500 },
@@ -521,6 +529,11 @@ export const getTotalesConsolidados = () => {
     ventasAyer: sucursales.reduce((sum, s) => sum + s.metricas.ventasAyer, 0),
     pedidosHoy: sucursales.reduce((sum, s) => sum + s.metricas.pedidosHoy, 0),
     pedidosAyer: sucursales.reduce((sum, s) => sum + s.metricas.pedidosAyer, 0),
+    clientesHoy: sucursales.reduce((sum, s) => sum + s.metricas.clientesHoy, 0),
+    clientesAyer: sucursales.reduce(
+      (sum, s) => sum + s.metricas.clientesAyer,
+      0
+    ),
     ticketPromedio: Math.round(
       sucursales.reduce((sum, s) => sum + s.metricas.ticketPromedio, 0) /
         sucursales.length

@@ -20,7 +20,6 @@ export default function MetricCard({
   valor,
   cambio,
   icono: Icon,
-  color = "from-primary-yellow via-primary-orange to-primary-red",
   formato = "numero",
   delay = 0,
   isDark = false,
@@ -38,6 +37,9 @@ export default function MetricCard({
     }
   };
 
+  // Valor formateado (se mostrará completo sin reducir fuente ni saltar línea)
+  const formattedValue = formatValue(valor);
+
   const isPositive = cambio && cambio > 0;
   const isNegative = cambio && cambio < 0;
 
@@ -47,17 +49,57 @@ export default function MetricCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
       className={cn(
-        "rounded-xl p-6 shadow-soft hover:shadow-lg transition-shadow",
-        isDark ? "bg-neutral-900 border border-neutral-800" : "bg-white"
+        "relative rounded-xl p-4 shadow-soft hover:shadow-lg transition-shadow",
+        isDark
+          ? "bg-neutral-900 border border-neutral-800"
+          : "bg-white border-neutral-200 border"
       )}
     >
-      <div className="flex items-start justify-between mb-4">
-        <div
-          className={`w-12 h-12 bg-linear-to-br ${color} rounded-lg flex items-center justify-center ring-1 ring-primary-orange/30`}
+      <div className="flex items-center justify-between mb-2">
+        <p
+          className={cn(
+            "text-sm",
+            isDark ? "text-neutral-300" : "text-neutral-600"
+          )}
         >
-          <Icon className="w-6 h-6 text-white" />
+          {titulo}
+        </p>
+        <div
+          className={cn(
+            "right-0 top-0 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary-orange/15 ring-1 ring-primary-orange/30"
+          )}
+        >
+          <Icon
+            className={cn(
+              "h-4 w-4",
+              isDark ? "text-primary-orange" : "text-primary-orange"
+            )}
+          />
         </div>
+      </div>
 
+      {/* Encabezado numérico */}
+      <div className="relative mb-2">
+        <p
+          className={cn(
+            "text-3xl font-bold gradient-text whitespace-nowrap pr-12 leading-tight"
+          )}
+        >
+          {formattedValue}
+        </p>
+      </div>
+
+      <div className="flex items-start justify-between mb-4">
+        {cambio !== undefined && (
+          <p
+            className={cn(
+              "text-xs mt-2",
+              isDark ? "text-neutral-400" : "text-neutral-500"
+            )}
+          >
+            vs ayer
+          </p>
+        )}
         {cambio !== undefined && cambio !== 0 && (
           <div
             className={cn(
@@ -81,31 +123,6 @@ export default function MetricCard({
           </div>
         )}
       </div>
-
-      <div>
-        <p className="text-3xl font-bold gradient-text mb-1">
-          {formatValue(valor)}
-        </p>
-        <p
-          className={cn(
-            "text-sm",
-            isDark ? "text-neutral-300" : "text-neutral-600"
-          )}
-        >
-          {titulo}
-        </p>
-      </div>
-
-      {cambio !== undefined && (
-        <p
-          className={cn(
-            "text-xs mt-2",
-            isDark ? "text-neutral-400" : "text-neutral-500"
-          )}
-        >
-          vs ayer
-        </p>
-      )}
     </motion.div>
   );
 }
