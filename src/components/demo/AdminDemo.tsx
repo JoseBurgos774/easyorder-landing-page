@@ -71,6 +71,18 @@ export default function AdminDemo() {
       .map(([hora, ventas]) => ({ label: hora, value: ventas }));
   }, []);
 
+  const clientesPorHoraAll = useMemo(() => {
+    const map = new Map<string, number>();
+    sucursales.forEach((s) => {
+      s.clientesPorHora.forEach((c) => {
+        map.set(c.hora, (map.get(c.hora) ?? 0) + c.cantidad);
+      });
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([hora, clientes]) => ({ label: hora, value: clientes }));
+  }, []);
+
   const productosTopAll = useMemo(() => {
     const map = new Map<string, number>();
     sucursales.forEach((s) => {
@@ -318,8 +330,23 @@ export default function AdminDemo() {
                   isDark={isDark}
                 />
                 <ChartMockup
-                  type="bar"
+                  type="line"
+                  title="Clientes por hora"
+                  data={
+                    selectedSucursal === "todas"
+                      ? clientesPorHoraAll
+                      : (sucursalActual?.clientesPorHora || []).map((c) => ({
+                          label: c.hora,
+                          value: c.cantidad,
+                        }))
+                  }
+                  height={250}
+                  isDark={isDark}
+                />
+                <ChartMockup
+                  type="toplist"
                   title="Productos Más Vendidos"
+                  subtitle="Top 5 de hoy"
                   data={
                     selectedSucursal === "todas"
                       ? productosTopAll
@@ -328,96 +355,8 @@ export default function AdminDemo() {
                           value: p.cantidad,
                         }))
                   }
-                  height={250}
                   isDark={isDark}
                 />
-              </div>
-
-              {/* Métodos de Pago y Alertas */}
-              <div className="grid lg:grid-cols-2 gap-6">
-                <ChartMockup
-                  type="pie"
-                  title="Métodos de Pago"
-                  data={
-                    selectedSucursal === "todas"
-                      ? metodosPagoAll
-                      : [
-                          {
-                            label: "Efectivo",
-                            value: sucursalActual?.metodosPago.efectivo || 0,
-                            color: "#FFC107",
-                          },
-                          {
-                            label: "Tarjeta",
-                            value: sucursalActual?.metodosPago.tarjeta || 0,
-                            color: "#FF8C00",
-                          },
-                          {
-                            label: "Digital",
-                            value: sucursalActual?.metodosPago.digital || 0,
-                            color: "#E74C3C",
-                          },
-                        ]
-                  }
-                  isDark={isDark}
-                />
-
-                {/* Alertas de Inventario */}
-                {(() => {
-                  const inventarioData =
-                    selectedSucursal === "todas"
-                      ? inventarioCriticoAll
-                      : sucursalActual?.inventarioCritico || [];
-                  return (
-                    inventarioData.length > 0 && (
-                      <div
-                        className={cn(
-                          "rounded-xl p-6 shadow-soft",
-                          isDark
-                            ? "bg-neutral-900 border border-neutral-800 text-neutral-100"
-                            : "bg-white border border-neutral-200 text-neutral-900"
-                        )}
-                      >
-                        <h4 className="font-bold text-lg mb-4 flex items-center gap-2">
-                          <AlertTriangle className="w-5 h-5 text-primary-yellow" />
-                          Inventario Crítico
-                        </h4>
-                        <div className="space-y-3">
-                          {inventarioData.map((item, index) => (
-                            <div
-                              key={index}
-                              className={cn(
-                                "flex items-center justify-between p-3 rounded-lg border",
-                                isDark
-                                  ? "bg-neutral-800 border-neutral-700"
-                                  : "bg-white/50 backdrop-blur-sm border-primary-orange/20"
-                              )}
-                            >
-                              <div>
-                                <p className="font-semibold text-sm">
-                                  {item.producto}
-                                </p>
-                                <p
-                                  className={cn(
-                                    "text-xs",
-                                    isDark
-                                      ? "text-neutral-400"
-                                      : "text-neutral-600"
-                                  )}
-                                >
-                                  Mínimo: {item.minimo} unidades
-                                </p>
-                              </div>
-                              <span className="text-lg font-bold text-primary-orange">
-                                {item.stock}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )
-                  );
-                })()}
               </div>
             </div>
           )}
@@ -425,136 +364,12 @@ export default function AdminDemo() {
           {/* Sucursales View */}
           {adminView === "sucursales" && (
             <div className="p-6 space-y-6">
-              <div className="grid gap-6">
-                {sucursales.map((suc, index) => (
-                  <motion.div
-                    key={suc.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className={cn(
-                      "rounded-xl p-6 shadow-soft hover:shadow-lg transition-shadow",
-                      isDark
-                        ? "bg-neutral-900 border border-neutral-800 text-neutral-100"
-                        : "bg-white border border-neutral-200 text-neutral-900"
-                    )}
-                  >
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h3 className="text-xl font-bold mb-1">{suc.nombre}</h3>
-                        <p
-                          className={cn(
-                            "flex items-center gap-2",
-                            isDark ? "text-neutral-400" : "text-neutral-600"
-                          )}
-                        >
-                          <Building2 className="w-4 h-4" />
-                          {suc.ubicacion}
-                        </p>
-                      </div>
-                      <div
-                        className={cn(
-                          "px-3 py-1 rounded-full text-xs font-semibold",
-                          suc.metricas.mesasOcupadas / suc.metricas.mesasTotal >
-                            0.7
-                            ? "bg-primary-orange/10 text-primary-orange"
-                            : "bg-primary-yellow/10 text-primary-yellow"
-                        )}
-                      >
-                        {Math.round(
-                          (suc.metricas.mesasOcupadas /
-                            suc.metricas.mesasTotal) *
-                            100
-                        )}
-                        % ocupación
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-4 gap-4">
-                      <div
-                        className={cn(
-                          "text-center p-4 rounded-lg shadow-sm",
-                          isDark
-                            ? "bg-neutral-800 border border-neutral-700"
-                            : "bg-white border border-neutral-200"
-                        )}
-                      >
-                        <p className="text-2xl font-bold gradient-text">
-                          ${suc.metricas.ventasHoy.toLocaleString()}
-                        </p>
-                        <p
-                          className={cn(
-                            "text-xs",
-                            isDark ? "text-neutral-400" : "text-neutral-600"
-                          )}
-                        >
-                          Ventas Hoy
-                        </p>
-                      </div>
-                      <div
-                        className={cn(
-                          "text-center p-4 rounded-lg shadow-sm",
-                          isDark
-                            ? "bg-neutral-800 border border-neutral-700"
-                            : "bg-white border border-neutral-200"
-                        )}
-                      >
-                        <p className="text-2xl font-bold text-primary-orange">
-                          {suc.metricas.pedidosHoy}
-                        </p>
-                        <p
-                          className={cn(
-                            "text-xs",
-                            isDark ? "text-neutral-400" : "text-neutral-600"
-                          )}
-                        >
-                          Pedidos
-                        </p>
-                      </div>
-                      <div
-                        className={cn(
-                          "text-center p-4 rounded-lg shadow-sm",
-                          isDark
-                            ? "bg-neutral-800 border border-neutral-700"
-                            : "bg-white border border-neutral-200"
-                        )}
-                      >
-                        <p className="text-2xl font-bold text-primary-yellow">
-                          ${suc.metricas.ticketPromedio}
-                        </p>
-                        <p
-                          className={cn(
-                            "text-xs",
-                            isDark ? "text-neutral-400" : "text-neutral-600"
-                          )}
-                        >
-                          Ticket Prom.
-                        </p>
-                      </div>
-                      <div
-                        className={cn(
-                          "text-center p-4 rounded-lg shadow-sm",
-                          isDark
-                            ? "bg-neutral-800 border border-neutral-700"
-                            : "bg-white border border-neutral-200"
-                        )}
-                      >
-                        <p className="text-2xl font-bold text-primary-red">
-                          {suc.metricas.mesasOcupadas}/{suc.metricas.mesasTotal}
-                        </p>
-                        <p
-                          className={cn(
-                            "text-xs",
-                            isDark ? "text-neutral-400" : "text-neutral-600"
-                          )}
-                        >
-                          Mesas
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+              <SucursalesTabs
+                sucursales={sucursales}
+                selected={selectedSucursal}
+                onSelect={(id) => setSelectedSucursal(id)}
+                isDark={isDark}
+              />
             </div>
           )}
 
@@ -805,7 +620,7 @@ function SidebarDesktop({
       animate={{ width: expanded ? 290 : 64 }}
       transition={{ type: "tween", duration: 0.25 }}
       className={cn(
-        "hidden lg:flex flex-col min-h-0 border-r shadow-lg inset-y-0",
+        "hidden lg:flex flex-col h-full min-h-0 border-r shadow-lg inset-y-0",
         isDark
           ? "bg-[#1f1f1f] border-neutral-800 text-white"
           : "bg-white border-neutral-200 text-neutral-800"

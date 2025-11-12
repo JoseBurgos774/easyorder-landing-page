@@ -24,6 +24,28 @@
   --font-family-sans: "Poppins", system-ui, sans-serif;
 }
 
+/* Expose Tailwind theme colors as CSS variables for charts/gradients */
+:root {
+  --eo-primary-yellow: #FFC107; /* theme(colors.primary.yellow) */
+  --eo-primary-orange: #FF8C00; /* theme(colors.primary.orange) */
+  --eo-primary-red: #E74C3C;    /* theme(colors.primary.red) */
+
+  /* Gradient primary stops to mirror bg-gradient-primary */
+  --eo-gradient-from: var(--eo-primary-yellow);
+  --eo-gradient-mid: var(--eo-primary-orange);
+  --eo-gradient-to: var(--eo-primary-red);
+}
+
+/* Optional: keep same colors in dark, or customize if needed */
+.dark {
+  --eo-primary-yellow: #FFC107;
+  --eo-primary-orange: #FF8C00;
+  --eo-primary-red: #E74C3C;
+  --eo-gradient-from: var(--eo-primary-yellow);
+  --eo-gradient-mid: var(--eo-primary-orange);
+  --eo-gradient-to: var(--eo-primary-red);
+}
+
 :root {
   --background: 0 0% 100%;
   --foreground: 0 0% 10%;

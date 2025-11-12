@@ -21,6 +21,7 @@ export interface Sucursal {
     cantidad: number;
     ingresos: number;
   }>;
+  clientesPorHora: Array<{ hora: string; cantidad: number }>;
   metodosPago: {
     efectivo: number;
     tarjeta: number;
@@ -89,6 +90,20 @@ export const sucursales: Sucursal[] = [
       { nombre: "Quesadillas", cantidad: 45, ingresos: 2700 },
       { nombre: "Tortas", cantidad: 38, ingresos: 3040 },
     ],
+    clientesPorHora: [
+      { hora: "08:00", cantidad: 10 },
+      { hora: "09:00", cantidad: 18 },
+      { hora: "10:00", cantidad: 22 },
+      { hora: "11:00", cantidad: 30 },
+      { hora: "12:00", cantidad: 40 },
+      { hora: "13:00", cantidad: 50 },
+      { hora: "14:00", cantidad: 45 },
+      { hora: "15:00", cantidad: 32 },
+      { hora: "16:00", cantidad: 24 },
+      { hora: "17:00", cantidad: 26 },
+      { hora: "18:00", cantidad: 28 },
+      { hora: "19:00", cantidad: 30 },
+    ],
     metodosPago: {
       efectivo: 11380, // 40%
       tarjeta: 14225, // 50%
@@ -143,6 +158,20 @@ export const sucursales: Sucursal[] = [
       { nombre: "Quesadillas", cantidad: 52, ingresos: 3120 },
       { nombre: "Volcanes", cantidad: 42, ingresos: 3360 },
     ],
+    clientesPorHora: [
+      { hora: "08:00", cantidad: 15 },
+      { hora: "09:00", cantidad: 22 },
+      { hora: "10:00", cantidad: 28 },
+      { hora: "11:00", cantidad: 35 },
+      { hora: "12:00", cantidad: 45 },
+      { hora: "13:00", cantidad: 55 },
+      { hora: "14:00", cantidad: 50 },
+      { hora: "15:00", cantidad: 40 },
+      { hora: "16:00", cantidad: 30 },
+      { hora: "17:00", cantidad: 32 },
+      { hora: "18:00", cantidad: 36 },
+      { hora: "19:00", cantidad: 38 },
+    ],
     metodosPago: {
       efectivo: 14080, // 40%
       tarjeta: 17600, // 50%
@@ -196,6 +225,20 @@ export const sucursales: Sucursal[] = [
       { nombre: "Cervezas Artesanales", cantidad: 78, ingresos: 4680 },
       { nombre: "Guacamole Premium", cantidad: 58, ingresos: 4060 },
       { nombre: "Tortas Especiales", cantidad: 48, ingresos: 4320 },
+    ],
+    clientesPorHora: [
+      { hora: "08:00", cantidad: 18 },
+      { hora: "09:00", cantidad: 28 },
+      { hora: "10:00", cantidad: 35 },
+      { hora: "11:00", cantidad: 42 },
+      { hora: "12:00", cantidad: 55 },
+      { hora: "13:00", cantidad: 65 },
+      { hora: "14:00", cantidad: 60 },
+      { hora: "15:00", cantidad: 45 },
+      { hora: "16:00", cantidad: 33 },
+      { hora: "17:00", cantidad: 36 },
+      { hora: "18:00", cantidad: 40 },
+      { hora: "19:00", cantidad: 42 },
     ],
     metodosPago: {
       efectivo: 12840, // 30%

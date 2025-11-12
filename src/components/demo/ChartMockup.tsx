@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import {
   LineChart as ReLineChart,
@@ -16,20 +16,35 @@ import {
   Cell,
 } from "recharts";
 
+interface TopListItem {
+  id?: string | number;
+  label: string; // nombre
+  vendidos?: number; // unidades vendidas
+  ingresos?: number; // monto en moneda (opcional)
+}
+
 interface ChartMockupProps {
-  type: "line" | "bar" | "pie";
+  type: "line" | "bar" | "pie" | "toplist";
   data: Array<{ label: string; value: number; color?: string }>;
   title?: string;
+  subtitle?: string;
   height?: number;
   isDark?: boolean;
+  // Opcional: datos ricos para la lista Top (si no se pasan, derivamos de data)
+  listItems?: TopListItem[];
+  // Opcional: mostrar mensaje de error tipo permisos
+  errorCode?: string; // e.g., "403"
 }
 
 export default function ChartMockup({
   type,
   data,
   title,
+  subtitle,
   height = 300,
   isDark = false,
+  listItems,
+  errorCode,
 }: ChartMockupProps) {
   // Measure container width manually to avoid ResponsiveContainer issues in iframes
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -89,6 +104,51 @@ export default function ChartMockup({
   );
   const gridStroke = isDark ? "#333" : "#eee";
 
+  const formatCurrency = (n: number) =>
+    new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: "MXN",
+      maximumFractionDigits: 0,
+    }).format(n || 0);
+
+  // Read Tailwind-exposed CSS variables for primary/gradient colors
+  const [twColors, setTwColors] = useState({
+    from: "#FFC107",
+    mid: "#FF8C00",
+    to: "#E74C3C",
+    primary: "#FF8C00",
+    alt1: "#FFC107",
+    alt2: "#E74C3C",
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const root = getComputedStyle(document.documentElement);
+    const from =
+      (root.getPropertyValue("--eo-gradient-from") || "").trim() || "#FFC107";
+    const mid =
+      (root.getPropertyValue("--eo-gradient-mid") || "").trim() || "#FF8C00";
+    const to =
+      (root.getPropertyValue("--eo-gradient-to") || "").trim() || "#E74C3C";
+    const p =
+      (root.getPropertyValue("--eo-primary-orange") || "").trim() || mid;
+    const y =
+      (root.getPropertyValue("--eo-primary-yellow") || "").trim() || from;
+    const r = (root.getPropertyValue("--eo-primary-red") || "").trim() || to;
+    setTwColors({ from, mid, to, primary: p, alt1: y, alt2: r });
+  }, []);
+
+  const piePalette = useMemo(
+    () => [
+      twColors.primary,
+      twColors.alt1,
+      twColors.alt2,
+      "#45B7D1",
+      "#96CEB4",
+    ],
+    [twColors]
+  );
+
   return (
     <div
       className={cn(
@@ -98,98 +158,175 @@ export default function ChartMockup({
           : "bg-white border border-neutral-200 text-neutral-900"
       )}
     >
-      {title && <h4 className="font-bold text-lg mb-4">{title}</h4>}
+      {title && <h4 className="font-bold text-lg mb-1">{title}</h4>}
+      {subtitle && (
+        <p
+          className={cn(
+            "text-xs mb-4",
+            isDark ? "text-gray-400" : "text-gray-500"
+          )}
+        >
+          {subtitle}
+        </p>
+      )}
 
-      <div ref={wrapRef} className="relative w-full min-w-0" style={{ height }}>
-        {type === "line" && chartWidth > 0 && (
-          <ReLineChart
-            width={chartWidth}
-            height={height}
-            data={chartData}
-            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-            <XAxis dataKey="fecha" stroke={isDark ? "#aaa" : "#888"} />
-            <YAxis
-              tickFormatter={(v) =>
-                isCurrency
-                  ? v >= 1000
-                    ? `$${(v / 1000).toFixed(0)}K`
-                    : `$${v}`
-                  : Math.round(v).toString()
-              }
-              domain={isCurrency ? undefined : [0, "dataMax"]}
-              allowDecimals={isCurrency}
-              stroke={isDark ? "#aaa" : "#888"}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: isDark ? "#111" : "#111",
-                borderRadius: 6,
-                border: "none",
-              }}
-              labelStyle={{ color: "white" }}
-              formatter={(valor: any) =>
-                isCurrency
-                  ? `$${valor.toLocaleString()}`
-                  : `${Math.round(valor)} clientes`
-              }
-            />
-            <Line
-              type="monotone"
-              dataKey="valor"
-              stroke="#ff0000"
-              strokeWidth={3}
-              dot={{ r: 3 }}
-              activeDot={{ r: 4 }}
-            />
-          </ReLineChart>
-        )}
+      {/* Top list variant (Productos más vendidos) */}
+      {type === "toplist" ? (
+        <div className="w-full">
+          {errorCode === "403" ? (
+            <div
+              className={cn(
+                "text-center py-8",
+                isDark ? "text-gray-400" : "text-gray-500"
+              )}
+            >
+              . No tienes permisos para ver los productos con ventas.
+            </div>
+          ) : (
+            (() => {
+              const baseItems: TopListItem[] =
+                listItems && listItems.length > 0
+                  ? listItems
+                  : data.map((d, i) => ({
+                      id: i,
+                      label: d.label,
+                      vendidos: d.value,
+                    }));
 
-        {type === "bar" && chartWidth > 0 && (
-          <ReBarChart
-            width={chartWidth}
-            height={height}
-            data={chartData}
-            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
-            <XAxis dataKey="fecha" stroke={isDark ? "#aaa" : "#888"} />
-            <YAxis
-              tickFormatter={(v) =>
-                isCurrency
-                  ? v >= 1000
-                    ? `$${(v / 1000).toFixed(0)}K`
-                    : `$${v}`
-                  : Math.round(v).toString()
-              }
-              domain={isCurrency ? undefined : [0, "dataMax"]}
-              allowDecimals={isCurrency}
-              stroke={isDark ? "#aaa" : "#888"}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: isDark ? "#111" : "#111",
-                borderRadius: 6,
-                border: "none",
-              }}
-              labelStyle={{ color: "white" }}
-              formatter={(valor: any) =>
-                isCurrency
-                  ? `$${valor.toLocaleString()}`
-                  : `${Math.round(valor)}`
-              }
-            />
-            <Bar dataKey="valor" radius={[4, 4, 0, 0]} fill="#f97316" />
-          </ReBarChart>
-        )}
+              const lista = baseItems.slice(0, 5);
+              const totalIngresos = lista.reduce(
+                (a, x) => a + (x.ingresos || 0),
+                0
+              );
+              const totalVendidos = lista.reduce(
+                (a, x) => a + (x.vendidos || 0),
+                0
+              );
+              const usarIngresos = totalIngresos > 0;
 
-        {type === "pie" && (
-          <div
-            className="flex items-center justify-center gap-8"
-            style={{ height: "100%" }}
-          >
-            <RePieChart width={260} height={260}>
+              if (lista.length === 0) {
+                return (
+                  <div
+                    className={cn(
+                      "text-center py-8",
+                      isDark ? "text-gray-400" : "text-gray-500"
+                    )}
+                  >
+                    No hay productos con ventas para mostrar
+                  </div>
+                );
+              }
+
+              const base = usarIngresos ? totalIngresos : totalVendidos || 1;
+              return (
+                <ul>
+                  {lista.map((item, idx) => {
+                    const numerador = usarIngresos
+                      ? item.ingresos || 0
+                      : item.vendidos || 0;
+                    const pct = Math.round((numerador * 100) / base);
+                    return (
+                      <li key={item.id ?? idx} className="py-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-bold">
+                              {idx + 1}
+                            </span>
+                            <div>
+                              <p
+                                className={cn(
+                                  "text-sm font-medium",
+                                  isDark ? "text-gray-300" : "text-gray-900"
+                                )}
+                              >
+                                {item.label}
+                              </p>
+                              {typeof item.vendidos === "number" && (
+                                <p
+                                  className={cn(
+                                    "text-xs",
+                                    isDark ? "text-gray-400" : "text-gray-500"
+                                  )}
+                                >
+                                  {item.vendidos} unidades vendidas
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            {typeof item.ingresos === "number" && (
+                              <p
+                                className={cn(
+                                  "text-sm font-semibold",
+                                  isDark ? "text-gray-300" : "text-gray-900"
+                                )}
+                              >
+                                {formatCurrency(item.ingresos)}
+                              </p>
+                            )}
+                            <p
+                              className={cn(
+                                "text-xs",
+                                isDark ? "text-gray-400" : "text-gray-500"
+                              )}
+                            >
+                              {pct}%
+                            </p>
+                          </div>
+                        </div>
+                        <div
+                          className={cn(
+                            "mt-2 h-2 w-full rounded-full",
+                            isDark ? "bg-neutral-700" : "bg-neutral-200"
+                          )}
+                        >
+                          <div
+                            className="h-2 bg-linear-to-r bg-gradient-primary rounded-full"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              );
+            })()
+          )}
+        </div>
+      ) : (
+        <div
+          ref={wrapRef}
+          className="relative w-full min-w-0"
+          style={{ height }}
+        >
+          {type === "line" && chartWidth > 0 && (
+            <ReLineChart
+              width={chartWidth}
+              height={height}
+              data={chartData}
+              margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient id="eo-line-grad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor={twColors.from} />
+                  <stop offset="50%" stopColor={twColors.mid} />
+                  <stop offset="100%" stopColor={twColors.to} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+              <XAxis dataKey="fecha" stroke={isDark ? "#aaa" : "#888"} />
+              <YAxis
+                tickFormatter={(v) =>
+                  isCurrency
+                    ? v >= 1000
+                      ? `$${(v / 1000).toFixed(0)}K`
+                      : `$${v}`
+                    : Math.round(v).toString()
+                }
+                domain={isCurrency ? undefined : [0, "dataMax"]}
+                allowDecimals={isCurrency}
+                stroke={isDark ? "#aaa" : "#888"}
+              />
               <Tooltip
                 contentStyle={{
                   backgroundColor: isDark ? "#111" : "#111",
@@ -197,55 +334,138 @@ export default function ChartMockup({
                   border: "none",
                 }}
                 labelStyle={{ color: "white" }}
-                formatter={(valor: any) => `$${Number(valor).toLocaleString()}`}
+                formatter={(valor: any) =>
+                  isCurrency
+                    ? `$${valor.toLocaleString()}`
+                    : `${Math.round(valor)} clientes`
+                }
               />
-              <Pie
-                data={data}
-                dataKey="value"
-                nameKey="label"
-                innerRadius={55}
-                outerRadius={95}
-                paddingAngle={2}
-              >
-                {data.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={entry.color || pieColors[index % pieColors.length]}
-                  />
-                ))}
-              </Pie>
-            </RePieChart>
-            <div className="space-y-3">
-              {data.map((d, i) => {
-                const total = data.reduce((sum, it) => sum + it.value, 0);
-                const percentage = ((d.value / total) * 100).toFixed(1);
-                return (
-                  <div key={i} className="flex items-center gap-3">
-                    <div
-                      className="w-4 h-4 rounded"
-                      style={{
-                        backgroundColor:
-                          d.color || pieColors[i % pieColors.length],
-                      }}
+              <Line
+                type="monotone"
+                dataKey="valor"
+                stroke="url(#eo-line-grad)"
+                strokeWidth={3}
+                dot={{ r: 3 }}
+                activeDot={{ r: 4 }}
+              />
+            </ReLineChart>
+          )}
+
+          {type === "bar" && chartWidth > 0 && (
+            <ReBarChart
+              width={chartWidth}
+              height={height}
+              data={chartData}
+              margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient id="eo-bar-grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={twColors.mid} />
+                  <stop offset="100%" stopColor={twColors.to} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} />
+              <XAxis dataKey="fecha" stroke={isDark ? "#aaa" : "#888"} />
+              <YAxis
+                tickFormatter={(v) =>
+                  isCurrency
+                    ? v >= 1000
+                      ? `$${(v / 1000).toFixed(0)}K`
+                      : `$${v}`
+                    : Math.round(v).toString()
+                }
+                domain={isCurrency ? undefined : [0, "dataMax"]}
+                allowDecimals={isCurrency}
+                stroke={isDark ? "#aaa" : "#888"}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: isDark ? "#111" : "#111",
+                  borderRadius: 6,
+                  border: "none",
+                }}
+                labelStyle={{ color: "white" }}
+                formatter={(valor: any) =>
+                  isCurrency
+                    ? `$${valor.toLocaleString()}`
+                    : `${Math.round(valor)}`
+                }
+              />
+              <Bar
+                dataKey="valor"
+                radius={[4, 4, 0, 0]}
+                fill="url(#eo-bar-grad)"
+              />
+            </ReBarChart>
+          )}
+
+          {type === "pie" && (
+            <div
+              className="flex items-center justify-center gap-8"
+              style={{ height: "100%" }}
+            >
+              <RePieChart width={260} height={260}>
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: isDark ? "#111" : "#111",
+                    borderRadius: 6,
+                    border: "none",
+                  }}
+                  labelStyle={{ color: "white" }}
+                  formatter={(valor: any) =>
+                    `$${Number(valor).toLocaleString()}`
+                  }
+                />
+                <Pie
+                  data={data}
+                  dataKey="value"
+                  nameKey="label"
+                  innerRadius={55}
+                  outerRadius={95}
+                  paddingAngle={2}
+                >
+                  {data.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={
+                        entry.color || piePalette[index % piePalette.length]
+                      }
                     />
-                    <div>
-                      <p className="font-semibold text-sm">{d.label}</p>
-                      <p
-                        className={cn(
-                          "text-xs",
-                          isDark ? "text-neutral-400" : "text-neutral-600"
-                        )}
-                      >
-                        ${d.value.toLocaleString()} ({percentage}%)
-                      </p>
+                  ))}
+                </Pie>
+              </RePieChart>
+              <div className="space-y-3">
+                {data.map((d, i) => {
+                  const total = data.reduce((sum, it) => sum + it.value, 0);
+                  const percentage = ((d.value / total) * 100).toFixed(1);
+                  return (
+                    <div key={i} className="flex items-center gap-3">
+                      <div
+                        className="w-4 h-4 rounded"
+                        style={{
+                          backgroundColor:
+                            d.color || pieColors[i % pieColors.length],
+                        }}
+                      />
+                      <div>
+                        <p className="font-semibold text-sm">{d.label}</p>
+                        <p
+                          className={cn(
+                            "text-xs",
+                            isDark ? "text-neutral-400" : "text-neutral-600"
+                          )}
+                        >
+                          ${d.value.toLocaleString()} ({percentage}%)
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

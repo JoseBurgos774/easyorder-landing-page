@@ -108,7 +108,7 @@ export default function DemoWrapper({
         <div className="flex justify-center">
           {isPhone && !alwaysShowFrameOnPhone ? (
             // Phone-only: render content directly, no frames, no resizer, full width
-            <div className="w-full max-h-[80vh] overflow-y-auto" key={resetKey}>
+            <div className="w-full max-h-[90vh] overflow-y-auto" key={resetKey}>
               {children}
             </div>
           ) : type === "mobile" ? (
@@ -167,8 +167,10 @@ export default function DemoWrapper({
               </div>
 
               {/* Content */}
-              <div className="bg-white shadow-2xl rounded-b-2xl max-h-[80vh] overflow-y-auto">
-                <div key={resetKey}>{children}</div>
+              <div className="bg-white shadow-2xl rounded-b-2xl">
+                <div className="h-[90vh] overflow-y-auto" key={resetKey}>
+                  {children}
+                </div>
               </div>
             </motion.div>
           )}
