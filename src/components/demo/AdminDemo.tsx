@@ -28,11 +28,14 @@ import {
   BarChart,
 } from "lucide-react";
 import SucursalesTabs from "./SucursalesTabs";
+import FiltersTabs from "./FiltersTabs";
 
 export default function AdminDemo() {
   const [isDark, setIsDark] = useState(false);
   const [desktopExpanded, setDesktopExpanded] = useState(true); // escritorio: ancho vs rail
   const [mobileOpen, setMobileOpen] = useState(false); // sidebar móvil overlay
+  // Filtro de fecha/rango para la vista de sucursales
+  const [selectedFiltro, setSelectedFiltro] = useState<string>("hoy");
   const {
     selectedSucursal,
     setSelectedSucursal,
@@ -119,6 +122,133 @@ export default function AdminDemo() {
       s.inventarioCritico.map((i) => ({ ...i }))
     );
   }, []);
+
+  // Helpers para datasets dependientes del filtro
+  type XY = { label: string; value: number };
+
+  const scaleSeriesToTotal = (series: XY[], targetTotal: number): XY[] => {
+    const currentTotal = series.reduce((sum, p) => sum + p.value, 0);
+    if (currentTotal === 0) return series.map((p) => ({ ...p }));
+    const ratio = targetTotal / currentTotal;
+    return series.map((p) => ({
+      label: p.label,
+      value: Math.round(p.value * ratio),
+    }));
+  };
+
+  const generateDailySeries = (base: number, days: number, phase = 0): XY[] => {
+    const out: XY[] = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const label = `${dd}/${mm}`;
+      // Patrón determinista para valores "creíbles"
+      const sin = Math.sin((i + phase) * 0.6);
+      const cos = Math.cos((i + phase) * 0.27);
+      const factor = 0.9 + 0.2 * sin + 0.1 * cos; // rango aprox 0.7 - 1.2
+      const value = Math.max(0, Math.round(base * factor));
+      out.push({ label, value });
+    }
+    return out;
+  };
+
+  // Data para la vista de sucursales según filtro seleccionado
+  const granularity: "hora" | "dia" =
+    selectedFiltro === "hoy" || selectedFiltro === "diaEspecifico"
+      ? "hora"
+      : "dia";
+
+  const ventasDataFiltro = useMemo<XY[]>(() => {
+    const baseHoyTotal =
+      selectedSucursal === "todas"
+        ? currentData.ventasHoy
+        : sucursalActual?.metricas.ventasHoy || 0;
+    const baseAyerTotal =
+      selectedSucursal === "todas"
+        ? currentData.ventasAyer
+        : sucursalActual?.metricas.ventasAyer || 0;
+
+    if (selectedFiltro === "hoy") {
+      return selectedSucursal === "todas"
+        ? ventasPorHoraAll
+        : (sucursalActual?.ventasPorHora || []).map((v) => ({
+            label: v.hora,
+            value: v.ventas,
+          }));
+    }
+    if (selectedFiltro === "diaEspecifico") {
+      // Escalar la serie de hoy a "ayer" conservando la forma
+      const serieHoy =
+        selectedSucursal === "todas"
+          ? ventasPorHoraAll
+          : (sucursalActual?.ventasPorHora || []).map((v) => ({
+              label: v.hora,
+              value: v.ventas,
+            }));
+      return scaleSeriesToTotal(serieHoy, baseAyerTotal);
+    }
+    // Rango de días (7, 30, o personalizado=14)
+    const days =
+      selectedFiltro === "sieteDias"
+        ? 7
+        : selectedFiltro === "treintaDias"
+        ? 30
+        : 14;
+    return generateDailySeries(baseHoyTotal, days, 3);
+  }, [
+    selectedFiltro,
+    selectedSucursal,
+    currentData.ventasHoy,
+    currentData.ventasAyer,
+    sucursalActual,
+    ventasPorHoraAll,
+  ]);
+
+  const clientesDataFiltro = useMemo<XY[]>(() => {
+    const baseHoyTotal =
+      selectedSucursal === "todas"
+        ? currentData.clientesHoy
+        : sucursalActual?.metricas.clientesHoy || 0;
+    const baseAyerTotal =
+      selectedSucursal === "todas"
+        ? currentData.clientesAyer
+        : sucursalActual?.metricas.clientesAyer || 0;
+
+    if (selectedFiltro === "hoy") {
+      return selectedSucursal === "todas"
+        ? clientesPorHoraAll
+        : (sucursalActual?.clientesPorHora || []).map((c) => ({
+            label: c.hora,
+            value: c.cantidad,
+          }));
+    }
+    if (selectedFiltro === "diaEspecifico") {
+      const serieHoy =
+        selectedSucursal === "todas"
+          ? clientesPorHoraAll
+          : (sucursalActual?.clientesPorHora || []).map((c) => ({
+              label: c.hora,
+              value: c.cantidad,
+            }));
+      return scaleSeriesToTotal(serieHoy, baseAyerTotal);
+    }
+    const days =
+      selectedFiltro === "sieteDias"
+        ? 7
+        : selectedFiltro === "treintaDias"
+        ? 30
+        : 14;
+    return generateDailySeries(baseHoyTotal, days, 1);
+  }, [
+    selectedFiltro,
+    selectedSucursal,
+    currentData.clientesHoy,
+    currentData.clientesAyer,
+    sucursalActual,
+    clientesPorHoraAll,
+  ]);
 
   const sidebarItems: { id: AdminView; label: string; icon: any }[] = [
     { id: "dashboard", label: "Dashboard", icon: BarChart3 },
@@ -300,7 +430,7 @@ export default function AdminDemo() {
                     currentData.clientesAyer
                   )}
                   icono={Users}
-                  delay={0.3}
+                  delay={0.2}
                   isDark={isDark}
                 />
                 <MetricCard
@@ -308,7 +438,7 @@ export default function AdminDemo() {
                   valor={currentData.ticketPromedio}
                   icono={Receipt}
                   formato="moneda"
-                  delay={0.2}
+                  delay={0.3}
                   isDark={isDark}
                 />
               </div>
@@ -370,6 +500,61 @@ export default function AdminDemo() {
                 onSelect={(id) => setSelectedSucursal(id)}
                 isDark={isDark}
               />
+
+              <FiltersTabs
+                tabs={[
+                  { id: "hoy", label: "Hoy" },
+                  { id: "sieteDias", label: "Últimos 7 días" },
+                  { id: "treintaDias", label: "Últimos 30 días" },
+                  { id: "diaEspecifico", label: "Día Específico" },
+                  { id: "rangoPersonalizado", label: "Rango Personalizado" },
+                ]}
+                selected={selectedFiltro}
+                onSelect={(id) => setSelectedFiltro(id)}
+                isDark={isDark}
+              />
+
+              {/* Contenido filtrado */}
+              <div className="grid gap-6">
+                <ChartMockup
+                  type="line"
+                  title={`Ventas por ${
+                    granularity === "hora" ? "Hora" : "Día"
+                  }`}
+                  data={ventasDataFiltro}
+                  height={250}
+                  isDark={isDark}
+                />
+                <ChartMockup
+                  type="line"
+                  title={`Clientes por ${
+                    granularity === "hora" ? "Hora" : "Día"
+                  }`}
+                  data={clientesDataFiltro}
+                  height={250}
+                  isDark={isDark}
+                />
+                <ChartMockup
+                  type="toplist"
+                  title="Productos Más Vendidos"
+                  subtitle={
+                    selectedFiltro === "hoy"
+                      ? "Top 5 de hoy"
+                      : selectedFiltro === "diaEspecifico"
+                      ? "Top 5 del día"
+                      : "Top 5 del período"
+                  }
+                  data={
+                    selectedSucursal === "todas"
+                      ? productosTopAll
+                      : (sucursalActual?.productosTopVentas || []).map((p) => ({
+                          label: p.nombre,
+                          value: p.cantidad,
+                        }))
+                  }
+                  isDark={isDark}
+                />
+              </div>
             </div>
           )}
 

@@ -66,7 +66,7 @@ export default function MetricCard({
         </p>
         <div
           className={cn(
-            "right-0 top-0 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary-orange/15 ring-1 ring-primary-orange/30"
+            "right-0 top-0 z-5 inline-flex h-8 w-8 items-center justify-center rounded-md bg-primary-orange/15 ring-1 ring-primary-orange/30"
           )}
         >
           <Icon
