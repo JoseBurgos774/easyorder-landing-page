@@ -52,7 +52,7 @@ export default function VerifyEmailSuccess() {
 
           {/* Primary Button */}
           <button
-            onClick={() => (window.location.href = "/dashboard")}
+            onClick={() => (window.location.href = "https://admin.easyorder.mx/login")}
             className={`w-full h-12 px-6 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-all duration-500 transform delay-300 ${
               isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
@@ -71,17 +71,7 @@ export default function VerifyEmailSuccess() {
             Volver al inicio
           </button>
 
-          {/* Footer */}
-          <p
-            className={`text-xs text-gray-500 mt-8 transition-all duration-500 delay-500 ${
-              isVisible ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            ¿Problemas? {" "}
-            <a href="/contact" className="text-orange-600 hover:text-orange-700 font-semibold">
-              Contacta soporte
-            </a>
-          </p>
+
         </div>
       </div>
     </div>
