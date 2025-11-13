@@ -197,16 +197,24 @@ export default function ChartMockup({
                       vendidos: d.value,
                     }));
 
-              const lista = baseItems.slice(0, 5);
-              const totalIngresos = lista.reduce(
+              const totalIngresos = baseItems.reduce(
                 (a, x) => a + (x.ingresos || 0),
                 0
               );
-              const totalVendidos = lista.reduce(
+              const totalVendidos = baseItems.reduce(
                 (a, x) => a + (x.vendidos || 0),
                 0
               );
               const usarIngresos = totalIngresos > 0;
+
+              // Ordenar por valor descendente (ingresos o vendidos) antes de rankear
+              const lista = [...baseItems]
+                .sort((a, b) => {
+                  const av = usarIngresos ? a.ingresos || 0 : a.vendidos || 0;
+                  const bv = usarIngresos ? b.ingresos || 0 : b.vendidos || 0;
+                  return bv - av;
+                })
+                .slice(0, 5);
 
               if (lista.length === 0) {
                 return (

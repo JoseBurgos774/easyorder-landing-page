@@ -22,6 +22,8 @@ export interface Sucursal {
     ingresos: number;
   }>;
   clientesPorHora: Array<{ hora: string; cantidad: number }>;
+  pedidosPorHora: Array<{ hora: string; cantidad: number }>;
+  ingresosPorCategoria: Array<{ categoria: string; ingresos: number }>;
   metodosPago: {
     efectivo: number;
     tarjeta: number;
@@ -106,6 +108,27 @@ export const sucursales: Sucursal[] = [
       { hora: "18:00", cantidad: 28 },
       { hora: "19:00", cantidad: 30 },
     ],
+    pedidosPorHora: [
+      { hora: "08:00", cantidad: 6 },
+      { hora: "09:00", cantidad: 8 },
+      { hora: "10:00", cantidad: 10 },
+      { hora: "11:00", cantidad: 12 },
+      { hora: "12:00", cantidad: 16 },
+      { hora: "13:00", cantidad: 18 },
+      { hora: "14:00", cantidad: 17 },
+      { hora: "15:00", cantidad: 13 },
+      { hora: "16:00", cantidad: 9 },
+      { hora: "17:00", cantidad: 10 },
+      { hora: "18:00", cantidad: 11 },
+      { hora: "19:00", cantidad: 12 },
+    ],
+    ingresosPorCategoria: [
+      { categoria: "Platillos", ingresos: 16000 },
+      { categoria: "Bebidas", ingresos: 5000 },
+      { categoria: "Postres", ingresos: 1200 },
+      { categoria: "Ensaladas", ingresos: 850 },
+      { categoria: "Extras", ingresos: 5400 },
+    ],
     metodosPago: {
       efectivo: 11380, // 40%
       tarjeta: 14225, // 50%
@@ -179,6 +202,27 @@ export const sucursales: Sucursal[] = [
       { hora: "18:00", cantidad: 36 },
       { hora: "19:00", cantidad: 38 },
     ],
+    pedidosPorHora: [
+      { hora: "08:00", cantidad: 7 },
+      { hora: "09:00", cantidad: 10 },
+      { hora: "10:00", cantidad: 12 },
+      { hora: "11:00", cantidad: 14 },
+      { hora: "12:00", cantidad: 18 },
+      { hora: "13:00", cantidad: 20 },
+      { hora: "14:00", cantidad: 19 },
+      { hora: "15:00", cantidad: 15 },
+      { hora: "16:00", cantidad: 12 },
+      { hora: "17:00", cantidad: 13 },
+      { hora: "18:00", cantidad: 14 },
+      { hora: "19:00", cantidad: 14 },
+    ],
+    ingresosPorCategoria: [
+      { categoria: "Platillos", ingresos: 20000 },
+      { categoria: "Bebidas", ingresos: 7000 },
+      { categoria: "Postres", ingresos: 1500 },
+      { categoria: "Ensaladas", ingresos: 1200 },
+      { categoria: "Extras", ingresos: 5500 },
+    ],
     metodosPago: {
       efectivo: 14080, // 40%
       tarjeta: 17600, // 50%
@@ -250,6 +294,27 @@ export const sucursales: Sucursal[] = [
       { hora: "17:00", cantidad: 36 },
       { hora: "18:00", cantidad: 40 },
       { hora: "19:00", cantidad: 42 },
+    ],
+    pedidosPorHora: [
+      { hora: "08:00", cantidad: 8 },
+      { hora: "09:00", cantidad: 12 },
+      { hora: "10:00", cantidad: 15 },
+      { hora: "11:00", cantidad: 18 },
+      { hora: "12:00", cantidad: 22 },
+      { hora: "13:00", cantidad: 24 },
+      { hora: "14:00", cantidad: 22 },
+      { hora: "15:00", cantidad: 17 },
+      { hora: "16:00", cantidad: 14 },
+      { hora: "17:00", cantidad: 14 },
+      { hora: "18:00", cantidad: 15 },
+      { hora: "19:00", cantidad: 14 },
+    ],
+    ingresosPorCategoria: [
+      { categoria: "Platillos", ingresos: 24000 },
+      { categoria: "Bebidas", ingresos: 9000 },
+      { categoria: "Postres", ingresos: 2000 },
+      { categoria: "Ensaladas", ingresos: 1800 },
+      { categoria: "Extras", ingresos: 8000 },
     ],
     metodosPago: {
       efectivo: 12840, // 30%

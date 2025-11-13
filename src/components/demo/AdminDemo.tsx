@@ -88,6 +88,32 @@ export default function AdminDemo() {
       .map(([hora, clientes]) => ({ label: hora, value: clientes }));
   }, []);
 
+  const pedidosPorHoraAll = useMemo(() => {
+    const map = new Map<string, number>();
+    sucursales.forEach((s) => {
+      s.pedidosPorHora.forEach((p) => {
+        map.set(p.hora, (map.get(p.hora) ?? 0) + p.cantidad);
+      });
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([hora, pedidos]) => ({ label: hora, value: pedidos }));
+  }, []);
+
+  // Ingresos por categoría (consolidado)
+  const ingresosPorCategoriaAll = useMemo(() => {
+    const map = new Map<string, number>();
+    sucursales.forEach((s) => {
+      s.ingresosPorCategoria.forEach((c) => {
+        map.set(c.categoria, (map.get(c.categoria) ?? 0) + c.ingresos);
+      });
+    });
+    return Array.from(map.entries()).map(([categoria, ingresos]) => ({
+      label: categoria,
+      value: ingresos,
+    }));
+  }, []);
+
   const productosTopAll = useMemo(() => {
     const map = new Map<string, number>();
     sucursales.forEach((s) => {
@@ -250,6 +276,52 @@ export default function AdminDemo() {
     currentData.clientesAyer,
     sucursalActual,
     clientesPorHoraAll,
+  ]);
+
+  const pedidosDataFiltro = useMemo<XY[]>(() => {
+    const baseHoyTotal =
+      selectedSucursal === "todas"
+        ? currentData.pedidosHoy
+        : sucursalActual?.metricas.pedidosHoy || 0;
+    const baseAyerTotal =
+      selectedSucursal === "todas"
+        ? currentData.pedidosAyer
+        : sucursalActual?.metricas.pedidosAyer || 0;
+
+    if (selectedFiltro === "hoy") {
+      return selectedSucursal === "todas"
+        ? pedidosPorHoraAll
+        : (sucursalActual?.pedidosPorHora || []).map((p) => ({
+            label: p.hora,
+            value: p.cantidad,
+          }));
+    }
+
+    if (selectedFiltro === "diaEspecifico") {
+      const serieHoy =
+        selectedSucursal === "todas"
+          ? pedidosPorHoraAll
+          : (sucursalActual?.pedidosPorHora || []).map((p) => ({
+              label: p.hora,
+              value: p.cantidad,
+            }));
+      return scaleSeriesToTotal(serieHoy, baseAyerTotal);
+    }
+
+    const days =
+      selectedFiltro === "sieteDias"
+        ? 7
+        : selectedFiltro === "treintaDias"
+        ? 30
+        : 14;
+    return generateDailySeries(baseHoyTotal, days, 2);
+  }, [
+    selectedFiltro,
+    selectedSucursal,
+    currentData.pedidosHoy,
+    currentData.pedidosAyer,
+    sucursalActual,
+    pedidosPorHoraAll,
   ]);
 
   const sidebarItems: { id: AdminView; label: string; icon: any }[] = [
@@ -687,6 +759,158 @@ export default function AdminDemo() {
                     isDark={isDark}
                   />
                 </div>
+
+                <ChartMockup
+                  type="line"
+                  title={`Pedidos por ${
+                    granularity === "hora" ? "Hora" : "Día"
+                  }`}
+                  data={pedidosDataFiltro}
+                  height={250}
+                  isDark={isDark}
+                />
+
+                {/* Ingresos por categoría y métodos de pago */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <ChartMockup
+                    type="pie"
+                    title={"Ingresos por Categoría"}
+                    data={(() => {
+                      const base =
+                        selectedSucursal === "todas"
+                          ? ingresosPorCategoriaAll
+                          : (sucursalActual?.ingresosPorCategoria || []).map(
+                              (c) => ({
+                                label: c.categoria,
+                                value: c.ingresos,
+                              })
+                            );
+
+                      if (selectedFiltro === "hoy") return base;
+
+                      if (selectedFiltro === "diaEspecifico") {
+                        const target =
+                          selectedSucursal === "todas"
+                            ? currentData.ventasAyer
+                            : sucursalActual?.metricas.ventasAyer || 0;
+                        return scaleSeriesToTotal(base, target);
+                      }
+
+                      const days =
+                        selectedFiltro === "sieteDias"
+                          ? 7
+                          : selectedFiltro === "treintaDias"
+                          ? 30
+                          : 14; // rango personalizado por ahora 14
+                      const period = getPeriodTotals(selectedSucursal, days);
+                      return scaleSeriesToTotal(base, period.ventas);
+                    })()}
+                    height={260}
+                    isDark={isDark}
+                  />
+
+                  <ChartMockup
+                    type="toplist"
+                    title={"Ingresos por Método de Pago"}
+                    data={(() => {
+                      // Base (hoy)
+                      let efectivo = 0;
+                      let tarjeta = 0;
+                      if (selectedSucursal === "todas") {
+                        sucursales.forEach((s) => {
+                          efectivo += s.metodosPago.efectivo;
+                          tarjeta += s.metodosPago.tarjeta;
+                        });
+                      } else {
+                        efectivo = sucursalActual?.metodosPago.efectivo || 0;
+                        tarjeta = sucursalActual?.metodosPago.tarjeta || 0;
+                      }
+
+                      const baseArr = [
+                        { label: "Efectivo", value: efectivo },
+                        { label: "Tarjeta", value: tarjeta },
+                      ];
+
+                      // Ajustar al filtro
+                      let scaled = baseArr;
+                      if (selectedFiltro === "diaEspecifico") {
+                        const target =
+                          selectedSucursal === "todas"
+                            ? currentData.ventasAyer
+                            : sucursalActual?.metricas.ventasAyer || 0;
+                        scaled = scaleSeriesToTotal(baseArr, target);
+                      } else if (selectedFiltro !== "hoy") {
+                        const days =
+                          selectedFiltro === "sieteDias"
+                            ? 7
+                            : selectedFiltro === "treintaDias"
+                            ? 30
+                            : 14;
+                        const period = getPeriodTotals(selectedSucursal, days);
+                        scaled = scaleSeriesToTotal(baseArr, period.ventas);
+                      }
+
+                      return [
+                        {
+                          label: "Efectivo",
+                          value: scaled[0].value,
+                          color: "#FFC107",
+                        },
+                        {
+                          label: "Tarjeta",
+                          value: scaled[1].value,
+                          color: "#FF8C00",
+                        },
+                      ];
+                    })()}
+                    listItems={(() => {
+                      // Base (hoy)
+                      let efectivo = 0;
+                      let tarjeta = 0;
+                      if (selectedSucursal === "todas") {
+                        sucursales.forEach((s) => {
+                          efectivo += s.metodosPago.efectivo;
+                          tarjeta += s.metodosPago.tarjeta;
+                        });
+                      } else {
+                        efectivo = sucursalActual?.metodosPago.efectivo || 0;
+                        tarjeta = sucursalActual?.metodosPago.tarjeta || 0;
+                      }
+
+                      const baseArr = [
+                        { label: "Efectivo", value: efectivo },
+                        { label: "Tarjeta", value: tarjeta },
+                      ];
+
+                      // Ajustar al filtro
+                      let scaled = baseArr;
+                      if (selectedFiltro === "diaEspecifico") {
+                        const target =
+                          selectedSucursal === "todas"
+                            ? currentData.ventasAyer
+                            : sucursalActual?.metricas.ventasAyer || 0;
+                        scaled = scaleSeriesToTotal(baseArr, target);
+                      } else if (selectedFiltro !== "hoy") {
+                        const days =
+                          selectedFiltro === "sieteDias"
+                            ? 7
+                            : selectedFiltro === "treintaDias"
+                            ? 30
+                            : 14;
+                        const period = getPeriodTotals(selectedSucursal, days);
+                        scaled = scaleSeriesToTotal(baseArr, period.ventas);
+                      }
+
+                      return [
+                        { label: "Efectivo", ingresos: scaled[0].value },
+                        { label: "Tarjeta", ingresos: scaled[1].value },
+                      ];
+                    })()}
+                    height={260}
+                    isDark={isDark}
+                  />
+                </div>
+
                 <ChartMockup
                   type="toplist"
                   title="Productos Más Vendidos"
@@ -697,14 +921,33 @@ export default function AdminDemo() {
                       ? "Top 5 del día"
                       : "Top 5 del período"
                   }
-                  data={
-                    selectedSucursal === "todas"
-                      ? productosTopAll
-                      : (sucursalActual?.productosTopVentas || []).map((p) => ({
-                          label: p.nombre,
-                          value: p.cantidad,
-                        }))
-                  }
+                  data={(() => {
+                    const base =
+                      selectedSucursal === "todas"
+                        ? productosTopAll
+                        : (sucursalActual?.productosTopVentas || []).map(
+                            (p) => ({ label: p.nombre, value: p.cantidad })
+                          );
+
+                    if (selectedFiltro === "hoy") return base;
+
+                    if (selectedFiltro === "diaEspecifico") {
+                      const target =
+                        selectedSucursal === "todas"
+                          ? currentData.pedidosAyer
+                          : sucursalActual?.metricas.pedidosAyer || 0;
+                      return scaleSeriesToTotal(base, target);
+                    }
+
+                    const days =
+                      selectedFiltro === "sieteDias"
+                        ? 7
+                        : selectedFiltro === "treintaDias"
+                        ? 30
+                        : 14;
+                    const period = getPeriodTotals(selectedSucursal, days);
+                    return scaleSeriesToTotal(base, period.pedidos);
+                  })()}
                   isDark={isDark}
                 />
               </div>
