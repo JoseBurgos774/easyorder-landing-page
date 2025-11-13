@@ -421,8 +421,8 @@ export default function AdminDemo() {
                 className={cn(
                   "inline-flex items-center justify-center rounded-lg p-2 transition-colors",
                   isDark
-                    ? "bg-white/10 text-white hover:bg-white/15"
-                    : "bg-neutral-100 text-neutral-800 hover:bg-neutral-200"
+                    ? "bg-[#1f1f1f] text-white hover:bg-white/15"
+                    : "bg-white text-neutral-800 hover:bg-neutral-200"
                 )}
                 aria-label="Cambiar tema"
               >

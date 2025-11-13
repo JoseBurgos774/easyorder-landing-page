@@ -25,7 +25,12 @@ export default function FiltersTabs({
 }: FiltersTabsProps) {
   const disabledIds = [tabIds.diaEspecifico, tabIds.rangoPersonalizado];
   return (
-    <div className={cn("flex space-x-4", isDark && "dark")}>
+    <div
+      className={cn(
+        "flex gap-2 whitespace-nowrap pr-2 items-center overflow-x-auto no-scrollbar",
+        isDark && "dark"
+      )}
+    >
       {tabs.map((tab) => (
         <button
           key={tab.id}
@@ -34,7 +39,7 @@ export default function FiltersTabs({
             onSelect(tab.id);
           }}
           className={cn(
-            "relative px-4 py-2 rounded-md text-sm font-medium transition-colors border border-transparent outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 cursor-pointer",
+            "relative px-4 py-1.5 rounded-full text-sm transition-colors border border-transparent outline-none focus:outline-none focus-visible:outline-none ring-0 focus:ring-0 focus-visible:ring-0 cursor-pointer",
             selected === tab.id
               ? "bg-orange-500 text-white"
               : isDark
