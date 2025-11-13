@@ -29,6 +29,8 @@ export interface Sucursal {
   };
   personalActivo: Array<{ nombre: string; rol: string; turno: string }>;
   inventarioCritico: Array<{ producto: string; stock: number; minimo: number }>;
+  // Opcional: serie histórica del ticket promedio por día (últimos N días)
+  ticketPromedioPorDia?: number[];
 }
 
 export interface Producto {
@@ -109,6 +111,11 @@ export const sucursales: Sucursal[] = [
       tarjeta: 14225, // 50%
       digital: 2845, // 10%
     },
+    // Serie sintética de ticket promedio por los últimos 30 días (para demo)
+    ticketPromedioPorDia: [
+      195, 198, 202, 205, 200, 198, 201, 203, 199, 197, 200, 202, 204, 206, 205,
+      203, 201, 199, 198, 200, 202, 204, 203, 201, 200, 199, 198, 200, 202, 200,
+    ],
     personalActivo: [
       { nombre: "Juan Pérez", rol: "Mesero", turno: "Matutino" },
       { nombre: "María González", rol: "Mesera", turno: "Matutino" },
@@ -177,6 +184,10 @@ export const sucursales: Sucursal[] = [
       tarjeta: 17600, // 50%
       digital: 3520, // 10%
     },
+    ticketPromedioPorDia: [
+      205, 208, 210, 212, 211, 209, 208, 210, 211, 212, 210, 209, 208, 210, 212,
+      213, 211, 209, 208, 210, 211, 212, 210, 209, 208, 207, 209, 210, 211, 210,
+    ],
     personalActivo: [
       { nombre: "Diego Fernández", rol: "Mesero", turno: "Matutino" },
       { nombre: "Laura Sánchez", rol: "Mesera", turno: "Matutino" },
@@ -245,6 +256,10 @@ export const sucursales: Sucursal[] = [
       tarjeta: 21400, // 50%
       digital: 8560, // 20%
     },
+    ticketPromedioPorDia: [
+      215, 218, 220, 222, 221, 219, 218, 220, 221, 222, 220, 219, 218, 220, 222,
+      223, 221, 219, 218, 220, 221, 222, 220, 219, 218, 217, 219, 220, 221, 220,
+    ],
     personalActivo: [
       { nombre: "Fernando Silva", rol: "Gerente", turno: "Completo" },
       { nombre: "Gabriela Castro", rol: "Mesera", turno: "Matutino" },
@@ -603,4 +618,68 @@ export function getProductosByCategoria(categoriaId: string): Producto[] {
 export function calcularCambio(hoy: number, ayer: number): number {
   if (ayer === 0) return 0;
   return Math.round(((hoy - ayer) / ayer) * 100);
+}
+
+// Obtener totales sintéticos para un período (días).
+// Devuelve ventas, pedidos, clientes y ticketPromedio aproximados para demo.
+export function getPeriodTotals(
+  sucursalId: string | "todas",
+  days: number
+): {
+  ventas: number;
+  pedidos: number;
+  clientes: number;
+  ticketPromedio: number;
+} {
+  const applyToSucursal = (s: Sucursal) => {
+    // Simplemente escalamos los valores de 'hoy' por el número de días
+    const ventas = Math.round(s.metricas.ventasHoy * days);
+    const pedidos = Math.round(s.metricas.pedidosHoy * days);
+    const clientes = Math.round(s.metricas.clientesHoy * days);
+    // Intentamos usar una serie histórica de ticket promedio si existe
+    let ticketPromedio = s.metricas.ticketPromedio;
+    if (
+      days > 1 &&
+      Array.isArray((s as any).ticketPromedioPorDia) &&
+      (s as any).ticketPromedioPorDia.length > 0
+    ) {
+      const arr: number[] = (s as any).ticketPromedioPorDia as number[];
+      const slice = arr.slice(Math.max(0, arr.length - days));
+      const avg = Math.round(slice.reduce((a, b) => a + b, 0) / slice.length);
+      ticketPromedio = avg;
+    }
+    return { ventas, pedidos, clientes, ticketPromedio };
+  };
+
+  if (sucursalId === "todas") {
+    const acc = sucursales.reduce(
+      (a, s) => {
+        const t = applyToSucursal(s);
+        a.ventas += t.ventas;
+        a.pedidos += t.pedidos;
+        a.clientes += t.clientes;
+        // ticket promedio global: weighted by ventas -> aproximación
+        a.ticketSum += t.ticketPromedio * t.pedidos;
+        a.pedidosSum += t.pedidos;
+        return a;
+      },
+      { ventas: 0, pedidos: 0, clientes: 0, ticketSum: 0, pedidosSum: 0 }
+    );
+    const ticketPromedio = acc.pedidosSum
+      ? Math.round(acc.ticketSum / acc.pedidosSum)
+      : 0;
+    return {
+      ventas: acc.ventas,
+      pedidos: acc.pedidos,
+      clientes: acc.clientes,
+      ticketPromedio,
+    };
+  }
+
+  const s = sucursales.find((x) => x.id === sucursalId);
+  if (!s) {
+    // Fallback: consolidado si no existe sucursal
+    return getPeriodTotals("todas", days);
+  }
+  return applyToSucursal(s);
 }

@@ -8,6 +8,7 @@ import {
   calcularCambio,
   getTotalesConsolidados,
   sucursales,
+  getPeriodTotals,
 } from "@/data/demoMockup";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -26,6 +27,7 @@ import {
   BarChart3,
   Utensils,
   BarChart,
+  ShoppingCart,
 } from "lucide-react";
 import SucursalesTabs from "./SucursalesTabs";
 import FiltersTabs from "./FiltersTabs";
@@ -514,6 +516,104 @@ export default function AdminDemo() {
                 isDark={isDark}
               />
 
+              {/* KPIs */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {(() => {
+                  // Determinar days según filtro
+                  const days =
+                    selectedFiltro === "hoy"
+                      ? 1
+                      : selectedFiltro === "sieteDias"
+                      ? 7
+                      : selectedFiltro === "treintaDias"
+                      ? 30
+                      : 1;
+
+                  const periodTotals =
+                    days === 1
+                      ? {
+                          ventas: currentData.ventasHoy,
+                          pedidos: currentData.pedidosHoy,
+                          clientes: currentData.clientesHoy,
+                          ticketPromedio: currentData.ticketPromedio,
+                        }
+                      : getPeriodTotals(selectedSucursal, days);
+
+                  const today = new Date();
+                  const endDate = today;
+                  const startDate = new Date();
+                  startDate.setDate(today.getDate() - (days - 1));
+                  const fmt = (d: Date) =>
+                    `${String(d.getDate()).padStart(2, "0")}/${String(
+                      d.getMonth() + 1
+                    ).padStart(2, "0")}/${d.getFullYear()}`;
+                  const subtext =
+                    days === 1
+                      ? fmt(today)
+                      : `${fmt(startDate)} - ${fmt(endDate)}`;
+
+                  return (
+                    <>
+                      <MetricCard
+                        titulo={
+                          days === 1 ? "Ventas Hoy" : `Ventas (${days} días)`
+                        }
+                        valor={periodTotals.ventas}
+                        icono={DollarSign}
+                        formato="moneda"
+                        delay={0}
+                        subtexto={subtext}
+                        isDark={isDark}
+                      />
+
+                      <MetricCard
+                        titulo={
+                          days === 1
+                            ? "Clientes Hoy"
+                            : `Clientes (${days} días)`
+                        }
+                        valor={periodTotals.clientes}
+                        icono={Users}
+                        formato="numero"
+                        delay={0.05}
+                        subtexto={subtext}
+                        isDark={isDark}
+                      />
+
+                      <MetricCard
+                        titulo={
+                          days === 1 ? "Pedidos" : `Pedidos (${days} días)`
+                        }
+                        valor={periodTotals.pedidos}
+                        icono={ShoppingBag}
+                        formato="numero"
+                        delay={0.1}
+                        subtexto={subtext}
+                        isDark={isDark}
+                      />
+
+                      <MetricCard
+                        titulo={
+                          days === 1
+                            ? "Ticket Promedio"
+                            : `Ticket Promedio (${days} días)`
+                        }
+                        valor={
+                          days === 1
+                            ? currentData.ticketPromedio
+                            : periodTotals.ticketPromedio
+                        }
+                        icono={Receipt}
+                        formato="moneda"
+                        delay={0.15}
+                        subtexto={subtext}
+                        isDark={isDark}
+                      />
+                    </>
+                  );
+                })()}
+              </div>
+
               {/* Contenido filtrado */}
               <div className="grid gap-6">
                 <ChartMockup
@@ -525,15 +625,68 @@ export default function AdminDemo() {
                   height={250}
                   isDark={isDark}
                 />
-                <ChartMockup
-                  type="line"
-                  title={`Clientes por ${
-                    granularity === "hora" ? "Hora" : "Día"
-                  }`}
-                  data={clientesDataFiltro}
-                  height={250}
-                  isDark={isDark}
-                />
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  <ChartMockup
+                    type="line"
+                    title={`Clientes por ${
+                      granularity === "hora" ? "Hora" : "Día"
+                    }`}
+                    data={clientesDataFiltro}
+                    height={250}
+                    isDark={isDark}
+                  />
+
+                  <ChartMockup
+                    type="line"
+                    title={`Ticket promedio por ${
+                      granularity === "hora" ? "Hora" : "Día"
+                    }`}
+                    data={(() => {
+                      // Si es granularidad por hora, mantenemos el cálculo por división
+                      if (granularity === "hora") {
+                        return ventasDataFiltro.map((point, index) => {
+                          const clientesPoint = clientesDataFiltro[index];
+                          const ticketPromedio =
+                            clientesPoint && clientesPoint.value > 0
+                              ? Math.round(point.value / clientesPoint.value)
+                              : 0;
+                          return { label: point.label, value: ticketPromedio };
+                        });
+                      }
+
+                      // Para periodos por día intentamos usar la serie ticketPromedioPorDia
+                      const days = ventasDataFiltro.length;
+                      if (
+                        selectedSucursal !== "todas" &&
+                        sucursalActual &&
+                        Array.isArray(sucursalActual.ticketPromedioPorDia) &&
+                        sucursalActual.ticketPromedioPorDia.length > 0
+                      ) {
+                        const arr =
+                          sucursalActual.ticketPromedioPorDia as number[];
+                        const slice = arr.slice(Math.max(0, arr.length - days));
+                        // Mapear valores a las mismas etiquetas generadas para ventasDataFiltro
+                        return slice.map((v, i) => ({
+                          label: ventasDataFiltro[i]?.label || "",
+                          value: Math.round(v),
+                        }));
+                      }
+
+                      // Fallback: dividir ventas por clientes por índice
+                      return ventasDataFiltro.map((point, index) => {
+                        const clientesPoint = clientesDataFiltro[index];
+                        const ticketPromedio =
+                          clientesPoint && clientesPoint.value > 0
+                            ? Math.round(point.value / clientesPoint.value)
+                            : 0;
+                        return { label: point.label, value: ticketPromedio };
+                      });
+                    })()}
+                    height={250}
+                    isDark={isDark}
+                  />
+                </div>
                 <ChartMockup
                   type="toplist"
                   title="Productos Más Vendidos"

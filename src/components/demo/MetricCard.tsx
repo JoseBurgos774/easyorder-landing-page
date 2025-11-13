@@ -13,6 +13,7 @@ interface MetricCardProps {
   formato?: "moneda" | "numero" | "porcentaje";
   delay?: number;
   isDark?: boolean;
+  subtexto?: string;
 }
 
 export default function MetricCard({
@@ -20,6 +21,7 @@ export default function MetricCard({
   valor,
   cambio,
   icono: Icon,
+  subtexto,
   formato = "numero",
   delay = 0,
   isDark = false,
@@ -87,6 +89,16 @@ export default function MetricCard({
         >
           {formattedValue}
         </p>
+        {subtexto && (
+          <p
+            className={cn(
+              "text-xs mt-2",
+              isDark ? "text-neutral-400" : "text-neutral-600"
+            )}
+          >
+            {subtexto}
+          </p>
+        )}
       </div>
 
       <div className="flex items-start justify-between mb-4">

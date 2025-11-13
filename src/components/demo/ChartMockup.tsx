@@ -100,8 +100,12 @@ export default function ChartMockup({
   }));
 
   const isCurrency = Boolean(
-    title && (title.includes("Ventas") || title.includes("Ingreso"))
+    title &&
+      (title.includes("Ventas") ||
+        title.includes("Ingreso") ||
+        title.toLowerCase().includes("ticket"))
   );
+  const isClientes = Boolean(title && title.toLowerCase().includes("cliente"));
   const gridStroke = isDark ? "#333" : "#eee";
 
   const formatCurrency = (n: number) =>
@@ -329,16 +333,18 @@ export default function ChartMockup({
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: isDark ? "#111" : "#111",
+                  backgroundColor: isDark ? "#111" : "#fff",
                   borderRadius: 6,
                   border: "none",
                 }}
-                labelStyle={{ color: "white" }}
-                formatter={(valor: any) =>
-                  isCurrency
-                    ? `$${valor.toLocaleString()}`
-                    : `${Math.round(valor)} clientes`
-                }
+                labelStyle={{ color: isDark ? "#aaa" : "#444" }}
+                // itemStyle controla el color del valor (mejor contraste)
+                itemStyle={{ color: twColors.mid }}
+                formatter={(valor: any) => {
+                  if (isCurrency) return formatCurrency(Number(valor));
+                  if (isClientes) return `${Math.round(valor)} clientes`;
+                  return `${Math.round(Number(valor))}`;
+                }}
               />
               <Line
                 type="monotone"
@@ -380,16 +386,17 @@ export default function ChartMockup({
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: isDark ? "#111" : "#111",
+                  backgroundColor: isDark ? "#111" : "#fff",
                   borderRadius: 6,
                   border: "none",
                 }}
-                labelStyle={{ color: "white" }}
-                formatter={(valor: any) =>
-                  isCurrency
-                    ? `$${valor.toLocaleString()}`
-                    : `${Math.round(valor)}`
-                }
+                labelStyle={{ color: isDark ? "#aaa" : "#444" }}
+                itemStyle={{ color: twColors.mid }}
+                formatter={(valor: any) => {
+                  if (isCurrency) return formatCurrency(Number(valor));
+                  if (isClientes) return `${Math.round(valor)} clientes`;
+                  return `${Math.round(Number(valor))}`;
+                }}
               />
               <Bar
                 dataKey="valor"
@@ -407,14 +414,17 @@ export default function ChartMockup({
               <RePieChart width={260} height={260}>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: isDark ? "#111" : "#111",
+                    backgroundColor: isDark ? "#111" : "#fff",
                     borderRadius: 6,
                     border: "none",
                   }}
-                  labelStyle={{ color: "white" }}
-                  formatter={(valor: any) =>
-                    `$${Number(valor).toLocaleString()}`
-                  }
+                  labelStyle={{ color: isDark ? "#aaa" : "#444" }}
+                  itemStyle={{ color: twColors.mid }}
+                  formatter={(valor: any) => {
+                    if (isCurrency) return formatCurrency(Number(valor));
+                    if (isClientes) return `${Math.round(valor)} clientes`;
+                    return `${Math.round(Number(valor))}`;
+                  }}
                 />
                 <Pie
                   data={data}
