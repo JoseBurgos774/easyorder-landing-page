@@ -12,7 +12,7 @@ import {
 } from "@/data/demoMockup";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Building2,
@@ -28,6 +28,10 @@ import {
   Utensils,
   BarChart,
   ShoppingCart,
+  Search,
+  Plus,
+  Pencil,
+  UserMinus,
 } from "lucide-react";
 import SucursalesTabs from "./SucursalesTabs";
 import FiltersTabs from "./FiltersTabs";
@@ -38,6 +42,8 @@ export default function AdminDemo() {
   const [mobileOpen, setMobileOpen] = useState(false); // sidebar móvil overlay
   // Filtro de fecha/rango para la vista de sucursales
   const [selectedFiltro, setSelectedFiltro] = useState<string>("hoy");
+  // Búsqueda local para vista de Personal (solo demo UI)
+  const [busquedaPersonal, setBusquedaPersonal] = useState("");
   const {
     selectedSucursal,
     setSelectedSucursal,
@@ -62,6 +68,18 @@ export default function AdminDemo() {
     selectedSucursal === "todas"
       ? null
       : sucursales.find((s) => s.id === selectedSucursal);
+
+  // Al entrar a la vista de Personal, si está seleccionada "todas",
+  // seleccionamos automáticamente la primera sucursal para que se muestre contenido.
+  useEffect(() => {
+    if (
+      adminView === "personal" &&
+      selectedSucursal === "todas" &&
+      sucursales.length > 0
+    ) {
+      setSelectedSucursal(sucursales[0].id);
+    }
+  }, [adminView, selectedSucursal, setSelectedSucursal]);
 
   // Datos consolidados para la vista "todas"
   const ventasPorHoraAll = useMemo(() => {
@@ -376,7 +394,7 @@ export default function AdminDemo() {
         {/* Main Content */}
         <div
           className={cn(
-            "flex-1 overflow-y-auto",
+            "flex-1 overflow-y-auto md:no-scrollbar",
             isDark
               ? "bg-[#1f1f1f] text-neutral-100"
               : "bg-neutral-100 text-neutral-900"
@@ -955,63 +973,201 @@ export default function AdminDemo() {
           )}
 
           {/* Personal View */}
-          {adminView === "personal" && sucursalActual && (
-            <div className="p-6">
-              <div
-                className={cn(
-                  "rounded-xl p-6 shadow-soft",
-                  isDark
-                    ? "bg-neutral-900 border border-neutral-800 text-neutral-100"
-                    : "bg-white border border-neutral-200 text-neutral-900"
-                )}
-              >
-                <h3 className="text-xl font-bold mb-6">
-                  Personal Activo -{" "}
-                  {sucursalActual.nombre.replace(
-                    "Taquería Los Compadres - ",
-                    ""
-                  )}
-                </h3>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {sucursalActual.personalActivo.map((persona, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
+          {adminView === "personal" && (
+            <div className="p-6 space-y-4">
+              {/* Barra de acciones */}
+              <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+                <SucursalesTabs
+                  sucursales={sucursales}
+                  selected={selectedSucursal}
+                  onSelect={(id) => setSelectedSucursal(id)}
+                  isDark={isDark}
+                  includeAllTab={false}
+                />
+                <div className="flex items-center gap-3 sm:ml-auto">
+                  <div className="relative">
+                    <Search
                       className={cn(
-                        "flex items-center gap-4 p-4 rounded-lg",
-                        isDark
-                          ? "bg-neutral-800 border border-neutral-700"
-                          : "bg-neutral-50 border border-neutral-200"
+                        "w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2",
+                        isDark ? "text-neutral-400" : "text-neutral-500"
                       )}
-                    >
-                      <div className="w-12 h-12 bg-gradient-primary rounded-full flex items-center justify-center text-white font-bold">
-                        {persona.nombre.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-semibold">{persona.nombre}</p>
-                        <p
-                          className={cn(
-                            "text-sm",
-                            isDark ? "text-neutral-400" : "text-neutral-600"
-                          )}
-                        >
-                          {persona.rol}
-                        </p>
-                        <p
-                          className={cn(
-                            "text-xs",
-                            isDark ? "text-neutral-500" : "text-neutral-500"
-                          )}
-                        >
-                          {persona.turno}
-                        </p>
-                      </div>
-                    </motion.div>
-                  ))}
+                    />
+                    <input
+                      value={busquedaPersonal}
+                      onChange={(e) => setBusquedaPersonal(e.target.value)}
+                      placeholder="Buscar por nombre o rol..."
+                      className={cn(
+                        "pl-9 pr-3 h-10 rounded-md border",
+                        isDark
+                          ? "bg-neutral-900 border-neutral-700 text-white placeholder-neutral-500"
+                          : "bg-white border-neutral-300 text-neutral-900 placeholder-neutral-500"
+                      )}
+                    />
+                  </div>
+                  <button
+                    className={cn(
+                      "inline-flex items-center gap-2 px-3 py-2 rounded-md",
+                      "bg-primary-orange text-white hover:opacity-95"
+                    )}
+                    title="Demo"
+                  >
+                    <Plus className="w-4 h-4" /> Añadir
+                  </button>
                 </div>
               </div>
+
+              {!sucursalActual ? (
+                <div
+                  className={cn(
+                    "rounded-xl p-8 text-center",
+                    isDark
+                      ? "bg-neutral-900 border border-neutral-800 text-neutral-300"
+                      : "bg-white border border-neutral-200 text-neutral-600"
+                  )}
+                >
+                  Selecciona una sucursal para ver el personal
+                </div>
+              ) : (
+                // Listado por roles (solo UI)
+                (() => {
+                  const personal = sucursalActual.personalActivo || [];
+                  const q = busquedaPersonal.trim().toLowerCase();
+                  const filtrados = q
+                    ? personal.filter(
+                        (p) =>
+                          p.nombre.toLowerCase().includes(q) ||
+                          p.rol.toLowerCase().includes(q)
+                      )
+                    : personal;
+
+                  // Normalizar roles para no separar por género (Mesera/Mesero => Mesero, etc.)
+                  const normalizeRole = (rol: string): string => {
+                    const r = rol.trim().toLowerCase();
+                    if (r === "mesera" || r === "mesero") return "Mesero";
+                    if (r === "cocinera" || r === "cocinero") return "Cocinero";
+                    if (r === "cajera" || r === "cajero") return "Cajero";
+                    if (r === "gerenta" || r === "gerente") return "Gerente";
+                    return r.charAt(0).toUpperCase() + r.slice(1);
+                  };
+
+                  const filtradosNorm = filtrados.map((p) => ({
+                    ...p,
+                    rolNorm: normalizeRole(p.rol),
+                  }));
+                  const roles = Array.from(
+                    new Set(filtradosNorm.map((p) => p.rolNorm))
+                  );
+
+                  if (filtrados.length === 0) {
+                    return (
+                      <div
+                        className={cn(
+                          "rounded-xl p-8 text-center",
+                          isDark
+                            ? "bg-neutral-900 border border-neutral-800 text-neutral-300"
+                            : "bg-white border border-neutral-200 text-neutral-600"
+                        )}
+                      >
+                        No hay resultados para esta búsqueda
+                      </div>
+                    );
+                  }
+
+                  const getInitials = (name: string) => {
+                    const parts = name.trim().split(/\s+/);
+                    return (parts[0][0] + (parts[1]?.[0] || "")).toUpperCase();
+                  };
+
+                  return (
+                    <div className="space-y-8">
+                      {roles.map((rol) => {
+                        const porRol = filtradosNorm
+                          .filter((p) => p.rolNorm === rol)
+                          .map(({ rolNorm, ...rest }) => rest);
+                        return (
+                          <div key={rol}>
+                            <div className="flex items-center gap-3 mb-3">
+                              <h3 className="text-lg font-semibold">{rol}</h3>
+                              <span
+                                className={cn(
+                                  "px-2 py-0.5 text-xs rounded-full border",
+                                  isDark
+                                    ? "bg-neutral-800 border-neutral-700 text-neutral-300"
+                                    : "bg-neutral-100 border-neutral-300 text-neutral-700"
+                                )}
+                              >
+                                {porRol.length}
+                              </span>
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                              {porRol.map((persona, index) => (
+                                <motion.div
+                                  key={`${rol}-${persona.nombre}-${index}`}
+                                  initial={{ opacity: 0, y: 16 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ delay: index * 0.04 }}
+                                  className={cn(
+                                    "p-4 rounded-lg border",
+                                    isDark
+                                      ? "bg-neutral-900 border-neutral-800"
+                                      : "bg-white border-neutral-200"
+                                  )}
+                                >
+                                  <div className="flex items-start gap-4">
+                                    <div className="h-12 w-12 rounded-full border-2 border-primary-orange/30 bg-primary-orange/10 flex items-center justify-center text-primary-orange font-semibold">
+                                      {getInitials(persona.nombre)}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="font-semibold truncate">
+                                        {persona.nombre}
+                                      </p>
+                                      <p
+                                        className={cn(
+                                          "text-xs",
+                                          isDark
+                                            ? "text-neutral-400"
+                                            : "text-neutral-600"
+                                        )}
+                                      >
+                                        Turno: {persona.turno}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="mt-4 flex items-center gap-2 border-t pt-3 border-neutral-200 dark:border-neutral-800">
+                                    <button
+                                      className={cn(
+                                        "flex-1 inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm rounded-md border",
+                                        isDark
+                                          ? "border-neutral-700 text-neutral-200 hover:bg-neutral-800"
+                                          : "border-neutral-300 text-neutral-700 hover:bg-neutral-100"
+                                      )}
+                                      title="Demo"
+                                    >
+                                      <Pencil className="w-4 h-4" /> Editar
+                                    </button>
+                                    <button
+                                      className={cn(
+                                        "flex-1 inline-flex items-center justify-center gap-2 px-3 py-1.5 text-sm rounded-md border",
+                                        isDark
+                                          ? "border-neutral-700 text-neutral-200 hover:bg-neutral-800"
+                                          : "border-neutral-300 text-neutral-700 hover:bg-neutral-100"
+                                      )}
+                                      title="Demo"
+                                    >
+                                      <UserMinus className="w-4 h-4" />{" "}
+                                      Desactivar
+                                    </button>
+                                  </div>
+                                </motion.div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()
+              )}
             </div>
           )}
 
