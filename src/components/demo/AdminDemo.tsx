@@ -32,8 +32,11 @@ import {
   Plus,
   Pencil,
   UserMinus,
+  Move,
 } from "lucide-react";
 import SucursalesTabs from "./SucursalesTabs";
+// Icons for toolbar are reused from existing imports (Store, Utensils, Pencil, Receipt, X, Plus)
+import MesasMapDemo, { generateDemoMesas } from "./mesas/MesasMapDemo";
 import FiltersTabs from "./FiltersTabs";
 
 export default function AdminDemo() {
@@ -81,6 +84,30 @@ export default function AdminDemo() {
     }
   }, [adminView, selectedSucursal, setSelectedSucursal]);
 
+  // Al entrar a la vista de Inventario, si está seleccionada "todas",
+  // seleccionamos automáticamente la primera sucursal para que se muestre contenido.
+  useEffect(() => {
+    if (
+      adminView === "inventario" &&
+      selectedSucursal === "todas" &&
+      sucursales.length > 0
+    ) {
+      setSelectedSucursal(sucursales[0].id);
+    }
+  }, [adminView, selectedSucursal, setSelectedSucursal]);
+
+  // Al entrar a la vista de Mesas, si está seleccionada "todas",
+  // seleccionamos automáticamente la primera sucursal para que se muestre contenido.
+  useEffect(() => {
+    if (
+      adminView === "mesas" &&
+      selectedSucursal === "todas" &&
+      sucursales.length > 0
+    ) {
+      setSelectedSucursal(sucursales[0].id);
+    }
+  }, [adminView, selectedSucursal, setSelectedSucursal]);
+
   // Datos consolidados para la vista "todas"
   const ventasPorHoraAll = useMemo(() => {
     const map = new Map<string, number>();
@@ -118,79 +145,58 @@ export default function AdminDemo() {
       .map(([hora, pedidos]) => ({ label: hora, value: pedidos }));
   }, []);
 
+  // Tipos y utilidades para series XY
+  type XY = { label: string; value: number };
+
   // Ingresos por categoría (consolidado)
-  const ingresosPorCategoriaAll = useMemo(() => {
+  const ingresosPorCategoriaAll = useMemo<XY[]>(() => {
     const map = new Map<string, number>();
     sucursales.forEach((s) => {
       s.ingresosPorCategoria.forEach((c) => {
         map.set(c.categoria, (map.get(c.categoria) ?? 0) + c.ingresos);
       });
     });
-    return Array.from(map.entries()).map(([categoria, ingresos]) => ({
-      label: categoria,
-      value: ingresos,
-    }));
+    return Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([categoria, ingresos]) => ({ label: categoria, value: ingresos }));
   }, []);
 
-  const productosTopAll = useMemo(() => {
+  // Productos top (consolidado por cantidad vendida, top 5)
+  const productosTopAll = useMemo<XY[]>(() => {
     const map = new Map<string, number>();
     sucursales.forEach((s) => {
       s.productosTopVentas.forEach((p) => {
         map.set(p.nombre, (map.get(p.nombre) ?? 0) + p.cantidad);
       });
     });
-    const arr = Array.from(map.entries()).map(([nombre, cantidad]) => ({
-      label: nombre,
-      value: cantidad,
+    return Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([nombre, cantidad]) => ({ label: nombre, value: cantidad }));
+  }, []);
+
+  // Escala una serie al total objetivo manteniendo proporciones
+  function scaleSeriesToTotal(series: XY[], targetTotal: number): XY[] {
+    const sum = series.reduce((acc, cur) => acc + (cur.value || 0), 0);
+    if (sum <= 0 || targetTotal <= 0)
+      return series.map((s) => ({ ...s, value: 0 }));
+    const factor = targetTotal / sum;
+    return series.map((s) => ({
+      label: s.label,
+      value: Math.round(s.value * factor),
     }));
-    arr.sort((a, b) => b.value - a.value);
-    return arr.slice(0, 5);
-  }, []);
+  }
 
-  const metodosPagoAll = useMemo(() => {
-    let efectivo = 0,
-      tarjeta = 0,
-      digital = 0;
-    sucursales.forEach((s) => {
-      efectivo += s.metodosPago.efectivo;
-      tarjeta += s.metodosPago.tarjeta;
-      digital += s.metodosPago.digital;
-    });
-    return [
-      { label: "Efectivo", value: efectivo, color: "#FFC107" },
-      { label: "Tarjeta", value: tarjeta, color: "#FF8C00" },
-      { label: "Digital", value: digital, color: "#E74C3C" },
-    ];
-  }, []);
-
-  const inventarioCriticoAll = useMemo(() => {
-    return sucursales.flatMap((s) =>
-      s.inventarioCritico.map((i) => ({ ...i }))
-    );
-  }, []);
-
-  // Helpers para datasets dependientes del filtro
-  type XY = { label: string; value: number };
-
-  const scaleSeriesToTotal = (series: XY[], targetTotal: number): XY[] => {
-    const currentTotal = series.reduce((sum, p) => sum + p.value, 0);
-    if (currentTotal === 0) return series.map((p) => ({ ...p }));
-    const ratio = targetTotal / currentTotal;
-    return series.map((p) => ({
-      label: p.label,
-      value: Math.round(p.value * ratio),
-    }));
-  };
-
-  const generateDailySeries = (base: number, days: number, phase = 0): XY[] => {
+  // Genera una serie diaria sintética con etiquetas dd/mm
+  function generateDailySeries(base: number, days: number, phase = 0): XY[] {
+    const today = new Date();
     const out: XY[] = [];
-    for (let i = days - 1; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
+    for (let i = 0; i < days; i++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - (days - 1 - i));
       const dd = String(d.getDate()).padStart(2, "0");
       const mm = String(d.getMonth() + 1).padStart(2, "0");
       const label = `${dd}/${mm}`;
-      // Patrón determinista para valores "creíbles"
       const sin = Math.sin((i + phase) * 0.6);
       const cos = Math.cos((i + phase) * 0.27);
       const factor = 0.9 + 0.2 * sin + 0.1 * cos; // rango aprox 0.7 - 1.2
@@ -198,7 +204,7 @@ export default function AdminDemo() {
       out.push({ label, value });
     }
     return out;
-  };
+  }
 
   // Data para la vista de sucursales según filtro seleccionado
   const granularity: "hora" | "dia" =
@@ -1039,7 +1045,6 @@ export default function AdminDemo() {
                           p.rol.toLowerCase().includes(q)
                       )
                     : personal;
-
                   // Normalizar roles para no separar por género (Mesera/Mesero => Mesero, etc.)
                   const normalizeRole = (rol: string): string => {
                     const r = rol.trim().toLowerCase();
@@ -1171,6 +1176,110 @@ export default function AdminDemo() {
             </div>
           )}
 
+          {/* Mesas View */}
+          {adminView === "mesas" && (
+            <div className="p-6 space-y-6">
+              <SucursalesTabs
+                sucursales={sucursales}
+                selected={selectedSucursal}
+                onSelect={(id) => setSelectedSucursal(id)}
+                isDark={isDark}
+                includeAllTab={false}
+              />
+
+              {/* Barra de acciones (solo demo, deshabilitada) */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled
+                    title="Demo"
+                    className={cn(
+                      "inline-flex items-center gap-2 px-3 py-2 rounded-md",
+                      "bg-primary-orange text-white hover:opacity-95",
+                      "cursor-not-allowed"
+                    )}
+                  >
+                    <Store className="w-4 h-4" />
+                    <span className="text-sm">Añadir Sala</span>
+                  </button>
+                  <button
+                    disabled
+                    title="Demo"
+                    className={cn(
+                      "inline-flex items-center gap-2 px-3 py-2 rounded-md",
+                      "bg-primary-orange text-white hover:opacity-95",
+                      "cursor-not-allowed"
+                    )}
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span className="text-sm">Añadir Mesa</span>
+                  </button>
+                  <button
+                    disabled
+                    title="Demo"
+                    className={cn(
+                      "inline-flex items-center gap-2 px-3 py-2 rounded-md",
+                      "bg-primary-orange text-white hover:opacity-95",
+                      "cursor-not-allowed"
+                    )}
+                  >
+                    <Move className="w-4 h-4" />
+                    <span className="text-sm">Mover Mesas</span>
+                  </button>
+                </div>
+              </div>
+
+              {!sucursalActual ? (
+                <div
+                  className={cn(
+                    "rounded-xl p-8 text-center",
+                    isDark
+                      ? "bg-neutral-900 border border-neutral-800 text-neutral-300"
+                      : "bg-white border border-neutral-200 text-neutral-600"
+                  )}
+                >
+                  Selecciona una sucursal para ver la distribución de mesas
+                </div>
+              ) : (
+                <div
+                  className={cn(
+                    "rounded-xl p-6 shadow-soft",
+                    isDark
+                      ? "bg-neutral-900 border border-neutral-800 text-neutral-100"
+                      : "bg-white border border-neutral-200 text-neutral-900"
+                  )}
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xl font-bold">Mapa de Mesas</h3>
+                    <span
+                      className={cn(
+                        "text-sm px-2 py-0.5 rounded-full border",
+                        isDark
+                          ? "bg-neutral-800 border-neutral-700 text-neutral-300"
+                          : "bg-neutral-100 border-neutral-300 text-neutral-700"
+                      )}
+                    >
+                      {(() => {
+                        const mesas = generateDemoMesas(sucursalActual.id);
+                        return `${mesas.length} mesas`;
+                      })()}
+                    </span>
+                  </div>
+                  {(() => {
+                    const mesas = generateDemoMesas(sucursalActual.id);
+                    return (
+                      <MesasMapDemo
+                        mesas={mesas}
+                        altura={560}
+                        isDark={isDark}
+                      />
+                    );
+                  })()}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Inventario View */}
           {adminView === "inventario" && sucursalActual && (
             <div className="p-6">
@@ -1263,6 +1372,41 @@ export default function AdminDemo() {
                     </p>
                   </div>
                 )}
+              </div>
+
+              {/* Mapa de Mesas (Demo visual, sin arrastre) */}
+              <div
+                className={cn(
+                  "rounded-xl p-6 mt-6 shadow-soft",
+                  isDark
+                    ? "bg-neutral-900 border border-neutral-800 text-neutral-100"
+                    : "bg-white border border-neutral-200 text-neutral-900"
+                )}
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-bold">
+                    Distribución de Mesas (Demo)
+                  </h3>
+                  <span
+                    className={cn(
+                      "text-sm px-2 py-0.5 rounded-full border",
+                      isDark
+                        ? "bg-neutral-800 border-neutral-700 text-neutral-300"
+                        : "bg-neutral-100 border-neutral-300 text-neutral-700"
+                    )}
+                  >
+                    {(() => {
+                      const mesas = generateDemoMesas(sucursalActual.id);
+                      return `${mesas.length} mesas`;
+                    })()}
+                  </span>
+                </div>
+                {(() => {
+                  const mesas = generateDemoMesas(sucursalActual.id);
+                  return (
+                    <MesasMapDemo mesas={mesas} altura={520} isDark={isDark} />
+                  );
+                })()}
               </div>
             </div>
           )}

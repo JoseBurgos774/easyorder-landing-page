@@ -9,10 +9,6 @@ interface SucursalesTabsProps {
   isDark?: boolean;
   showAddButton?: boolean;
   onAdd?: () => void;
-  /**
-   * Include the "Todas" (All) tab. Defaults to true.
-   * Set to false when a view must restrict selection to a specific sucursal only.
-   */
   includeAllTab?: boolean;
 }
 
