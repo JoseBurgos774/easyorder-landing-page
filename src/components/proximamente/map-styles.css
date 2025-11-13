@@ -1,0 +1,111 @@
+/* MapLibre GL CSS Personalizados para GeoInsights */
+
+/* Estilos para popups */
+.maplibregl-popup-content {
+  padding: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.2) !important;
+  min-width: 200px !important;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: white !important;
+}
+
+.maplibregl-popup-close-button {
+  font-size: 20px !important;
+  padding: 4px 8px !important;
+  color: #636E72 !important;
+}
+
+.maplibregl-popup-close-button:hover {
+  background-color: #F8F9FA !important;
+  color: #FF8C00 !important;
+}
+
+/* Marcadores personalizados */
+.custom-marker {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.custom-marker:hover {
+  transform: scale(1.15);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+/* Controles del mapa */
+.maplibregl-ctrl-group {
+  border-radius: 8px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+}
+
+.maplibregl-ctrl-group button {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.maplibregl-ctrl-group button:hover {
+  background-color: #FFF8F0 !important;
+}
+
+/* Atribución */
+.maplibregl-ctrl-attrib {
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+/* Canvas del mapa */
+.maplibregl-canvas {
+  outline: none !important;
+}
+
+/* Controles de zoom */
+.maplibregl-ctrl-zoom-in,
+.maplibregl-ctrl-zoom-out {
+  font-size: 18px !important;
+  line-height: 28px !important;
+}
+
+/* Compass / Rotation control */
+.maplibregl-ctrl-compass {
+  background-image: none !important;
+}
+
+/* Loading spinner overlay */
+.map-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  border-radius: 1rem;
+}
+
+/* Container del mapa */
+.map-container {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 2px solid #E5E7EB;
+}
+
+@media (max-width: 768px) {
+  .map-container {
+    height: 400px;
+  }
+
+  .maplibregl-popup-content {
+    min-width: 150px !important;
+  }
+}
+

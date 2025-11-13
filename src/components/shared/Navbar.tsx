@@ -13,6 +13,7 @@ const navItems = [
   { label: 'Beneficios', href: '#beneficios', isAnchor: true },
   { label: 'Precios', href: '#precios', isAnchor: true },
   { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
+  { label: 'Próximamente', href: '/proximamente', isAnchor: false },
   { label: 'Testimonios', href: '#testimonios', isAnchor: true },
   { label: 'FAQ', href: '#faq', isAnchor: true },
 ]
@@ -82,7 +83,7 @@ export default function Navbar() {
                   onClick={(e) => handleNavClick(e, item.href)}
                   className={cn(
                     'text-sm font-medium transition-colors hover:text-primary-orange',
-                    isScrolled ? 'text-neutral-800' : 'text-white'
+                    isScrolled ? 'text-neutral-800' : 'text-neutral-800'
                   )}
                 >
                   {item.label}
@@ -93,7 +94,7 @@ export default function Navbar() {
                   href={item.href}
                   className={cn(
                     'text-sm font-medium transition-colors hover:text-primary-orange',
-                    isScrolled ? 'text-neutral-800' : 'text-white'
+                    isScrolled ? 'text-neutral-800' : 'text-'
                   )}
                 >
                   {item.label}
@@ -106,9 +107,11 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-4">
             <Button variant="ghost" className={cn(
               'whitespace-nowrap',
-              isScrolled ? 'text-neutral-800' : 'text-white hover:bg-white/10'
+              isScrolled ? 'text-neutral-800' : 'text-neutral-800 hover:bg-white/10'
             )}>
-              Iniciar Sesión
+              <a href="https://admin.easyorder.mx" target="_blank" rel="noopener noreferrer">
+                Iniciar Sesión
+              </a>
             </Button>
             <Link href="/demo" className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap">
               Demo Gratis
@@ -161,7 +164,9 @@ export default function Navbar() {
               )}
               <div className="pt-4 space-y-3 border-t">
                 <Button variant="secondary" className="w-full whitespace-nowrap">
-                  Iniciar Sesión
+                  <a href="https://admin.easyorder.mx" target="_blank" rel="noopener noreferrer">
+                    Iniciar Sesión
+                  </a>
                 </Button>
                 <Link
                   href="/demo"

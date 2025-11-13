@@ -10,6 +10,7 @@ const footerSections = {
       { label: 'Precios', href: '#precios' },
       { label: 'Planes', href: '/planes' },
       { label: 'Demo', href: '/demo' },
+      { label: 'Próximamente', href: '/proximamente' },
       { label: 'Integraciones', href: '#' },
       { label: 'API', href: '#' },
     ],
@@ -31,7 +32,7 @@ const footerSections = {
       { label: 'Centro de Ayuda', href: '/centro-de-ayuda' },
       // { label: 'Tutoriales', href: '/capacitacion' },
       { label: 'Documentación', href: '#' },
-      { label: 'Status', href: '#' },
+      { label: 'Status', href: '/status' },
       { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
       { label: 'Política de Privacidad', href: '/politica-privacidad' },
     ],
@@ -77,8 +78,8 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Phone size={18} className="text-primary-yellow" />
-                <a href="tel:+525512345678" className="text-neutral-100/80 hover:text-white transition-colors">
-                  +52 55 1234 5678
+                <a href="tel:+526673029470" className="text-neutral-100/80 hover:text-white transition-colors">
+                  +52 667 302 9470
                 </a>
               </div>
               <div className="flex items-center gap-3 text-sm">

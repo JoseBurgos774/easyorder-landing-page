@@ -1,75 +1,96 @@
-'use client'
+"use client";
 
-import AdminDemo from '@/components/demo/AdminDemo'
-import ClienteDemo from '@/components/demo/ClienteDemo'
-import RoleSelectorModal from '@/components/demo/RoleSelectorModal'
-import Footer from '@/components/shared/Footer'
-import Navbar from '@/components/shared/Navbar'
-import { Button } from '@/components/ui/button'
-import { DemoProvider, useDemo } from '@/contexts/DemoContext'
-import { motion } from 'framer-motion'
+import AdminDemo from "@/components/demo/AdminDemo";
+import ClienteDemo from "@/components/demo/ClienteDemo";
+import RoleSelectorModal from "@/components/demo/RoleSelectorModal";
+import Footer from "@/components/shared/Footer";
+import Navbar from "@/components/shared/Navbar";
+import { Button } from "@/components/ui/button";
+import { DemoProvider, useDemo } from "@/contexts/DemoContext";
+import { motion } from "framer-motion";
 import {
-    BarChart3,
-    Check,
-    MousePointerClick,
-    Play,
-    Smartphone,
-    Sparkles,
-    Users,
-    Zap
-} from 'lucide-react'
-import { useState } from 'react'
+  BarChart3,
+  Check,
+  MousePointerClick,
+  Play,
+  Smartphone,
+  Sparkles,
+  Users,
+  Zap,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 function DemoContent() {
-  const { selectedRole } = useDemo()
-  const [showRoleSelector, setShowRoleSelector] = useState(!selectedRole)
+  const { selectedRole } = useDemo();
+  const [showRoleSelector, setShowRoleSelector] = useState(!selectedRole);
+
+  // When role is cleared (null), automatically open the role selector modal
+  useEffect(() => {
+    if (!selectedRole) {
+      setShowRoleSelector(true);
+    }
+  }, [selectedRole]);
 
   // Mostrar demo según rol seleccionado
-  if (selectedRole === 'cliente') {
-    return <ClienteDemo />
+  if (selectedRole === "cliente") {
+    return <ClienteDemo />;
   }
 
-  if (selectedRole === 'admin') {
-    return <AdminDemo />
+  if (selectedRole === "admin") {
+    return <AdminDemo />;
   }
 
   // Si no hay rol seleccionado, mostrar landing
-  return <DemoLanding onStart={() => setShowRoleSelector(true)} showRoleSelector={showRoleSelector} setShowRoleSelector={setShowRoleSelector} />
+  return (
+    <DemoLanding
+      onStart={() => setShowRoleSelector(true)}
+      showRoleSelector={showRoleSelector}
+      setShowRoleSelector={setShowRoleSelector}
+    />
+  );
 }
 
 const features = [
   {
     icon: Smartphone,
-    titulo: 'Menú Digital Interactivo',
-    descripcion: 'Experimenta ordenar como un cliente real',
+    titulo: "Menú Digital Interactivo",
+    descripcion: "Experimenta ordenar como un cliente real",
   },
   {
     icon: BarChart3,
-    titulo: 'Dashboard Multi-sucursal',
-    descripcion: 'Explora métricas de 3 sucursales en tiempo real',
+    titulo: "Dashboard Multi-sucursal",
+    descripcion: "Explora métricas de 3 sucursales en tiempo real",
   },
   {
     icon: Zap,
-    titulo: 'Sin Registro',
-    descripcion: 'Prueba todas las funciones sin crear cuenta',
+    titulo: "Sin Registro",
+    descripcion: "Prueba todas las funciones sin crear cuenta",
   },
   {
     icon: MousePointerClick,
-    titulo: '100% Interactivo',
-    descripcion: 'Datos reales, simulación completa',
+    titulo: "100% Interactivo",
+    descripcion: "Datos reales, simulación completa",
   },
-]
+];
 
 const benefits = [
-  'Experimenta el menú digital QR',
-  'Explora el dashboard de administrador',
-  'Visualiza métricas en tiempo real',
-  'Prueba el sistema de pedidos',
-  'Sin límite de tiempo',
-  'Datos mockup realistas',
-]
+  "Experimenta el menú digital QR",
+  "Explora el dashboard de administrador",
+  "Visualiza métricas en tiempo real",
+  "Prueba el sistema de pedidos",
+  "Sin límite de tiempo",
+  "Datos mockup realistas",
+];
 
-function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onStart: () => void; showRoleSelector: boolean; setShowRoleSelector: (value: boolean) => void }) {
+function DemoLanding({
+  onStart,
+  showRoleSelector,
+  setShowRoleSelector,
+}: {
+  onStart: () => void;
+  showRoleSelector: boolean;
+  setShowRoleSelector: (value: boolean) => void;
+}) {
   return (
     <>
       <Navbar />
@@ -111,8 +132,8 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
                 transition={{ delay: 0.2 }}
                 className="text-xl text-neutral-700 text-center mb-12 max-w-3xl mx-auto"
               >
-                Experimenta cómo funciona EasyOrder desde la perspectiva del cliente
-                o del administrador. Sin registro, sin límites.
+                Experimenta cómo funciona EasyOrder desde la perspectiva del
+                cliente o del administrador. Sin registro, sin límites.
               </motion.p>
 
               {/* CTA Button */}
@@ -122,14 +143,14 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
                 transition={{ delay: 0.3 }}
                 className="flex justify-center mb-16"
               >
-              <Button
-                size="xl"
-                onClick={onStart}
-                className="group text-lg px-12 py-6 h-auto"
-              >
-                <Play className="mr-3 w-6 h-6 group-hover:scale-110 transition-transform" />
-                Iniciar Demo Interactiva
-              </Button>
+                <Button
+                  size="xl"
+                  onClick={onStart}
+                  className="group text-lg px-12 py-6 h-auto"
+                >
+                  <Play className="mr-3 w-6 h-6 group-hover:scale-110 transition-transform" />
+                  Iniciar Demo Interactiva
+                </Button>
               </motion.div>
 
               {/* Features Grid */}
@@ -140,7 +161,7 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
                 className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12"
               >
                 {features.map((feature, index) => {
-                  const Icon = feature.icon
+                  const Icon = feature.icon;
                   return (
                     <div
                       key={index}
@@ -150,9 +171,11 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
                         <Icon className="w-7 h-7 text-white" />
                       </div>
                       <h3 className="font-bold mb-2">{feature.titulo}</h3>
-                      <p className="text-sm text-neutral-600">{feature.descripcion}</p>
+                      <p className="text-sm text-neutral-600">
+                        {feature.descripcion}
+                      </p>
                     </div>
-                  )
+                  );
                 })}
               </motion.div>
 
@@ -169,7 +192,7 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {benefits.map((benefit, index) => (
                     <div key={index} className="flex items-center gap-3">
-                      <div className="w-6 h-6 bg-success rounded-full flex items-center justify-center flex-shrink-0">
+                      <div className="w-6 h-6 bg-success rounded-full flex items-center justify-center shrink-0">
                         <Check className="w-4 h-4 text-white" />
                       </div>
                       <span className="text-neutral-700">{benefit}</span>
@@ -214,10 +237,7 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
               <p className="text-lg text-neutral-600 mb-8">
                 Elige tu perspectiva y comienza a explorar
               </p>
-              <Button
-                size="xl"
-                onClick={onStart}
-              >
+              <Button size="xl" onClick={onStart}>
                 Comenzar Ahora
               </Button>
             </div>
@@ -231,7 +251,7 @@ function DemoLanding({ onStart, showRoleSelector, setShowRoleSelector }: { onSta
         <RoleSelectorModal onClose={() => setShowRoleSelector(false)} />
       )}
     </>
-  )
+  );
 }
 
 export default function DemoPage() {
@@ -239,6 +259,5 @@ export default function DemoPage() {
     <DemoProvider>
       <DemoContent />
     </DemoProvider>
-  )
+  );
 }
-
