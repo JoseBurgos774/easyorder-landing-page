@@ -3,11 +3,7 @@ frontend:
   phases:
     preBuild:
       commands:
-        - nvm install 20
-        - nvm use 20
-        - corepack enable
         - npm ci --cache .npm --prefer-offline
-        - npx next telemetry disable
     build:
       commands:
         - npm run build
@@ -17,6 +13,6 @@ frontend:
       - '**/*'
   cache:
     paths:
-      - node_modules/**/*
-      - .next/cache/**/*
-      - .npm/**/*
+      - '.next/cache/**/*'
+      - '.npm/**/*'
+      - 'node_modules/**/*'
