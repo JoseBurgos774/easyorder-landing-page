@@ -9,6 +9,8 @@ import {
   getTotalesConsolidados,
   sucursales,
   getPeriodTotals,
+  productos,
+  categorias,
 } from "@/data/demoMockup";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -47,6 +49,19 @@ export default function AdminDemo() {
   const [selectedFiltro, setSelectedFiltro] = useState<string>("hoy");
   // Búsqueda local para vista de Personal (solo demo UI)
   const [busquedaPersonal, setBusquedaPersonal] = useState("");
+  // Estado para Reportes (Estadísticas de Productos)
+  const [busquedaProductos, setBusquedaProductos] = useState("");
+  type OrdenColProductos =
+    | "vendidos"
+    | "ventasTotales"
+    | "cambioVentas"
+    | "precio";
+  const [ordenProductos, setOrdenProductos] = useState<{
+    col: OrdenColProductos;
+    dir: "asc" | "desc";
+  }>({ col: "vendidos", dir: "desc" });
+  const [paginaProductos, setPaginaProductos] = useState(1);
+  const ELEMENTOS_POR_PAGINA = 10;
   const {
     selectedSucursal,
     setSelectedSucursal,
@@ -101,6 +116,18 @@ export default function AdminDemo() {
   useEffect(() => {
     if (
       adminView === "mesas" &&
+      selectedSucursal === "todas" &&
+      sucursales.length > 0
+    ) {
+      setSelectedSucursal(sucursales[0].id);
+    }
+  }, [adminView, selectedSucursal, setSelectedSucursal]);
+
+  // Al entrar a la vista de Reportes, si está seleccionada "todas",
+  // seleccionamos automáticamente la primera sucursal para que se muestre contenido.
+  useEffect(() => {
+    if (
+      adminView === "reportes" &&
       selectedSucursal === "todas" &&
       sucursales.length > 0
     ) {
@@ -348,6 +375,251 @@ export default function AdminDemo() {
     pedidosPorHoraAll,
   ]);
 
+  // ===================== Reportes: Estadísticas de Productos (Demo) =====================
+  type ProductoStat = {
+    id: string;
+    nombre: string;
+    categoriaId: string;
+    categoriaNombre: string;
+    precio: number;
+    imagen: string;
+    vendidos: number;
+    ventasTotales: number;
+    cambioVendidos: number; // % vs periodo anterior
+    cambioVentas: number; // % vs periodo anterior
+    tendencia: number[]; // serie por día (7/30) o por hora (24) según filtro
+  };
+
+  const formatCurrency = (n: number) =>
+    new Intl.NumberFormat("es-MX", {
+      style: "currency",
+      currency: "MXN",
+      maximumFractionDigits: 0,
+    }).format(isFinite(n) ? n : 0);
+
+  // Hash simple determinístico a partir de strings
+  const strHash = (s: string) => {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) {
+      h = (h << 5) - h + s.charCodeAt(i);
+      h |= 0;
+    }
+    return Math.abs(h);
+  };
+
+  const categoriaNombreMap = useMemo(() => {
+    const m = new Map<string, string>();
+    categorias.forEach((c) => m.set(c.id, c.nombre));
+    return m;
+  }, []);
+
+  // Genera una distribución horaria base con picos en comida (14h) y cena (20h)
+  const hourlyWeights = useMemo(() => {
+    const arr: number[] = new Array(24).fill(0).map((_, h) => {
+      // dos gaussianas aproximadas
+      const peak1 = Math.exp(-Math.pow((h - 14) / 3, 2));
+      const peak2 = Math.exp(-Math.pow((h - 20) / 3, 2));
+      const base = 0.3 + 0.9 * (peak1 + 0.8 * peak2);
+      return base;
+    });
+    const sum = arr.reduce((a, b) => a + b, 0);
+    return arr.map((v) => v / sum);
+  }, []);
+
+  const buildProductoStats = useMemo<ProductoStat[]>(() => {
+    if (!sucursalActual) return [];
+    // Días según filtro
+    const days =
+      selectedFiltro === "sieteDias"
+        ? 7
+        : selectedFiltro === "treintaDias"
+        ? 30
+        : selectedFiltro === "rangoPersonalizado"
+        ? 14
+        : 1; // hoy o día específico → 1 día efectivo
+
+    // Por categoría definimos un rango base por día
+    const baseRanges: Record<string, [number, number]> = {
+      "cat-001": [4, 12], // Platillos
+      "cat-002": [5, 18], // Bebidas
+      "cat-003": [1, 6], // Postres
+      "cat-004": [0, 4], // Ensaladas
+      "cat-005": [2, 8], // Extras
+    };
+
+    const stats: ProductoStat[] = productos.map((p) => {
+      const h = strHash(`${sucursalActual.id}-${p.id}`);
+      const [minB, maxB] = baseRanges[p.categoria] || [2, 6];
+      const baseDia = minB + (h % (maxB - minB + 1));
+      const variacion = 0.9 + ((h >> 3) % 21) / 100; // 0.90..1.10
+      let vendidosCurr = Math.max(0, Math.round(baseDia * days * variacion));
+      // En 'diaEspecifico' ajustamos leve al "ayer"
+      if (selectedFiltro === "diaEspecifico") {
+        vendidosCurr = Math.max(
+          0,
+          Math.round(baseDia * (0.95 + ((h >> 5) % 11) / 100))
+        );
+      }
+      const prevFactor = 0.85 + ((h >> 7) % 31) / 100; // 0.85..1.15
+      const prevVend = Math.max(0, Math.round(vendidosCurr * prevFactor));
+      const ventasTotales = Math.max(0, Math.round(p.precio * vendidosCurr));
+      const prevVentas = Math.max(0, Math.round(p.precio * prevVend));
+
+      // Tendencia: 24 puntos para diaEspecifico; 7/30 para otros
+      let tendencia: number[] = [];
+      if (selectedFiltro === "diaEspecifico") {
+        const total = Math.max(1, vendidosCurr);
+        tendencia = hourlyWeights.map((w, idx) => {
+          const wiggle = 0.9 + (((h + idx) % 7) - 3) * 0.02; // pequeña variación
+          return w * wiggle;
+        });
+        // normalizar a total
+        const s = tendencia.reduce((a, b) => a + b, 0);
+        tendencia = tendencia.map((v) => Math.round((v / s) * total));
+      } else {
+        const n = days === 1 ? 7 : days;
+        tendencia = new Array(n).fill(0).map((_, i) => {
+          const sin = Math.sin((i + (h % 5)) * 0.55);
+          const cos = Math.cos((i + (h % 3)) * 0.23);
+          const f = 0.85 + 0.2 * sin + 0.1 * cos;
+          return Math.max(0, Math.round((vendidosCurr / n) * f));
+        });
+      }
+
+      const cambioVendidos =
+        prevVend <= 0
+          ? vendidosCurr > 0
+            ? 100
+            : 0
+          : Math.round(((vendidosCurr - prevVend) / prevVend) * 100);
+      const cambioVentas =
+        prevVentas <= 0
+          ? ventasTotales > 0
+            ? 100
+            : 0
+          : Math.round(((ventasTotales - prevVentas) / prevVentas) * 100);
+
+      return {
+        id: p.id,
+        nombre: p.nombre,
+        categoriaId: p.categoria,
+        categoriaNombre: categoriaNombreMap.get(p.categoria) || "",
+        precio: p.precio,
+        imagen: p.imagen,
+        vendidos: vendidosCurr,
+        ventasTotales,
+        cambioVendidos,
+        cambioVentas,
+        tendencia,
+      };
+    });
+
+    return stats;
+  }, [sucursalActual, selectedFiltro, categoriaNombreMap, hourlyWeights]);
+
+  const comparativaLabelReportes = useMemo(() => {
+    const days =
+      selectedFiltro === "sieteDias"
+        ? 7
+        : selectedFiltro === "treintaDias"
+        ? 30
+        : selectedFiltro === "rangoPersonalizado"
+        ? 14
+        : 1;
+    if (selectedFiltro === "hoy" || selectedFiltro === "diaEspecifico") {
+      return "Comparando Hoy vs Ayer (demo)";
+    }
+    return `Comparando último período (${days} días) vs período anterior (demo)`;
+  }, [selectedFiltro]);
+
+  const showComparativaReportes = useMemo(
+    () =>
+      selectedFiltro === "hoy" ||
+      selectedFiltro === "sieteDias" ||
+      selectedFiltro === "treintaDias",
+    [selectedFiltro]
+  );
+
+  const productosFiltrados = useMemo(
+    () =>
+      buildProductoStats.filter((p) =>
+        p.nombre.toLowerCase().includes(busquedaProductos.toLowerCase())
+      ),
+    [buildProductoStats, busquedaProductos]
+  );
+
+  const productosOrdenados = useMemo(() => {
+    const copia = [...productosFiltrados];
+    copia.sort((a, b) => {
+      const va = a[ordenProductos.col];
+      const vb = b[ordenProductos.col];
+      const diff = (va as number) - (vb as number);
+      return ordenProductos.dir === "asc" ? diff : -diff;
+    });
+    return copia;
+  }, [productosFiltrados, ordenProductos]);
+
+  const totalPaginasProductos = Math.max(
+    1,
+    Math.ceil(productosOrdenados.length / ELEMENTOS_POR_PAGINA)
+  );
+  const inicioIdx = (paginaProductos - 1) * ELEMENTOS_POR_PAGINA;
+  const paginaActualProductos = useMemo(
+    () => productosOrdenados.slice(inicioIdx, inicioIdx + ELEMENTOS_POR_PAGINA),
+    [productosOrdenados, inicioIdx]
+  );
+
+  // Mini sparkline simple (SVG) para tendencias
+  const Sparkline = ({
+    data,
+    width = 96,
+    height = 28,
+    color,
+  }: {
+    data: number[];
+    width?: number;
+    height?: number;
+    color?: string;
+  }) => {
+    if (!data || data.length === 0)
+      return (
+        <div
+          className={cn("h-7", isDark ? "bg-neutral-800" : "bg-neutral-100")}
+        />
+      );
+    const min = Math.min(...data);
+    const max = Math.max(...data);
+    const range = max - min || 1;
+    const stepX = width / Math.max(1, data.length - 1);
+    const points = data.map((v, i) => {
+      const x = i * stepX;
+      const y = height - ((v - min) / range) * height;
+      return `${x},${y}`;
+    });
+    const stroke = color || (isDark ? "#fb923c" : "#ea580c"); // naranja
+    const fill = isDark ? "#fb923c33" : "#ea580c22";
+    return (
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        className="overflow-visible"
+      >
+        <polyline
+          fill="none"
+          stroke={stroke}
+          strokeWidth={2}
+          points={points.join(" ")}
+        />
+        {/* Área sutil */}
+        <polygon
+          points={`${points.join(" ")} ${width},${height} 0,${height}`}
+          fill={fill}
+        />
+      </svg>
+    );
+  };
+
   const sidebarItems: { id: AdminView; label: string; icon: any }[] = [
     { id: "dashboard", label: "Dashboard", icon: BarChart3 },
     { id: "sucursales", label: "Estadísticas de Sucursales", icon: Store },
@@ -543,48 +815,68 @@ export default function AdminDemo() {
 
               {/* Charts */}
               <div className="grid gap-6">
-                <ChartMockup
-                  type="line"
-                  title="Ventas por Hora"
-                  data={
-                    selectedSucursal === "todas"
-                      ? ventasPorHoraAll
-                      : (sucursalActual?.ventasPorHora || []).map((v) => ({
-                          label: v.hora,
-                          value: v.ventas,
-                        }))
-                  }
-                  height={250}
-                  isDark={isDark}
-                />
-                <ChartMockup
-                  type="line"
-                  title="Clientes por hora"
-                  data={
-                    selectedSucursal === "todas"
-                      ? clientesPorHoraAll
-                      : (sucursalActual?.clientesPorHora || []).map((c) => ({
-                          label: c.hora,
-                          value: c.cantidad,
-                        }))
-                  }
-                  height={250}
-                  isDark={isDark}
-                />
-                <ChartMockup
-                  type="toplist"
-                  title="Productos Más Vendidos"
-                  subtitle="Top 5 de hoy"
-                  data={
-                    selectedSucursal === "todas"
-                      ? productosTopAll
-                      : (sucursalActual?.productosTopVentas || []).map((p) => ({
-                          label: p.nombre,
-                          value: p.cantidad,
-                        }))
-                  }
-                  isDark={isDark}
-                />
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0 }}
+                >
+                  <ChartMockup
+                    type="line"
+                    title="Ventas por Hora"
+                    data={
+                      selectedSucursal === "todas"
+                        ? ventasPorHoraAll
+                        : (sucursalActual?.ventasPorHora || []).map((v) => ({
+                            label: v.hora,
+                            value: v.ventas,
+                          }))
+                    }
+                    height={250}
+                    isDark={isDark}
+                  />
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 }}
+                >
+                  <ChartMockup
+                    type="line"
+                    title="Clientes por hora"
+                    data={
+                      selectedSucursal === "todas"
+                        ? clientesPorHoraAll
+                        : (sucursalActual?.clientesPorHora || []).map((c) => ({
+                            label: c.hora,
+                            value: c.cantidad,
+                          }))
+                    }
+                    height={250}
+                    isDark={isDark}
+                  />
+                </motion.div>
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                >
+                  <ChartMockup
+                    type="toplist"
+                    title="Productos Más Vendidos"
+                    subtitle="Top 5 de hoy"
+                    data={
+                      selectedSucursal === "todas"
+                        ? productosTopAll
+                        : (sucursalActual?.productosTopVentas || []).map(
+                            (p) => ({
+                              label: p.nombre,
+                              value: p.cantidad,
+                            })
+                          )
+                    }
+                    isDark={isDark}
+                  />
+                </motion.div>
               </div>
             </div>
           )}
@@ -712,35 +1004,85 @@ export default function AdminDemo() {
 
               {/* Contenido filtrado */}
               <div className="grid gap-6">
-                <ChartMockup
-                  type="line"
-                  title={`Ventas por ${
-                    granularity === "hora" ? "Hora" : "Día"
-                  }`}
-                  data={ventasDataFiltro}
-                  height={250}
-                  isDark={isDark}
-                />
-
-                <div className="grid md:grid-cols-2 gap-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
                   <ChartMockup
                     type="line"
-                    title={`Clientes por ${
+                    title={`Ventas por ${
                       granularity === "hora" ? "Hora" : "Día"
                     }`}
-                    data={clientesDataFiltro}
+                    data={ventasDataFiltro}
                     height={250}
                     isDark={isDark}
                   />
+                </motion.div>
 
-                  <ChartMockup
-                    type="line"
-                    title={`Ticket promedio por ${
-                      granularity === "hora" ? "Hora" : "Día"
-                    }`}
-                    data={(() => {
-                      // Si es granularidad por hora, mantenemos el cálculo por división
-                      if (granularity === "hora") {
+                <div className="grid md:grid-cols-2 gap-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 }}
+                  >
+                    <ChartMockup
+                      type="line"
+                      title={`Clientes por ${
+                        granularity === "hora" ? "Hora" : "Día"
+                      }`}
+                      data={clientesDataFiltro}
+                      height={250}
+                      isDark={isDark}
+                    />
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.1 }}
+                  >
+                    <ChartMockup
+                      type="line"
+                      title={`Ticket promedio por ${
+                        granularity === "hora" ? "Hora" : "Día"
+                      }`}
+                      data={(() => {
+                        // Si es granularidad por hora, mantenemos el cálculo por división
+                        if (granularity === "hora") {
+                          return ventasDataFiltro.map((point, index) => {
+                            const clientesPoint = clientesDataFiltro[index];
+                            const ticketPromedio =
+                              clientesPoint && clientesPoint.value > 0
+                                ? Math.round(point.value / clientesPoint.value)
+                                : 0;
+                            return {
+                              label: point.label,
+                              value: ticketPromedio,
+                            };
+                          });
+                        }
+
+                        // Para periodos por día intentamos usar la serie ticketPromedioPorDia
+                        const days = ventasDataFiltro.length;
+                        if (
+                          selectedSucursal !== "todas" &&
+                          sucursalActual &&
+                          Array.isArray(sucursalActual.ticketPromedioPorDia) &&
+                          sucursalActual.ticketPromedioPorDia.length > 0
+                        ) {
+                          const arr =
+                            sucursalActual.ticketPromedioPorDia as number[];
+                          const slice = arr.slice(
+                            Math.max(0, arr.length - days)
+                          );
+                          // Mapear valores a las mismas etiquetas generadas para ventasDataFiltro
+                          return slice.map((v, i) => ({
+                            label: ventasDataFiltro[i]?.label || "",
+                            value: Math.round(v),
+                          }));
+                        }
+
+                        // Fallback: dividir ventas por clientes por índice
                         return ventasDataFiltro.map((point, index) => {
                           const clientesPoint = clientesDataFiltro[index];
                           const ticketPromedio =
@@ -749,65 +1091,206 @@ export default function AdminDemo() {
                               : 0;
                           return { label: point.label, value: ticketPromedio };
                         });
-                      }
+                      })()}
+                      height={250}
+                      isDark={isDark}
+                    />
+                  </motion.div>
+                </div>
 
-                      // Para periodos por día intentamos usar la serie ticketPromedioPorDia
-                      const days = ventasDataFiltro.length;
-                      if (
-                        selectedSucursal !== "todas" &&
-                        sucursalActual &&
-                        Array.isArray(sucursalActual.ticketPromedioPorDia) &&
-                        sucursalActual.ticketPromedioPorDia.length > 0
-                      ) {
-                        const arr =
-                          sucursalActual.ticketPromedioPorDia as number[];
-                        const slice = arr.slice(Math.max(0, arr.length - days));
-                        // Mapear valores a las mismas etiquetas generadas para ventasDataFiltro
-                        return slice.map((v, i) => ({
-                          label: ventasDataFiltro[i]?.label || "",
-                          value: Math.round(v),
-                        }));
-                      }
-
-                      // Fallback: dividir ventas por clientes por índice
-                      return ventasDataFiltro.map((point, index) => {
-                        const clientesPoint = clientesDataFiltro[index];
-                        const ticketPromedio =
-                          clientesPoint && clientesPoint.value > 0
-                            ? Math.round(point.value / clientesPoint.value)
-                            : 0;
-                        return { label: point.label, value: ticketPromedio };
-                      });
-                    })()}
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <ChartMockup
+                    type="line"
+                    title={`Pedidos por ${
+                      granularity === "hora" ? "Hora" : "Día"
+                    }`}
+                    data={pedidosDataFiltro}
                     height={250}
                     isDark={isDark}
                   />
-                </div>
-
-                <ChartMockup
-                  type="line"
-                  title={`Pedidos por ${
-                    granularity === "hora" ? "Hora" : "Día"
-                  }`}
-                  data={pedidosDataFiltro}
-                  height={250}
-                  isDark={isDark}
-                />
+                </motion.div>
 
                 {/* Ingresos por categoría y métodos de pago */}
                 <div className="grid md:grid-cols-2 gap-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <ChartMockup
+                      type="pie"
+                      title={"Ingresos por Categoría"}
+                      data={(() => {
+                        const base =
+                          selectedSucursal === "todas"
+                            ? ingresosPorCategoriaAll
+                            : (sucursalActual?.ingresosPorCategoria || []).map(
+                                (c) => ({
+                                  label: c.categoria,
+                                  value: c.ingresos,
+                                })
+                              );
+
+                        if (selectedFiltro === "hoy") return base;
+
+                        if (selectedFiltro === "diaEspecifico") {
+                          const target =
+                            selectedSucursal === "todas"
+                              ? currentData.ventasAyer
+                              : sucursalActual?.metricas.ventasAyer || 0;
+                          return scaleSeriesToTotal(base, target);
+                        }
+
+                        const days =
+                          selectedFiltro === "sieteDias"
+                            ? 7
+                            : selectedFiltro === "treintaDias"
+                            ? 30
+                            : 14; // rango personalizado por ahora 14
+                        const period = getPeriodTotals(selectedSucursal, days);
+                        return scaleSeriesToTotal(base, period.ventas);
+                      })()}
+                      height={260}
+                      isDark={isDark}
+                    />
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 }}
+                  >
+                    <ChartMockup
+                      type="toplist"
+                      title={"Ingresos por Método de Pago"}
+                      data={(() => {
+                        // Base (hoy)
+                        let efectivo = 0;
+                        let tarjeta = 0;
+                        if (selectedSucursal === "todas") {
+                          sucursales.forEach((s) => {
+                            efectivo += s.metodosPago.efectivo;
+                            tarjeta += s.metodosPago.tarjeta;
+                          });
+                        } else {
+                          efectivo = sucursalActual?.metodosPago.efectivo || 0;
+                          tarjeta = sucursalActual?.metodosPago.tarjeta || 0;
+                        }
+
+                        const baseArr = [
+                          { label: "Efectivo", value: efectivo },
+                          { label: "Tarjeta", value: tarjeta },
+                        ];
+
+                        // Ajustar al filtro
+                        let scaled = baseArr;
+                        if (selectedFiltro === "diaEspecifico") {
+                          const target =
+                            selectedSucursal === "todas"
+                              ? currentData.ventasAyer
+                              : sucursalActual?.metricas.ventasAyer || 0;
+                          scaled = scaleSeriesToTotal(baseArr, target);
+                        } else if (selectedFiltro !== "hoy") {
+                          const days =
+                            selectedFiltro === "sieteDias"
+                              ? 7
+                              : selectedFiltro === "treintaDias"
+                              ? 30
+                              : 14;
+                          const period = getPeriodTotals(
+                            selectedSucursal,
+                            days
+                          );
+                          scaled = scaleSeriesToTotal(baseArr, period.ventas);
+                        }
+
+                        return [
+                          {
+                            label: "Efectivo",
+                            value: scaled[0].value,
+                            color: "#FFC107",
+                          },
+                          {
+                            label: "Tarjeta",
+                            value: scaled[1].value,
+                            color: "#FF8C00",
+                          },
+                        ];
+                      })()}
+                      listItems={(() => {
+                        // Base (hoy)
+                        let efectivo = 0;
+                        let tarjeta = 0;
+                        if (selectedSucursal === "todas") {
+                          sucursales.forEach((s) => {
+                            efectivo += s.metodosPago.efectivo;
+                            tarjeta += s.metodosPago.tarjeta;
+                          });
+                        } else {
+                          efectivo = sucursalActual?.metodosPago.efectivo || 0;
+                          tarjeta = sucursalActual?.metodosPago.tarjeta || 0;
+                        }
+
+                        const baseArr = [
+                          { label: "Efectivo", value: efectivo },
+                          { label: "Tarjeta", value: tarjeta },
+                        ];
+
+                        // Ajustar al filtro
+                        let scaled = baseArr;
+                        if (selectedFiltro === "diaEspecifico") {
+                          const target =
+                            selectedSucursal === "todas"
+                              ? currentData.ventasAyer
+                              : sucursalActual?.metricas.ventasAyer || 0;
+                          scaled = scaleSeriesToTotal(baseArr, target);
+                        } else if (selectedFiltro !== "hoy") {
+                          const days =
+                            selectedFiltro === "sieteDias"
+                              ? 7
+                              : selectedFiltro === "treintaDias"
+                              ? 30
+                              : 14;
+                          const period = getPeriodTotals(
+                            selectedSucursal,
+                            days
+                          );
+                          scaled = scaleSeriesToTotal(baseArr, period.ventas);
+                        }
+
+                        return [
+                          { label: "Efectivo", ingresos: scaled[0].value },
+                          { label: "Tarjeta", ingresos: scaled[1].value },
+                        ];
+                      })()}
+                      height={260}
+                      isDark={isDark}
+                    />
+                  </motion.div>
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
                   <ChartMockup
-                    type="pie"
-                    title={"Ingresos por Categoría"}
+                    type="toplist"
+                    title="Productos Más Vendidos"
+                    subtitle={
+                      selectedFiltro === "hoy"
+                        ? "Top 5 de hoy"
+                        : selectedFiltro === "diaEspecifico"
+                        ? "Top 5 del día"
+                        : "Top 5 del período"
+                    }
                     data={(() => {
                       const base =
                         selectedSucursal === "todas"
-                          ? ingresosPorCategoriaAll
-                          : (sucursalActual?.ingresosPorCategoria || []).map(
-                              (c) => ({
-                                label: c.categoria,
-                                value: c.ingresos,
-                              })
+                          ? productosTopAll
+                          : (sucursalActual?.productosTopVentas || []).map(
+                              (p) => ({ label: p.nombre, value: p.cantidad })
                             );
 
                       if (selectedFiltro === "hoy") return base;
@@ -815,8 +1298,8 @@ export default function AdminDemo() {
                       if (selectedFiltro === "diaEspecifico") {
                         const target =
                           selectedSucursal === "todas"
-                            ? currentData.ventasAyer
-                            : sucursalActual?.metricas.ventasAyer || 0;
+                            ? currentData.pedidosAyer
+                            : sucursalActual?.metricas.pedidosAyer || 0;
                         return scaleSeriesToTotal(base, target);
                       }
 
@@ -825,155 +1308,13 @@ export default function AdminDemo() {
                           ? 7
                           : selectedFiltro === "treintaDias"
                           ? 30
-                          : 14; // rango personalizado por ahora 14
+                          : 14;
                       const period = getPeriodTotals(selectedSucursal, days);
-                      return scaleSeriesToTotal(base, period.ventas);
+                      return scaleSeriesToTotal(base, period.pedidos);
                     })()}
-                    height={260}
                     isDark={isDark}
                   />
-
-                  <ChartMockup
-                    type="toplist"
-                    title={"Ingresos por Método de Pago"}
-                    data={(() => {
-                      // Base (hoy)
-                      let efectivo = 0;
-                      let tarjeta = 0;
-                      if (selectedSucursal === "todas") {
-                        sucursales.forEach((s) => {
-                          efectivo += s.metodosPago.efectivo;
-                          tarjeta += s.metodosPago.tarjeta;
-                        });
-                      } else {
-                        efectivo = sucursalActual?.metodosPago.efectivo || 0;
-                        tarjeta = sucursalActual?.metodosPago.tarjeta || 0;
-                      }
-
-                      const baseArr = [
-                        { label: "Efectivo", value: efectivo },
-                        { label: "Tarjeta", value: tarjeta },
-                      ];
-
-                      // Ajustar al filtro
-                      let scaled = baseArr;
-                      if (selectedFiltro === "diaEspecifico") {
-                        const target =
-                          selectedSucursal === "todas"
-                            ? currentData.ventasAyer
-                            : sucursalActual?.metricas.ventasAyer || 0;
-                        scaled = scaleSeriesToTotal(baseArr, target);
-                      } else if (selectedFiltro !== "hoy") {
-                        const days =
-                          selectedFiltro === "sieteDias"
-                            ? 7
-                            : selectedFiltro === "treintaDias"
-                            ? 30
-                            : 14;
-                        const period = getPeriodTotals(selectedSucursal, days);
-                        scaled = scaleSeriesToTotal(baseArr, period.ventas);
-                      }
-
-                      return [
-                        {
-                          label: "Efectivo",
-                          value: scaled[0].value,
-                          color: "#FFC107",
-                        },
-                        {
-                          label: "Tarjeta",
-                          value: scaled[1].value,
-                          color: "#FF8C00",
-                        },
-                      ];
-                    })()}
-                    listItems={(() => {
-                      // Base (hoy)
-                      let efectivo = 0;
-                      let tarjeta = 0;
-                      if (selectedSucursal === "todas") {
-                        sucursales.forEach((s) => {
-                          efectivo += s.metodosPago.efectivo;
-                          tarjeta += s.metodosPago.tarjeta;
-                        });
-                      } else {
-                        efectivo = sucursalActual?.metodosPago.efectivo || 0;
-                        tarjeta = sucursalActual?.metodosPago.tarjeta || 0;
-                      }
-
-                      const baseArr = [
-                        { label: "Efectivo", value: efectivo },
-                        { label: "Tarjeta", value: tarjeta },
-                      ];
-
-                      // Ajustar al filtro
-                      let scaled = baseArr;
-                      if (selectedFiltro === "diaEspecifico") {
-                        const target =
-                          selectedSucursal === "todas"
-                            ? currentData.ventasAyer
-                            : sucursalActual?.metricas.ventasAyer || 0;
-                        scaled = scaleSeriesToTotal(baseArr, target);
-                      } else if (selectedFiltro !== "hoy") {
-                        const days =
-                          selectedFiltro === "sieteDias"
-                            ? 7
-                            : selectedFiltro === "treintaDias"
-                            ? 30
-                            : 14;
-                        const period = getPeriodTotals(selectedSucursal, days);
-                        scaled = scaleSeriesToTotal(baseArr, period.ventas);
-                      }
-
-                      return [
-                        { label: "Efectivo", ingresos: scaled[0].value },
-                        { label: "Tarjeta", ingresos: scaled[1].value },
-                      ];
-                    })()}
-                    height={260}
-                    isDark={isDark}
-                  />
-                </div>
-
-                <ChartMockup
-                  type="toplist"
-                  title="Productos Más Vendidos"
-                  subtitle={
-                    selectedFiltro === "hoy"
-                      ? "Top 5 de hoy"
-                      : selectedFiltro === "diaEspecifico"
-                      ? "Top 5 del día"
-                      : "Top 5 del período"
-                  }
-                  data={(() => {
-                    const base =
-                      selectedSucursal === "todas"
-                        ? productosTopAll
-                        : (sucursalActual?.productosTopVentas || []).map(
-                            (p) => ({ label: p.nombre, value: p.cantidad })
-                          );
-
-                    if (selectedFiltro === "hoy") return base;
-
-                    if (selectedFiltro === "diaEspecifico") {
-                      const target =
-                        selectedSucursal === "todas"
-                          ? currentData.pedidosAyer
-                          : sucursalActual?.metricas.pedidosAyer || 0;
-                      return scaleSeriesToTotal(base, target);
-                    }
-
-                    const days =
-                      selectedFiltro === "sieteDias"
-                        ? 7
-                        : selectedFiltro === "treintaDias"
-                        ? 30
-                        : 14;
-                    const period = getPeriodTotals(selectedSucursal, days);
-                    return scaleSeriesToTotal(base, period.pedidos);
-                  })()}
-                  isDark={isDark}
-                />
+                </motion.div>
               </div>
             </div>
           )}
@@ -1241,7 +1582,9 @@ export default function AdminDemo() {
                   Selecciona una sucursal para ver la distribución de mesas
                 </div>
               ) : (
-                <div
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
                   className={cn(
                     "rounded-xl p-6 shadow-soft",
                     isDark
@@ -1270,12 +1613,12 @@ export default function AdminDemo() {
                     return (
                       <MesasMapDemo
                         mesas={mesas}
-                        altura={560}
+                        altura={520}
                         isDark={isDark}
                       />
                     );
                   })()}
-                </div>
+                </motion.div>
               )}
             </div>
           )}
@@ -1283,7 +1626,9 @@ export default function AdminDemo() {
           {/* Inventario View */}
           {adminView === "inventario" && sucursalActual && (
             <div className="p-6">
-              <div
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
                 className={cn(
                   "rounded-xl p-6 shadow-soft",
                   isDark
@@ -1372,10 +1717,12 @@ export default function AdminDemo() {
                     </p>
                   </div>
                 )}
-              </div>
+              </motion.div>
 
               {/* Mapa de Mesas (Demo visual, sin arrastre) */}
-              <div
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
                 className={cn(
                   "rounded-xl p-6 mt-6 shadow-soft",
                   isDark
@@ -1407,14 +1754,37 @@ export default function AdminDemo() {
                     <MesasMapDemo mesas={mesas} altura={520} isDark={isDark} />
                   );
                 })()}
-              </div>
+              </motion.div>
             </div>
           )}
 
           {/* Reportes View */}
           {adminView === "reportes" && sucursalActual && (
             <div className="p-6 space-y-6">
-              <div
+              <SucursalesTabs
+                sucursales={sucursales}
+                selected={selectedSucursal}
+                onSelect={(id) => setSelectedSucursal(id)}
+                isDark={isDark}
+                includeAllTab={false}
+              />
+
+              <FiltersTabs
+                tabs={[
+                  { id: "hoy", label: "Hoy" },
+                  { id: "sieteDias", label: "Últimos 7 días" },
+                  { id: "treintaDias", label: "Últimos 30 días" },
+                  { id: "diaEspecifico", label: "Día Específico" },
+                  { id: "rangoPersonalizado", label: "Rango Personalizado" },
+                ]}
+                selected={selectedFiltro}
+                onSelect={(id) => setSelectedFiltro(id)}
+                isDark={isDark}
+              />
+
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
                 className={cn(
                   "rounded-xl p-6 shadow-soft",
                   isDark
@@ -1422,54 +1792,384 @@ export default function AdminDemo() {
                     : "bg-white border border-neutral-200 text-neutral-900"
                 )}
               >
-                <h3 className="text-xl font-bold mb-6">Top 5 Productos</h3>
-                <div className="space-y-4">
-                  {sucursalActual.productosTopVentas.map((producto, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className={cn(
-                        "flex items-center justify-between p-4 rounded-lg",
-                        isDark
-                          ? "bg-neutral-800 border border-neutral-700"
-                          : "bg-neutral-50 border border-neutral-200"
-                      )}
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center text-white font-bold ring-1 ring-primary-orange/30">
-                          {index + 1}
-                        </div>
-                        <div>
-                          <p className="font-semibold">{producto.nombre}</p>
-                          <p
-                            className={cn(
-                              "text-sm",
-                              isDark ? "text-neutral-400" : "text-neutral-600"
-                            )}
-                          >
-                            {producto.cantidad} vendidos
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xl font-bold gradient-text">
-                          ${producto.ingresos.toLocaleString()}
-                        </p>
-                        <p
+                {/* Etiqueta comparativa */}
+                <div
+                  className={cn(
+                    "text-xs mb-4",
+                    isDark ? "text-neutral-400" : "text-neutral-600"
+                  )}
+                >
+                  {comparativaLabelReportes}
+                </div>
+
+                {/* Top 5 */}
+                <h3 className="text-xl font-bold mb-4">Top 5 más vendidos</h3>
+                {(() => {
+                  const top5 = [...buildProductoStats]
+                    .sort((a, b) => b.vendidos - a.vendidos)
+                    .slice(0, 5);
+                  return top5.length ? (
+                    <div className="flex gap-4 overflow-x-auto thin-scroll pb-2">
+                      {top5.map((p, idx) => (
+                        <motion.div
+                          key={p.id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: idx * 0.05 }}
                           className={cn(
-                            "text-xs",
-                            isDark ? "text-neutral-500" : "text-neutral-500"
+                            "min-w-[18rem] w-72 p-4 rounded-xl border flex gap-4 items-center",
+                            isDark
+                              ? "bg-neutral-800 border-neutral-700"
+                              : "bg-neutral-50 border-neutral-200"
                           )}
                         >
-                          ingresos
-                        </p>
-                      </div>
-                    </motion.div>
-                  ))}
+                          <img
+                            src={p.imagen}
+                            alt={p.nombre}
+                            className="w-16 h-16 object-cover rounded-md ring-1 ring-black/5"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-3">
+                              <h4 className="font-semibold truncate">
+                                {p.nombre}
+                              </h4>
+                              <span
+                                className={cn(
+                                  "text-xs px-2 py-0.5 rounded-full border whitespace-nowrap",
+                                  isDark
+                                    ? "bg-neutral-900 border-neutral-700 text-neutral-300"
+                                    : "bg-white border-neutral-300 text-neutral-700"
+                                )}
+                              >
+                                #{idx + 1}
+                              </span>
+                            </div>
+                            <div className="mt-1 text-sm">
+                              <span className="font-medium">
+                                {p.vendidos.toLocaleString()} vendidos
+                              </span>
+                              {showComparativaReportes && (
+                                <span
+                                  className={cn(
+                                    "ml-2 text-xs",
+                                    p.cambioVendidos >= 0
+                                      ? "text-green-600"
+                                      : "text-red-600"
+                                  )}
+                                >
+                                  {" "}
+                                  {p.cambioVendidos >= 0
+                                    ? `↑ ${p.cambioVendidos}%`
+                                    : `↓ ${Math.abs(p.cambioVendidos)}%`}
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-sm">
+                              <span className="text-neutral-500">
+                                Ingresos:
+                              </span>{" "}
+                              <span className="font-semibold">
+                                {formatCurrency(p.ventasTotales)}
+                              </span>
+                            </div>
+                            {Array.isArray(p.tendencia) &&
+                              p.tendencia.length > 0 && (
+                                <div className="mt-2">
+                                  <Sparkline
+                                    data={p.tendencia}
+                                    width={120}
+                                    height={28}
+                                  />
+                                </div>
+                              )}
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-sm text-neutral-500">
+                      No hay productos con ventas registradas
+                    </div>
+                  );
+                })()}
+
+                {/* Buscador y contador */}
+                <div className="mt-6 mb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                  <h3 className="text-lg font-semibold">
+                    Todos los productos ({productosFiltrados.length})
+                  </h3>
+                  <div className="relative w-full lg:w-80">
+                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+                    <input
+                      type="text"
+                      placeholder="Buscar producto..."
+                      value={busquedaProductos}
+                      onChange={(e) => {
+                        setBusquedaProductos(e.target.value);
+                        setPaginaProductos(1);
+                      }}
+                      className={cn(
+                        "w-full pl-8 pr-2 py-1.5 rounded border text-sm",
+                        isDark
+                          ? "bg-neutral-800 border-neutral-700 text-white placeholder:text-neutral-400"
+                          : "bg-white border-neutral-300"
+                      )}
+                    />
+                  </div>
                 </div>
-              </div>
+
+                {/* Tabla */}
+                {productosFiltrados.length ? (
+                  <>
+                    <div className="overflow-x-auto">
+                      <table className="min-w-[900px] w-full text-sm">
+                        <thead>
+                          <tr
+                            className={cn(
+                              isDark ? "text-neutral-300" : "text-neutral-700"
+                            )}
+                          >
+                            <th className="text-left py-2 px-2">Producto</th>
+                            <th className="text-left py-2 px-2">Categoría</th>
+                            <th
+                              className="text-right py-2 px-2 cursor-pointer"
+                              onClick={() => {
+                                setOrdenProductos((prev) => ({
+                                  col: "precio",
+                                  dir:
+                                    prev.col === "precio" && prev.dir === "desc"
+                                      ? "asc"
+                                      : "desc",
+                                }));
+                                setPaginaProductos(1);
+                              }}
+                            >
+                              Precio
+                            </th>
+                            <th
+                              className="text-right py-2 px-2 cursor-pointer"
+                              onClick={() => {
+                                setOrdenProductos((prev) => ({
+                                  col: "vendidos",
+                                  dir:
+                                    prev.col === "vendidos" &&
+                                    prev.dir === "desc"
+                                      ? "asc"
+                                      : "desc",
+                                }));
+                                setPaginaProductos(1);
+                              }}
+                            >
+                              Vendidos
+                            </th>
+                            <th
+                              className="text-right py-2 px-2 cursor-pointer"
+                              onClick={() => {
+                                setOrdenProductos((prev) => ({
+                                  col: "ventasTotales",
+                                  dir:
+                                    prev.col === "ventasTotales" &&
+                                    prev.dir === "desc"
+                                      ? "asc"
+                                      : "desc",
+                                }));
+                                setPaginaProductos(1);
+                              }}
+                            >
+                              Ventas
+                            </th>
+                            <th className="text-center py-2 px-2">Tendencia</th>
+                            {showComparativaReportes && (
+                              <th
+                                className="text-right py-2 px-2 cursor-pointer"
+                                onClick={() => {
+                                  setOrdenProductos((prev) => ({
+                                    col: "cambioVentas",
+                                    dir:
+                                      prev.col === "cambioVentas" &&
+                                      prev.dir === "desc"
+                                        ? "asc"
+                                        : "desc",
+                                  }));
+                                  setPaginaProductos(1);
+                                }}
+                              >
+                                Comparativa
+                              </th>
+                            )}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {paginaActualProductos.map((p) => (
+                            <tr
+                              key={p.id}
+                              className={cn(
+                                "border-t",
+                                isDark
+                                  ? "border-neutral-800"
+                                  : "border-neutral-200"
+                              )}
+                            >
+                              <td className="py-2 px-2">
+                                <div className="flex items-center gap-3">
+                                  <img
+                                    src={p.imagen}
+                                    alt={p.nombre}
+                                    className="w-10 h-10 rounded object-cover ring-1 ring-black/5"
+                                  />
+                                  <div>
+                                    <div className="font-medium">
+                                      {p.nombre}
+                                    </div>
+                                    <div
+                                      className={cn(
+                                        "text-xs",
+                                        isDark
+                                          ? "text-neutral-400"
+                                          : "text-neutral-500"
+                                      )}
+                                    >
+                                      {p.precio
+                                        ? `Precio base: ${formatCurrency(
+                                            p.precio
+                                          )}`
+                                        : ""}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-2 px-2">{p.categoriaNombre}</td>
+                              <td className="py-2 px-2 text-right">
+                                {formatCurrency(p.precio)}
+                              </td>
+                              <td className="py-2 px-2 text-right">
+                                {p.vendidos.toLocaleString()}
+                              </td>
+                              <td className="py-2 px-2 text-right">
+                                {formatCurrency(p.ventasTotales)}
+                              </td>
+                              <td className="py-2 px-2 text-center">
+                                {Array.isArray(p.tendencia) &&
+                                p.tendencia.length > 0 ? (
+                                  <div className="inline-block">
+                                    <Sparkline
+                                      data={p.tendencia}
+                                      width={120}
+                                      height={28}
+                                    />
+                                  </div>
+                                ) : (
+                                  <span
+                                    className={cn(
+                                      "text-xs",
+                                      isDark
+                                        ? "text-neutral-500"
+                                        : "text-neutral-500"
+                                    )}
+                                  >
+                                    —
+                                  </span>
+                                )}
+                              </td>
+                              {showComparativaReportes && (
+                                <td
+                                  className={cn(
+                                    "py-2 px-10 text-right font-medium",
+                                    p.cambioVentas >= 0
+                                      ? "text-green-600"
+                                      : "text-red-600"
+                                  )}
+                                >
+                                  {p.cambioVentas >= 0
+                                    ? `+${p.cambioVentas}%`
+                                    : `${p.cambioVentas}%`}
+                                </td>
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Paginación */}
+                    {totalPaginasProductos > 1 && (
+                      <div className="flex justify-center items-center gap-2 mt-6">
+                        <button
+                          disabled={paginaProductos === 1}
+                          onClick={() =>
+                            setPaginaProductos((p) => Math.max(1, p - 1))
+                          }
+                          className={cn(
+                            "px-3 py-1 border rounded disabled:opacity-40 cursor-pointer",
+                            isDark
+                              ? "bg-neutral-800 border-neutral-700 text-white hover:bg-neutral-700"
+                              : "bg-white hover:bg-neutral-50"
+                          )}
+                        >
+                          « Anterior
+                        </button>
+                        {Array.from({ length: totalPaginasProductos }).map(
+                          (_, i) => (
+                            <button
+                              key={i}
+                              onClick={() => setPaginaProductos(i + 1)}
+                              className={cn(
+                                "px-3 py-1 border rounded cursor-pointer",
+                                paginaProductos === i + 1
+                                  ? "bg-primary-orange text-white border-primary-orange"
+                                  : isDark
+                                  ? "bg-neutral-800 border-neutral-700 text-white hover:bg-neutral-700"
+                                  : "bg-white hover:bg-neutral-50"
+                              )}
+                            >
+                              {i + 1}
+                            </button>
+                          )
+                        )}
+                        <button
+                          disabled={paginaProductos === totalPaginasProductos}
+                          onClick={() =>
+                            setPaginaProductos((p) =>
+                              Math.min(totalPaginasProductos, p + 1)
+                            )
+                          }
+                          className={cn(
+                            "px-3 py-1 border rounded disabled:opacity-40 cursor-pointer",
+                            isDark
+                              ? "bg-neutral-800 border-neutral-700 text-white hover:bg-neutral-700"
+                              : "bg-white hover:bg-neutral-50"
+                          )}
+                        >
+                          Siguiente »
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-center py-8">
+                    <div
+                      className={cn(
+                        isDark ? "text-neutral-400" : "text-neutral-500"
+                      )}
+                    >
+                      {busquedaProductos
+                        ? `No se encontraron productos que coincidan con "${busquedaProductos}"`
+                        : "No hay productos disponibles"}
+                    </div>
+                    {busquedaProductos && (
+                      <button
+                        onClick={() => {
+                          setBusquedaProductos("");
+                          setPaginaProductos(1);
+                        }}
+                        className="text-primary-orange hover:opacity-80 mt-2"
+                      >
+                        Limpiar búsqueda
+                      </button>
+                    )}
+                  </div>
+                )}
+              </motion.div>
             </div>
           )}
         </div>
