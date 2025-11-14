@@ -21,7 +21,7 @@ import {
   DollarSign,
   Package,
   Receipt,
-  ShoppingBag,
+  ClipboardList,
   Store,
   Users,
   Menu,
@@ -35,6 +35,7 @@ import {
   Pencil,
   UserMinus,
   Move,
+  MapPin,
 } from "lucide-react";
 import SucursalesTabs from "./SucursalesTabs";
 // Icons for toolbar are reused from existing imports (Store, Utensils, Pencil, Receipt, X, Plus)
@@ -625,6 +626,14 @@ export default function AdminDemo() {
     },
   ];
 
+  // Opciones premium desactivadas para la demo
+  const disabledSidebarItems: { label: string; icon: any }[] = [
+    { label: "Gestión de Cajas y Ventas", icon: Receipt },
+    { label: "Mapa de Calor de Mesas", icon: MapPin },
+    { label: "Gestión de Menús", icon: Utensils },
+    { label: "Pedidos de Sucursales", icon: ClipboardList },
+  ];
+
   return (
     <DemoWrapper
       type="desktop"
@@ -648,6 +657,7 @@ export default function AdminDemo() {
           adminView={adminView}
           setAdminView={setAdminView}
           sidebarItems={sidebarItems}
+          disabledSidebarItems={disabledSidebarItems}
         />
 
         {/* Sidebar móvil overlay */}
@@ -661,6 +671,7 @@ export default function AdminDemo() {
                 setMobileOpen(false);
               }}
               sidebarItems={sidebarItems}
+              disabledSidebarItems={disabledSidebarItems}
               onClose={() => setMobileOpen(false)}
             />
           )}
@@ -824,6 +835,7 @@ function SidebarDesktop({
   adminView,
   setAdminView,
   sidebarItems,
+  disabledSidebarItems,
 }: {
   isDark: boolean;
   expanded: boolean;
@@ -831,6 +843,7 @@ function SidebarDesktop({
   adminView: AdminView;
   setAdminView: (v: AdminView) => void;
   sidebarItems: { id: AdminView; label: string; icon: any }[];
+  disabledSidebarItems?: { label: string; icon: any }[];
 }) {
   const Aside = motion.aside;
   return (
@@ -931,6 +944,37 @@ function SidebarDesktop({
                 </button>
               );
             })}
+            {disabledSidebarItems?.length ? (
+              <>
+                <div
+                  className={cn(
+                    "h-px my-3",
+                    isDark ? "bg-white/10" : "bg-neutral-200"
+                  )}
+                />
+                {disabledSidebarItems.map(({ label, icon: Icon }, idx) => (
+                  <div
+                    key={`disabled-${idx}`}
+                    aria-disabled
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2 rounded-lg opacity-60 cursor-not-allowed",
+                      isDark ? "text-white/50" : "text-neutral-500"
+                    )}
+                    title="Función premium (demo)"
+                  >
+                    <span
+                      className={cn(
+                        "inline-flex h-9 w-9 items-center justify-center rounded-md",
+                        isDark ? "bg-neutral-800/70" : "bg-neutral-100"
+                      )}
+                    >
+                      <Icon className="h-5 w-5 text-primary-orange" />
+                    </span>
+                    <span className="text-sm">{label}</span>
+                  </div>
+                ))}
+              </>
+            ) : null}
           </nav>
         ) : (
           <nav className="flex flex-col items-center gap-3 py-4">
@@ -978,6 +1022,35 @@ function SidebarDesktop({
                 </button>
               );
             })}
+            {disabledSidebarItems?.length ? (
+              <>
+                <div
+                  className={cn(
+                    "h-px my-2 w-9",
+                    isDark ? "bg-white/10" : "bg-neutral-200"
+                  )}
+                />
+                {disabledSidebarItems.map(({ label, icon: Icon }, idx) => (
+                  <div
+                    key={`disabled-rail-${idx}`}
+                    title={label}
+                    aria-disabled
+                    className={cn(
+                      "inline-flex h-12 w-12 items-center justify-center rounded-lg opacity-60 cursor-not-allowed"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "inline-flex h-9 w-9 items-center justify-center rounded-md",
+                        isDark ? "bg-neutral-800/70" : "bg-neutral-100"
+                      )}
+                    >
+                      <Icon className="h-5 w-5 text-primary-orange" />
+                    </span>
+                  </div>
+                ))}
+              </>
+            ) : null}
           </nav>
         )}
       </div>
@@ -992,12 +1065,14 @@ function SidebarMobile({
   adminView,
   setAdminView,
   sidebarItems,
+  disabledSidebarItems,
   onClose,
 }: {
   isDark: boolean;
   adminView: AdminView;
   setAdminView: (v: AdminView) => void;
   sidebarItems: { id: AdminView; label: string; icon: any }[];
+  disabledSidebarItems?: { label: string; icon: any }[];
   onClose: () => void;
 }) {
   return (
@@ -1095,6 +1170,37 @@ function SidebarMobile({
               </button>
             );
           })}
+          {disabledSidebarItems?.length ? (
+            <>
+              <div
+                className={cn(
+                  "h-px my-3",
+                  isDark ? "bg-white/10" : "bg-neutral-200"
+                )}
+              />
+              {disabledSidebarItems.map(({ label, icon: Icon }, idx) => (
+                <div
+                  key={`disabled-mobile-${idx}`}
+                  aria-disabled
+                  className={cn(
+                    "w-full flex items-center gap-3 px-3 py-2 rounded-lg opacity-60 cursor-not-allowed",
+                    isDark ? "text-white/50" : "text-neutral-600"
+                  )}
+                  title="Función premium (demo)"
+                >
+                  <span
+                    className={cn(
+                      "inline-flex h-9 w-9 items-center justify-center rounded-md",
+                      isDark ? "bg-neutral-800/70" : "bg-neutral-100"
+                    )}
+                  >
+                    <Icon className="h-5 w-5 text-primary-orange" />
+                  </span>
+                  <span className="text-base">{label}</span>
+                </div>
+              ))}
+            </>
+          ) : null}
         </nav>
       </motion.div>
     </motion.div>
