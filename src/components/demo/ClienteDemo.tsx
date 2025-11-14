@@ -140,8 +140,8 @@ export default function ClienteDemo() {
       title="Vista de Cliente - Menú Digital"
       onBack={() => resetDemo()}
       onReset={handleResetDemo}
-      // Hide the phone chrome but keep the same viewport sizing
-      hidePhoneFrame
+      // Preserve the original phone frame look on real phones for the client demo
+      alwaysShowFrameOnPhone
     >
       <div className="relative h-full">
         {/* Paso QR */}

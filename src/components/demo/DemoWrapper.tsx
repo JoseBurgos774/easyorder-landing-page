@@ -17,8 +17,6 @@ interface DemoWrapperProps {
   // When true, keep showing the mobile phone frame even on real phones
   // (used for the Cliente demo to preserve the original look on mobile devices)
   alwaysShowFrameOnPhone?: boolean;
-  // When true, hide the visual mobile phone frame but keep the same viewport sizing
-  hidePhoneFrame?: boolean;
 }
 
 export default function DemoWrapper({
@@ -29,7 +27,6 @@ export default function DemoWrapper({
   onReset,
   // removed desktop/tablet presets for simplicity
   alwaysShowFrameOnPhone = false,
-  hidePhoneFrame = false,
 }: DemoWrapperProps) {
   const router = useRouter();
   const [resetKey, setResetKey] = useState(0);
@@ -109,7 +106,7 @@ export default function DemoWrapper({
 
         {/* Device Frame */}
         <div className="flex justify-center">
-          {isPhone && !alwaysShowFrameOnPhone && !hidePhoneFrame ? (
+          {isPhone && !alwaysShowFrameOnPhone ? (
             // Phone-only: render content directly, no frames, no resizer, full width
             <div className="w-full max-h-[90vh] overflow-y-auto" key={resetKey}>
               {children}
@@ -133,33 +130,22 @@ export default function DemoWrapper({
                 </div>
               </div>
 
-              {hidePhoneFrame ? (
-                // Frameless mobile: keep same viewport sizing without the phone chrome
-                <div className="bg-white rounded-b-2xl shadow-2xl">
-                  <div className="relative bg-white h-[750px] sm:h-[850px]">
+              {/* Phone Frame */}
+              <div className="relative bg-neutral-900 rounded-[3rem] p-3 shadow-2xl">
+                <div className="bg-white rounded-[2.5rem] overflow-hidden">
+                  {/* Notch */}
+                  <div className="bg-neutral-900 h-8 flex items-center justify-center relative">
+                    <div className="w-28 h-6 bg-neutral-800 rounded-full" />
+                  </div>
+
+                  {/* Screen Content */}
+                  <div className="relative bg-white h-[700px] sm:h-[850px]">
                     <div className="h-full overflow-y-auto" key={resetKey}>
                       {children}
                     </div>
                   </div>
                 </div>
-              ) : (
-                // Phone Frame
-                <div className="relative bg-neutral-900 rounded-[3rem] p-3 shadow-2xl">
-                  <div className="bg-white rounded-[2.5rem] overflow-hidden">
-                    {/* Notch */}
-                    <div className="bg-neutral-900 h-8 flex items-center justify-center relative">
-                      <div className="w-28 h-6 bg-neutral-800 rounded-full" />
-                    </div>
-
-                    {/* Screen Content */}
-                    <div className="relative bg-white h-[700px] sm:h-[850px]">
-                      <div className="h-full overflow-y-auto" key={resetKey}>
-                        {children}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+              </div>
             </motion.div>
           ) : (
             // Desktop Frame (Browser-like)
