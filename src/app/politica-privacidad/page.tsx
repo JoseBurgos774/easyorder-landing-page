@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: 'Política de Privacidad - EasyOrder',
   description: 'Política de privacidad de EasyOrder. Conoce cómo protegemos y tratamos tus datos personales conforme a la legislación mexicana.',
 }
+export const dynamic = "force-dynamic";
 
 export default function PoliticaPrivacidad() {
   return (

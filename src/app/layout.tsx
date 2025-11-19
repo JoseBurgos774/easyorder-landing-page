@@ -8,17 +8,17 @@ import { Suspense } from 'react'
 import './globals.css'
 
 const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
-  variable: '--font-poppins',
-  display: 'swap',
-})
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  variable: "--font-poppins",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://easyorder.mx'),
+  metadataBase: new URL("https://easyorder.mx"),
   title: {
-    default: 'EasyOrder - Sistema POS #1 para Restaurantes en México',
-    template: '%s | EasyOrder'
+    default: "EasyOrder - Sistema POS #1 para Restaurantes en México",
+    template: "%s | EasyOrder",
   },
   description: 'Digitaliza tu restaurante con EasyOrder. Sistema POS con menú QR, pedidos WhatsApp, gestión de inventario y analytics. 0% comisiones. Demo gratis sin tarjeta.',
   applicationName: 'EasyOrder',
@@ -56,13 +56,14 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.json',
   openGraph: {
-    title: 'EasyOrder - Digitaliza tu Restaurante en Minutos',
-    description: 'Sistema POS moderno con IA para restaurantes. Menú QR, pedidos automáticos, gestión completa. Sin comisiones ocultas.',
-    url: 'https://easyorder.mx',
-    siteName: 'EasyOrder',
+    title: "EasyOrder - Digitaliza tu Restaurante en Minutos",
+    description:
+      "Sistema POS moderno con IA para restaurantes. Menú QR, pedidos automáticos, gestión completa. Sin comisiones ocultas.",
+    url: "https://easyorder.mx",
+    siteName: "EasyOrder",
     images: [
       {
-        url: '/og-image.png',
+        url: "/og-image.png",
         width: 1200,
         height: 630,
         alt: 'EasyOrder - Sistema POS para Restaurantes',
@@ -74,12 +75,13 @@ export const metadata: Metadata = {
     countryName: 'México',
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'EasyOrder - Sistema POS para Restaurantes',
-    description: 'Digitaliza tu restaurante con EasyOrder. 0% comisiones, setup en 24h.',
-    images: ['/og-image.png'],
-    creator: '@easyordermx',
-    site: '@easyordermx',
+    card: "summary_large_image",
+    title: "EasyOrder - Sistema POS para Restaurantes",
+    description:
+      "Digitaliza tu restaurante con EasyOrder. 0% comisiones, setup en 24h.",
+    images: ["/og-image.png"],
+    creator: "@easyordermx",
+    site: "@easyordermx",
   },
   robots: {
     index: true,
@@ -89,21 +91,16 @@ export const metadata: Metadata = {
       index: true,
       follow: true,
       noimageindex: false,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
-  viewport: {
-    width: 'device-width',
-    initialScale: 1,
-    maximumScale: 5,
-  },
   alternates: {
-    canonical: 'https://easyorder.mx',
+    canonical: "https://easyorder.mx",
     languages: {
-      'es-MX': 'https://easyorder.mx',
-      'en-US': 'https://easyorder.mx/en',
+      "es-MX": "https://easyorder.mx",
+      "en-US": "https://easyorder.mx/en",
     },
   },
   category: 'technology',
@@ -116,7 +113,7 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="es-MX" className={poppins.variable}>
@@ -129,7 +126,11 @@ export default function RootLayout({
 
         {/* Preconnect to external domains */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://www.google-analytics.com" />
 
@@ -138,18 +139,18 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'SoftwareApplication',
-              name: 'EasyOrder',
-              description: 'Sistema POS y gestión integral para restaurantes',
-              applicationCategory: 'BusinessApplication',
-              operatingSystem: 'Web, iOS, Android',
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              name: "EasyOrder",
+              description: "Sistema POS y gestión integral para restaurantes",
+              applicationCategory: "BusinessApplication",
+              operatingSystem: "Web, iOS, Android",
               url: 'https://easyorder.mx',
               logo: 'https://easyorder.mx/og-image.png',
               image: 'https://easyorder.mx/og-image.png',
               offers: {
-                '@type': 'AggregateOffer',
-                priceCurrency: 'MXN',
+                "@type": "AggregateOffer",
+                priceCurrency: "MXN",
                 lowPrice: 0,
                 highPrice: 899,
                 offerCount: 4,
@@ -183,7 +184,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen font-sans antialiased">
+      <body
+        className="min-h-screen font-sans antialiased"
+        suppressHydrationWarning
+      >
         {/* Google Analytics con Suspense para evitar bloqueo de renderizado */}
         <Suspense fallback={null}>
           <GoogleAnalytics />
@@ -203,5 +207,5 @@ export default function RootLayout({
         <main>{children}</main>
       </body>
     </html>
-  )
+  );
 }
