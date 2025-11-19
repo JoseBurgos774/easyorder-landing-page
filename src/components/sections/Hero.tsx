@@ -36,7 +36,7 @@ const features = [
 ]
 
 export default function Hero() {
-  const [videoModalOpen, setVideoModalOpen] = useState(false)
+  const [videoPlaying, setVideoPlaying] = useState(false)
 
   const scrollToSection = (sectionId: string) => {
     const section = document.querySelector(sectionId)
@@ -85,14 +85,6 @@ export default function Hero() {
       ctaLocation: 'hero_secondary_cta'
     })
     scrollToSection('#precios')
-  }
-
-  const handleVideoClick = () => {
-    trackCBQVideoPlay({
-      videoTitle: 'EasyOrder Demo',
-      videoLocation: 'hero'
-    })
-    setVideoModalOpen(true)
   }
 
   return (
@@ -258,21 +250,22 @@ export default function Hero() {
             </motion.div>
           </motion.div>
 
-          {/* Right Content - Interactive Demo */}
+          {/* Right Content - Phone Mockup */}
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
             className="relative"
           >
-            {/* Phone Mockup */}
             <div className="relative mx-auto max-w-sm">
+
               {/* Glow Effect */}
               <div className="absolute inset-0 bg-gradient-primary blur-3xl opacity-30" />
 
               {/* Phone Frame */}
               <div className="relative bg-neutral-900 rounded-[3rem] p-3 shadow-2xl">
                 <div className="bg-white rounded-[2.5rem] overflow-hidden">
+
                   {/* Status Bar */}
                   <div className="bg-neutral-900 h-6 flex items-center justify-center">
                     <div className="w-16 h-4 bg-neutral-800 rounded-full" />
@@ -280,31 +273,47 @@ export default function Hero() {
 
                   {/* Screen Content */}
                   <div className="relative aspect-[9/19] bg-gradient-soft p-4">
-                    {/* Demo Video Thumbnail */}
-                    <div className="relative h-full rounded-2xl overflow-hidden bg-white shadow-lg">
-                      <Image
-                        src="/EasyOrder.png"
-                        alt="EasyOrder Sistema POS"
-                        fill
-                        className="object-contain bg-white p-8"
-                        priority
-                        onError={(e) => {
-                          // Fallback gradient if image doesn't exist
-                          e.currentTarget.style.display = 'none'
-                        }}
-                      />
-                      {/* Fallback gradient */}
-                      <div className="absolute inset-0 bg-gradient-primary opacity-10" />
 
-                      {/* Play Button Overlay */}
-                      <button
-                        onClick={handleVideoClick}
-                        className="absolute inset-0 flex items-center justify-center group"
-                      >
-                        <div className="w-20 h-20 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                          <Play className="w-8 h-8 text-primary-orange ml-1" fill="currentColor" />
-                        </div>
-                      </button>
+                    {/* Screen Area */}
+                    <div className="relative h-full rounded-2xl overflow-hidden bg-white shadow-lg">
+
+                      {/* If NOT Playing → Show Thumbnail + Play Button */}
+                      {!videoPlaying ? (
+                        <>
+                          <Image
+                            src="/EasyOrder.png"
+                            alt="EasyOrder Sistema POS"
+                            fill
+                            className="object-contain bg-white p-8"
+                            priority
+                          />
+
+                          <button
+                            onClick={() => {
+                              setVideoPlaying(true)
+                              trackCBQVideoPlay({
+                                videoTitle: 'EasyOrder Demo',
+                                videoLocation: 'mockup'
+                              })
+                            }}
+                            className="absolute inset-0 flex items-center justify-center group"
+                          >
+                            <div className="w-20 h-20 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                              <Play className="w-8 h-8 text-primary-orange ml-1" fill="currentColor" />
+                            </div>
+                          </button>
+                        </>
+                      ) : (
+
+                        /* If Playing → Show Video */
+                        <video
+                          src="/demo.mp4"
+                          className="absolute inset-0 w-full h-full object-cover"
+                          autoPlay
+                          controls
+                        />
+                      )}
+
                     </div>
                   </div>
                 </div>
@@ -351,8 +360,10 @@ export default function Hero() {
                   <p className="text-sm font-bold">2.5 min</p>
                 </div>
               </motion.div>
+
             </div>
           </motion.div>
+
         </div>
 
         {/* Stats Bar */}
@@ -371,37 +382,6 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* Video Modal */}
-      {videoModalOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-          onClick={() => setVideoModalOpen(false)}
-        >
-          <motion.div
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0.9 }}
-            className="relative w-full max-w-4xl aspect-video bg-black rounded-lg overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Close Button */}
-            <button
-              onClick={() => setVideoModalOpen(false)}
-              className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-colors"
-            >
-              ✕
-            </button>
-
-            {/* Video Placeholder */}
-            <div className="w-full h-full flex items-center justify-center text-white">
-              <p>Video Demo - Coming Soon</p>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
     </section>
   )
 }
