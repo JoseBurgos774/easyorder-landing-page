@@ -5,20 +5,16 @@ import FAQ from "@/components/sections/FAQ";
 import Features from "@/components/sections/Features";
 import Hero from "@/components/sections/Hero";
 import Pricing from "@/components/sections/Pricing";
-import Testimonials from "@/components/sections/Testimonials";
 import Footer from "@/components/shared/Footer";
 import Navbar from "@/components/shared/Navbar";
+import UTMTracker from "@/components/UTMTracker";
 import { useScrollTracking } from "@/hooks/useScrollTracking";
-import { useUTMTracking } from "@/hooks/useUTMTracking";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 // SEO está configurado en layout.tsx usando metadata API de Next.js 13+
 
 export default function HomePage() {
   // Track scroll depth para analytics
   useScrollTracking();
-
-  // Captura automática de parámetros UTM para atribución de campañas
-  useUTMTracking();
 
   // If coming from the demo page CTA, smoothly scroll to the demo section without changing URL
   useEffect(() => {
@@ -50,6 +46,11 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Suspense boundary para useSearchParams en UTMTracker */}
+      <Suspense fallback={null}>
+        <UTMTracker />
+      </Suspense>
+
       <Navbar />
       <main>
         <Hero />
