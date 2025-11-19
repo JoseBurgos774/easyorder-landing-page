@@ -75,7 +75,7 @@ export default function Navbar() {
   const handleMenuToggle = () => {
     const newState = !isMobileMenuOpen
     setIsMobileMenuOpen(newState)
-    
+
     // Track mobile menu toggle
     trackCBQMobileMenuToggle(newState ? 'open' : 'close')
   }
@@ -147,18 +147,18 @@ export default function Navbar() {
               'whitespace-nowrap',
               isScrolled ? 'text-neutral-800' : 'text-neutral-800 hover:bg-white/10'
             )}>
-              <a 
-                href="https://admin.easyorder.mx" 
-                target="_blank" 
+              <a
+                href="https://admin.easyorder.mx"
+                target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleLoginClick}
               >
                 Iniciar Sesión
               </a>
             </Button>
-            <Link 
-              href="/demo" 
-              onClick={() => handleLinkClick('Demo Gratis', '/demo')} 
+            <Link
+              href="/demo"
+              onClick={() => handleLinkClick('Demo Gratis', '/demo')}
               className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap"
             >
               Demo Gratis
@@ -211,9 +211,9 @@ export default function Navbar() {
               )}
               <div className="pt-4 space-y-3 border-t">
                 <Button variant="secondary" className="w-full whitespace-nowrap">
-                  <a 
-                    href="https://admin.easyorder.mx" 
-                    target="_blank" 
+                  <a
+                    href="https://admin.easyorder.mx"
+                    target="_blank"
                     rel="noopener noreferrer"
                     onClick={handleLoginClick}
                   >

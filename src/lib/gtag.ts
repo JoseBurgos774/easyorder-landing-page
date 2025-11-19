@@ -32,12 +32,32 @@ export const event = ({
 
 // Conversion events
 export const trackDemoFormSubmit = (data: any) => {
-  event({
-    action: "generate_lead",
-    category: "engagement",
-    label: "demo_form",
-    value: 1,
-  });
+  // Obtener parámetros UTM guardados
+  let utmData = {};
+  if (typeof window !== "undefined") {
+    try {
+      const currentUTM = sessionStorage.getItem("easyorder_current_utm");
+      const firstUTM = localStorage.getItem("easyorder_first_utm");
+      utmData = currentUTM
+        ? JSON.parse(currentUTM)
+        : firstUTM
+        ? JSON.parse(firstUTM)
+        : {};
+    } catch (error) {
+      console.warn("⚠️ Error al leer datos UTM:", error);
+    }
+  }
+
+  // Enviar evento con parámetros UTM incluidos
+  if (typeof window !== "undefined" && window.gtag) {
+    window.gtag("event", "generate_lead", {
+      event_category: "engagement",
+      event_label: "demo_form",
+      value: 1,
+      // Incluir parámetros UTM para atribución
+      ...utmData,
+    });
+  }
 };
 
 export const trackPricingClick = (plan: string) => {

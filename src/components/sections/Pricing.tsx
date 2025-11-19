@@ -119,7 +119,7 @@ export default function Pricing() {
 
   const handlePlanClick = async (planName: string) => {
     const plan = plans.find(p => p.name === planName)
-    
+
     // Track analytics
     gtag.trackPricingClick(planName)
     gtag.event({
@@ -137,7 +137,7 @@ export default function Pricing() {
         contentCategory: 'Pricing',
         value: 0
       })
-      
+
       // Redirigir a registro gratuito
       window.location.href = '/demo'
       return
@@ -151,7 +151,7 @@ export default function Pricing() {
         value: 200,
         source: 'pricing_section'
       })
-      
+
       // Redirigir a contacto de ventas
       window.location.href = 'mailto:ventas@easyorder.mx'
       return
@@ -161,7 +161,7 @@ export default function Pricing() {
     if (planName === 'Plus' || planName === 'Pro') {
       const price = plan?.price || 0
       const finalPrice = billingCycle === 'annual' ? Math.round(price * 0.8) : price
-      
+
       // Track StartTrial si tiene prueba gratuita
       if (plan?.cta.includes('Prueba')) {
         trackCBQStartTrial({
@@ -169,7 +169,7 @@ export default function Pricing() {
           predictedLtv: 4188
         })
       }
-      
+
       // Track InitiateCheckout
       trackCBQInitiateCheckout({
         contentName: `Plan ${planName}`,
@@ -178,7 +178,7 @@ export default function Pricing() {
         numItems: 1,
         billingCycle: billingCycle
       })
-      
+
       setLoadingPlan(planName)
       try {
         // Track AddPaymentInfo antes de redirigir a Stripe
@@ -186,7 +186,7 @@ export default function Pricing() {
           contentName: `Plan ${planName} Checkout`,
           value: finalPrice
         })
-        
+
         await redirectToCheckout(
           planName.toLowerCase() as 'plus' | 'pro',
           billingCycle
@@ -203,7 +203,7 @@ export default function Pricing() {
     const plan = plans.find(p => p.name === planName)
     if (plan && plan.price) {
       const finalPrice = billingCycle === 'annual' ? Math.round(plan.price * 0.8) : plan.price
-      
+
       // Track ViewContent cuando hacen hover
       trackCBQViewContent({
         contentName: `Plan ${planName}`,
@@ -218,7 +218,7 @@ export default function Pricing() {
   const handleBillingToggle = () => {
     const newCycle = billingCycle === 'monthly' ? 'annual' : 'monthly'
     setBillingCycle(newCycle)
-    
+
     // Track cambio de ciclo de facturación
     trackCBQBillingCycleChange(newCycle)
   }

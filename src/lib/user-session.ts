@@ -114,3 +114,75 @@ export const clearUserData = () => {
   sessionStorage.removeItem("easyorder_session_id");
   sessionStorage.removeItem("easyorder_session_expiry");
 };
+
+/**
+ * Obtiene parámetros UTM guardados
+ * Prioriza sessionStorage (última campaña) sobre localStorage (primera campaña)
+ */
+export const getUTMData = (): {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  referrer?: string;
+  landingPage?: string;
+  timestamp?: string;
+} => {
+  if (typeof window === "undefined") return {};
+
+  try {
+    // Last Touch (sesión actual) - DEFAULT
+    const currentUTM = sessionStorage.getItem("easyorder_current_utm");
+
+    // First Touch (primera visita)
+    const firstUTM = localStorage.getItem("easyorder_first_utm");
+
+    if (currentUTM) {
+      return JSON.parse(currentUTM);
+    }
+
+    if (firstUTM) {
+      return JSON.parse(firstUTM);
+    }
+
+    return {};
+  } catch (error) {
+    console.warn("⚠️ Error al leer datos UTM:", error);
+    return {};
+  }
+};
+
+/**
+ * Guarda parámetros UTM (usado por el hook useUTMTracking)
+ */
+export const saveUTMData = (utmParams: {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_term?: string;
+  utm_content?: string;
+  referrer?: string;
+  landingPage?: string;
+  timestamp?: string;
+}) => {
+  if (typeof window === "undefined") return;
+
+  const hasUTM =
+    utmParams.utm_source ||
+    utmParams.utm_medium ||
+    utmParams.utm_campaign ||
+    utmParams.utm_term ||
+    utmParams.utm_content;
+
+  if (hasUTM) {
+    // FIRST TOUCH: Guardar en localStorage (primera visita con UTM)
+    const existingFirstUTM = localStorage.getItem("easyorder_first_utm");
+    if (!existingFirstUTM) {
+      localStorage.setItem("easyorder_first_utm", JSON.stringify(utmParams));
+    }
+
+    // LAST TOUCH: Siempre actualizar sessionStorage (última campaña)
+    sessionStorage.setItem("easyorder_current_utm", JSON.stringify(utmParams));
+  }
+};

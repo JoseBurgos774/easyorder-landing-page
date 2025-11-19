@@ -247,6 +247,7 @@ export default function DemoFormProgressive() {
 
     // Track Lead completo en Facebook Pixel con Advanced Matching
     // Usamos el MISMO leadEventId para que Facebook vincule ambos pasos
+    // Los parámetros UTM se capturan automáticamente desde localStorage/sessionStorage
     trackFBDemoSubmit({
       businessName: data.businessName || 'No especificado',
       email: data.email,

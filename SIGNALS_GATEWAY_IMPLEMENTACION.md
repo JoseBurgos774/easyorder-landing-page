@@ -9,13 +9,13 @@ Se ha implementado exitosamente el tracking completo de eventos de Signals Gatew
 El código del Signals Gateway Pixel instalado en `src/components/FacebookPixel.tsx` es un **script unificado** que maneja automáticamente:
 
 1. **Signals Gateway (cbq)**
-2. **Facebook Pixel (fbq)**  
+2. **Facebook Pixel (fbq)**
 3. **Desduplicación automática entre ambos**
 
 ### Características del Script Unificado
 
 ```javascript
-// El script intercepta TODOS los eventos fbq('track', ...) 
+// El script intercepta TODOS los eventos fbq('track', ...)
 // y los envía automáticamente también a cbq
 if(arguments[0].startsWith('track')){
   n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
@@ -131,15 +131,15 @@ Meta puede vincular ambos eventos del mismo usuario y evitar contabilizarlos dos
 
 ### Path 1: Demo Request
 ```
-PageView → ViewContent (Features) → Lead (CTA Click) → FormStarted → 
-Lead (Step 1) → FormNavigation → CustomizeProduct → 
+PageView → ViewContent (Features) → Lead (CTA Click) → FormStarted →
+Lead (Step 1) → FormNavigation → CustomizeProduct →
 CompleteRegistration → SubmitApplication
 ```
 
 ### Path 2: Plan Purchase
 ```
-PageView → ViewContent (Pricing) → BillingCycleChange → 
-ViewContent (Plan Hover) → InitiateCheckout → AddPaymentInfo → 
+PageView → ViewContent (Pricing) → BillingCycleChange →
+ViewContent (Plan Hover) → InitiateCheckout → AddPaymentInfo →
 Subscribe / StartTrial
 ```
 
@@ -262,7 +262,7 @@ cbq('set', 'integrationMethod', 'forkFromSnippetCode')
 
 ---
 
-**Fecha de Implementación:** Noviembre 6, 2025  
-**Versión:** 1.0.0  
+**Fecha de Implementación:** Noviembre 6, 2025
+**Versión:** 1.0.0
 **Estado:** ✅ Completado
 

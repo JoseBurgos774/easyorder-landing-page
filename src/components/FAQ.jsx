@@ -10,7 +10,7 @@ export default function SeccionPreguntasFrecuentes() {
   const alternar = (indice) => {
     const isExpanding = indiceActivo !== indice;
     setIndiceActivo(indiceActivo === indice ? null : indice);
-    
+
     // Track FAQ interaction en Signals Gateway
     if (isExpanding) {
       trackCBQFAQInteraction({

@@ -8,7 +8,13 @@ export const FB_PIXEL_ID_2 = "1384355869971933";
 // IDs de ambos pixels
 export const FB_PIXEL_IDS = [FB_PIXEL_ID, FB_PIXEL_ID_2];
 
-import { getSessionId, getUserData, getUserId } from "./user-session";
+import { analyticsAPI } from "./analytics-api";
+import {
+  getSessionId,
+  getUserData,
+  getUserId,
+  getUTMData,
+} from "./user-session";
 
 // Tipos de TypeScript para eventos personalizados
 export interface FacebookEventParams {
@@ -293,6 +299,9 @@ export const trackDemoFormSubmit = (data: {
   referralSource: string;
   eventId?: string; // ID para vincular eventos de múltiples pasos
 }) => {
+  // Obtener parámetros UTM guardados
+  const utmData = getUTMData();
+
   trackFBEvent(
     "Lead",
     {
@@ -302,6 +311,14 @@ export const trackDemoFormSubmit = (data: {
       currency: "MXN",
       predicted_ltv: 4188, // LTV promedio anual (Plan Pro)
       status: true,
+      // Incluir parámetros UTM para atribución de campaña
+      ...(utmData.utm_source && { utm_source: utmData.utm_source }),
+      ...(utmData.utm_medium && { utm_medium: utmData.utm_medium }),
+      ...(utmData.utm_campaign && { utm_campaign: utmData.utm_campaign }),
+      ...(utmData.utm_term && { utm_term: utmData.utm_term }),
+      ...(utmData.utm_content && { utm_content: utmData.utm_content }),
+      ...(utmData.landingPage && { landing_page: utmData.landingPage }),
+      ...(utmData.referrer && { referrer: utmData.referrer }),
     },
     data.eventId
   );
@@ -314,9 +331,46 @@ export const trackDemoFormSubmit = (data: {
       interests: data.interests,
       monthly_orders: data.monthlyOrders,
       referral_source: data.referralSource,
+      // Incluir parámetros UTM también en evento personalizado
+      ...(utmData.utm_source && { utm_source: utmData.utm_source }),
+      ...(utmData.utm_medium && { utm_medium: utmData.utm_medium }),
+      ...(utmData.utm_campaign && { utm_campaign: utmData.utm_campaign }),
+      ...(utmData.utm_content && { utm_content: utmData.utm_content }),
     },
     data.eventId
   );
+
+  // Enviar lead al backend de Analytics
+  const sessionId = getSessionId();
+  const userId = getUserId();
+
+  if (sessionId && userId) {
+    analyticsAPI
+      .sendLead({
+        session_id: sessionId,
+        user_id: userId,
+        email: data.email,
+        phone: data.phone,
+        business_name: data.businessName,
+        interests: data.interests,
+        monthly_orders: data.monthlyOrders,
+        referral_source: data.referralSource,
+        utm_source: utmData.utm_source || undefined,
+        utm_medium: utmData.utm_medium || undefined,
+        utm_campaign: utmData.utm_campaign || undefined,
+        utm_term: utmData.utm_term || undefined,
+        utm_content: utmData.utm_content || undefined,
+        landing_page: utmData.landingPage,
+        referrer: utmData.referrer,
+        value: 100,
+        currency: "MXN",
+        predicted_ltv: 4188,
+        event_id: data.eventId,
+      })
+      .catch((err) => {
+        console.warn("⚠️ Error al enviar lead al backend:", err);
+      });
+  }
 };
 
 // Lead - Formulario de Contacto completado
