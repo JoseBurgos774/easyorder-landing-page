@@ -291,6 +291,7 @@ export const trackFBCustomEvent = (
 
 // Lead - Formulario de Demo completado
 export const trackDemoFormSubmit = (data: {
+  fullName?: string;
   businessName: string;
   email: string;
   phone: string;
@@ -349,6 +350,7 @@ export const trackDemoFormSubmit = (data: {
       .sendLead({
         session_id: sessionId,
         user_id: userId,
+        full_name: data.fullName,
         email: data.email,
         phone: data.phone,
         business_name: data.businessName,

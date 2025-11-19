@@ -249,6 +249,7 @@ export default function DemoFormProgressive() {
     // Usamos el MISMO leadEventId para que Facebook vincule ambos pasos
     // Los parámetros UTM se capturan automáticamente desde localStorage/sessionStorage
     trackFBDemoSubmit({
+      fullName: data.fullName,
       businessName: data.businessName || 'No especificado',
       email: data.email,
       phone: data.phone,
