@@ -117,6 +117,7 @@ export default function DemoForm() {
     // Track en Facebook Pixel
     // Los parámetros UTM se capturan automáticamente desde localStorage/sessionStorage
     trackFBDemoSubmit({
+      fullName: data.fullName,
       businessName: data.businessName,
       email: data.email,
       phone: data.phone,
