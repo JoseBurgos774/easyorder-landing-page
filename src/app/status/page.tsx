@@ -1,9 +1,16 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 
 export default function StatusPage() {
-  const lastUpdated = new Date().toLocaleString('es-MX')
+  const [lastUpdated, setLastUpdated] = useState('')
+  const [chartData, setChartData] = useState<boolean[]>([])
+
+  useEffect(() => {
+    setLastUpdated(new Date().toLocaleString('es-MX'))
+    setChartData(Array.from({ length: 90 }, () => Math.random() > 0.98))
+  }, [])
 
   const services = [
     {
@@ -51,9 +58,9 @@ export default function StatusPage() {
   ]
 
   const statusIndicator = {
-    operational: { color: 'bg-green-500', label: 'Operativo' },
-    degraded: { color: 'bg-yellow-400', label: 'Degradado' },
-    offline: { color: 'bg-red-500', label: 'Fuera de servicio' },
+    operational: { color: 'bg-[#10b981]', label: 'Operativo' },
+    degraded: { color: 'bg-[#ffc107]', label: 'Degradado' },
+    offline: { color: 'bg-[#e74c3c]', label: 'Fuera de servicio' },
   }
 
   return (
@@ -62,8 +69,8 @@ export default function StatusPage() {
         {/* Estado general */}
         <div className="bg-white rounded-xl shadow-soft p-8 mb-10 text-center">
           <div className="flex flex-col items-center">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-9 h-9 text-green-500" />
+            <div className="w-16 h-16 bg-[#d1fae5] rounded-full flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-9 h-9 text-[#10b981]" />
             </div>
             <h2 className="text-3xl font-bold text-neutral-900 mb-2">
               Todos los sistemas operativos
@@ -95,7 +102,7 @@ export default function StatusPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-green-500">{service.uptime}%</p>
+                  <p className="font-bold text-[#10b981]">{service.uptime}%</p>
                   <p className="text-xs text-neutral-500">uptime</p>
                 </div>
               </div>
@@ -103,20 +110,15 @@ export default function StatusPage() {
               {/* Mini gráfico simulado */}
               <div className="mb-3">
                 <div className="flex gap-0.5">
-                  {Array.from({ length: 90 }).map((_, j) => {
-                    const isDown = Math.random() > 0.98
-                    return (
-                      <div
-                        key={j}
-                        className={`flex-1 h-6 rounded-sm ${
-                          isDown ? 'bg-red-400' : 'bg-green-400'
+                  {chartData.map((isDown, j) => (
+                    <div
+                      key={j}
+                      className={`flex-1 h-6 rounded-sm ${isDown ? 'bg-[#e74c3c]' : 'bg-[#10b981]'
                         }`}
-                        title={`${90 - j} días atrás: ${
-                          isDown ? 'Incidente' : 'Operativo'
+                      title={`${90 - j} días atrás: ${isDown ? 'Incidente' : 'Operativo'
                         }`}
-                      />
-                    )
-                  })}
+                    />
+                  ))}
                 </div>
                 <div className="flex justify-between text-xs text-neutral-400 mt-2">
                   <span>Hace 90 días</span>
