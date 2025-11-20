@@ -2,6 +2,8 @@
 
 import { Button } from '@/components/ui/button'
 import StepIndicator from '@/components/ui/StepIndicator'
+import { submitDemoLead } from '@/lib/demo-form-client'
+import type { DemoLeadPayload } from '@/lib/demo-form-client'
 import {
   trackDemoFormSubmit as trackFBDemoSubmit,
   trackFBEvent
@@ -63,6 +65,21 @@ type Step1Data = z.infer<typeof step1Schema>
 type Step2Data = z.infer<typeof step2Schema>
 type DemoFormData = z.infer<typeof fullFormSchema>
 
+const DEMO_REDIRECT_BASE_URL =
+  process.env.NEXT_PUBLIC_DEMO_URL || 'https://demo.easyorder.mx'
+
+const hasSelectedInterests = (interests?: DemoFormData['interests']) =>
+  Boolean(interests && Object.values(interests).some(Boolean))
+
+const formatSelectedInterests = (interests?: DemoFormData['interests']) => {
+  if (!interests) return ''
+
+  return Object.entries(interests)
+    .filter(([, value]) => Boolean(value))
+    .map(([key]) => key)
+    .join(',')
+}
+
 const referralOptions = [
   { value: 'friend', label: 'Amigo/colega' },
   { value: 'saw-in-action', label: 'Los vi en acción en otro negocio' },
@@ -95,6 +112,7 @@ export default function DemoFormProgressive() {
   const [currentStep, setCurrentStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   // ID único del lead para vincular eventos del Paso 1 y Paso 2
   const [leadEventId] = useState(() => `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`)
 
@@ -217,25 +235,46 @@ export default function DemoFormProgressive() {
   }
 
   const onSubmit = async (data: DemoFormData) => {
+    setSubmitError(null)
     setIsSubmitting(true)
 
     // Separar nombre en firstName y lastName para Advanced Matching
     const [firstName, ...lastNameParts] = data.fullName.trim().split(' ')
     const lastName = lastNameParts.join(' ')
 
-    // Track form submission en Google Analytics
-    gtag.trackDemoFormSubmit({
-      businessName: data.businessName || 'No especificado',
-      email: data.email,
-      interests: data.interests
-        ? Object.entries(data.interests)
-            .filter(([_, value]) => value)
-            .map(([key]) => key)
-            .join(',')
-        : 'No especificado',
-      referral: data.referralSource || 'No especificado',
-      orders: data.monthlyOrders || 'No especificado',
-    })
+    const sanitizedInterests = hasSelectedInterests(data.interests)
+      ? data.interests
+      : undefined
+
+    const payload: DemoLeadPayload = {
+      fullName: data.fullName.trim(),
+      email: data.email.trim(),
+      phone: data.phone.trim(),
+      businessName: data.businessName?.trim() || undefined,
+      interests: sanitizedInterests,
+      referralSource: data.referralSource?.trim() || undefined,
+      monthlyOrders: data.monthlyOrders || undefined,
+    }
+
+    
+       // Track en Signals Gateway
+    const selectedInterests = data.interests
+      ? Object.entries(data.interests)
+          .filter(([_, value]) => value)
+          .map(([key]) => key)
+          .join(',')
+      : ''
+    try {
+      await submitDemoLead(payload)
+
+      // Track form submission en Google Analytics only after API success
+      gtag.trackDemoFormSubmit({
+        businessName: data.businessName || 'No especificado',
+        email: data.email,
+        interests: selectedInterests || 'No especificado',
+        referral: data.referralSource || 'No especificado',
+        orders: data.monthlyOrders || 'No especificado',
+      })
 
     // Track conversion event en Google Analytics
     gtag.event({
@@ -264,13 +303,7 @@ export default function DemoFormProgressive() {
       eventId: leadEventId, // ✅ Mismo Event ID para vincular con Paso 1
     })
 
-    // Track en Signals Gateway
-    const selectedInterests = data.interests
-      ? Object.entries(data.interests)
-          .filter(([_, value]) => value)
-          .map(([key]) => key)
-          .join(',')
-      : ''
+ 
 
     // Track CustomizeProduct si seleccionó intereses
     if (selectedInterests) {
@@ -298,33 +331,30 @@ export default function DemoFormProgressive() {
       eventId: leadEventId
     })
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000))
+      const queryParams = new URLSearchParams({
+        fullName: data.fullName,
+        phone: data.phone,
+        email: data.email,
+        businessName: data.businessName || '',
+        interests: selectedInterests,
+        referral: data.referralSource || '',
+        orders: data.monthlyOrders || '',
+      })
 
-    // Prepare data for redirect
-    const queryParams = new URLSearchParams({
-      fullName: data.fullName,
-      phone: data.phone,
-      email: data.email,
-      businessName: data.businessName || '',
-      interests: data.interests
-        ? Object.entries(data.interests)
-            .filter(([_, value]) => value)
-            .map(([key]) => key)
-            .join(',')
-        : '',
-      referral: data.referralSource || '',
-      orders: data.monthlyOrders || '',
-    })
+      setIsSuccess(true)
 
-    setIsSuccess(true)
-
-    // Pequeño delay para que se registren los eventos antes del redirect
-    setTimeout(() => {
-      // Redirect to demo site
-      window.location.href = `https://demo.easyorder.mx?${queryParams.toString()}`
+      if (typeof window !== 'undefined') {
+        window.location.href = `${DEMO_REDIRECT_BASE_URL}?${queryParams.toString()}`
+      }
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'No pudimos enviar tu solicitud. Intenta nuevamente en unos minutos.'
+      setSubmitError(message)
+    } finally {
       setIsSubmitting(false)
-    }, 500)
+    }
   }
 
   return (
@@ -380,6 +410,15 @@ export default function DemoFormProgressive() {
                   totalSteps={2}
                   steps={formSteps}
                 />
+
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-100"
+                  >
+                    {submitError}
+                  </div>
+                )}
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                   <AnimatePresence mode="wait">
@@ -582,7 +621,7 @@ export default function DemoFormProgressive() {
                               </label>
                               <select
                                 {...register('referralSource')}
-                                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-neutral-900 placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20width%3d%2220%22%20height%3d%2220%22%20viewBox%3d%220%200%2024%2024%22%20fill%3d%22none%22%20stroke%3d%22%231A1A1A%22%20stroke-width%3d%222%22%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%3e%3cpolyline%20points%3d%226%209%2012%2015%2018%209%22%3e%3c%2fpolyline%3e%3c%2fsvg%3e')] bg-[length:20px] bg-[right_12px_center] bg-no-repeat pr-10"
+                                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-neutral-900 placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20width%3d%2220%22%20height%3d%2220%22%20viewBox%3d%220%200%2024%2024%22%20fill%3d%22none%22%20stroke%3d%22%231A1A1A%22%20stroke-width%3d%222%22%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%3e%3cpolyline%20points%3d%226%209%2012%2015%2018%209%22%3e%3c%2fpolyline%3e%3c%2fsvg%3e')] bg-size-[20px] bg-position-[right_12px_center] bg-no-repeat pr-10"
                               >
                                 <option value="">Selecciona una opción</option>
                                 {referralOptions.map((option) => (
@@ -601,7 +640,7 @@ export default function DemoFormProgressive() {
                               </label>
                               <select
                                 {...register('monthlyOrders')}
-                                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-neutral-900 placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20width%3d%2220%22%20height%3d%2220%22%20viewBox%3d%220%200%2024%2024%22%20fill%3d%22none%22%20stroke%3d%22%231A1A1A%22%20stroke-width%3d%222%22%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%3e%3cpolyline%20points%3d%226%209%2012%2015%2018%209%22%3e%3c%2fpolyline%3e%3c%2fsvg%3e')] bg-[length:20px] bg-[right_12px_center] bg-no-repeat pr-10"
+                                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-neutral-900 placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20width%3d%2220%22%20height%3d%2220%22%20viewBox%3d%220%200%2024%2024%22%20fill%3d%22none%22%20stroke%3d%22%231A1A1A%22%20stroke-width%3d%222%22%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%3e%3cpolyline%20points%3d%226%209%2012%2015%2018%209%22%3e%3c%2fpolyline%3e%3c%2fsvg%3e')] bg-size-[20px] bg-position-[right_12px_center] bg-no-repeat pr-10"
                               >
                                 <option value="">Selecciona una opción</option>
                                 {orderRanges.map((range) => (
@@ -651,6 +690,7 @@ export default function DemoFormProgressive() {
                         <div className="text-center pt-2">
                           <button
                             type="submit"
+                            disabled={isSubmitting}
                             className="text-xs text-white/50 hover:text-white/80 transition-colors underline"
                           >
                             Omitir y obtener demo ahora
