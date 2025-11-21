@@ -16,31 +16,14 @@ export default function HomePage() {
   // Track scroll depth para analytics
   useScrollTracking();
 
-  // If coming from the demo page CTA, smoothly scroll to the demo section without changing URL
+  // Force scroll to top on page load
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const shouldScroll = sessionStorage.getItem("scrollToDemo") === "1";
-    if (!shouldScroll) return;
-
-    const tryScroll = () => {
-      const el = document.getElementById("demo");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        sessionStorage.removeItem("scrollToDemo");
-        return true;
+    if (typeof window !== "undefined") {
+      // Disable default scroll restoration to prevent browser from remembering scroll position
+      if (window.history) {
+        window.history.scrollRestoration = "manual";
       }
-      return false;
-    };
-
-    // Try immediately, then retry a few times in case content isn't ready yet
-    if (!tryScroll()) {
-      let attempts = 0;
-      const interval = setInterval(() => {
-        attempts += 1;
-        if (tryScroll() || attempts > 20) {
-          clearInterval(interval);
-        }
-      }, 100);
+      window.scrollTo(0, 0);
     }
   }, []);
 

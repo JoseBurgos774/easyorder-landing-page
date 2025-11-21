@@ -58,7 +58,7 @@ export default function StatusPage() {
   ]
 
   const statusIndicator = {
-    operational: { color: 'bg-[#10b981]', label: 'Operativo' },
+    operational: { color: 'bg-[#FF8A5C]', label: 'Operativo' },
     degraded: { color: 'bg-[#ffc107]', label: 'Degradado' },
     offline: { color: 'bg-[#e74c3c]', label: 'Fuera de servicio' },
   }
@@ -69,8 +69,8 @@ export default function StatusPage() {
         {/* Estado general */}
         <div className="bg-white rounded-xl shadow-soft p-8 mb-10 text-center">
           <div className="flex flex-col items-center">
-            <div className="w-16 h-16 bg-[#d1fae5] rounded-full flex items-center justify-center mb-4">
-              <CheckCircle2 className="w-9 h-9 text-[#10b981]" />
+            <div className="w-16 h-16 bg-[#8bdcffa4] rounded-full flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-9 h-9 text-[#FF8A5C]" />
             </div>
             <h2 className="text-3xl font-bold text-neutral-900 mb-2">
               Todos los sistemas operativos
@@ -102,7 +102,7 @@ export default function StatusPage() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-[#10b981]">{service.uptime}%</p>
+                  <p className="font-bold text-[#38BDF8]">{service.uptime}%</p>
                   <p className="text-xs text-neutral-500">uptime</p>
                 </div>
               </div>
@@ -113,7 +113,7 @@ export default function StatusPage() {
                   {chartData.map((isDown, j) => (
                     <div
                       key={j}
-                      className={`flex-1 h-6 rounded-sm ${isDown ? 'bg-[#e74c3c]' : 'bg-[#10b981]'
+                      className={`flex-1 h-6 rounded-sm ${isDown ? 'bg-[#e74c3c]' : 'bg-[#FF8A5C]'
                         }`}
                       title={`${90 - j} días atrás: ${isDown ? 'Incidente' : 'Operativo'
                         }`}
