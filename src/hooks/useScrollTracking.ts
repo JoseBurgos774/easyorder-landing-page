@@ -1,4 +1,6 @@
 import { trackScrollDepth } from "@/lib/analytics";
+import { trackScrollMilestone as trackFBScrollMilestone } from "@/lib/facebook-pixel";
+import { trackCBQScrollDepth } from "@/lib/signals-gateway";
 import { useEffect, useRef, useState } from "react";
 
 export const useScrollTracking = () => {
@@ -25,6 +27,12 @@ export const useScrollTracking = () => {
         ) {
           trackedMilestones.current.add(milestone);
           trackScrollDepth(milestone);
+
+          // Track en Facebook Pixel
+          trackFBScrollMilestone(milestone);
+
+          // Track en Signals Gateway
+          trackCBQScrollDepth(milestone);
         }
       });
     };

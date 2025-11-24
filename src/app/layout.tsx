@@ -1,8 +1,11 @@
-import GoogleAnalytics from "@/components/GoogleAnalytics";
-import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
-import { Suspense } from "react";
-import "./globals.css";
+import FacebookPixel from '@/components/FacebookPixel'
+import GoogleAnalytics from '@/components/GoogleAnalytics'
+import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
+import PWARegister from '@/components/shared/PWARegister'
+import type { Metadata } from 'next'
+import { Poppins } from 'next/font/google'
+import { Suspense } from 'react'
+import './globals.css'
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -17,24 +20,41 @@ export const metadata: Metadata = {
     default: "EasyOrder - Sistema POS #1 para Restaurantes en México",
     template: "%s | EasyOrder",
   },
-  description:
-    "Digitaliza tu restaurante con EasyOrder. Sistema POS con menú QR, pedidos WhatsApp, gestión de inventario y analytics. 0% comisiones. Demo gratis sin tarjeta.",
+  description: 'Digitaliza tu restaurante con EasyOrder. Sistema POS con menú QR, pedidos WhatsApp, gestión de inventario y analytics. 0% comisiones. Demo gratis sin tarjeta.',
+  applicationName: 'EasyOrder',
   keywords: [
-    "pos restaurante",
-    "sistema restaurante",
-    "menu digital qr",
-    "pedidos whatsapp",
-    "gestion restaurante",
-    "software restaurante",
+    'pos restaurante',
+    'sistema restaurante',
+    'menu digital qr',
+    'pedidos whatsapp',
+    'gestion restaurante',
+    'software restaurante',
+    'pos mexico',
+    'punto de venta restaurante',
+    'menu qr restaurante',
+    'sistema pedidos restaurante',
+    'gestion mesas restaurante',
+    'inventario restaurante'
   ],
-  authors: [{ name: "EasyOrder", url: "https://easyorder.mx" }],
-  creator: "EasyOrder",
-  publisher: "EasyOrder",
+  authors: [{ name: 'EasyOrder', url: 'https://easyorder.mx' }],
+  creator: 'EasyOrder',
+  publisher: 'EasyOrder',
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
+  icons: {
+    icon: [
+      { url: '/favicon.png', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
+  manifest: '/manifest.json',
   openGraph: {
     title: "EasyOrder - Digitaliza tu Restaurante en Minutos",
     description:
@@ -46,11 +66,13 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "EasyOrder - Sistema POS para Restaurantes",
+        alt: 'EasyOrder - Sistema POS para Restaurantes',
+        type: 'image/png',
       },
     ],
-    locale: "es_MX",
-    type: "website",
+    locale: 'es_MX',
+    type: 'website',
+    countryName: 'México',
   },
   twitter: {
     card: "summary_large_image",
@@ -81,15 +103,12 @@ export const metadata: Metadata = {
       "en-US": "https://easyorder.mx/en",
     },
   },
-  category: "technology",
-  classification: "Business Software",
-};
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 5,
-};
+  category: 'technology',
+  classification: 'Business Software',
+  other: {
+    'google-site-verification': 'pending',
+  },
+}
 
 export default function RootLayout({
   children,
@@ -99,9 +118,11 @@ export default function RootLayout({
   return (
     <html lang="es-MX" className={poppins.variable}>
       <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#FFC107" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="EasyOrder" />
 
         {/* Preconnect to external domains */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -124,6 +145,9 @@ export default function RootLayout({
               description: "Sistema POS y gestión integral para restaurantes",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web, iOS, Android",
+              url: 'https://easyorder.mx',
+              logo: 'https://easyorder.mx/og-image.png',
+              image: 'https://easyorder.mx/og-image.png',
               offers: {
                 "@type": "AggregateOffer",
                 priceCurrency: "MXN",
@@ -132,10 +156,30 @@ export default function RootLayout({
                 offerCount: 4,
               },
               aggregateRating: {
-                "@type": "AggregateRating",
-                ratingValue: "4.9",
-                ratingCount: "500",
+                '@type': 'AggregateRating',
+                ratingValue: '4.9',
+                ratingCount: '500',
               },
+              publisher: {
+                '@type': 'Organization',
+                name: 'EasyOrder',
+                url: 'https://easyorder.mx',
+                logo: {
+                  '@type': 'ImageObject',
+                  url: 'https://easyorder.mx/og-image.png',
+                  width: 1200,
+                  height: 630,
+                },
+              },
+              screenshot: 'https://easyorder.mx/og-image.png',
+              featureList: [
+                'Menú Digital QR',
+                'Pedidos WhatsApp Automáticos',
+                'Gestión de Inventario',
+                'Control de Mesas',
+                'Analytics y Reportes',
+                'Punto de Venta POS',
+              ],
             }),
           }}
         />
@@ -148,6 +192,18 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>
+
+        {/* Facebook Pixel */}
+        <Suspense fallback={null}>
+          <FacebookPixel />
+        </Suspense>
+
+        {/* PWA Service Worker Registration */}
+        <PWARegister />
+
+        {/* PWA Install Banner */}
+        <PWAInstallBanner />
+
         <main>{children}</main>
       </body>
     </html>

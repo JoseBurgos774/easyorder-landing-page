@@ -1,6 +1,7 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
+import { trackDemoFormSubmit as trackFBDemoSubmit } from '@/lib/facebook-pixel'
 import * as gtag from '@/lib/gtag'
 import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -111,6 +112,21 @@ export default function DemoForm() {
       category: 'Demo',
       label: 'Demo Form Submitted',
       value: 1,
+    })
+
+    // Track en Facebook Pixel
+    // Los parámetros UTM se capturan automáticamente desde localStorage/sessionStorage
+    trackFBDemoSubmit({
+      fullName: data.fullName,
+      businessName: data.businessName,
+      email: data.email,
+      phone: data.phone,
+      interests: Object.entries(data.interests)
+        .filter(([_, value]) => value)
+        .map(([key]) => key)
+        .join(','),
+      monthlyOrders: data.monthlyOrders,
+      referralSource: data.referralSource,
     })
 
     // Simulate API call

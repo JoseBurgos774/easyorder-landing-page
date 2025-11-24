@@ -1,13 +1,24 @@
 import React, { useState, useRef, useEffect } from "react";
 import preguntasFrecuentes from "../data/FaqData.json";
 import useOnScreen from "../hooks/useOnScreen";
+import { trackCBQFAQInteraction } from "../lib/signals-gateway";
 
 export default function SeccionPreguntasFrecuentes() {
   const [indiceActivo, setIndiceActivo] = useState(null);
   const referenciasContenido = useRef([]);
 
   const alternar = (indice) => {
+    const isExpanding = indiceActivo !== indice;
     setIndiceActivo(indiceActivo === indice ? null : indice);
+
+    // Track FAQ interaction en Signals Gateway
+    if (isExpanding) {
+      trackCBQFAQInteraction({
+        questionIndex: indice,
+        questionCategory: 'General', // Podrías categorizar las preguntas si quieres
+        action: 'expand'
+      });
+    }
   };
 
   useEffect(() => {

@@ -1,0 +1,518 @@
+// Facebook Pixel Configuration for EasyOrder.mx
+export const FB_PIXEL_ID =
+  process.env.NEXT_PUBLIC_FB_PIXEL_ID || "1070934041749098";
+
+// Segundo Pixel de Facebook
+export const FB_PIXEL_ID_2 = "1384355869971933";
+
+// IDs de ambos pixels
+export const FB_PIXEL_IDS = [FB_PIXEL_ID, FB_PIXEL_ID_2];
+
+import { analyticsAPI } from "./analytics-api";
+import {
+  getSessionId,
+  getUserData,
+  getUserId,
+  getUTMData,
+} from "./user-session";
+
+// Tipos de TypeScript para eventos personalizados
+export interface FacebookEventParams {
+  content_name?: string;
+  content_category?: string;
+  content_ids?: string[];
+  content_type?: string;
+  value?: number;
+  currency?: string;
+  predicted_ltv?: number;
+  num_items?: number;
+  search_string?: string;
+  status?: boolean;
+  [key: string]: any;
+}
+
+// Extender Window interface para Facebook Pixel
+declare global {
+  interface Window {
+    fbq?: (
+      track:
+        | "track"
+        | "trackCustom"
+        | "init"
+        | "trackSingle"
+        | "trackSingleCustom",
+      event: string,
+      params?: FacebookEventParams
+    ) => void;
+    _fbq?: any;
+  }
+}
+
+/**
+ * Helper para enviar evento también al servidor (Conversions API)
+ */
+async function sendToConversionsAPI(
+  eventName: string,
+  eventId: string,
+  params: FacebookEventParams,
+  userData: {
+    email?: string;
+    phone?: string;
+    firstName?: string;
+    lastName?: string;
+  }
+) {
+  try {
+    // URL del microservicio según entorno
+    const API_URL =
+      process.env.NODE_ENV === "production"
+        ? "https://conversions.easyorder.mx/conversions"
+        : "http://localhost:3003/conversions";
+
+    // Obtener cookies de Facebook (fbp, fbc)
+    const fbp = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("_fbp="))
+      ?.split("=")[1];
+
+    const fbc = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("_fbc="))
+      ?.split("=")[1];
+
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventName,
+        eventId,
+        userData: {
+          email: userData.email,
+          phone: userData.phone,
+          firstName: userData.firstName,
+          lastName: userData.lastName,
+          fbp,
+          fbc,
+        },
+        customData: params,
+        sourceUrl: window.location.href,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      console.log("✅ Evento enviado a Conversions API:", eventName);
+    } else {
+      console.warn("⚠️ Error en Conversions API:", result.error);
+    }
+  } catch (error) {
+    // No bloquear si falla el servidor
+    console.warn("⚠️ No se pudo enviar a Conversions API:", error);
+  }
+}
+
+/**
+ * Inicializar el Pixel de Facebook
+ */
+export const initFacebookPixel = () => {
+  if (typeof window !== "undefined" && !window.fbq) {
+    // @ts-ignore - Función base de Facebook Pixel con propiedades dinámicas
+    const fbq: any = function () {
+      fbq.callMethod
+        ? fbq.callMethod.apply(fbq, arguments)
+        : fbq.queue.push(arguments);
+    };
+
+    if (!window.fbq) {
+      window.fbq = fbq as any;
+    }
+
+    // @ts-ignore
+    window.fbq.push = window.fbq;
+    // @ts-ignore
+    window.fbq.loaded = true;
+    // @ts-ignore
+    window.fbq.version = "2.0";
+    // @ts-ignore
+    window.fbq.queue = [];
+
+    // Cargar el script del pixel
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://connect.facebook.net/en_US/fbevents.js";
+    document.head.appendChild(script);
+
+    // Obtener datos de usuario guardados (si existen)
+    const userData = getUserData();
+
+    // Inicializar AMBOS pixels
+    // @ts-ignore
+    window.fbq("init", FB_PIXEL_ID, userData);
+    // @ts-ignore
+    window.fbq("init", FB_PIXEL_ID_2, userData);
+
+    // Track PageView inicial
+    // @ts-ignore
+    window.fbq("track", "PageView");
+
+    console.log("✅ Facebook Pixel 1 inicializado:", FB_PIXEL_ID);
+    console.log("✅ Facebook Pixel 2 inicializado:", FB_PIXEL_ID_2);
+    if (userData.email) {
+      console.log("✅ Advanced Matching con datos de usuario guardados");
+    }
+  }
+};
+
+/**
+ * Rastrear evento estándar de Facebook
+ */
+export const trackFBEvent = (
+  event:
+    | "PageView"
+    | "ViewContent"
+    | "Search"
+    | "AddToCart"
+    | "AddToWishlist"
+    | "InitiateCheckout"
+    | "AddPaymentInfo"
+    | "Purchase"
+    | "Lead"
+    | "CompleteRegistration"
+    | "Contact"
+    | "Schedule"
+    | "SubmitApplication"
+    | "StartTrial"
+    | "Subscribe",
+  params?: FacebookEventParams,
+  eventId?: string
+) => {
+  if (typeof window !== "undefined" && window.fbq) {
+    // Obtener User ID y Session ID para vincular eventos del mismo usuario
+    const userId = getUserId();
+    const sessionId = getSessionId();
+    const userData = getUserData();
+
+    // Combinar parámetros con IDs de sesión
+    const enhancedParams = {
+      ...params,
+      user_id: userId, // ID persistente del usuario
+      session_id: sessionId, // ID de la sesión actual
+      // Advanced Matching si hay datos guardados
+      ...(userData.email && { email: userData.email }),
+      ...(userData.phone && { phone: userData.phone }),
+      ...(userData.firstName && { first_name: userData.firstName }),
+      ...(userData.lastName && { last_name: userData.lastName }),
+    };
+
+    // Si se proporciona eventId específico, usarlo (para formularios multi-paso)
+    // Si no, usar el userId como eventId para vincular todos los eventos del usuario
+    const finalEventId = eventId || userId;
+
+    // @ts-ignore - Facebook Pixel acepta eventID como tercer parámetro
+    window.fbq("track", event, enhancedParams, { eventID: finalEventId });
+    console.log(
+      "📊 FB Pixel Event:",
+      event,
+      enhancedParams,
+      "| Event ID:",
+      finalEventId,
+      "| User ID:",
+      userId
+    );
+
+    // Enviar también a Conversions API (server-side)
+    sendToConversionsAPI(event, finalEventId, enhancedParams, userData).catch(
+      () => {
+        // Error silencioso, no bloquear
+      }
+    );
+  }
+};
+
+/**
+ * Rastrear evento personalizado
+ */
+export const trackFBCustomEvent = (
+  eventName: string,
+  params?: FacebookEventParams,
+  eventId?: string
+) => {
+  if (typeof window !== "undefined" && window.fbq) {
+    // Obtener User ID y Session ID para vincular eventos
+    const userId = getUserId();
+    const sessionId = getSessionId();
+    const userData = getUserData();
+
+    // Combinar parámetros con IDs de sesión
+    const enhancedParams = {
+      ...params,
+      user_id: userId,
+      session_id: sessionId,
+      // Advanced Matching si hay datos guardados
+      ...(userData.email && { email: userData.email }),
+      ...(userData.phone && { phone: userData.phone }),
+      ...(userData.firstName && { first_name: userData.firstName }),
+      ...(userData.lastName && { last_name: userData.lastName }),
+    };
+
+    // Usar eventId específico si se proporciona, si no usar userId
+    const finalEventId = eventId || userId;
+
+    // @ts-ignore - Facebook Pixel acepta eventID como tercer parámetro
+    window.fbq("trackCustom", eventName, enhancedParams, {
+      eventID: finalEventId,
+    });
+    console.log(
+      "📊 FB Custom Event:",
+      eventName,
+      enhancedParams,
+      "| Event ID:",
+      finalEventId,
+      "| User ID:",
+      userId
+    );
+
+    // Enviar también a Conversions API (server-side)
+    sendToConversionsAPI(
+      eventName,
+      finalEventId,
+      enhancedParams,
+      userData
+    ).catch(() => {
+      // Error silencioso, no bloquear
+    });
+  }
+};
+
+/**
+ * Eventos específicos para EasyOrder
+ */
+
+// Lead - Formulario de Demo completado
+export const trackDemoFormSubmit = (data: {
+  fullName?: string;
+  businessName: string;
+  email: string;
+  phone: string;
+  interests: string;
+  monthlyOrders: string;
+  referralSource: string;
+  eventId?: string; // ID para vincular eventos de múltiples pasos
+}) => {
+  // Obtener parámetros UTM guardados
+  const utmData = getUTMData();
+
+  trackFBEvent(
+    "Lead",
+    {
+      content_name: "Demo Form Submission",
+      content_category: "Demo Request",
+      value: 100, // Valor estimado de un lead calificado
+      currency: "MXN",
+      predicted_ltv: 4188, // LTV promedio anual (Plan Pro)
+      status: true,
+      // Incluir parámetros UTM para atribución de campaña
+      ...(utmData.utm_source && { utm_source: utmData.utm_source }),
+      ...(utmData.utm_medium && { utm_medium: utmData.utm_medium }),
+      ...(utmData.utm_campaign && { utm_campaign: utmData.utm_campaign }),
+      ...(utmData.utm_term && { utm_term: utmData.utm_term }),
+      ...(utmData.utm_content && { utm_content: utmData.utm_content }),
+      ...(utmData.landingPage && { landing_page: utmData.landingPage }),
+      ...(utmData.referrer && { referrer: utmData.referrer }),
+    },
+    data.eventId
+  );
+
+  // Evento personalizado con más detalles
+  trackFBCustomEvent(
+    "DemoFormCompleted",
+    {
+      business_name: data.businessName,
+      interests: data.interests,
+      monthly_orders: data.monthlyOrders,
+      referral_source: data.referralSource,
+      // Incluir parámetros UTM también en evento personalizado
+      ...(utmData.utm_source && { utm_source: utmData.utm_source }),
+      ...(utmData.utm_medium && { utm_medium: utmData.utm_medium }),
+      ...(utmData.utm_campaign && { utm_campaign: utmData.utm_campaign }),
+      ...(utmData.utm_content && { utm_content: utmData.utm_content }),
+    },
+    data.eventId
+  );
+
+  // Enviar lead al backend de Analytics
+  const sessionId = getSessionId();
+  const userId = getUserId();
+
+  if (sessionId && userId) {
+    analyticsAPI
+      .sendLead({
+        session_id: sessionId,
+        user_id: userId,
+        full_name: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        business_name: data.businessName,
+        interests: data.interests,
+        monthly_orders: data.monthlyOrders,
+        referral_source: data.referralSource,
+        utm_source: utmData.utm_source || undefined,
+        utm_medium: utmData.utm_medium || undefined,
+        utm_campaign: utmData.utm_campaign || undefined,
+        utm_term: utmData.utm_term || undefined,
+        utm_content: utmData.utm_content || undefined,
+        landing_page: utmData.landingPage,
+        referrer: utmData.referrer,
+        value: 100,
+        currency: "MXN",
+        predicted_ltv: 4188,
+        event_id: data.eventId,
+      })
+      .catch((err) => {
+        console.warn("⚠️ Error al enviar lead al backend:", err);
+      });
+  }
+};
+
+// Lead - Formulario de Contacto completado
+export const trackContactFormSubmit = (data: {
+  nombre: string;
+  correo: string;
+  restaurante: string;
+}) => {
+  trackFBEvent("Contact", {
+    content_name: "Contact Form Submission",
+    content_category: "Contact",
+    value: 50, // Valor estimado de contacto general
+    currency: "MXN",
+    status: true,
+  });
+
+  trackFBCustomEvent("ContactFormCompleted", {
+    has_restaurant: !!data.restaurante,
+  });
+};
+
+// ViewContent - Vista de plan específico
+export const trackPlanView = (plan: {
+  name: string;
+  price: number;
+  billingCycle: "monthly" | "annual";
+}) => {
+  trackFBEvent("ViewContent", {
+    content_name: `Plan ${plan.name}`,
+    content_category: "Pricing Plan",
+    content_type: "product",
+    value: plan.price,
+    currency: "MXN",
+    content_ids: [plan.name.toLowerCase()],
+  });
+};
+
+// InitiateCheckout - Click en botón de plan
+export const trackPlanCheckout = (plan: {
+  name: string;
+  price: number;
+  billingCycle: "monthly" | "annual";
+}) => {
+  trackFBEvent("InitiateCheckout", {
+    content_name: `Plan ${plan.name}`,
+    content_category: "Pricing Plan",
+    value: plan.price,
+    currency: "MXN",
+    num_items: 1,
+    content_ids: [plan.name.toLowerCase()],
+  });
+
+  trackFBCustomEvent("PlanSelected", {
+    plan_name: plan.name,
+    plan_price: plan.price,
+    billing_cycle: plan.billingCycle,
+  });
+};
+
+// StartTrial - Inicio de prueba gratuita
+export const trackStartTrial = (plan: string) => {
+  trackFBEvent("StartTrial", {
+    content_name: `Trial - ${plan}`,
+    content_category: "Free Trial",
+    value: 0,
+    currency: "MXN",
+    predicted_ltv: 4188, // LTV estimado si se convierte
+  });
+};
+
+// Engagement - Scroll depth milestone
+export const trackScrollMilestone = (percentage: number) => {
+  trackFBCustomEvent("ScrollDepth", {
+    scroll_percentage: percentage,
+    content_name: "Landing Page",
+  });
+};
+
+// Engagement - Video Play
+export const trackVideoPlay = (videoId: string) => {
+  trackFBCustomEvent("VideoPlay", {
+    video_id: videoId,
+    content_type: "video",
+  });
+};
+
+// Engagement - FAQ Interaction
+export const trackFAQInteraction = (question: string, category: string) => {
+  trackFBCustomEvent("FAQClick", {
+    question_category: category,
+    content_name: "FAQ Interaction",
+  });
+};
+
+// Engagement - WhatsApp Click
+export const trackWhatsAppClick = (source: string) => {
+  trackFBCustomEvent("WhatsAppClick", {
+    click_source: source,
+    content_name: "WhatsApp Contact",
+  });
+
+  trackFBEvent("Contact", {
+    content_name: "WhatsApp Contact Click",
+    content_category: "Contact",
+    value: 75, // WhatsApp leads suelen ser más calificados
+    currency: "MXN",
+  });
+};
+
+// Search - Si se implementa búsqueda
+export const trackSearch = (searchTerm: string) => {
+  trackFBEvent("Search", {
+    search_string: searchTerm,
+    content_category: "Site Search",
+  });
+};
+
+// Engagement - CTA Clicks
+export const trackCTAClick = (ctaName: string, location: string) => {
+  trackFBCustomEvent("CTAClick", {
+    cta_name: ctaName,
+    cta_location: location,
+    content_name: `CTA: ${ctaName}`,
+  });
+};
+
+// Engagement - Navigation
+export const trackNavigation = (section: string) => {
+  trackFBCustomEvent("Navigation", {
+    section_name: section,
+    content_category: "Site Navigation",
+  });
+};
+
+// Time on Page milestone (ej: 30s, 60s, 120s)
+export const trackTimeOnPage = (seconds: number) => {
+  if (seconds % 30 === 0 && seconds <= 120) {
+    trackFBCustomEvent("TimeOnPage", {
+      duration_seconds: seconds,
+      content_name: "Engagement Time",
+    });
+  }
+};

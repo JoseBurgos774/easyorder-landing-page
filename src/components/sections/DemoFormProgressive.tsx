@@ -2,22 +2,37 @@
 
 import { Button } from '@/components/ui/button'
 import StepIndicator from '@/components/ui/StepIndicator'
+import { submitDemoLead } from '@/lib/demo-form-client'
+import type { DemoLeadPayload } from '@/lib/demo-form-client'
+import {
+  trackDemoFormSubmit as trackFBDemoSubmit,
+  trackFBEvent
+} from '@/lib/facebook-pixel'
 import * as gtag from '@/lib/gtag'
+import {
+  trackCBQCompleteRegistration,
+  trackCBQCustomizeProduct,
+  trackCBQFormNavigation,
+  trackCBQFormStarted,
+  trackCBQLead,
+  trackCBQSubmitApplication
+} from '@/lib/signals-gateway'
+import { saveUserData } from '@/lib/user-session'
 import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-    ArrowLeft,
-    ArrowRight,
-    Building2,
-    Check,
-    Mail,
-    MessageSquare,
-    Phone,
-    ShieldCheck,
-    Sparkles,
-    User,
-    Users
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Mail,
+  MessageSquare,
+  Phone,
+  ShieldCheck,
+  Sparkles,
+  User,
+  Users
 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -49,6 +64,21 @@ const fullFormSchema = step1Schema.merge(step2Schema)
 type Step1Data = z.infer<typeof step1Schema>
 type Step2Data = z.infer<typeof step2Schema>
 type DemoFormData = z.infer<typeof fullFormSchema>
+
+const DEMO_REDIRECT_BASE_URL =
+  process.env.NEXT_PUBLIC_DEMO_URL || 'https://demo.easyorder.mx'
+
+const hasSelectedInterests = (interests?: DemoFormData['interests']) =>
+  Boolean(interests && Object.values(interests).some(Boolean))
+
+const formatSelectedInterests = (interests?: DemoFormData['interests']) => {
+  if (!interests) return ''
+
+  return Object.entries(interests)
+    .filter(([, value]) => Boolean(value))
+    .map(([key]) => key)
+    .join(',')
+}
 
 const referralOptions = [
   { value: 'friend', label: 'Amigo/colega' },
@@ -82,6 +112,9 @@ export default function DemoFormProgressive() {
   const [currentStep, setCurrentStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  // ID único del lead para vincular eventos del Paso 1 y Paso 2
+  const [leadEventId] = useState(() => `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`)
 
   const {
     register,
@@ -117,12 +150,65 @@ export default function DemoFormProgressive() {
     const isValid = await trigger(fieldsToValidate)
 
     if (isValid) {
-      // Track step completion
+      // Obtener los datos del paso 1
+      const formData = watch()
+
+      // Track step 1 completion en Google Analytics
       gtag.event({
         action: 'form_step_complete',
         category: 'Demo Form',
         label: `Step ${currentStep}`,
         value: currentStep,
+      })
+
+      // Track step 1 completion en Facebook Pixel
+      if (currentStep === 1) {
+        // Separar nombre en firstName y lastName
+        const [firstName, ...lastNameParts] = formData.fullName.trim().split(' ')
+        const lastName = lastNameParts.join(' ')
+
+        // Guardar datos de usuario para Advanced Matching en futuros eventos
+        saveUserData({
+          email: formData.email,
+          phone: formData.phone,
+          firstName: firstName,
+          lastName: lastName,
+        })
+
+        // Evento de Lead con Advanced Matching (Paso 1 completado)
+        // Usamos leadEventId para vincular con el Paso 2
+        trackFBEvent('Lead', {
+          content_name: 'Demo Form Step 1 - Contact Information',
+          content_category: 'Demo Request',
+          value: 50, // Valor parcial del lead
+          currency: 'MXN',
+          status: true,
+          predicted_ltv: 4188, // LTV estimado si se convierte
+          // Parámetro para diferenciar paso 1 vs paso 2
+          form_step: 'step_1_contact_info',
+          // Advanced Matching parameters (Facebook los hashea automáticamente)
+          email: formData.email,
+          phone: formData.phone,
+          first_name: firstName,
+          last_name: lastName,
+        }, leadEventId) // ✅ Event ID para vincular
+
+        // Track en Signals Gateway también
+        trackCBQLead({
+          contentName: 'Demo Form Step 1',
+          contentCategory: 'Demo Request',
+          value: 50,
+          status: true,
+          eventId: leadEventId
+        })
+      }
+
+      // Track navegación entre pasos en Signals Gateway
+      trackCBQFormNavigation({
+        formName: 'Demo Form',
+        action: 'next_step',
+        fromStep: currentStep,
+        toStep: currentStep + 1
       })
 
       setCurrentStep(prev => prev + 1)
@@ -131,6 +217,14 @@ export default function DemoFormProgressive() {
 
   // Navigate to previous step
   const handlePreviousStep = () => {
+    // Track navegación hacia atrás en Signals Gateway
+    trackCBQFormNavigation({
+      formName: 'Demo Form',
+      action: 'previous_step',
+      fromStep: currentStep,
+      toStep: currentStep - 1
+    })
+
     setCurrentStep(prev => prev - 1)
 
     gtag.event({
@@ -141,23 +235,48 @@ export default function DemoFormProgressive() {
   }
 
   const onSubmit = async (data: DemoFormData) => {
+    setSubmitError(null)
     setIsSubmitting(true)
 
-    // Track form submission
-    gtag.trackDemoFormSubmit({
-      businessName: data.businessName || 'No especificado',
-      email: data.email,
-      interests: data.interests
-        ? Object.entries(data.interests)
-            .filter(([_, value]) => value)
-            .map(([key]) => key)
-            .join(',')
-        : 'No especificado',
-      referral: data.referralSource || 'No especificado',
-      orders: data.monthlyOrders || 'No especificado',
-    })
+    // Separar nombre en firstName y lastName para Advanced Matching
+    const [firstName, ...lastNameParts] = data.fullName.trim().split(' ')
+    const lastName = lastNameParts.join(' ')
 
-    // Track conversion event
+    const sanitizedInterests = hasSelectedInterests(data.interests)
+      ? data.interests
+      : undefined
+
+    const payload: DemoLeadPayload = {
+      fullName: data.fullName.trim(),
+      email: data.email.trim(),
+      phone: data.phone.trim(),
+      businessName: data.businessName?.trim() || undefined,
+      interests: sanitizedInterests,
+      referralSource: data.referralSource?.trim() || undefined,
+      monthlyOrders: data.monthlyOrders || undefined,
+    }
+
+    
+       // Track en Signals Gateway
+    const selectedInterests = data.interests
+      ? Object.entries(data.interests)
+          .filter(([_, value]) => value)
+          .map(([key]) => key)
+          .join(',')
+      : ''
+    try {
+      await submitDemoLead(payload)
+
+      // Track form submission en Google Analytics only after API success
+      gtag.trackDemoFormSubmit({
+        businessName: data.businessName || 'No especificado',
+        email: data.email,
+        interests: selectedInterests || 'No especificado',
+        referral: data.referralSource || 'No especificado',
+        orders: data.monthlyOrders || 'No especificado',
+      })
+
+    // Track conversion event en Google Analytics
     gtag.event({
       action: 'conversion',
       category: 'Demo',
@@ -165,30 +284,77 @@ export default function DemoFormProgressive() {
       value: 1,
     })
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 2000))
-
-    // Prepare data for redirect
-    const queryParams = new URLSearchParams({
+    // Track Lead completo en Facebook Pixel con Advanced Matching
+    // Usamos el MISMO leadEventId para que Facebook vincule ambos pasos
+    // Los parámetros UTM se capturan automáticamente desde localStorage/sessionStorage
+    trackFBDemoSubmit({
       fullName: data.fullName,
-      phone: data.phone,
+      businessName: data.businessName || 'No especificado',
       email: data.email,
-      businessName: data.businessName || '',
+      phone: data.phone,
       interests: data.interests
         ? Object.entries(data.interests)
             .filter(([_, value]) => value)
             .map(([key]) => key)
             .join(',')
-        : '',
-      referral: data.referralSource || '',
-      orders: data.monthlyOrders || '',
+        : 'No especificado',
+      monthlyOrders: data.monthlyOrders || 'No especificado',
+      referralSource: data.referralSource || 'No especificado',
+      eventId: leadEventId, // ✅ Mismo Event ID para vincular con Paso 1
     })
 
-    // Redirect to demo site
-    window.location.href = `https://demo.easyorder.mx?${queryParams.toString()}`
+ 
 
-    setIsSuccess(true)
-    setIsSubmitting(false)
+    // Track CustomizeProduct si seleccionó intereses
+    if (selectedInterests) {
+      trackCBQCustomizeProduct({
+        contentName: 'Demo Customization',
+        interests: selectedInterests,
+        customizationLevel: selectedInterests.split(',').length > 2 ? 'high' : 'medium',
+        eventId: leadEventId
+      })
+    }
+
+    // Track CompleteRegistration
+    trackCBQCompleteRegistration({
+      contentName: 'Demo Form Completed',
+      value: 100,
+      registrationMethod: 'progressive_form',
+      eventId: leadEventId
+    })
+
+    // Track SubmitApplication
+    trackCBQSubmitApplication({
+      contentName: 'Demo Application',
+      applicationType: 'demo_request',
+      value: 100,
+      eventId: leadEventId
+    })
+
+      const queryParams = new URLSearchParams({
+        fullName: data.fullName,
+        phone: data.phone,
+        email: data.email,
+        businessName: data.businessName || '',
+        interests: selectedInterests,
+        referral: data.referralSource || '',
+        orders: data.monthlyOrders || '',
+      })
+
+      setIsSuccess(true)
+
+      if (typeof window !== 'undefined') {
+        window.location.href = `${DEMO_REDIRECT_BASE_URL}?${queryParams.toString()}`
+      }
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'No pudimos enviar tu solicitud. Intenta nuevamente en unos minutos.'
+      setSubmitError(message)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -245,6 +411,15 @@ export default function DemoFormProgressive() {
                   steps={formSteps}
                 />
 
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-100"
+                  >
+                    {submitError}
+                  </div>
+                )}
+
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                   <AnimatePresence mode="wait">
                     {/* STEP 1: Contacto Básico */}
@@ -279,6 +454,13 @@ export default function DemoFormProgressive() {
                               className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors"
                               placeholder="Juan Pérez"
                               autoFocus
+                              onFocus={() => {
+                                // Track form started solo la primera vez
+                                trackCBQFormStarted({
+                                  formName: 'Demo Progressive Form',
+                                  formStep: 1
+                                })
+                              }}
                             />
                             {errors.fullName && (
                               <p className="text-red-400 text-sm mt-1">{errors.fullName.message}</p>
@@ -439,7 +621,7 @@ export default function DemoFormProgressive() {
                               </label>
                               <select
                                 {...register('referralSource')}
-                                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-neutral-900 placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20width%3d%2220%22%20height%3d%2220%22%20viewBox%3d%220%200%2024%2024%22%20fill%3d%22none%22%20stroke%3d%22%231A1A1A%22%20stroke-width%3d%222%22%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%3e%3cpolyline%20points%3d%226%209%2012%2015%2018%209%22%3e%3c%2fpolyline%3e%3c%2fsvg%3e')] bg-[length:20px] bg-[right_12px_center] bg-no-repeat pr-10"
+                                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-neutral-900 placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20width%3d%2220%22%20height%3d%2220%22%20viewBox%3d%220%200%2024%2024%22%20fill%3d%22none%22%20stroke%3d%22%231A1A1A%22%20stroke-width%3d%222%22%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%3e%3cpolyline%20points%3d%226%209%2012%2015%2018%209%22%3e%3c%2fpolyline%3e%3c%2fsvg%3e')] bg-size-[20px] bg-position-[right_12px_center] bg-no-repeat pr-10"
                               >
                                 <option value="">Selecciona una opción</option>
                                 {referralOptions.map((option) => (
@@ -458,7 +640,7 @@ export default function DemoFormProgressive() {
                               </label>
                               <select
                                 {...register('monthlyOrders')}
-                                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-neutral-900 placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20width%3d%2220%22%20height%3d%2220%22%20viewBox%3d%220%200%2024%2024%22%20fill%3d%22none%22%20stroke%3d%22%231A1A1A%22%20stroke-width%3d%222%22%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%3e%3cpolyline%20points%3d%226%209%2012%2015%2018%209%22%3e%3c%2fpolyline%3e%3c%2fsvg%3e')] bg-[length:20px] bg-[right_12px_center] bg-no-repeat pr-10"
+                                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-neutral-900 placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3csvg%20xmlns%3d%22http%3a%2f%2fwww.w3.org%2f2000%2fsvg%22%20width%3d%2220%22%20height%3d%2220%22%20viewBox%3d%220%200%2024%2024%22%20fill%3d%22none%22%20stroke%3d%22%231A1A1A%22%20stroke-width%3d%222%22%20stroke-linecap%3d%22round%22%20stroke-linejoin%3d%22round%22%3e%3cpolyline%20points%3d%226%209%2012%2015%2018%209%22%3e%3c%2fpolyline%3e%3c%2fsvg%3e')] bg-size-[20px] bg-position-[right_12px_center] bg-no-repeat pr-10"
                               >
                                 <option value="">Selecciona una opción</option>
                                 {orderRanges.map((range) => (
@@ -508,6 +690,7 @@ export default function DemoFormProgressive() {
                         <div className="text-center pt-2">
                           <button
                             type="submit"
+                            disabled={isSubmitting}
                             className="text-xs text-white/50 hover:text-white/80 transition-colors underline"
                           >
                             Omitir y obtener demo ahora

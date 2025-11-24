@@ -1,3 +1,10 @@
+'use client'
+
+import {
+  trackCBQContact,
+  trackCBQFooterNavigation,
+  trackCBQSocialMediaClick
+} from '@/lib/signals-gateway'
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Twitter } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -47,6 +54,29 @@ const socialLinks = [
 ]
 
 export default function Footer() {
+  const handleFooterLinkClick = (section: string, label: string, href: string) => {
+    trackCBQFooterNavigation({
+      section,
+      linkText: label,
+      linkDestination: href
+    })
+  }
+
+  const handleSocialClick = (platform: string) => {
+    trackCBQSocialMediaClick({
+      platform,
+      source: 'footer'
+    })
+  }
+
+  const handleContactClick = (method: string) => {
+    trackCBQContact({
+      contentName: `${method} Click Footer`,
+      contactMethod: method.toLowerCase(),
+      value: 30
+    })
+  }
+
   return (
     <footer className="bg-gradient-dark text-white">
       <div className="container-custom py-16">
@@ -78,13 +108,21 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Phone size={18} className="text-primary-yellow" />
-                <a href="tel:+526673029470" className="text-neutral-100/80 hover:text-white transition-colors">
+                <a
+                  href="tel:+526673029470"
+                  className="text-neutral-100/80 hover:text-white transition-colors"
+                  onClick={() => handleContactClick('Phone')}
+                >
                   +52 667 302 9470
                 </a>
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Mail size={18} className="text-primary-yellow" />
-                <a href="mailto:admin@easyorder.mx" className="text-neutral-100/80 hover:text-white transition-colors">
+                <a
+                  href="mailto:admin@easyorder.mx"
+                  className="text-neutral-100/80 hover:text-white transition-colors"
+                  onClick={() => handleContactClick('Email')}
+                >
                   admin@easyorder.mx
                 </a>
               </div>
@@ -99,6 +137,7 @@ export default function Footer() {
                     key={social.label}
                     href={social.href}
                     aria-label={social.label}
+                    onClick={() => handleSocialClick(social.label)}
                     className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gradient-primary transition-all duration-200 group"
                   >
                     <Icon size={18} className="group-hover:scale-110 transition-transform" />
@@ -117,6 +156,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
+                      onClick={() => handleFooterLinkClick(section.title, link.label, link.href)}
                       className="text-neutral-100/70 hover:text-white transition-colors text-sm"
                     >
                       {link.label}

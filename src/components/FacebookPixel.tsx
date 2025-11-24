@@ -1,0 +1,81 @@
+'use client'
+
+import { FB_PIXEL_ID, initFacebookPixel } from '@/lib/facebook-pixel'
+import { usePathname, useSearchParams } from 'next/navigation'
+import Script from 'next/script'
+import { useEffect } from 'react'
+
+export default function FacebookPixel() {
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  useEffect(() => {
+    // Inicializar el pixel cuando el componente se monte
+    initFacebookPixel()
+  }, [])
+
+  useEffect(() => {
+    // Track page view cuando cambie la ruta
+    if (typeof window !== 'undefined' && window.fbq) {
+      window.fbq('track', 'PageView')
+    }
+  }, [pathname, searchParams])
+
+  if (!FB_PIXEL_ID) {
+    return null
+  }
+
+  return (
+    <>
+      {/* Signals Gateway Pixel + Meta Pixel Code - Unified Integration */}
+      <Script
+        id="unified-pixel-gateway"
+        strategy="afterInteractive"
+        dangerouslySetInnerHTML={{
+          __html: `
+            !(function(f,b,e,v,vv,n,nn,t,s,tt,ss){
+              if (!f.cbq){nn = f.cbq = function(){nn.initialized ? nn.apply(f.cbq, arguments) : nn.queue.push(arguments);};
+              if(!f._cbq) f._cbq = nn;
+              nn.push = nn; nn.loaded = !0; nn.version = '2.0'; nn.queue = [];
+              tt = b.createElement(e); tt.async = !0; tt.src = vv; ss=b.getElementsByTagName(e)[0]; ss.parentNode.insertBefore(tt,ss);}
+              if (f.xbq) return; if (f.fbq) f.xbq=f.fbq;
+              n = f.fbq = function()
+              {if(arguments[0].startsWith('track')){n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);f.cbq.initialized ? f.cbq.apply(f.cbq, arguments) : f.cbq.queue.push(arguments);}
+              else{n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);}};
+              if(!f._fbq) f._fbq = n;
+              n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = (f.xbq)?f.xbq.queue:[];
+              t = b.createElement(e); t.async = !0; t.src = v;s=b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t,s);
+            })
+            (window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js', 'https://d2uxrh81yqdxy0.cloudfront.net/sdk/6792880440803059747/events.js');
+            fbq('init', '${FB_PIXEL_ID}');
+            fbq('init', '1384355869971933');
+            fbq('track', 'PageView');
+            cbq('setHost', 'https://meta-api-routing.easyorder.mx/');
+            cbq('init', '6792880440803059747');
+            cbq('set', 'integrationMethod', 'forkFromSnippetCode');
+            cbq('track', 'PageView');
+          `,
+        }}
+      />
+
+      {/* Noscript fallback for Meta Pixels */}
+      <noscript>
+        <img
+          height="1"
+          width="1"
+          style={{ display: 'none' }}
+          src={`https://www.facebook.com/tr?id=${FB_PIXEL_ID}&ev=PageView&noscript=1`}
+          alt="fb-pixel-1"
+        />
+        <img
+          height="1"
+          width="1"
+          style={{ display: 'none' }}
+          src="https://www.facebook.com/tr?id=1384355869971933&ev=PageView&noscript=1"
+          alt="fb-pixel-2"
+        />
+      </noscript>
+    </>
+  )
+}
+

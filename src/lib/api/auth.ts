@@ -1,0 +1,83 @@
+/**
+ * Auth service client for register flow.
+ *
+ * Requires env NEXT_PUBLIC_AUTH_SERVICE_URL to point to the auth service base path
+ * where the auth router is mounted, e.g.:
+ *   https://auth.example.com/auth
+ * or: http://localhost:4001/auth
+ *
+ * The function appends "/register" to this base.
+ */
+
+export interface RegisterOwnerExtras {
+  /** source of signup, e.g. 'landing', 'stripe', etc */
+  source?: string;
+  /** optional Stripe customer id for future extensibility */
+  stripeCustomerId?: string;
+  /** open bag of extra metadata for future-proofing */
+  metadata?: Record<string, unknown>;
+}
+
+const AUTH_BASE_URL = (process.env.NEXT_PUBLIC_AUTH_SERVICE_URL + "/api/auth" || "").replace(/\/$/, "");
+
+function ensureConfigured() {
+  if (!AUTH_BASE_URL) {
+    // In client bundle this becomes a no-op warning at runtime
+    // eslint-disable-next-line no-console
+    console.warn(
+      "NEXT_PUBLIC_AUTH_SERVICE_URL is not set. POST /register will fail."
+    );
+  }
+}
+
+export async function registerOwnerEmail(
+  email: string,
+  extras?: RegisterOwnerExtras
+): Promise<void> {
+  ensureConfigured();
+
+  const url = `${AUTH_BASE_URL}/register`;
+  const payload: Record<string, unknown> = {
+    // Backend (auth-service) espera 'correo_electronico' en /register
+    // Mantenemos también 'correo' por compatibilidad futura con otros servicios si aplica.
+    correo_electronico: email,
+    correo: email,
+  };
+
+  if (extras && typeof extras === "object") {
+    if (extras.source) payload.source = extras.source;
+    if (extras.stripeCustomerId) payload.stripeCustomerId = extras.stripeCustomerId;
+    if (extras.metadata) payload.metadata = extras.metadata;
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo registrar el correo.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data && (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+}

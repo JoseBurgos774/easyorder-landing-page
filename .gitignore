@@ -68,8 +68,7 @@ logs
 # Bundle analyzer
 .next/analyze/
 
-# PWA files
-public/sw.js
+# PWA files (workbox autogenerado)
 public/workbox-*.js
 
 # Testing
