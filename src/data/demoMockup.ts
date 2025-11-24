@@ -22,6 +22,8 @@ export interface Sucursal {
     ingresos: number;
   }>;
   clientesPorHora: Array<{ hora: string; cantidad: number }>;
+  pedidosPorHora: Array<{ hora: string; cantidad: number }>;
+  ingresosPorCategoria: Array<{ categoria: string; ingresos: number }>;
   metodosPago: {
     efectivo: number;
     tarjeta: number;
@@ -106,6 +108,27 @@ export const sucursales: Sucursal[] = [
       { hora: "18:00", cantidad: 28 },
       { hora: "19:00", cantidad: 30 },
     ],
+    pedidosPorHora: [
+      { hora: "08:00", cantidad: 6 },
+      { hora: "09:00", cantidad: 8 },
+      { hora: "10:00", cantidad: 10 },
+      { hora: "11:00", cantidad: 12 },
+      { hora: "12:00", cantidad: 16 },
+      { hora: "13:00", cantidad: 18 },
+      { hora: "14:00", cantidad: 17 },
+      { hora: "15:00", cantidad: 13 },
+      { hora: "16:00", cantidad: 9 },
+      { hora: "17:00", cantidad: 10 },
+      { hora: "18:00", cantidad: 11 },
+      { hora: "19:00", cantidad: 12 },
+    ],
+    ingresosPorCategoria: [
+      { categoria: "Platillos", ingresos: 16000 },
+      { categoria: "Bebidas", ingresos: 5000 },
+      { categoria: "Postres", ingresos: 1200 },
+      { categoria: "Ensaladas", ingresos: 850 },
+      { categoria: "Extras", ingresos: 5400 },
+    ],
     metodosPago: {
       efectivo: 11380, // 40%
       tarjeta: 14225, // 50%
@@ -117,11 +140,26 @@ export const sucursales: Sucursal[] = [
       203, 201, 199, 198, 200, 202, 204, 203, 201, 200, 199, 198, 200, 202, 200,
     ],
     personalActivo: [
-      { nombre: "Juan Pérez", rol: "Mesero", turno: "Matutino" },
-      { nombre: "María González", rol: "Mesera", turno: "Matutino" },
+      // 1 Gerente
+      { nombre: "Juan Pérez", rol: "Gerente", turno: "Completo" },
+      // 3 Cajeros
       { nombre: "Carlos Rodríguez", rol: "Cajero", turno: "Matutino" },
-      { nombre: "Ana López", rol: "Cocinera", turno: "Matutino" },
+      { nombre: "Patricia Ramírez", rol: "Cajero", turno: "Vespertino" },
+      { nombre: "Luis Herrera", rol: "Cajero", turno: "Nocturno" },
+      // 6 Meseros
+      { nombre: "María González", rol: "Mesero", turno: "Matutino" },
+      { nombre: "Diego Fernández", rol: "Mesero", turno: "Matutino" },
+      { nombre: "Laura Sánchez", rol: "Mesero", turno: "Vespertino" },
+      { nombre: "José Torres", rol: "Mesero", turno: "Vespertino" },
+      { nombre: "Ricardo Moreno", rol: "Mesero", turno: "Nocturno" },
+      { nombre: "Valeria Ortiz", rol: "Mesero", turno: "Nocturno" },
+      // 6 Cocineros
+      { nombre: "Ana López", rol: "Cocinero", turno: "Matutino" },
       { nombre: "Roberto Martínez", rol: "Cocinero", turno: "Matutino" },
+      { nombre: "Miguel Ángel Ruiz", rol: "Cocinero", turno: "Vespertino" },
+      { nombre: "Sofía Mendoza", rol: "Cocinero", turno: "Vespertino" },
+      { nombre: "Carmen Delgado", rol: "Cocinero", turno: "Nocturno" },
+      { nombre: "Alberto Vargas", rol: "Cocinero", turno: "Nocturno" },
     ],
     inventarioCritico: [
       { producto: "Tortillas", stock: 45, minimo: 100 },
@@ -179,6 +217,27 @@ export const sucursales: Sucursal[] = [
       { hora: "18:00", cantidad: 36 },
       { hora: "19:00", cantidad: 38 },
     ],
+    pedidosPorHora: [
+      { hora: "08:00", cantidad: 7 },
+      { hora: "09:00", cantidad: 10 },
+      { hora: "10:00", cantidad: 12 },
+      { hora: "11:00", cantidad: 14 },
+      { hora: "12:00", cantidad: 18 },
+      { hora: "13:00", cantidad: 20 },
+      { hora: "14:00", cantidad: 19 },
+      { hora: "15:00", cantidad: 15 },
+      { hora: "16:00", cantidad: 12 },
+      { hora: "17:00", cantidad: 13 },
+      { hora: "18:00", cantidad: 14 },
+      { hora: "19:00", cantidad: 14 },
+    ],
+    ingresosPorCategoria: [
+      { categoria: "Platillos", ingresos: 20000 },
+      { categoria: "Bebidas", ingresos: 7000 },
+      { categoria: "Postres", ingresos: 1500 },
+      { categoria: "Ensaladas", ingresos: 1200 },
+      { categoria: "Extras", ingresos: 5500 },
+    ],
     metodosPago: {
       efectivo: 14080, // 40%
       tarjeta: 17600, // 50%
@@ -189,12 +248,26 @@ export const sucursales: Sucursal[] = [
       213, 211, 209, 208, 210, 211, 212, 210, 209, 208, 207, 209, 210, 211, 210,
     ],
     personalActivo: [
+      // 1 Gerente
+      { nombre: "Alejandro Cruz", rol: "Gerente", turno: "Completo" },
+      // 3 Cajeros
+      { nombre: "Daniel Ponce", rol: "Cajero", turno: "Matutino" },
+      { nombre: "Claudia Reyes", rol: "Cajero", turno: "Vespertino" },
+      { nombre: "Marcos Aguilar", rol: "Cajero", turno: "Nocturno" },
+      // 6 Meseros
       { nombre: "Diego Fernández", rol: "Mesero", turno: "Matutino" },
-      { nombre: "Laura Sánchez", rol: "Mesera", turno: "Matutino" },
-      { nombre: "José Torres", rol: "Mesero", turno: "Matutino" },
-      { nombre: "Patricia Ramírez", rol: "Cajera", turno: "Matutino" },
-      { nombre: "Miguel Ángel Ruiz", rol: "Cocinero", turno: "Matutino" },
-      { nombre: "Sofía Mendoza", rol: "Cocinera", turno: "Matutino" },
+      { nombre: "Laura Sánchez", rol: "Mesero", turno: "Matutino" },
+      { nombre: "José Torres", rol: "Mesero", turno: "Vespertino" },
+      { nombre: "Valeria Ortiz", rol: "Mesero", turno: "Vespertino" },
+      { nombre: "Andrea López", rol: "Mesero", turno: "Nocturno" },
+      { nombre: "Pablo García", rol: "Mesero", turno: "Nocturno" },
+      // 6 Cocineros
+      { nombre: "Sergio Domínguez", rol: "Cocinero", turno: "Matutino" },
+      { nombre: "Lucía Navarro", rol: "Cocinero", turno: "Matutino" },
+      { nombre: "Jorge Álvarez", rol: "Cocinero", turno: "Vespertino" },
+      { nombre: "Carmen Delgado", rol: "Cocinero", turno: "Vespertino" },
+      { nombre: "Alberto Vargas", rol: "Cocinero", turno: "Nocturno" },
+      { nombre: "Paola Núñez", rol: "Cocinero", turno: "Nocturno" },
     ],
     inventarioCritico: [
       { producto: "Carne de Res", stock: 10, minimo: 20 },
@@ -251,6 +324,27 @@ export const sucursales: Sucursal[] = [
       { hora: "18:00", cantidad: 40 },
       { hora: "19:00", cantidad: 42 },
     ],
+    pedidosPorHora: [
+      { hora: "08:00", cantidad: 8 },
+      { hora: "09:00", cantidad: 12 },
+      { hora: "10:00", cantidad: 15 },
+      { hora: "11:00", cantidad: 18 },
+      { hora: "12:00", cantidad: 22 },
+      { hora: "13:00", cantidad: 24 },
+      { hora: "14:00", cantidad: 22 },
+      { hora: "15:00", cantidad: 17 },
+      { hora: "16:00", cantidad: 14 },
+      { hora: "17:00", cantidad: 14 },
+      { hora: "18:00", cantidad: 15 },
+      { hora: "19:00", cantidad: 14 },
+    ],
+    ingresosPorCategoria: [
+      { categoria: "Platillos", ingresos: 24000 },
+      { categoria: "Bebidas", ingresos: 9000 },
+      { categoria: "Postres", ingresos: 2000 },
+      { categoria: "Ensaladas", ingresos: 1800 },
+      { categoria: "Extras", ingresos: 8000 },
+    ],
     metodosPago: {
       efectivo: 12840, // 30%
       tarjeta: 21400, // 50%
@@ -261,13 +355,26 @@ export const sucursales: Sucursal[] = [
       223, 221, 219, 218, 220, 221, 222, 220, 219, 218, 217, 219, 220, 221, 220,
     ],
     personalActivo: [
+      // 1 Gerente
       { nombre: "Fernando Silva", rol: "Gerente", turno: "Completo" },
-      { nombre: "Gabriela Castro", rol: "Mesera", turno: "Matutino" },
+      // 3 Cajeros
+      { nombre: "Raúl Campos", rol: "Cajero", turno: "Matutino" },
+      { nombre: "Diana Pérez", rol: "Cajero", turno: "Vespertino" },
+      { nombre: "César Morales", rol: "Cajero", turno: "Nocturno" },
+      // 6 Meseros
+      { nombre: "Gabriela Castro", rol: "Mesero", turno: "Matutino" },
       { nombre: "Ricardo Moreno", rol: "Mesero", turno: "Matutino" },
-      { nombre: "Valeria Ortiz", rol: "Mesera", turno: "Matutino" },
-      { nombre: "Luis Herrera", rol: "Cajero", turno: "Matutino" },
-      { nombre: "Carmen Delgado", rol: "Cocinera", turno: "Matutino" },
+      { nombre: "Valeria Ortiz", rol: "Mesero", turno: "Vespertino" },
+      { nombre: "Héctor Jiménez", rol: "Mesero", turno: "Vespertino" },
+      { nombre: "Santiago Ruiz", rol: "Mesero", turno: "Nocturno" },
+      { nombre: "Mónica Chávez", rol: "Mesero", turno: "Nocturno" },
+      // 6 Cocineros
+      { nombre: "Carmen Delgado", rol: "Cocinero", turno: "Matutino" },
       { nombre: "Alberto Vargas", rol: "Cocinero", turno: "Matutino" },
+      { nombre: "Iván Torres", rol: "Cocinero", turno: "Vespertino" },
+      { nombre: "María Fernanda Soto", rol: "Cocinero", turno: "Vespertino" },
+      { nombre: "Kevin Hernández", rol: "Cocinero", turno: "Nocturno" },
+      { nombre: "Rafael Castillo", rol: "Cocinero", turno: "Nocturno" },
     ],
     inventarioCritico: [
       { producto: "Carne Premium", stock: 12, minimo: 25 },
