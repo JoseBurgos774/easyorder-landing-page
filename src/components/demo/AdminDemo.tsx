@@ -682,7 +682,7 @@ export default function AdminDemo() {
           className={cn(
             "flex-1 overflow-y-auto md:no-scrollbar",
             isDark
-              ? "bg-[#1f1f1f] text-neutral-100"
+              ? "bg-sidebar text-neutral-100"
               : "bg-neutral-100 text-neutral-900"
           )}
         >
@@ -691,7 +691,7 @@ export default function AdminDemo() {
             className={cn(
               "border-b p-2.5 pl-5 sticky top-0 z-10",
               isDark
-                ? "bg-[#1f1f1f] border-neutral-800 text-white"
+                ? "bg-sidebar border-neutral-800 text-white"
                 : "bg-white border-neutral-200 text-neutral-900"
             )}
           >
@@ -726,7 +726,7 @@ export default function AdminDemo() {
                 className={cn(
                   "inline-flex items-center justify-center rounded-lg p-2 transition-colors",
                   isDark
-                    ? "bg-[#1f1f1f] text-white hover:bg-white/15"
+                    ? "bg-sidebar text-white hover:bg-white/15"
                     : "bg-white text-neutral-800 hover:bg-neutral-200"
                 )}
                 aria-label="Cambiar tema"
@@ -854,7 +854,7 @@ function SidebarDesktop({
       className={cn(
         "hidden lg:flex flex-col h-full min-h-0 border-r shadow-lg inset-y-0",
         isDark
-          ? "bg-[#1f1f1f] border-neutral-800 text-white"
+          ? "bg-sidebar border-neutral-800 text-white"
           : "bg-white border-neutral-200 text-neutral-800"
       )}
       style={{ height: "100%" }}
@@ -1093,7 +1093,7 @@ function SidebarMobile({
         className={cn(
           "relative w-72 h-full flex flex-col border-r shadow-xl",
           isDark
-            ? "bg-[#1f1f1f] border-neutral-800 text-white"
+            ? "bg-sidebar border-neutral-800 text-white"
             : "bg-white border-neutral-200 text-neutral-800"
         )}
       >
