@@ -31,7 +31,8 @@ import {
     Zap
 } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
 
 const plans = [
   {
@@ -275,6 +276,7 @@ const faqs = [
 ]
 
 export default function PlanesPage() {
+  const router = useRouter()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [expandedCategory, setExpandedCategory] = useState<string | null>('General')
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
@@ -326,7 +328,7 @@ export default function PlanesPage() {
 
     // Manejar Free y Enterprise
     if (planId === 'free') {
-      window.location.href = '/demo'
+      router.push('/demo')
       return
     }
 
@@ -1004,6 +1006,7 @@ export default function PlanesPage() {
                       category: 'Pricing',
                       label: 'Bottom CTA',
                     })
+                    window.location.href = 'mailto:ventas@easyorder.mx'
                   }}
                 >
                   Hablar con Ventas
@@ -1043,6 +1046,5 @@ export default function PlanesPage() {
   )
 }
 
-// Add React import for Fragment
-import React from 'react'
+
 
