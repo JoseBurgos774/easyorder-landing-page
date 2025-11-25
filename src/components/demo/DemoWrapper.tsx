@@ -51,11 +51,6 @@ export default function DemoWrapper({
   };
 
   const goToDemoOnHome = () => {
-    try {
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("scrollToDemo", "1");
-      }
-    } catch {}
     router.push("/");
   };
 
