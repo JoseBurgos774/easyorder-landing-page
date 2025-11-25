@@ -2,7 +2,7 @@
 
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import * as gtag from '@/lib/gtag'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
@@ -997,20 +997,22 @@ export default function PlanesPage() {
                 compromiso.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  size="lg"
-                  className="bg-white text-neutral-900 hover:bg-neutral-100"
+                <a
+                  href="mailto:ventas@easyorder.mx"
+                  className={buttonVariants({
+                    size: 'lg',
+                    className: "bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer"
+                  })}
                   onClick={() => {
                     gtag.event({
                       action: 'click_contact_sales',
                       category: 'Pricing',
                       label: 'Bottom CTA',
                     })
-                    window.location.href = 'mailto:ventas@easyorder.mx'
                   }}
                 >
                   Hablar con Ventas
-                </Button>
+                </a>
                 <Link href="/terminos-condiciones">
                   <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10 w-full sm:w-auto">
                     Ver Términos y Condiciones

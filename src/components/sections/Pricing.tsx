@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import * as gtag from '@/lib/gtag'
 import {
   trackCBQAddPaymentInfo,
@@ -387,9 +387,12 @@ export default function Pricing() {
               el plan perfecto para tu restaurante. Sin compromiso.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="whitespace-nowrap" onClick={() => window.location.href = 'mailto:ventas@easyorder.mx'}>
+              <a
+                href="mailto:ventas@easyorder.mx"
+                className={buttonVariants({ size: 'lg', className: "whitespace-nowrap cursor-pointer" })}
+              >
                 Hablar con Ventas
-              </Button>
+              </a>
               <Button variant="secondary" size="lg" className="h-auto py-3" onClick={() => router.push('/planes')}>
                 <span className="hidden md:inline">Comparar Planes en Detalle</span>
                 <span className="md:hidden">Comparar Planes</span>
