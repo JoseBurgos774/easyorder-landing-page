@@ -2,7 +2,7 @@
 
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import * as gtag from '@/lib/gtag'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
@@ -31,7 +31,8 @@ import {
     Zap
 } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
 
 const plans = [
   {
@@ -275,6 +276,7 @@ const faqs = [
 ]
 
 export default function PlanesPage() {
+  const router = useRouter()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [expandedCategory, setExpandedCategory] = useState<string | null>('General')
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
@@ -326,7 +328,7 @@ export default function PlanesPage() {
 
     // Manejar Free y Enterprise
     if (planId === 'free') {
-      window.location.href = '/demo'
+      router.push('/demo')
       return
     }
 
@@ -995,9 +997,12 @@ export default function PlanesPage() {
                 compromiso.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  size="lg"
-                  className="bg-white text-neutral-900 hover:bg-neutral-100"
+                <a
+                  href="mailto:ventas@easyorder.mx"
+                  className={buttonVariants({
+                    size: 'lg',
+                    className: "bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer"
+                  })}
                   onClick={() => {
                     gtag.event({
                       action: 'click_contact_sales',
@@ -1007,7 +1012,7 @@ export default function PlanesPage() {
                   }}
                 >
                   Hablar con Ventas
-                </Button>
+                </a>
                 <Link href="/terminos-condiciones">
                   <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10 w-full sm:w-auto">
                     Ver Términos y Condiciones
@@ -1043,6 +1048,5 @@ export default function PlanesPage() {
   )
 }
 
-// Add React import for Fragment
-import React from 'react'
+
 

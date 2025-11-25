@@ -10,21 +10,23 @@ import { cn } from '@/lib/utils'
 import { Menu, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 const navItems = [
-  { label: 'Características', href: '#caracteristicas', isAnchor: true },
-  { label: 'Beneficios', href: '#beneficios', isAnchor: true },
-  { label: 'Precios', href: '#precios', isAnchor: true },
+  { label: 'Características', href: '/#caracteristicas', isAnchor: true },
+  { label: 'Beneficios', href: '/#beneficios', isAnchor: true },
+  { label: 'Precios', href: '/#precios', isAnchor: true },
   { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
   { label: 'Próximamente', href: '/proximamente', isAnchor: false },
   // { label: 'Testimonios', href: '#testimonios', isAnchor: true },
-  { label: 'FAQ', href: '#faq', isAnchor: true },
+  { label: 'FAQ', href: '/#faq', isAnchor: true },
 ]
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const pathname = usePathname()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -35,8 +37,6 @@ export default function Navbar() {
   }, [])
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string, label: string) => {
-    e.preventDefault()
-
     // Track navigation click en Signals Gateway
     trackCBQNavigation({
       linkText: label,
@@ -44,7 +44,16 @@ export default function Navbar() {
       destination: href
     })
 
-    const target = document.querySelector(href)
+    // Si no estamos en home, dejar que el link navegue
+    if (pathname !== '/') {
+      setIsMobileMenuOpen(false)
+      return
+    }
+
+    e.preventDefault()
+    const hash = href.replace('/', '')
+    const target = document.querySelector(hash)
+    
     if (target) {
       const offset = 80
       const bodyRect = document.body.getBoundingClientRect().top
@@ -143,7 +152,7 @@ export default function Navbar() {
 
           {/* Desktop CTA Buttons */}
           <div className="hidden lg:flex items-center gap-4">
-            <Button variant="ghost" className={cn(
+            <Button variant="ghost" asChild className={cn(
               'whitespace-nowrap',
               isScrolled ? 'text-neutral-800' : 'text-neutral-800 hover:bg-white/10'
             )}>
@@ -210,7 +219,7 @@ export default function Navbar() {
                 )
               )}
               <div className="pt-4 space-y-3 border-t">
-                <Button variant="secondary" className="w-full whitespace-nowrap">
+                <Button variant="secondary" asChild className="w-full whitespace-nowrap">
                   <a
                     href="https://admin.easyorder.mx"
                     target="_blank"

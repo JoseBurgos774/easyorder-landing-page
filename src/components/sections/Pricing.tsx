@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import * as gtag from '@/lib/gtag'
 import {
   trackCBQAddPaymentInfo,
@@ -15,6 +15,7 @@ import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import { Check, Crown, Rocket, Sparkles, TrendingUp, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 const plans = [
@@ -107,6 +108,7 @@ const plans = [
 export default function Pricing() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
+  const router = useRouter()
 
   const getPrice = (price: number | null) => {
     if (price === null) return 'Custom'
@@ -139,7 +141,7 @@ export default function Pricing() {
       })
 
       // Redirigir a registro gratuito
-      window.location.href = '/demo'
+      router.push('/demo')
       return
     }
 
@@ -385,10 +387,13 @@ export default function Pricing() {
               el plan perfecto para tu restaurante. Sin compromiso.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="whitespace-nowrap">
+              <a
+                href="mailto:ventas@easyorder.mx"
+                className={buttonVariants({ size: 'lg', className: "whitespace-nowrap cursor-pointer" })}
+              >
                 Hablar con Ventas
-              </Button>
-              <Button variant="secondary" size="lg" className="h-auto py-3">
+              </a>
+              <Button variant="secondary" size="lg" className="h-auto py-3" onClick={() => router.push('/planes')}>
                 <span className="hidden md:inline">Comparar Planes en Detalle</span>
                 <span className="md:hidden">Comparar Planes</span>
               </Button>

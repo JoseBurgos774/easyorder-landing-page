@@ -34,6 +34,7 @@ import {
   User,
   Users
 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import * as z from 'zod'
@@ -66,7 +67,7 @@ type Step2Data = z.infer<typeof step2Schema>
 type DemoFormData = z.infer<typeof fullFormSchema>
 
 const DEMO_REDIRECT_BASE_URL =
-  process.env.NEXT_PUBLIC_DEMO_URL || 'https://demo.easyorder.mx'
+  process.env.NEXT_PUBLIC_DEMO_URL || '/demo'
 
 const hasSelectedInterests = (interests?: DemoFormData['interests']) =>
   Boolean(interests && Object.values(interests).some(Boolean))
@@ -115,6 +116,7 @@ export default function DemoFormProgressive() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   // ID único del lead para vincular eventos del Paso 1 y Paso 2
   const [leadEventId] = useState(() => `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`)
+  const router = useRouter()
 
   const {
     register,
@@ -344,7 +346,11 @@ export default function DemoFormProgressive() {
       setIsSuccess(true)
 
       if (typeof window !== 'undefined') {
-        window.location.href = `${DEMO_REDIRECT_BASE_URL}?${queryParams.toString()}`
+        if (DEMO_REDIRECT_BASE_URL.startsWith('http')) {
+          window.location.href = `${DEMO_REDIRECT_BASE_URL}?${queryParams.toString()}`
+        } else {
+          router.push(`${DEMO_REDIRECT_BASE_URL}?${queryParams.toString()}`)
+        }
       }
     } catch (error) {
       const message =
