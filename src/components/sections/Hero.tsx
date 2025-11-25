@@ -71,7 +71,7 @@ export default function Hero() {
       ctaName: 'Demo Gratis',
       ctaLocation: 'hero_main_cta'
     })
-    scrollToSection('#demo')
+    // Scroll desactivado
   }
 
   const handlePricingCTAClick = () => {
@@ -84,7 +84,7 @@ export default function Hero() {
       ctaName: 'Ver Planes y Precios',
       ctaLocation: 'hero_secondary_cta'
     })
-    scrollToSection('#precios')
+    // Scroll desactivado
   }
 
   return (
