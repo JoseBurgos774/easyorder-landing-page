@@ -181,10 +181,11 @@ export default function Features() {
 
         {/* Comparison Section */}
         <motion.div
+          id="beneficios"
           initial={{ opacity: 0, y: 40 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.3 }}
-          className="bg-white rounded-3xl shadow-soft p-8 md:p-12 mb-20"
+          className="bg-white rounded-3xl shadow-soft p-8 md:p-12 mb-20 scroll-mt-24"
         >
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             {/* Left: Before vs After */}

@@ -541,7 +541,7 @@ export default function PlanesPage() {
                           <span className="text-4xl font-bold">{getPrice(plan)}</span>
                           {plan.price !== null && plan.price > 0 && <span className="text-neutral-600">/mes</span>}
                         </div>
-                        {billingCycle === 'annual' && plan.price && plan.price > 0 && (
+                        {billingCycle === 'annual' && plan.price !== null && plan.price > 0 && (
                           <div className="space-y-1">
                             <p className="text-sm text-success font-semibold">
                               Ahorras ${getSavings(plan)}/año

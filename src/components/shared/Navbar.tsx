@@ -128,7 +128,7 @@ export default function Navbar() {
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.href, item.label)}
                   className={cn(
-                    'text-sm font-medium transition-colors hover:text-primary-orange',
+                    'text-sm font-medium transition-colors hover:text-primary-orange relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary-orange after:transition-all after:duration-300 hover:after:w-full',
                     isScrolled ? 'text-neutral-800' : 'text-neutral-800'
                   )}
                 >
@@ -140,8 +140,8 @@ export default function Navbar() {
                   href={item.href}
                   onClick={() => handleLinkClick(item.label, item.href)}
                   className={cn(
-                    'text-sm font-medium transition-colors hover:text-primary-orange',
-                    isScrolled ? 'text-neutral-800' : 'text-'
+                    'text-sm font-medium transition-colors hover:text-primary-orange relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary-orange after:transition-all after:duration-300 hover:after:w-full',
+                    isScrolled ? 'text-neutral-800' : 'text-neutral-800'
                   )}
                 >
                   {item.label}
