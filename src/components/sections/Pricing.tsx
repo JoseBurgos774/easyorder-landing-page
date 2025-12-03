@@ -326,7 +326,7 @@ export default function Pricing() {
                         <span className="text-neutral-600">/mes</span>
                       )}
                     </div>
-                    {billingCycle === 'annual' && plan.price && plan.price > 0 && (
+                    {billingCycle === 'annual' && plan.price !== null && plan.price > 0 && (
                       <p className="text-sm text-success mt-1">
                         Ahorras ${Math.round(plan.price * 0.2 * 12)}/año
                       </p>

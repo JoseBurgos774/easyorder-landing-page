@@ -19,6 +19,7 @@ import {
   TrendingUp
 } from 'lucide-react'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
 const stats = [
@@ -37,6 +38,7 @@ const features = [
 
 export default function Hero() {
   const [videoPlaying, setVideoPlaying] = useState(false)
+  const router = useRouter()
 
   const scrollToSection = (sectionId: string) => {
     const section = document.querySelector(sectionId)
@@ -71,7 +73,7 @@ export default function Hero() {
       ctaName: 'Demo Gratis',
       ctaLocation: 'hero_main_cta'
     })
-    // Scroll desactivado
+    router.push('/demo')
   }
 
   const handlePricingCTAClick = () => {
@@ -84,7 +86,7 @@ export default function Hero() {
       ctaName: 'Ver Planes y Precios',
       ctaLocation: 'hero_secondary_cta'
     })
-    // Scroll desactivado
+    router.push('/planes')
   }
 
   return (
@@ -311,6 +313,9 @@ export default function Hero() {
                           className="absolute inset-0 w-full h-full object-cover"
                           autoPlay
                           controls
+                          controlsList="nodownload nofullscreen noremoteplayback"
+                          disablePictureInPicture
+                          playsInline
                         />
                       )}
 
