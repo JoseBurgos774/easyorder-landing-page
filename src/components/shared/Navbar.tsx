@@ -165,13 +165,13 @@ export default function Navbar() {
                 Iniciar Sesión
               </a>
             </Button>
-            <Link
-              href="/demo"
-              onClick={() => handleLinkClick('Demo Gratis', '/demo')}
+            <a
+              href="https://easyorder.mx/#demo"
+              onClick={() => handleLinkClick('Demo Gratis', '/#demo')}
               className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap"
             >
               Demo Gratis
-            </Link>
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
@@ -229,13 +229,13 @@ export default function Navbar() {
                     Iniciar Sesión
                   </a>
                 </Button>
-                <Link
-                  href="/demo"
-                  onClick={() => handleLinkClick('Demo Gratis', '/demo')}
+                <a
+                  href="https://easyorder.mx/#demo"
+                  onClick={() => handleLinkClick('Demo Gratis', '/#demo')}
                   className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
                 >
                   Demo Gratis
-                </Link>
+                </a>
               </div>
             </div>
           </div>
