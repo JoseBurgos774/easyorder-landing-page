@@ -109,11 +109,11 @@ export default function Footer() {
               <div className="flex items-center gap-3 text-sm">
                 <Phone size={18} className="text-primary-yellow" />
                 <a
-                  href="tel:+526673029470"
+                  href="tel:+526671303311"
                   className="text-neutral-100/80 hover:text-white transition-colors"
                   onClick={() => handleContactClick('Phone')}
                 >
-                  +52 667 302 9470
+                  +52 667 130 3311
                 </a>
               </div>
               <div className="flex items-center gap-3 text-sm">
