@@ -70,7 +70,7 @@ export default function Hero() {
       ctaName: 'Demo Gratis',
       ctaLocation: 'hero_main_cta',
     })
-    router.push('/demo')
+    window.location.href = 'https://easyorder.mx/#demo'
   }
 
   const handlePricingCTAClick = () => {

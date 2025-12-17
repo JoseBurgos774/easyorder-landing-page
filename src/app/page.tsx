@@ -9,23 +9,12 @@ import Footer from "@/components/shared/Footer";
 import Navbar from "@/components/shared/Navbar";
 import UTMTracker from "@/components/UTMTracker";
 import { useScrollTracking } from "@/hooks/useScrollTracking";
-import { Suspense, useEffect } from "react";
+import { Suspense } from "react";
 // SEO está configurado en layout.tsx usando metadata API de Next.js 13+
 
 export default function HomePage() {
   // Track scroll depth para analytics
   useScrollTracking();
-
-  // Force scroll to top on page load
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      // Disable default scroll restoration to prevent browser from remembering scroll position
-      if (window.history) {
-        window.history.scrollRestoration = "manual";
-      }
-      window.scrollTo(0, 0);
-    }
-  }, []);
 
   return (
     <>

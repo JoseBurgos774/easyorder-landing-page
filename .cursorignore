@@ -1,0 +1,23 @@
+# Archivos grandes
+*.log
+*.csv
+*.json
+*.sql
+*.min.js
+*.min.css
+
+# Dependencias
+node_modules/
+vendor/
+.git/
+dist/
+build/
+__pycache__/
+
+# Archivos binarios
+*.png
+*.jpg
+*.gif
+*.pdf
+*.zip
+*.exe
