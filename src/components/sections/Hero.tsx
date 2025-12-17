@@ -128,9 +128,7 @@ export default function Hero() {
             >
               Digitaliza tu <span className="gradient-text">restaurante</span>
               <br />
-              en minutos,
-              <br />
-              no en meses
+              en minutos
             </motion.h1>
 
             <motion.p
