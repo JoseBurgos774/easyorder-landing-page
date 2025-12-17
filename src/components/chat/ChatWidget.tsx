@@ -176,23 +176,14 @@ export default function ChatWidget() {
   const handleSendMessage = () => {
     if (!newMessage.trim() || !socketRef.current || !conversationId) return
 
+    const messageContent = newMessage.trim()
+    setNewMessage('') // Clear input immediately for better UX
+
     socketRef.current.emit('message:send', {
       conversationId,
-      content: newMessage.trim()
+      content: messageContent
     })
-
-    // Add optimistic message
-    const optimisticMessage: Message = {
-      id: `temp-${Date.now()}`,
-      content: newMessage.trim(),
-      type: MessageType.TEXT,
-      conversationId,
-      senderId: getOrCreateSessionId(),
-      senderType: SenderType.VISITOR,
-      createdAt: new Date().toISOString()
-    }
-    setMessages(prev => [...prev, optimisticMessage])
-    setNewMessage('')
+    // Message will be added when server confirms via 'message:new' event
   }
 
   const handleTyping = () => {
