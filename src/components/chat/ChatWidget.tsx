@@ -17,7 +17,7 @@ import {
   MessageSquare,
   X,
   Send,
-  Paperclip,
+  ImageIcon,
   Loader2,
   Minimize2,
   User,
@@ -25,6 +25,13 @@ import {
 } from 'lucide-react'
 
 const API_URL = process.env.NEXT_PUBLIC_SUPPORT_SOCKET_URL || 'http://localhost:3010'
+
+// Helper to build full image URL
+const getFullFileUrl = (fileUrl: string | null | undefined): string => {
+  if (!fileUrl) return ''
+  if (fileUrl.startsWith('http')) return fileUrl
+  return `${API_URL}${fileUrl}`
+}
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false)
@@ -41,9 +48,12 @@ export default function ChatWidget() {
   const [visitorEmail, setVisitorEmail] = useState('')
   const [showPreChat, setShowPreChat] = useState(true)
   
+  const [isUploading, setIsUploading] = useState(false)
+  
   const socketRef = useRef<ChatSocket | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Scroll to bottom
   useEffect(() => {
@@ -184,6 +194,60 @@ export default function ChatWidget() {
       content: messageContent
     })
     // Message will be added when server confirms via 'message:new' event
+  }
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file || !socketRef.current || !conversationId) return
+
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      alert('Solo se permiten imágenes')
+      return
+    }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      alert('La imagen no debe superar 10MB')
+      return
+    }
+
+    setIsUploading(true)
+
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await fetch(`${API_URL}/api/files/upload`, {
+        method: 'POST',
+        body: formData
+      })
+
+      if (!response.ok) {
+        throw new Error('Error al subir imagen')
+      }
+
+      const data = await response.json()
+
+      // Send message with image
+      socketRef.current.emit('message:send', {
+        conversationId,
+        content: 'Imagen',
+        type: 'IMAGE',
+        fileUrl: data.fileUrl,
+        fileName: data.fileName,
+        fileSize: data.fileSize
+      })
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      alert('Error al subir la imagen. Intenta de nuevo.')
+    } finally {
+      setIsUploading(false)
+      // Reset input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+    }
   }
 
   const handleTyping = () => {
@@ -374,6 +438,29 @@ export default function ChatWidget() {
                     {/* Input */}
                     <div className="p-4 border-t border-neutral-100">
                       <div className="flex items-center gap-2">
+                        {/* Hidden file input */}
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          className="hidden"
+                        />
+                        
+                        {/* Image upload button */}
+                        <button
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={!isConnected || isUploading}
+                          className="w-10 h-10 text-neutral-500 hover:text-primary-orange hover:bg-neutral-100 rounded-full flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          title="Enviar imagen"
+                        >
+                          {isUploading ? (
+                            <Loader2 className="w-5 h-5 animate-spin" />
+                          ) : (
+                            <ImageIcon className="w-5 h-5" />
+                          )}
+                        </button>
+                        
                         <input
                           type="text"
                           value={newMessage}
@@ -383,12 +470,12 @@ export default function ChatWidget() {
                           }}
                           onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                           placeholder="Escribe tu mensaje..."
-                          disabled={!isConnected}
+                          disabled={!isConnected || isUploading}
                           className="flex-1 px-4 py-2 bg-neutral-100 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-orange disabled:opacity-50"
                         />
                         <button
                           onClick={handleSendMessage}
-                          disabled={!newMessage.trim() || !isConnected}
+                          disabled={!newMessage.trim() || !isConnected || isUploading}
                           className="w-10 h-10 bg-gradient-to-r from-primary-yellow to-primary-orange rounded-full flex items-center justify-center text-white disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
                         >
                           <Send className="w-4 h-4" />
@@ -409,6 +496,7 @@ export default function ChatWidget() {
 function MessageBubble({ message }: { message: Message }) {
   const isVisitor = message.senderType === 'VISITOR'
   const isSystem = message.type === 'SYSTEM'
+  const isImage = message.type === 'IMAGE'
 
   if (isSystem) {
     return (
@@ -436,13 +524,46 @@ function MessageBubble({ message }: { message: Message }) {
               : 'bg-neutral-100 text-neutral-900'
           }`}
         >
-          <p className="text-sm">{message.content}</p>
-          <p className={`text-xs mt-1 ${isVisitor ? 'text-white/70' : 'text-neutral-500'}`}>
-            {new Date(message.createdAt).toLocaleTimeString('es-MX', {
-              hour: '2-digit',
-              minute: '2-digit'
-            })}
-          </p>
+          {isImage && message.fileUrl ? (
+            <div className="space-y-2">
+              <a 
+                href={getFullFileUrl(message.fileUrl)} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="block"
+              >
+                <img
+                  src={getFullFileUrl(message.fileUrl)}
+                  alt={message.fileName || 'Imagen'}
+                  className="max-w-full max-h-48 rounded-lg object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement
+                    target.style.display = 'none'
+                    target.nextElementSibling?.classList.remove('hidden')
+                  }}
+                />
+                <span className={`hidden text-xs ${isVisitor ? 'text-white/70' : 'text-neutral-500'}`}>
+                  📷 {message.fileName || 'Imagen'}
+                </span>
+              </a>
+              <p className={`text-xs ${isVisitor ? 'text-white/70' : 'text-neutral-500'}`}>
+                {new Date(message.createdAt).toLocaleTimeString('es-MX', {
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })}
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="text-sm">{message.content}</p>
+              <p className={`text-xs mt-1 ${isVisitor ? 'text-white/70' : 'text-neutral-500'}`}>
+                {new Date(message.createdAt).toLocaleTimeString('es-MX', {
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })}
+              </p>
+            </>
+          )}
         </div>
 
         {isVisitor && (
