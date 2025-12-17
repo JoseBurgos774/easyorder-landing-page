@@ -21,7 +21,7 @@ import {
   Loader2,
   Minimize2,
   User,
-  Bot
+  Headset
 } from 'lucide-react'
 
 const API_URL = process.env.NEXT_PUBLIC_SUPPORT_SOCKET_URL || 'http://localhost:3010'
@@ -50,11 +50,13 @@ export default function ChatWidget() {
   const [showPreChat, setShowPreChat] = useState(true)
   
   const [isUploading, setIsUploading] = useState(false)
+  const [pendingImage, setPendingImage] = useState<{ file: File; preview: string } | null>(null)
   
   const socketRef = useRef<ChatSocket | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const messageInputRef = useRef<HTMLInputElement>(null)
 
   // Scroll to bottom
   useEffect(() => {
@@ -210,10 +212,8 @@ export default function ChatWidget() {
     // Message will be added when server confirms via 'message:new' event
   }
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file || !socketRef.current || !conversationId) return
-
+  // Validate and set pending image for preview
+  const handleImageSelect = (file: File) => {
     // Validate file type
     if (!file.type.startsWith('image/')) {
       alert('Solo se permiten imágenes')
@@ -226,11 +226,55 @@ export default function ChatWidget() {
       return
     }
 
+    // Create preview URL
+    const preview = URL.createObjectURL(file)
+    setPendingImage({ file, preview })
+  }
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    handleImageSelect(file)
+    // Reset input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+    }
+  }
+
+  // Handle paste event for images
+  const handlePaste = (event: React.ClipboardEvent) => {
+    const items = event.clipboardData?.items
+    if (!items) return
+
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        event.preventDefault()
+        const file = item.getAsFile()
+        if (file) {
+          handleImageSelect(file)
+        }
+        break
+      }
+    }
+  }
+
+  // Cancel pending image
+  const handleCancelImage = () => {
+    if (pendingImage) {
+      URL.revokeObjectURL(pendingImage.preview)
+      setPendingImage(null)
+    }
+  }
+
+  // Send pending image
+  const handleSendPendingImage = async () => {
+    if (!pendingImage || !socketRef.current || !conversationId) return
+
     setIsUploading(true)
 
     try {
       const formData = new FormData()
-      formData.append('file', file)
+      formData.append('file', pendingImage.file)
 
       const response = await fetch(`${API_URL}/api/files/upload`, {
         method: 'POST',
@@ -252,15 +296,15 @@ export default function ChatWidget() {
         fileName: data.fileName,
         fileSize: data.fileSize
       })
+
+      // Clear pending image
+      URL.revokeObjectURL(pendingImage.preview)
+      setPendingImage(null)
     } catch (error) {
       console.error('Error uploading image:', error)
       alert('Error al subir la imagen. Intenta de nuevo.')
     } finally {
       setIsUploading(false)
-      // Reset input
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ''
-      }
     }
   }
 
@@ -332,10 +376,10 @@ export default function ChatWidget() {
                   <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                     <MessageSquare className="w-5 h-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <h3 className="font-semibold">Soporte EasyOrder</h3>
-                    <p className="text-xs text-white/80">
-                      {isConnected 
+                    <p className="text-xs text-white/80 truncate">
+                      {!showPreChat && isConnected 
                         ? agentName 
                           ? `Conectado con ${agentName}` 
                           : 'Esperando agente...'
@@ -439,7 +483,7 @@ export default function ChatWidget() {
                         </div>
                       ) : messages.length === 0 ? (
                         <div className="text-center text-neutral-500 py-8">
-                          <Bot className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                          <Headset className="w-12 h-12 mx-auto mb-3 opacity-50" />
                           <p className="text-sm">Un agente te atenderá pronto</p>
                         </div>
                       ) : (
@@ -464,6 +508,38 @@ export default function ChatWidget() {
 
                     {/* Input */}
                     <div className="p-4 border-t border-neutral-100">
+                      {/* Image Preview */}
+                      {pendingImage && (
+                        <div className="mb-3 relative inline-block">
+                          <div className="relative bg-neutral-100 rounded-lg p-2 inline-block">
+                            <img
+                              src={pendingImage.preview}
+                              alt="Vista previa"
+                              className="max-h-32 max-w-full rounded-lg object-contain"
+                            />
+                            <button
+                              onClick={handleCancelImage}
+                              className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors shadow-md"
+                              title="Cancelar"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <button
+                            onClick={handleSendPendingImage}
+                            disabled={isUploading}
+                            className="ml-2 px-3 py-1 bg-gradient-to-r from-primary-yellow to-primary-orange text-white text-sm font-medium rounded-full hover:opacity-90 transition-opacity disabled:opacity-50 inline-flex items-center gap-1"
+                          >
+                            {isUploading ? (
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                            ) : (
+                              <Send className="w-3 h-3" />
+                            )}
+                            Enviar
+                          </button>
+                        </div>
+                      )}
+                      
                       <div className="flex items-center gap-2">
                         {/* Hidden file input */}
                         <input
@@ -477,9 +553,9 @@ export default function ChatWidget() {
                         {/* Image upload button */}
                         <button
                           onClick={() => fileInputRef.current?.click()}
-                          disabled={!isConnected || isUploading}
+                          disabled={!isConnected || isUploading || !!pendingImage}
                           className="w-10 h-10 text-neutral-500 hover:text-primary-orange hover:bg-neutral-100 rounded-full flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Enviar imagen"
+                          title="Enviar imagen (o pega con Ctrl+V)"
                         >
                           {isUploading ? (
                             <Loader2 className="w-5 h-5 animate-spin" />
@@ -489,20 +565,22 @@ export default function ChatWidget() {
                         </button>
                         
                         <input
+                          ref={messageInputRef}
                           type="text"
                           value={newMessage}
                           onChange={(e) => {
                             setNewMessage(e.target.value)
                             handleTyping()
                           }}
-                          onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                          onKeyDown={(e) => e.key === 'Enter' && !pendingImage && handleSendMessage()}
+                          onPaste={handlePaste}
                           placeholder="Escribe tu mensaje..."
                           disabled={!isConnected || isUploading}
                           className="flex-1 px-4 py-2 bg-neutral-100 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-orange disabled:opacity-50"
                         />
                         <button
                           onClick={handleSendMessage}
-                          disabled={!newMessage.trim() || !isConnected || isUploading}
+                          disabled={!newMessage.trim() || !isConnected || isUploading || !!pendingImage}
                           className="w-10 h-10 bg-gradient-to-r from-primary-yellow to-primary-orange rounded-full flex items-center justify-center text-white disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
                         >
                           <Send className="w-4 h-4" />
@@ -540,7 +618,7 @@ function MessageBubble({ message }: { message: Message }) {
       <div className="flex items-end gap-2 max-w-[80%]">
         {!isVisitor && (
           <div className="w-6 h-6 bg-primary-orange rounded-full flex items-center justify-center flex-shrink-0">
-            <Bot className="w-3 h-3 text-white" />
+            <Headset className="w-3 h-3 text-white" />
           </div>
         )}
         
