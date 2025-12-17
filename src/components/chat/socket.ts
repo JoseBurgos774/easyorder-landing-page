@@ -13,7 +13,7 @@ interface ServerToClientEvents {
 }
 
 interface ClientToServerEvents {
-  'visitor:connect': (data: { sessionId: string; name?: string; email?: string; userAgent?: string }) => void
+  'visitor:connect': (data: { sessionId: string; name?: string; email?: string; phone?: string; userAgent?: string }) => void
   'message:send': (data: { conversationId: string; content: string; type?: string; fileUrl?: string; fileName?: string; fileSize?: number }) => void
   'typing:start': (data: { conversationId: string }) => void
   'typing:stop': (data: { conversationId: string }) => void
