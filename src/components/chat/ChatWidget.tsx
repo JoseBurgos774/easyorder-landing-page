@@ -46,6 +46,7 @@ export default function ChatWidget() {
   const [hasUnread, setHasUnread] = useState(false)
   const [visitorName, setVisitorName] = useState('')
   const [visitorEmail, setVisitorEmail] = useState('')
+  const [visitorPhone, setVisitorPhone] = useState('')
   const [showPreChat, setShowPreChat] = useState(true)
   
   const [isUploading, setIsUploading] = useState(false)
@@ -85,6 +86,7 @@ export default function ChatWidget() {
         sessionId,
         name: visitorName || undefined,
         email: visitorEmail || undefined,
+        phone: visitorPhone || undefined,
         userAgent: navigator.userAgent
       })
     })
@@ -141,7 +143,7 @@ export default function ChatWidget() {
       console.error('Chat error:', data.message)
     })
 
-  }, [visitorName, visitorEmail, isOpen, isMinimized, conversationId])
+  }, [visitorName, visitorEmail, visitorPhone, isOpen, isMinimized, conversationId])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -170,10 +172,22 @@ export default function ChatWidget() {
   }
 
   const handleStartChat = () => {
-    if (!visitorName.trim()) return
+    if (!visitorName.trim() || !visitorPhone.trim()) return
     
     setShowPreChat(false)
     initializeChat()
+
+    // Add welcome message
+    const welcomeMessage: Message = {
+      id: `welcome-${Date.now()}`,
+      content: 'Buenas tardes! por favor explicame a detalle tu problema para ayudarte lo mejor posible.',
+      type: MessageType.TEXT,
+      conversationId: '',
+      senderId: 'system',
+      senderType: SenderType.AGENT,
+      createdAt: new Date().toISOString()
+    }
+    setMessages(prev => [...prev, welcomeMessage])
 
     // Track chat start
     trackCBQContact({
@@ -378,6 +392,19 @@ export default function ChatWidget() {
 
                       <div>
                         <label className="block text-sm font-medium text-neutral-700 mb-1">
+                          Número de teléfono *
+                        </label>
+                        <input
+                          type="tel"
+                          value={visitorPhone}
+                          onChange={(e) => setVisitorPhone(e.target.value)}
+                          placeholder="Ej: 55 1234 5678"
+                          className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-orange focus:border-transparent"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-neutral-700 mb-1">
                           Correo electrónico (opcional)
                         </label>
                         <input
@@ -391,7 +418,7 @@ export default function ChatWidget() {
 
                       <button
                         onClick={handleStartChat}
-                        disabled={!visitorName.trim()}
+                        disabled={!visitorName.trim() || !visitorPhone.trim()}
                         className="w-full py-3 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red text-white font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Iniciar Chat
