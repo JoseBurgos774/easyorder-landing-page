@@ -1,3 +1,4 @@
+import ChatWidget from '@/components/chat/ChatWidget'
 import FacebookPixel from '@/components/FacebookPixel'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
@@ -205,6 +206,11 @@ export default function RootLayout({
         <PWAInstallBanner />
 
         <main>{children}</main>
+
+        {/* Live Chat Widget */}
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
       </body>
     </html>
   );

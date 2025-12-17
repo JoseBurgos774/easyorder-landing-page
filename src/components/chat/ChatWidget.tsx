@@ -1,0 +1,466 @@
+'use client'
+
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  connectChatSocket,
+  disconnectChatSocket,
+  getChatSocket,
+  getOrCreateSessionId,
+  getStoredConversationId,
+  storeConversationId,
+  type ChatSocket
+} from './socket'
+import { trackCBQCustomEvent, trackCBQContact } from '@/lib/signals-gateway'
+import { type Message, SenderType, MessageType, type ConversationStatus } from './types'
+import {
+  MessageSquare,
+  X,
+  Send,
+  Paperclip,
+  Loader2,
+  Minimize2,
+  User,
+  Bot
+} from 'lucide-react'
+
+const API_URL = process.env.NEXT_PUBLIC_SUPPORT_SOCKET_URL || 'http://localhost:3010'
+
+export default function ChatWidget() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [isMinimized, setIsMinimized] = useState(false)
+  const [isConnected, setIsConnected] = useState(false)
+  const [isConnecting, setIsConnecting] = useState(false)
+  const [messages, setMessages] = useState<Message[]>([])
+  const [newMessage, setNewMessage] = useState('')
+  const [conversationId, setConversationId] = useState<string | null>(null)
+  const [agentName, setAgentName] = useState<string | null>(null)
+  const [isAgentTyping, setIsAgentTyping] = useState(false)
+  const [hasUnread, setHasUnread] = useState(false)
+  const [visitorName, setVisitorName] = useState('')
+  const [visitorEmail, setVisitorEmail] = useState('')
+  const [showPreChat, setShowPreChat] = useState(true)
+  
+  const socketRef = useRef<ChatSocket | null>(null)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Scroll to bottom
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
+
+  // Mark messages as read when chat is open
+  useEffect(() => {
+    if (isOpen && !isMinimized) {
+      setHasUnread(false)
+    }
+  }, [isOpen, isMinimized, messages])
+
+  // Initialize socket connection
+  const initializeChat = useCallback(() => {
+    if (socketRef.current?.connected) return
+
+    setIsConnecting(true)
+    const socket = connectChatSocket()
+    socketRef.current = socket
+
+    socket.on('connect', () => {
+      setIsConnected(true)
+      setIsConnecting(false)
+
+      // Connect as visitor
+      const sessionId = getOrCreateSessionId()
+      socket.emit('visitor:connect', {
+        sessionId,
+        name: visitorName || undefined,
+        email: visitorEmail || undefined,
+        userAgent: navigator.userAgent
+      })
+    })
+
+    socket.on('disconnect', () => {
+      setIsConnected(false)
+    })
+
+    socket.on('message:new', (message) => {
+      setMessages(prev => {
+        // Avoid duplicates
+        if (prev.some(m => m.id === message.id)) return prev
+        return [...prev, message]
+      })
+
+      // Mark as unread if chat is closed/minimized
+      if (!isOpen || isMinimized) {
+        setHasUnread(true)
+      }
+    })
+
+    socket.on('conversation:assigned', (data) => {
+      setConversationId(data.conversationId)
+      storeConversationId(data.conversationId)
+      setAgentName(data.agentName)
+    })
+
+    socket.on('conversation:closed', () => {
+      // Add system message
+      setMessages(prev => [...prev, {
+        id: `system-${Date.now()}`,
+        content: 'La conversación ha sido cerrada. ¡Gracias por contactarnos!',
+        type: 'SYSTEM',
+        conversationId: conversationId || '',
+        senderId: 'system',
+        senderType: 'AGENT',
+        createdAt: new Date().toISOString()
+      } as Message])
+    })
+
+    socket.on('typing:start', (data) => {
+      if (data.senderType === 'AGENT') {
+        setIsAgentTyping(true)
+      }
+    })
+
+    socket.on('typing:stop', (data) => {
+      if (data.senderType === 'AGENT') {
+        setIsAgentTyping(false)
+      }
+    })
+
+    socket.on('error', (data) => {
+      console.error('Chat error:', data.message)
+    })
+
+  }, [visitorName, visitorEmail, isOpen, isMinimized, conversationId])
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      disconnectChatSocket()
+    }
+  }, [])
+
+  const handleOpen = () => {
+    setIsOpen(true)
+    setIsMinimized(false)
+    setHasUnread(false)
+
+    // Track chat open
+    trackCBQCustomEvent('ChatWidgetOpen', {
+      source: 'landing_page'
+    })
+  }
+
+  const handleClose = () => {
+    setIsOpen(false)
+  }
+
+  const handleMinimize = () => {
+    setIsMinimized(true)
+  }
+
+  const handleStartChat = () => {
+    if (!visitorName.trim()) return
+    
+    setShowPreChat(false)
+    initializeChat()
+
+    // Track chat start
+    trackCBQContact({
+      contentName: 'Live Chat Started',
+      contactMethod: 'live_chat',
+      value: 40
+    })
+  }
+
+  const handleSendMessage = () => {
+    if (!newMessage.trim() || !socketRef.current || !conversationId) return
+
+    socketRef.current.emit('message:send', {
+      conversationId,
+      content: newMessage.trim()
+    })
+
+    // Add optimistic message
+    const optimisticMessage: Message = {
+      id: `temp-${Date.now()}`,
+      content: newMessage.trim(),
+      type: MessageType.TEXT,
+      conversationId,
+      senderId: getOrCreateSessionId(),
+      senderType: SenderType.VISITOR,
+      createdAt: new Date().toISOString()
+    }
+    setMessages(prev => [...prev, optimisticMessage])
+    setNewMessage('')
+  }
+
+  const handleTyping = () => {
+    if (!socketRef.current || !conversationId) return
+
+    socketRef.current.emit('typing:start', { conversationId })
+
+    // Clear previous timeout
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current)
+    }
+
+    // Set timeout to stop typing
+    typingTimeoutRef.current = setTimeout(() => {
+      socketRef.current?.emit('typing:stop', { conversationId })
+    }, 2000)
+  }
+
+  const formatTime = (date: string) => {
+    return new Date(date).toLocaleTimeString('es-MX', {
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  }
+
+  return (
+    <>
+      {/* Chat Button */}
+      <AnimatePresence>
+        {!isOpen && (
+          <motion.button
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            onClick={handleOpen}
+            className="fixed bottom-6 right-6 z-50 w-16 h-16 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red rounded-full shadow-lg flex items-center justify-center text-white hover:shadow-xl transition-shadow group"
+          >
+            <MessageSquare className="w-7 h-7 group-hover:scale-110 transition-transform" />
+            
+            {/* Unread indicator */}
+            {hasUnread && (
+              <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-xs font-bold animate-pulse">
+                !
+              </span>
+            )}
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Chat Window */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ 
+              opacity: 1, 
+              y: 0, 
+              scale: 1,
+              height: isMinimized ? 'auto' : '500px'
+            }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            className="fixed bottom-6 right-6 z-50 w-96 bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+          >
+            {/* Header */}
+            <div className="bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red p-4 text-white">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                    <MessageSquare className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">Soporte EasyOrder</h3>
+                    <p className="text-xs text-white/80">
+                      {isConnected 
+                        ? agentName 
+                          ? `Conectado con ${agentName}` 
+                          : 'Esperando agente...'
+                        : 'Chat en vivo'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={handleMinimize}
+                    className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                  >
+                    <Minimize2 className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={handleClose}
+                    className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Content */}
+            {!isMinimized && (
+              <>
+                {showPreChat ? (
+                  /* Pre-chat Form */
+                  <div className="flex-1 p-6 flex flex-col">
+                    <div className="text-center mb-6">
+                      <div className="w-16 h-16 bg-gradient-to-r from-primary-yellow/20 to-primary-orange/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <MessageSquare className="w-8 h-8 text-primary-orange" />
+                      </div>
+                      <h4 className="text-lg font-semibold text-neutral-900">¡Hola! 👋</h4>
+                      <p className="text-sm text-neutral-600 mt-1">
+                        Cuéntanos cómo podemos ayudarte
+                      </p>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-neutral-700 mb-1">
+                          Tu nombre *
+                        </label>
+                        <input
+                          type="text"
+                          value={visitorName}
+                          onChange={(e) => setVisitorName(e.target.value)}
+                          placeholder="Ej: Juan Pérez"
+                          className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-orange focus:border-transparent"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-neutral-700 mb-1">
+                          Correo electrónico (opcional)
+                        </label>
+                        <input
+                          type="email"
+                          value={visitorEmail}
+                          onChange={(e) => setVisitorEmail(e.target.value)}
+                          placeholder="correo@ejemplo.com"
+                          className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-orange focus:border-transparent"
+                        />
+                      </div>
+
+                      <button
+                        onClick={handleStartChat}
+                        disabled={!visitorName.trim()}
+                        className="w-full py-3 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red text-white font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Iniciar Chat
+                      </button>
+                    </div>
+
+                    <p className="text-xs text-neutral-500 text-center mt-4">
+                      Tiempo de respuesta promedio: ~2 min
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Messages */}
+                    <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                      {isConnecting ? (
+                        <div className="flex items-center justify-center h-full">
+                          <Loader2 className="w-6 h-6 animate-spin text-primary-orange" />
+                        </div>
+                      ) : messages.length === 0 ? (
+                        <div className="text-center text-neutral-500 py-8">
+                          <Bot className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                          <p className="text-sm">Un agente te atenderá pronto</p>
+                        </div>
+                      ) : (
+                        messages.map((message) => (
+                          <MessageBubble key={message.id} message={message} />
+                        ))
+                      )}
+
+                      {isAgentTyping && (
+                        <div className="flex items-center gap-2 text-neutral-500">
+                          <div className="flex gap-1">
+                            <span className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                            <span className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                            <span className="w-2 h-2 bg-neutral-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                          </div>
+                          <span className="text-xs">Agente escribiendo...</span>
+                        </div>
+                      )}
+
+                      <div ref={messagesEndRef} />
+                    </div>
+
+                    {/* Input */}
+                    <div className="p-4 border-t border-neutral-100">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={newMessage}
+                          onChange={(e) => {
+                            setNewMessage(e.target.value)
+                            handleTyping()
+                          }}
+                          onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
+                          placeholder="Escribe tu mensaje..."
+                          disabled={!isConnected}
+                          className="flex-1 px-4 py-2 bg-neutral-100 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-orange disabled:opacity-50"
+                        />
+                        <button
+                          onClick={handleSendMessage}
+                          disabled={!newMessage.trim() || !isConnected}
+                          className="w-10 h-10 bg-gradient-to-r from-primary-yellow to-primary-orange rounded-full flex items-center justify-center text-white disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
+                        >
+                          <Send className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
+function MessageBubble({ message }: { message: Message }) {
+  const isVisitor = message.senderType === 'VISITOR'
+  const isSystem = message.type === 'SYSTEM'
+
+  if (isSystem) {
+    return (
+      <div className="flex justify-center">
+        <span className="text-xs text-neutral-500 bg-neutral-100 px-3 py-1 rounded-full">
+          {message.content}
+        </span>
+      </div>
+    )
+  }
+
+  return (
+    <div className={`flex ${isVisitor ? 'justify-end' : 'justify-start'}`}>
+      <div className="flex items-end gap-2 max-w-[80%]">
+        {!isVisitor && (
+          <div className="w-6 h-6 bg-primary-orange rounded-full flex items-center justify-center flex-shrink-0">
+            <Bot className="w-3 h-3 text-white" />
+          </div>
+        )}
+        
+        <div
+          className={`rounded-2xl px-4 py-2 ${
+            isVisitor
+              ? 'bg-gradient-to-r from-primary-yellow to-primary-orange text-white'
+              : 'bg-neutral-100 text-neutral-900'
+          }`}
+        >
+          <p className="text-sm">{message.content}</p>
+          <p className={`text-xs mt-1 ${isVisitor ? 'text-white/70' : 'text-neutral-500'}`}>
+            {new Date(message.createdAt).toLocaleTimeString('es-MX', {
+              hour: '2-digit',
+              minute: '2-digit'
+            })}
+          </p>
+        </div>
+
+        {isVisitor && (
+          <div className="w-6 h-6 bg-neutral-200 rounded-full flex items-center justify-center flex-shrink-0">
+            <User className="w-3 h-3 text-neutral-600" />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
