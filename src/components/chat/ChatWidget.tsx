@@ -173,6 +173,19 @@ export default function ChatWidget() {
     setIsMinimized(true)
   }
 
+  const handleExpand = () => {
+    setIsMinimized(false)
+    setHasUnread(false)
+  }
+
+  // Get connection status text
+  const getConnectionStatus = () => {
+    if (showPreChat) return 'Chat en vivo'
+    if (!isConnected) return 'Conectando...'
+    if (agentName) return `Conectado con ${agentName}`
+    return 'Esperando agente...'
+  }
+
   const handleStartChat = () => {
     if (!visitorName.trim() || !visitorPhone.trim()) return
     
@@ -370,7 +383,10 @@ export default function ChatWidget() {
             className="fixed bottom-6 right-6 z-50 w-96 bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
           >
             {/* Header */}
-            <div className="bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red p-4 text-white">
+            <div 
+              className={`bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red p-4 text-white ${isMinimized ? 'cursor-pointer hover:opacity-95' : ''}`}
+              onClick={isMinimized ? handleExpand : undefined}
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
@@ -379,24 +395,32 @@ export default function ChatWidget() {
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold">Soporte EasyOrder</h3>
                     <p className="text-xs text-white/80 truncate">
-                      {!showPreChat && isConnected 
-                        ? agentName 
-                          ? `Conectado con ${agentName}` 
-                          : 'Esperando agente...'
-                        : 'Chat en vivo'}
+                      {getConnectionStatus()}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
+                  {isMinimized ? (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handleExpand(); }}
+                      className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                      title="Expandir"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleMinimize}
+                      className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                      title="Minimizar"
+                    >
+                      <Minimize2 className="w-4 h-4" />
+                    </button>
+                  )}
                   <button
-                    onClick={handleMinimize}
+                    onClick={(e) => { e.stopPropagation(); handleClose(); }}
                     className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-                  >
-                    <Minimize2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={handleClose}
-                    className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                    title="Cerrar"
                   >
                     <X className="w-4 h-4" />
                   </button>
