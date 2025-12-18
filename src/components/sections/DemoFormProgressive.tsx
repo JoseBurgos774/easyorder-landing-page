@@ -43,7 +43,7 @@ import * as z from 'zod'
 const step1Schema = z.object({
   fullName: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
   email: z.string().email('Correo electrónico inválido'),
-  phone: z.string().regex(/^[0-9]{10}$/, 'El teléfono debe tener 10 dígitos'),
+  phone: z.string().regex(/^[0-9]{10,}$/, 'El teléfono debe tener al menos 10 dígitos'),
 })
 
 const step2Schema = z.object({
@@ -491,7 +491,7 @@ export default function DemoFormProgressive() {
                           <div>
                             <label className="block text-sm font-medium mb-2">
                               <Phone className="inline w-4 h-4 mr-2" />
-                              Teléfono (10 dígitos)*
+                              Teléfono (mín. 10 dígitos)*
                             </label>
                             <input
                               {...register('phone')}

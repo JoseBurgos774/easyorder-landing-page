@@ -47,6 +47,7 @@ export default function ChatWidget() {
   const [visitorName, setVisitorName] = useState('')
   const [visitorEmail, setVisitorEmail] = useState('')
   const [visitorPhone, setVisitorPhone] = useState('')
+  const [phoneError, setPhoneError] = useState('')
   const [showPreChat, setShowPreChat] = useState(true)
   
   const [isUploading, setIsUploading] = useState(false)
@@ -186,8 +187,19 @@ export default function ChatWidget() {
     return 'Esperando agente...'
   }
 
+  // Validar teléfono (solo dígitos, mínimo 10)
+  const validatePhone = (phone: string) => {
+    const digitsOnly = phone.replace(/\D/g, '')
+    return digitsOnly.length >= 10
+  }
+
   const handleStartChat = () => {
     if (!visitorName.trim() || !visitorPhone.trim()) return
+    
+    if (!validatePhone(visitorPhone)) {
+      setPhoneError('El teléfono debe tener al menos 10 dígitos')
+      return
+    }
     
     setShowPreChat(false)
     initializeChat()
@@ -460,15 +472,21 @@ export default function ChatWidget() {
 
                       <div>
                         <label className="block text-sm font-medium text-neutral-700 mb-1">
-                          Número de teléfono *
+                          Número de teléfono (mín. 10 dígitos) *
                         </label>
                         <input
                           type="tel"
                           value={visitorPhone}
-                          onChange={(e) => setVisitorPhone(e.target.value)}
+                          onChange={(e) => {
+                            setVisitorPhone(e.target.value)
+                            if (phoneError) setPhoneError('')
+                          }}
                           placeholder="Ej: 55 1234 5678"
-                          className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-orange focus:border-transparent"
+                          className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-orange focus:border-transparent ${phoneError ? 'border-red-500' : 'border-neutral-200'}`}
                         />
+                        {phoneError && (
+                          <p className="text-red-500 text-sm mt-1">{phoneError}</p>
+                        )}
                       </div>
 
                       <div>
@@ -486,7 +504,7 @@ export default function ChatWidget() {
 
                       <button
                         onClick={handleStartChat}
-                        disabled={!visitorName.trim() || !visitorPhone.trim()}
+                        disabled={!visitorName.trim() || !visitorPhone.trim() || !validatePhone(visitorPhone)}
                         className="w-full py-3 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red text-white font-semibold rounded-lg hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         Iniciar Chat

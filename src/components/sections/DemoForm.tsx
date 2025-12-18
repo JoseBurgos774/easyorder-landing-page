@@ -26,7 +26,7 @@ import * as z from 'zod'
 const demoFormSchema = z.object({
   businessName: z.string().min(2, 'El nombre del negocio debe tener al menos 2 caracteres'),
   fullName: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  phone: z.string().regex(/^[0-9]{10}$/, 'El teléfono debe tener 10 dígitos'),
+  phone: z.string().regex(/^[0-9]{10,}$/, 'El teléfono debe tener al menos 10 dígitos'),
   email: z.string().email('Correo electrónico inválido'),
   interests: z.object({
     menuDigital: z.boolean(),
@@ -242,7 +242,7 @@ export default function DemoForm() {
                   <div>
                     <label className="block text-sm font-medium mb-2">
                       <Phone className="inline w-4 h-4 mr-2" />
-                      Teléfono (10 dígitos)*
+                      Teléfono (mín. 10 dígitos)*
                     </label>
                     <input
                       {...register('phone')}
