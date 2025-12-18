@@ -47,10 +47,10 @@ const footerSections = {
 }
 
 const socialLinks = [
-  { icon: Facebook, href: '#', label: 'Facebook' },
-  { icon: Instagram, href: '#', label: 'Instagram' },
-  { icon: Linkedin, href: '#', label: 'LinkedIn' },
-  { icon: Twitter, href: '#', label: 'Twitter' },
+  { icon: Facebook, href: 'https://www.facebook.com/EasyOrderhub/', label: 'Facebook' },
+  { icon: Instagram, href: 'https://www.instagram.com/easyorder_mx/', label: 'Instagram' },
+  { icon: Linkedin, href: 'https://www.linkedin.com/company/easy-order-mx', label: 'LinkedIn' },
+  { icon: Twitter, href: 'https://x.com/easy_order_mx', label: 'Twitter' },
 ]
 
 export default function Footer() {
@@ -136,6 +136,8 @@ export default function Footer() {
                   <a
                     key={social.label}
                     href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-label={social.label}
                     onClick={() => handleSocialClick(social.label)}
                     className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gradient-primary transition-all duration-200 group"
