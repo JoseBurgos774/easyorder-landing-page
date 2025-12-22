@@ -28,7 +28,8 @@ import {
     Users,
     Utensils,
     X,
-    Zap
+    Zap,
+    Plus
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -60,6 +61,8 @@ const plans = [
       api: false,
       soporte: 'Email',
       sla: false,
+      empleadoex: 'No',
+      sucursalex: 'No',
     },
   },
   {
@@ -87,6 +90,8 @@ const plans = [
       api: false,
       soporte: 'Prioritario',
       sla: false,
+      empleadoex: '3 x Compra',
+      sucursalex: '1 x Compra',
     },
   },
   {
@@ -114,6 +119,8 @@ const plans = [
       api: 'Incluida',
       soporte: 'Prioritario',
       sla: false,
+      empleadoex: '3 x Compra',
+      sucursalex: '1 x Compra',
     },
   },
   {
@@ -141,6 +148,8 @@ const plans = [
       api: 'Prioritaria',
       soporte: 'Dedicado 24/7',
       sla: '99.9% garantizado',
+      empleadoex: 'Ilimitados',
+      sucursalex: 'Ilimitados',
     },
   },
 ]
@@ -182,6 +191,15 @@ const comparisonFeatures = [
       { name: 'SLA', key: 'sla', tooltip: 'Garantía de tiempo de actividad del servicio' },
     ],
   },
+  {
+    category:'Extra',
+    icon: Plus,
+    features: [
+      { name: 'Empleado Extra', key: 'empleadoex', tooltip: 'Empleado adicional para tu equipo' },
+      { name: 'Sucursal Extra', key: 'sucursalex', tooltip: 'Sucursal adicional para tu negocio' },
+    
+    ],
+  }
 ]
 
 const modules = [
