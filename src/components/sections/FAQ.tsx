@@ -222,7 +222,7 @@ export default function FAQ() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg">
-                Hablar con un Asesor
+                <Link href="https://soporte.easyorder.mx">Hablar con un Asesor</Link>
               </Button>
               <Button variant="secondary" size="lg" asChild>
                 <Link href="/centro-de-ayuda">Ver Centro de Ayuda</Link>
