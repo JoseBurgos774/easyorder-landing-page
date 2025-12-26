@@ -7,8 +7,7 @@ export type DemoRole = "cliente" | "admin" | null;
 export type AdminView =
   | "dashboard"
   | "sucursales"
-  | "reportes"
-  | "inventario"
+  | "estadisticasProductos"
   | "personal"
   | "mesas";
 

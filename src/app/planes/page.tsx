@@ -2,7 +2,7 @@
 
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import * as gtag from '@/lib/gtag'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
@@ -28,10 +28,12 @@ import {
     Users,
     Utensils,
     X,
-    Zap
+    Zap,
+    Plus
 } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
 
 const plans = [
   {
@@ -59,6 +61,8 @@ const plans = [
       api: false,
       soporte: 'Email',
       sla: false,
+      empleadoex: 'No',
+      sucursalex: 'No',
     },
   },
   {
@@ -86,6 +90,8 @@ const plans = [
       api: false,
       soporte: 'Prioritario',
       sla: false,
+      empleadoex: '3 x Compra',
+      sucursalex: '1 x Compra',
     },
   },
   {
@@ -113,6 +119,8 @@ const plans = [
       api: 'Incluida',
       soporte: 'Prioritario',
       sla: false,
+      empleadoex: '3 x Compra',
+      sucursalex: '1 x Compra',
     },
   },
   {
@@ -140,6 +148,8 @@ const plans = [
       api: 'Prioritaria',
       soporte: 'Dedicado 24/7',
       sla: '99.9% garantizado',
+      empleadoex: 'Ilimitados',
+      sucursalex: 'Ilimitados',
     },
   },
 ]
@@ -181,6 +191,15 @@ const comparisonFeatures = [
       { name: 'SLA', key: 'sla', tooltip: 'Garantía de tiempo de actividad del servicio' },
     ],
   },
+  {
+    category:'Extra',
+    icon: Plus,
+    features: [
+      { name: 'Empleado Extra', key: 'empleadoex', tooltip: 'Empleado adicional para tu equipo' },
+      { name: 'Sucursal Extra', key: 'sucursalex', tooltip: 'Sucursal adicional para tu negocio' },
+    
+    ],
+  }
 ]
 
 const modules = [
@@ -275,6 +294,7 @@ const faqs = [
 ]
 
 export default function PlanesPage() {
+  const router = useRouter()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [expandedCategory, setExpandedCategory] = useState<string | null>('General')
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
@@ -326,7 +346,7 @@ export default function PlanesPage() {
 
     // Manejar Free y Enterprise
     if (planId === 'free') {
-      window.location.href = '/demo'
+      router.push('/demo')
       return
     }
 
@@ -539,7 +559,7 @@ export default function PlanesPage() {
                           <span className="text-4xl font-bold">{getPrice(plan)}</span>
                           {plan.price !== null && plan.price > 0 && <span className="text-neutral-600">/mes</span>}
                         </div>
-                        {billingCycle === 'annual' && plan.price && plan.price > 0 && (
+                        {billingCycle === 'annual' && plan.price !== null && plan.price > 0 && (
                           <div className="space-y-1">
                             <p className="text-sm text-success font-semibold">
                               Ahorras ${getSavings(plan)}/año
@@ -995,9 +1015,12 @@ export default function PlanesPage() {
                 compromiso.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button
-                  size="lg"
-                  className="bg-white text-neutral-900 hover:bg-neutral-100"
+                <a
+                  href="mailto:ventas@easyorder.mx"
+                  className={buttonVariants({
+                    size: 'lg',
+                    className: "bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer"
+                  })}
                   onClick={() => {
                     gtag.event({
                       action: 'click_contact_sales',
@@ -1007,7 +1030,7 @@ export default function PlanesPage() {
                   }}
                 >
                   Hablar con Ventas
-                </Button>
+                </a>
                 <Link href="/terminos-condiciones">
                   <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10 w-full sm:w-auto">
                     Ver Términos y Condiciones
@@ -1043,6 +1066,5 @@ export default function PlanesPage() {
   )
 }
 
-// Add React import for Fragment
-import React from 'react'
+
 

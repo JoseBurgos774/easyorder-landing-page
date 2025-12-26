@@ -197,16 +197,24 @@ export default function ChartMockup({
                       vendidos: d.value,
                     }));
 
-              const lista = baseItems.slice(0, 5);
-              const totalIngresos = lista.reduce(
+              const totalIngresos = baseItems.reduce(
                 (a, x) => a + (x.ingresos || 0),
                 0
               );
-              const totalVendidos = lista.reduce(
+              const totalVendidos = baseItems.reduce(
                 (a, x) => a + (x.vendidos || 0),
                 0
               );
               const usarIngresos = totalIngresos > 0;
+
+              // Ordenar por valor descendente (ingresos o vendidos) antes de rankear
+              const lista = [...baseItems]
+                .sort((a, b) => {
+                  const av = usarIngresos ? a.ingresos || 0 : a.vendidos || 0;
+                  const bv = usarIngresos ? b.ingresos || 0 : b.vendidos || 0;
+                  return bv - av;
+                })
+                .slice(0, 5);
 
               if (lista.length === 0) {
                 return (
@@ -301,7 +309,7 @@ export default function ChartMockup({
         <div
           ref={wrapRef}
           className="relative w-full min-w-0"
-          style={{ height }}
+          style={{ height: type === "pie" ? undefined : height }}
         >
           {type === "line" && chartWidth > 0 && (
             <ReLineChart
@@ -408,43 +416,58 @@ export default function ChartMockup({
 
           {type === "pie" && (
             <div
-              className="flex items-center justify-center gap-8"
-              style={{ height: "100%" }}
+              className="flex items-center justify-center gap-6 mt-2"
+              style={{ flexDirection: chartWidth < 520 ? "column" : "row" }}
             >
-              <RePieChart width={260} height={260}>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: isDark ? "#111" : "#fff",
-                    borderRadius: 6,
-                    border: "none",
-                  }}
-                  labelStyle={{ color: isDark ? "#aaa" : "#444" }}
-                  itemStyle={{ color: twColors.mid }}
-                  formatter={(valor: any) => {
-                    if (isCurrency) return formatCurrency(Number(valor));
-                    if (isClientes) return `${Math.round(valor)} clientes`;
-                    return `${Math.round(Number(valor))}`;
-                  }}
-                />
-                <Pie
-                  data={data}
-                  dataKey="value"
-                  nameKey="label"
-                  innerRadius={55}
-                  outerRadius={95}
-                  paddingAngle={2}
-                >
-                  {data.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={
-                        entry.color || piePalette[index % piePalette.length]
-                      }
+              {(() => {
+                const isNarrow = chartWidth < 520;
+                const pieDim = Math.max(
+                  140,
+                  Math.min(
+                    260,
+                    isNarrow ? chartWidth - 48 : Math.floor(chartWidth / 2) - 48
+                  )
+                );
+                const dim = isNaN(pieDim) ? 200 : pieDim;
+                return (
+                  <RePieChart width={dim} height={dim}>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: isDark ? "#111" : "#fff",
+                        borderRadius: 6,
+                        border: "none",
+                      }}
+                      labelStyle={{ color: isDark ? "#aaa" : "#444" }}
+                      itemStyle={{ color: twColors.mid }}
+                      formatter={(valor: any) => {
+                        if (isCurrency) return formatCurrency(Number(valor));
+                        if (isClientes) return `${Math.round(valor)} clientes`;
+                        return `${Math.round(Number(valor))}`;
+                      }}
                     />
-                  ))}
-                </Pie>
-              </RePieChart>
-              <div className="space-y-3">
+                    <Pie
+                      data={data}
+                      dataKey="value"
+                      nameKey="label"
+                      innerRadius={Math.max(40, Math.floor(dim * 0.22))}
+                      outerRadius={Math.max(70, Math.floor(dim * 0.37))}
+                      paddingAngle={2}
+                    >
+                      {data.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={
+                            entry.color || piePalette[index % piePalette.length]
+                          }
+                        />
+                      ))}
+                    </Pie>
+                  </RePieChart>
+                );
+              })()}
+              <div
+                className={cn("space-y-3", chartWidth < 520 ? "w-full" : "")}
+              >
                 {data.map((d, i) => {
                   const total = data.reduce((sum, it) => sum + it.value, 0);
                   const percentage = ((d.value / total) * 100).toFixed(1);
@@ -465,7 +488,10 @@ export default function ChartMockup({
                             isDark ? "text-neutral-400" : "text-neutral-600"
                           )}
                         >
-                          ${d.value.toLocaleString()} ({percentage}%)
+                          {isCurrency
+                            ? formatCurrency(d.value)
+                            : `${d.value.toLocaleString()}`}
+                          {` (${percentage}%)`}
                         </p>
                       </div>
                     </div>

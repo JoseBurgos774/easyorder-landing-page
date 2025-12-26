@@ -13,23 +13,23 @@ const footerSections = {
   producto: {
     title: 'Producto',
     links: [
-      { label: 'Características', href: '#caracteristicas' },
-      { label: 'Precios', href: '#precios' },
+      { label: 'Características', href: '/#caracteristicas' },
+      { label: 'Precios', href: '/#precios' },
       { label: 'Planes', href: '/planes' },
       { label: 'Demo', href: '/demo' },
       { label: 'Próximamente', href: '/proximamente' },
-      { label: 'Integraciones', href: '#' },
-      { label: 'API', href: '#' },
+      { label: 'Integraciones', href: '/proximamente' },
+      { label: 'API', href: '/proximamente' },
     ],
   },
   empresa: {
     title: 'Empresa',
     links: [
-      { label: 'Acerca de', href: '#' },
-      { label: 'Blog', href: '#' },
-      { label: 'Carreras', href: '#' },
-      { label: 'Contacto', href: '#contacto' },
-      { label: 'Partners', href: '#' },
+      { label: 'Acerca de', href: '/proximamente' },
+      { label: 'Blog', href: '/proximamente' },
+      { label: 'Carreras', href: '/proximamente' },
+      { label: 'Contacto', href: '/#demo' },
+      { label: 'Partners', href: '/proximamente' },
     ],
   },
   recursos: {
@@ -38,7 +38,7 @@ const footerSections = {
       { label: 'Centro de Capacitación', href: '/capacitacion' },
       { label: 'Centro de Ayuda', href: '/centro-de-ayuda' },
       // { label: 'Tutoriales', href: '/capacitacion' },
-      { label: 'Documentación', href: '#' },
+      { label: 'Documentación', href: '/proximamente' },
       { label: 'Status', href: '/status' },
       { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
       { label: 'Política de Privacidad', href: '/politica-privacidad' },
@@ -47,10 +47,10 @@ const footerSections = {
 }
 
 const socialLinks = [
-  { icon: Facebook, href: '#', label: 'Facebook' },
-  { icon: Instagram, href: '#', label: 'Instagram' },
-  { icon: Linkedin, href: '#', label: 'LinkedIn' },
-  { icon: Twitter, href: '#', label: 'Twitter' },
+  { icon: Facebook, href: 'https://www.facebook.com/EasyOrderhub/', label: 'Facebook' },
+  { icon: Instagram, href: 'https://www.instagram.com/easyorder_mx/', label: 'Instagram' },
+  { icon: Linkedin, href: 'https://www.linkedin.com/company/easy-order-mx', label: 'LinkedIn' },
+  { icon: Twitter, href: 'https://x.com/easy_order_mx', label: 'Twitter' },
 ]
 
 export default function Footer() {
@@ -109,11 +109,11 @@ export default function Footer() {
               <div className="flex items-center gap-3 text-sm">
                 <Phone size={18} className="text-primary-yellow" />
                 <a
-                  href="tel:+526673029470"
+                  href="tel:+526671303311"
                   className="text-neutral-100/80 hover:text-white transition-colors"
                   onClick={() => handleContactClick('Phone')}
                 >
-                  +52 667 302 9470
+                  +52 667 130 3311
                 </a>
               </div>
               <div className="flex items-center gap-3 text-sm">
@@ -136,6 +136,8 @@ export default function Footer() {
                   <a
                     key={social.label}
                     href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     aria-label={social.label}
                     onClick={() => handleSocialClick(social.label)}
                     className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gradient-primary transition-all duration-200 group"
