@@ -7,6 +7,7 @@ import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
 import './globals.css'
+import FloatingDemoButton from '@/components/shared/FloatingDemoButton'
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -202,11 +203,16 @@ export default function RootLayout({
         {/* PWA Service Worker Registration */}
         <PWARegister />
 
-        {/* PWA Install Banner */}
-        <PWAInstallBanner />
+        {/* PWA Install Banner */} 
+      {/*Comentado para que no aparezca */}
+        {/* <PWAInstallBanner /> */}
+
 
         <main>{children}</main>
-
+        
+        {/* Floating Demo Button */}
+        <FloatingDemoButton scrollToId="demo" />
+        
         {/* Live Chat Widget */}
         <Suspense fallback={null}>
           <ChatWidget />
