@@ -26,7 +26,7 @@ import * as z from 'zod'
 const demoFormSchema = z.object({
   businessName: z.string().min(2, 'El nombre del negocio debe tener al menos 2 caracteres'),
   fullName: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  phone: z.string().regex(/^[0-9]{10}$/, 'El teléfono debe tener 10 dígitos'),
+  phone: z.string().regex(/^[0-9]{10,}$/, 'El teléfono debe tener al menos 10 dígitos'),
   email: z.string().email('Correo electrónico inválido'),
   interests: z.object({
     menuDigital: z.boolean(),
@@ -70,6 +70,7 @@ const benefits = [
 export default function DemoForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [demoUrl, setDemoUrl] = useState('')
 
   const {
     register,
@@ -146,8 +147,8 @@ export default function DemoForm() {
       orders: data.monthlyOrders,
     })
 
-    // Redirect to demo site
-    window.location.href = `https://demo.easyorder.mx?${queryParams.toString()}`
+    // Save demo URL for later use
+    setDemoUrl(`https://demo.easyorder.mx?${queryParams.toString()}`)
 
     setIsSuccess(true)
     setIsSubmitting(false)
@@ -241,7 +242,7 @@ export default function DemoForm() {
                   <div>
                     <label className="block text-sm font-medium mb-2">
                       <Phone className="inline w-4 h-4 mr-2" />
-                      Teléfono (10 dígitos)*
+                      Teléfono (mín. 10 dígitos)*
                     </label>
                     <input
                       {...register('phone')}
@@ -400,9 +401,26 @@ export default function DemoForm() {
                   <Check className="w-10 h-10 text-white" />
                 </div>
                 <h3 className="text-2xl font-bold mb-4">¡Solicitud Enviada con Éxito!</h3>
-                <p className="text-neutral-100/80 max-w-md mx-auto">
-                  Redirigiendo a tu demo personalizada...
+                <p className="text-neutral-100/80 max-w-md mx-auto mb-8">
+                  Nuestro equipo se pondrá en contacto contigo pronto para configurar tu demo personalizada.
                 </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Button
+                    size="lg"
+                    onClick={() => window.location.href = '/demo'}
+                    className="group"
+                  >
+                    <span>Probar Demo Local</span>
+                    <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    onClick={() => window.location.href = '/'}
+                  >
+                    Volver al Inicio
+                  </Button>
+                </div>
               </motion.div>
             )}
           </motion.div>

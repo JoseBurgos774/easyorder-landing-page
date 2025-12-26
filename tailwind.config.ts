@@ -22,6 +22,8 @@ const config: Config = {
           700: "#636E72",
           100: "#F8F9FA",
         },
+        // Fondo oscuro específico usado en sidebar (variable CSS)
+        sidebar: "var(--eo-surface-dark)",
         // Colores de estado
         success: "#00B894",
         info: "#0984E3",

@@ -34,6 +34,7 @@ import {
   User,
   Users
 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import * as z from 'zod'
@@ -42,7 +43,7 @@ import * as z from 'zod'
 const step1Schema = z.object({
   fullName: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
   email: z.string().email('Correo electrónico inválido'),
-  phone: z.string().regex(/^[0-9]{10}$/, 'El teléfono debe tener 10 dígitos'),
+  phone: z.string().regex(/^[0-9]{10,}$/, 'El teléfono debe tener al menos 10 dígitos'),
 })
 
 const step2Schema = z.object({
@@ -66,7 +67,7 @@ type Step2Data = z.infer<typeof step2Schema>
 type DemoFormData = z.infer<typeof fullFormSchema>
 
 const DEMO_REDIRECT_BASE_URL =
-  process.env.NEXT_PUBLIC_DEMO_URL || 'https://demo.easyorder.mx'
+  process.env.NEXT_PUBLIC_DEMO_URL || '/demo'
 
 const hasSelectedInterests = (interests?: DemoFormData['interests']) =>
   Boolean(interests && Object.values(interests).some(Boolean))
@@ -113,8 +114,10 @@ export default function DemoFormProgressive() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [demoUrl, setDemoUrl] = useState('')
   // ID único del lead para vincular eventos del Paso 1 y Paso 2
   const [leadEventId] = useState(() => `lead_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`)
+  const router = useRouter()
 
   const {
     register,
@@ -341,11 +344,12 @@ export default function DemoFormProgressive() {
         orders: data.monthlyOrders || '',
       })
 
+      // Save demo URL for later use (user can click button to go)
+      const finalDemoUrl = DEMO_REDIRECT_BASE_URL.startsWith('http')
+        ? `${DEMO_REDIRECT_BASE_URL}?${queryParams.toString()}`
+        : `${DEMO_REDIRECT_BASE_URL}?${queryParams.toString()}`
+      setDemoUrl(finalDemoUrl)
       setIsSuccess(true)
-
-      if (typeof window !== 'undefined') {
-        window.location.href = `${DEMO_REDIRECT_BASE_URL}?${queryParams.toString()}`
-      }
     } catch (error) {
       const message =
         error instanceof Error
@@ -453,7 +457,6 @@ export default function DemoFormProgressive() {
                               type="text"
                               className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors"
                               placeholder="Juan Pérez"
-                              autoFocus
                               onFocus={() => {
                                 // Track form started solo la primera vez
                                 trackCBQFormStarted({
@@ -488,7 +491,7 @@ export default function DemoFormProgressive() {
                           <div>
                             <label className="block text-sm font-medium mb-2">
                               <Phone className="inline w-4 h-4 mr-2" />
-                              Teléfono (10 dígitos)*
+                              Teléfono (mín. 10 dígitos)*
                             </label>
                             <input
                               {...register('phone')}
@@ -711,9 +714,26 @@ export default function DemoFormProgressive() {
                   <Check className="w-10 h-10 text-white" />
                 </div>
                 <h3 className="text-2xl font-bold mb-4">¡Solicitud Enviada con Éxito!</h3>
-                <p className="text-neutral-100/80 max-w-md mx-auto">
-                  Redirigiendo a tu demo personalizada...
+                <p className="text-neutral-100/80 max-w-md mx-auto mb-8">
+                  Nuestro equipo se pondrá en contacto contigo pronto para configurar tu demo personalizada.
                 </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Button
+                    size="lg"
+                    onClick={() => router.push('/demo')}
+                    className="group"
+                  >
+                    <span>Probar Demo Local</span>
+                    <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    onClick={() => router.push('/')}
+                  >
+                    Volver al Inicio
+                  </Button>
+                </div>
               </motion.div>
             )}
           </motion.div>
