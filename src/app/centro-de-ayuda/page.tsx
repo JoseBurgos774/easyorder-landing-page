@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, HelpCircle, MessageCircle, Rocket, Wrench, Shield, BarChart3, Bot, Smartphone, Sparkles } from 'lucide-react'
+import Link from 'next/link'
 import { useState } from 'react'
 
 
@@ -546,7 +547,7 @@ export default function CentroAyuda() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg">
-                Hablar con un Asesor
+                <Link href="https://soporte.easyorder.mx">Hablar con un Asesor</Link>
               </Button>
             </div>
           </div>

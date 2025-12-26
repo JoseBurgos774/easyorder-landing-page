@@ -11,6 +11,7 @@ import {
     Phone,
     Video
 } from 'lucide-react'
+import Link from 'next/link'
 
 const recursos = [
   {
@@ -54,7 +55,7 @@ const soporte = [
     icon: Phone,
     titulo: 'Soporte Telefónico',
     descripcion: 'Llámanos para ayuda inmediata',
-    disponibilidad: '55-1234-5678',
+    disponibilidad: '+52 (667) 272-9302',
   },
   {
     icon: Download,
@@ -158,7 +159,7 @@ export default function RecursosAdicionales() {
 
           <div className="mt-10 text-center">
             <Button variant="secondary" size="lg">
-              Contactar Soporte
+              <Link href="https://soporte.easyorder.mx">Contactar Soporte</Link>
             </Button>
           </div>
         </motion.div>

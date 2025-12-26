@@ -17,6 +17,7 @@ import {
     Star,
     Users
 } from 'lucide-react'
+import Link from 'next/link'
 import { useState } from 'react'
 
 type VistaMode = 'roles' | 'herramientas'
@@ -201,7 +202,7 @@ export default function CapacitacionPage() {
                   Solicitar Demo Personalizada
                 </Button>
                 <Button variant="outline" size="xl">
-                  Hablar con Soporte
+                  <Link href="https://soporte.easyorder.mx">Hablar con Soporte</Link>
                 </Button>
               </div>
             </motion.div>
