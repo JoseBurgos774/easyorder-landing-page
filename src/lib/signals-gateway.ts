@@ -588,3 +588,90 @@ export const trackCBQContactFormInteraction = (data: {
   });
 };
 
+// ============================================
+// PLG Landing Page Events
+// ============================================
+
+// PLG Landing View - PageView en /landing2
+export const trackCBQPLGLandingView = (data: {
+  source?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+}) => {
+  trackCBQCustomEvent("PLGLandingView", {
+    source: data.source || "direct",
+    utm_source: data.utm_source,
+    utm_medium: data.utm_medium,
+    utm_campaign: data.utm_campaign,
+    utm_content: data.utm_content,
+  });
+};
+
+// PLG Segment Viewed - Click en tab de giro de restaurante
+export const trackCBQPLGSegmentViewed = (data: {
+  segmentType: string;
+}) => {
+  trackCBQCustomEvent("PLGSegmentViewed", {
+    segment_type: data.segmentType,
+  });
+};
+
+// PLG Video Played - Play del video hero
+export const trackCBQPLGVideoPlayed = (data: {
+  videoId: string;
+  location?: string;
+}) => {
+  trackCBQCustomEvent("PLGVideoPlayed", {
+    video_id: data.videoId,
+    location: data.location || "hero",
+  });
+};
+
+// PLG Trial CTA Clicked - Click en CTA trial
+export const trackCBQPLGTrialCTAClicked = (data: {
+  planType: string;
+  location: string;
+}) => {
+  trackCBQCustomEvent("PLGTrialCTAClicked", {
+    plan_type: data.planType,
+    location: data.location,
+  });
+};
+
+// PLG How It Works Viewed - Scroll a seccion
+export const trackCBQPLGHowItWorksViewed = (data: {
+  stepVisible: string | number;
+}) => {
+  trackCBQCustomEvent("PLGHowItWorksViewed", {
+    step_visible: String(data.stepVisible),
+  });
+};
+
+// PLG Pricing Plan Viewed - Hover/View en plan de pricing
+export const trackCBQPLGPricingViewed = (data: {
+  planId: string;
+  billingCycle: "monthly" | "annual";
+  price: number;
+}) => {
+  trackCBQCustomEvent("PLGPricingViewed", {
+    plan_id: data.planId,
+    billing_cycle: data.billingCycle,
+    price: data.price,
+  });
+};
+
+// PLG FAQ Interaction - Click en pregunta FAQ
+export const trackCBQPLGFAQInteraction = (data: {
+  questionIndex: number;
+  questionText: string;
+  action: "open" | "close";
+}) => {
+  trackCBQCustomEvent("PLGFAQInteraction", {
+    question_index: data.questionIndex,
+    question_text: data.questionText,
+    action: data.action,
+  });
+};
+

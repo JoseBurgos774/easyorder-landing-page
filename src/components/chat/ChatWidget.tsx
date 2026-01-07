@@ -54,12 +54,18 @@ export default function ChatWidget() {
   const [pendingImage, setPendingImage] = useState<{ file: File; preview: string } | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
+  const [hasMounted, setHasMounted] = useState(false)
   
   const socketRef = useRef<ChatSocket | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const messageInputRef = useRef<HTMLInputElement>(null)
+
+  // Set mounted state to prevent hydration mismatch
+  useEffect(() => {
+    setHasMounted(true)
+  }, [])
 
   // Detect mobile and handle scroll
   useEffect(() => {
@@ -384,6 +390,11 @@ export default function ChatWidget() {
       hour: '2-digit',
       minute: '2-digit'
     })
+  }
+
+  // Don't render anything until mounted to prevent hydration mismatch
+  if (!hasMounted) {
+    return null
   }
 
   return (
