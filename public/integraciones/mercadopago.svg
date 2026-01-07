@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="20" fill="white"/>
+  <g transform="translate(20, 25)">
+    <!-- Mercado Pago hands icon -->
+    <path fill="#00B1EA" d="M40 0C20 0 10 15 10 30c0 20 15 35 30 40 15-5 30-20 30-40C70 15 60 0 40 0z"/>
+    <path fill="#2D3277" d="M40 10c-12 0-20 10-20 20 0 15 10 25 20 30 10-5 20-15 20-30 0-10-8-20-20-20z"/>
+    <circle cx="30" cy="35" r="6" fill="white"/>
+    <circle cx="50" cy="35" r="6" fill="white"/>
+  </g>
+</svg>

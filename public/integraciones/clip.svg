@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="20" fill="white"/>
+  <g transform="translate(20, 25)">
+    <!-- Clip card reader icon -->
+    <rect x="15" y="5" width="50" height="60" rx="8" fill="#FF6B00"/>
+    <rect x="25" y="15" width="30" height="20" rx="4" fill="white"/>
+    <rect x="25" y="45" width="20" height="10" rx="2" fill="white" opacity="0.7"/>
+  </g>
+</svg>

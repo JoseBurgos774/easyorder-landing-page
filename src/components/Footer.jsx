@@ -50,16 +50,16 @@ const Footer = () => (
         <div className="col-12 col-md-4">
           <h6 className="fw-semibold mb-2">Síguenos</h6>
           <div className="d-flex gap-3">
-            <a href="https://www.facebook.com/EasyOrder1" className="text-light fs-4" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <a href="https://www.facebook.com/EasyOrderhub/" className="text-light fs-4" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
               <i className="bi bi-facebook" />
             </a>
-            <a href="#" className="text-light fs-4" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+            <a href="https://x.com/easy_order_mx" className="text-light fs-4" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
               <i className="bi bi-twitter" />
             </a>
-            <a href="#" className="text-light fs-4" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <a href="https://www.instagram.com/easyorder_mx/" className="text-light fs-4" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
               <i className="bi bi-instagram" />
             </a>
-            <a href="#" className="text-light fs-4" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+            <a href="https://www.linkedin.com/company/easy-order-mx" className="text-light fs-4" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
               <i className="bi bi-linkedin" />
             </a>
           </div>

@@ -7,22 +7,54 @@ import Footer from "@/components/shared/Footer";
 import Navbar from "@/components/shared/Navbar";
 import { Button } from "@/components/ui/button";
 import { DemoProvider, useDemo } from "@/contexts/DemoContext";
-import { motion } from "framer-motion";
+import { trackCBQCustomEvent } from "@/lib/signals-gateway";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   BarChart3,
   Check,
+  Gift,
   MousePointerClick,
   Play,
   Smartphone,
   Sparkles,
   Users,
+  X,
   Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+// Trial Banner Component for PLG
+function TrialBanner({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <motion.div
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      exit={{ y: -100, opacity: 0 }}
+      className="fixed top-0 left-0 right-0 z-50 bg-gradient-primary text-white py-3 px-4 shadow-lg"
+    >
+      <div className="container-custom flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Gift className="w-5 h-5" />
+          <span className="font-medium">
+            <span className="font-bold">Trial Gratis 14 Días</span> - Explora todas las funciones sin límites
+          </span>
+        </div>
+        <button
+          onClick={onDismiss}
+          className="p-1 hover:bg-white/20 rounded-full transition-colors"
+          aria-label="Cerrar banner"
+        >
+          <X className="w-5 h-5" />
+        </button>
+      </div>
+    </motion.div>
+  );
+}
+
 function DemoContent() {
-  const { selectedRole } = useDemo();
+  const { selectedRole, plgState } = useDemo();
   const [showRoleSelector, setShowRoleSelector] = useState(!selectedRole);
+  const [showTrialBanner, setShowTrialBanner] = useState(false);
 
   // When role is cleared (null), automatically open the role selector modal
   useEffect(() => {
@@ -31,13 +63,44 @@ function DemoContent() {
     }
   }, [selectedRole]);
 
+  // Handle PLG trial mode
+  useEffect(() => {
+    if (plgState.isTrialMode) {
+      setShowTrialBanner(true);
+      // Track PLG demo view
+      trackCBQCustomEvent("PLGDemoView", {
+        source: plgState.source || "direct",
+        segment: plgState.segment || "none",
+        trial_mode: true,
+      });
+    }
+  }, [plgState]);
+
   // Mostrar demo según rol seleccionado
   if (selectedRole === "cliente") {
-    return <ClienteDemo />;
+    return (
+      <>
+        <AnimatePresence>
+          {showTrialBanner && <TrialBanner onDismiss={() => setShowTrialBanner(false)} />}
+        </AnimatePresence>
+        <div className={showTrialBanner ? "pt-12" : ""}>
+          <ClienteDemo />
+        </div>
+      </>
+    );
   }
 
   if (selectedRole === "admin") {
-    return <AdminDemo />;
+    return (
+      <>
+        <AnimatePresence>
+          {showTrialBanner && <TrialBanner onDismiss={() => setShowTrialBanner(false)} />}
+        </AnimatePresence>
+        <div className={showTrialBanner ? "pt-12" : ""}>
+          <AdminDemo />
+        </div>
+      </>
+    );
   }
 
   // Si no hay rol seleccionado, mostrar landing
@@ -46,6 +109,8 @@ function DemoContent() {
       onStart={() => setShowRoleSelector(true)}
       showRoleSelector={showRoleSelector}
       setShowRoleSelector={setShowRoleSelector}
+      showTrialBanner={showTrialBanner}
+      setShowTrialBanner={setShowTrialBanner}
     />
   );
 }
@@ -86,15 +151,24 @@ function DemoLanding({
   onStart,
   showRoleSelector,
   setShowRoleSelector,
+  showTrialBanner,
+  setShowTrialBanner,
 }: {
   onStart: () => void;
   showRoleSelector: boolean;
   setShowRoleSelector: (value: boolean) => void;
+  showTrialBanner?: boolean;
+  setShowTrialBanner?: (value: boolean) => void;
 }) {
   return (
     <>
+      <AnimatePresence>
+        {showTrialBanner && setShowTrialBanner && (
+          <TrialBanner onDismiss={() => setShowTrialBanner(false)} />
+        )}
+      </AnimatePresence>
       <Navbar />
-      <main className="bg-white">
+      <main className={`bg-white ${showTrialBanner ? "pt-12" : ""}`}>
         {/* Hero Section */}
         <section className="section-padding bg-gradient-soft min-h-screen flex items-center">
           <div className="container-custom">
