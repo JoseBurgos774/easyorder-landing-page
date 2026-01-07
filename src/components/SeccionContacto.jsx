@@ -156,9 +156,8 @@ export default function SeccionContacto() {
         <div className="row align-items-center g-5">
           <div
             ref={ref}
-            className={`col-12 col-md-4 d-flex justify-content-start fade-up ${
-              isVisible ? "show" : ""
-            }`}
+            className={`col-12 col-md-4 d-flex justify-content-start fade-up ${isVisible ? "show" : ""
+              }`}
           >
             <div className="bg-white rounded-4 shadow p-4">
               <h2
@@ -266,7 +265,7 @@ export default function SeccionContacto() {
                 </button>
 
                 <a
-                  href={`https://wa.me/5216672729900?text=Hola,%20me%20interesa%20modernizar%20mi%20restaurante`}
+                  href={`https://wa.me/5216671303311?text=Hola,%20me%20interesa%20modernizar%20mi%20restaurante`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2"
