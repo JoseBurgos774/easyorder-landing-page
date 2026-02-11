@@ -10,16 +10,15 @@ import {
   Clock,
   CreditCard,
   Play,
-  Shield,
   Star,
 } from 'lucide-react'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useEffect, useRef } from 'react'
 
 const trustBadges = [
   { icon: CreditCard, text: 'Sin tarjeta de crédito' },
-  { icon: Clock, text: 'Setup en 24h' },
+  { icon: Clock, text: 'Configuración en 5 min' },
   { icon: Calendar, text: 'Cancela cuando quieras' },
 ]
 
@@ -31,14 +30,14 @@ const stats = [
 ]
 
 export default function HeroPLG() {
-  const router = useRouter()
+  const { openModal } = useAuthModal()
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const hasTrackedVideoRef = useRef(false)
 
   useEffect(() => {
     // Track PLG Landing View
     trackCBQCustomEvent('PLGLandingView', {
-      page: 'landing2',
+      page: 'home',
       section: 'hero',
     })
   }, [])
@@ -69,7 +68,7 @@ export default function HeroPLG() {
       plan_type: 'trial',
       location: 'hero',
     })
-    router.push('/demo?role=admin&source=landing2&trial=true')
+    openModal()
   }
 
   const handleSecondaryClick = () => {
@@ -119,17 +118,6 @@ export default function HeroPLG() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
           >
-            {/* Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 bg-success/10 text-success rounded-full px-4 py-2 mb-6"
-            >
-              <Shield className="w-4 h-4" />
-              <span className="text-sm font-semibold">Trial Gratis 14 Días - Sin Tarjeta</span>
-            </motion.div>
-
             {/* Headline */}
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
@@ -137,10 +125,10 @@ export default function HeroPLG() {
               transition={{ delay: 0.3 }}
               className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
             >
-              Cierra el día{' '}
-              <span className="gradient-text">tranquilo</span>
+              Tu restaurante{' '}
+              <span className="gradient-text">funcionando</span>
               <br />
-              Tu restaurante bajo control
+              en 10 minutos
             </motion.h1>
 
             {/* Subheadline */}
@@ -151,7 +139,7 @@ export default function HeroPLG() {
               className="text-lg md:text-xl text-neutral-700 mb-8 leading-relaxed"
             >
               Pedidos, operación, cierre y reporte en un solo lugar.{' '}
-              <span className="font-semibold text-neutral-900">Setup completo en 24 horas.</span>
+              <span className="font-semibold text-neutral-900">Configura tu menú y recibe tu primer pedido hoy mismo.</span>
             </motion.p>
 
             {/* Trust Badges */}
@@ -172,7 +160,7 @@ export default function HeroPLG() {
               })}
             </motion.div>
 
-            {/* CTAs */}
+            {/* CTA Principal - PLG: Solo un CTA claro */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -181,16 +169,8 @@ export default function HeroPLG() {
             >
               <Button size="xl" onClick={handleTrialCTA} className="group whitespace-nowrap">
                 <Play className="mr-2 w-5 h-5" />
-                Prueba Gratis 14 Días
+                Comenzar Gratis
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-              <Button
-                variant="secondary"
-                size="xl"
-                onClick={handleSecondaryClick}
-                className="whitespace-nowrap"
-              >
-                Ver Cómo Funciona
               </Button>
             </motion.div>
 

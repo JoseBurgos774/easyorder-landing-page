@@ -15,7 +15,7 @@ import {
   Zap,
 } from 'lucide-react'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useState } from 'react'
 
 const segments = [
@@ -90,7 +90,7 @@ const segments = [
 ]
 
 export default function SegmentTabs() {
-  const router = useRouter()
+  const { openModal } = useAuthModal()
   const [activeSegment, setActiveSegment] = useState(segments[0].id)
   const currentSegment = segments.find((s) => s.id === activeSegment)!
 
@@ -106,7 +106,7 @@ export default function SegmentTabs() {
       ctaName: `Ver Demo - ${currentSegment.name}`,
       ctaLocation: 'segment_tabs',
     })
-    router.push(`/demo?role=admin&source=landing2&trial=true&segment=${activeSegment}`)
+    openModal()
   }
 
   return (
@@ -236,7 +236,7 @@ export default function SegmentTabs() {
 
               {/* CTA */}
               <Button size="lg" onClick={handleCTAClick} className="group">
-                Ver Demo para {currentSegment.name.split('/')[0].trim()}
+                Probar con menú de ejemplo
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Button>
             </div>

@@ -1,10 +1,10 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import { cn } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, HelpCircle, MessageCircle } from 'lucide-react'
-import Link from 'next/link'
 import { useState } from 'react'
 
 const faqs = [
@@ -61,6 +61,7 @@ const faqs = [
 ]
 
 export default function FAQPLG() {
+  const { openModal } = useAuthModal()
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   const toggleQuestion = (index: number) => {
@@ -162,18 +163,13 @@ export default function FAQPLG() {
         >
           <div className="bg-white rounded-2xl shadow-soft p-8 max-w-2xl mx-auto">
             <MessageCircle className="w-12 h-12 text-primary-orange mx-auto mb-4" />
-            <h3 className="text-xl font-bold mb-3">¿Tienes más preguntas?</h3>
+            <h3 className="text-xl font-bold mb-3">¿Listo para empezar?</h3>
             <p className="text-neutral-600 mb-6">
-              Nuestro equipo está listo para ayudarte a dar el primer paso.
+              Prueba easy order gratis y descubre lo fácil que es cerrar el día tranquilo.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" asChild>
-                <a href="https://wa.me/526671303311" target="_blank" rel="noopener noreferrer">
-                  Hablar por WhatsApp
-                </a>
-              </Button>
-              <Button variant="secondary" size="lg" asChild>
-                <Link href="/centro-de-ayuda">Ver Centro de Ayuda</Link>
+              <Button size="lg" onClick={() => openModal()}>
+                Comenzar Gratis Ahora
               </Button>
             </div>
           </div>

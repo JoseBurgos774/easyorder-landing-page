@@ -6,6 +6,7 @@ import VistaRoles from '@/components/capacitacion/VistaRoles'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button } from '@/components/ui/button'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import { ProgressProvider } from '@/contexts/ProgressContext'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
@@ -52,6 +53,7 @@ const beneficios = [
 ]
 
 export default function CapacitacionPage() {
+  const { openModal } = useAuthModal()
   const [vistaMode, setVistaMode] = useState<VistaMode>('roles')
 
   return (
@@ -197,12 +199,18 @@ export default function CapacitacionPage() {
                 Comienza hoy mismo y transforma la forma en que opera tu restaurante
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Button size="xl">
-                  Solicitar Demo Personalizada
+                <Button size="xl" onClick={openModal}>
+                  Comenzar Gratis
                 </Button>
-                <Button variant="outline" size="xl">
-                  Hablar con Soporte
-                </Button>
+                <a
+                  href="https://wa.me/6672729302?text=Hola,%20necesito%20ayuda%20con%20EasyOrder"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button variant="outline" size="xl">
+                    Hablar con Soporte
+                  </Button>
+                </a>
               </div>
             </motion.div>
           </div>

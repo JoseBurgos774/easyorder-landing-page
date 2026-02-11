@@ -54,7 +54,7 @@ const soporte = [
     icon: Phone,
     titulo: 'Soporte Telefónico',
     descripcion: 'Llámanos para ayuda inmediata',
-    disponibilidad: '55-1234-5678',
+    disponibilidad: '+52 1 667 272 9302',
   },
   {
     icon: Download,
@@ -157,9 +157,15 @@ export default function RecursosAdicionales() {
           </div>
 
           <div className="mt-10 text-center">
-            <Button variant="secondary" size="lg">
-              Contactar Soporte
-            </Button>
+            <a
+              href="https://wa.me/6672729302?text=Hola,%20necesito%20ayuda%20con%20EasyOrder"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Button variant="secondary" size="lg">
+                Contactar Soporte
+              </Button>
+            </a>
           </div>
         </motion.div>
 

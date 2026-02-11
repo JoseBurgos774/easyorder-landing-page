@@ -3,6 +3,7 @@
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import * as gtag from '@/lib/gtag'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
@@ -294,6 +295,7 @@ const faqs = [
 ]
 
 export default function PlanesPage() {
+  const { openModal } = useAuthModal()
   const router = useRouter()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [expandedCategory, setExpandedCategory] = useState<string | null>('General')
@@ -309,14 +311,14 @@ export default function PlanesPage() {
       if (params.get('success') === 'true') {
         setShowSuccessMessage(true)
         // Remove parameter from URL
-        window.history.replaceState({}, '', '/planes')
+        window.history.replaceState({}, '', '/precios')
         // Auto hide after 10 seconds
         setTimeout(() => setShowSuccessMessage(false), 10000)
       }
       if (params.get('canceled') === 'true') {
         setShowCancelMessage(true)
         // Remove parameter from URL
-        window.history.replaceState({}, '', '/planes')
+        window.history.replaceState({}, '', '/precios')
         // Auto hide after 8 seconds
         setTimeout(() => setShowCancelMessage(false), 8000)
       }
@@ -346,12 +348,12 @@ export default function PlanesPage() {
 
     // Manejar Free y Enterprise
     if (planId === 'free') {
-      router.push('/demo')
+      openModal()
       return
     }
 
     if (planId === 'enterprise') {
-      window.location.href = 'mailto:ventas@easyorder.mx'
+      window.location.href = 'https://wa.me/6672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
       return
     }
 
@@ -1016,7 +1018,9 @@ export default function PlanesPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a
-                  href="mailto:ventas@easyorder.mx"
+                  href="https://wa.me/6672729302?text=Hola,%20necesito%20ayuda%20para%20elegir%20un%20plan"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={buttonVariants({
                     size: 'lg',
                     className: "bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer"

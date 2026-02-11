@@ -26,23 +26,23 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useState } from 'react'
 
 const plans = [
   {
     id: 'free',
     name: 'Free',
-    description: 'Para empezar sin compromiso',
+    description: 'Empieza ahora, sin compromiso',
     price: 0,
     icon: Sparkles,
-    color: 'from-neutral-500 to-neutral-600',
-    popular: false,
-    badge: null,
-    cta: 'Comenzar Gratis',
+    color: 'from-primary-yellow to-primary-orange',
+    popular: true,
+    badge: 'EMPIEZA GRATIS',
+    cta: 'Comenzar Ahora',
     features: [
       { text: '1 sucursal', included: true },
-      { text: '30 órdenes/día', included: true },
+      { text: '1000 órdenes/mes', included: true },
       { text: 'POS básico', included: true },
       { text: 'Reporte semanal', included: true },
       { text: '2 usuarios', included: true },
@@ -50,7 +50,7 @@ const plans = [
       { text: 'Alertas automáticas', included: false },
       { text: 'WhatsApp Bot', included: false },
     ],
-    note: 'Perfecto para probar el sistema',
+    note: 'Es Gratis, para siempre',
   },
   {
     id: 'plus',
@@ -73,7 +73,7 @@ const plans = [
       { text: 'WhatsApp Bot', included: true },
       { text: 'Soporte prioritario', included: true },
     ],
-    note: 'Si no pagas, bajas a Free automáticamente',
+    note: 'Todas las funciones que necesitas para controlar tu negocio',
   },
   {
     id: 'pro',
@@ -84,7 +84,7 @@ const plans = [
     icon: Rocket,
     color: 'from-purple-500 to-pink-500',
     popular: false,
-    badge: '14 DÍAS GRATIS',
+    badge: '7 DÍAS GRATIS',
     cta: 'Comenzar Trial Gratis',
     features: [
       { text: '3 sucursales', included: true },
@@ -130,7 +130,7 @@ const trustElements = [
 ]
 
 export default function PricingPLG() {
-  const router = useRouter()
+  const { openModal } = useAuthModal()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
 
@@ -179,7 +179,7 @@ export default function PricingPLG() {
         contentCategory: 'Pricing',
         value: 0,
       })
-      router.push('/demo?role=admin&source=landing2')
+      openModal()
       return
     }
 
@@ -191,7 +191,7 @@ export default function PricingPLG() {
         value: 200,
         source: 'pricing_plg',
       })
-      window.location.href = 'mailto:ventas@easyorder.mx?subject=easy order Enterprise'
+      window.location.href = 'https://wa.me/6672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
       return
     }
 

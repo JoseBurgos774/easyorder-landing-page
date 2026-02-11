@@ -438,10 +438,12 @@ export default function Integrations() {
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <a
-                href="mailto:integraciones@easyorder.mx"
+                href="https://wa.me/6672729302?text=Hola,%20quiero%20votar%20por%20una%20integración"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 bg-gradient-primary text-white font-semibold px-6 py-3 rounded-lg hover:shadow-lg transition-shadow"
               >
-                Solicitar integración
+                Vota por la próxima integración
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>

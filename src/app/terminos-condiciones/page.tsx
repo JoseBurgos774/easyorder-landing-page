@@ -65,7 +65,7 @@ export default function TerminosCondiciones() {
                   </p>
                   <p>
                     <strong>"Planes":</strong> Modalidades de suscripción Free / Plus / Pro / Enterprise con distintas funciones, límites y precios (el detalle se publica en la{' '}
-                    <Link href="/planes" className="text-primary-orange hover:underline font-semibold">
+                    <Link href="/precios" className="text-primary-orange hover:underline font-semibold">
                       Página de Planes
                     </Link>
                     ).
@@ -129,7 +129,7 @@ export default function TerminosCondiciones() {
                   </ul>
                   <p className="text-sm text-neutral-600 italic">
                     (Ver{' '}
-                    <Link href="/planes" className="text-primary-orange hover:underline font-semibold">
+                    <Link href="/precios" className="text-primary-orange hover:underline font-semibold">
                       Página de Planes
                     </Link>{' '}
                     para el detalle de límites, add-ons y precios).
@@ -429,7 +429,9 @@ export default function TerminosCondiciones() {
                   Nuestro equipo legal está disponible para aclarar cualquier duda que tengas.
                 </p>
                 <a
-                  href="mailto:admin@nexgen.mx"
+                  href="https://wa.me/6672729302?text=Hola,%20tengo%20una%20consulta%20legal"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-block bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
                 >
                   Contactar Área Legal

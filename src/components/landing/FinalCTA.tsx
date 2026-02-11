@@ -13,7 +13,7 @@ import {
   Shield,
   Star,
 } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 
 const benefits = [
   { icon: Gift, text: '14 días gratis' },
@@ -23,7 +23,7 @@ const benefits = [
 ]
 
 export default function FinalCTA() {
-  const router = useRouter()
+  const { openModal } = useAuthModal()
 
   const handleMainCTA = () => {
     trackCBQLead({
@@ -35,7 +35,7 @@ export default function FinalCTA() {
       ctaName: 'Comenzar Trial Final',
       ctaLocation: 'final_cta_section',
     })
-    router.push('/demo?role=admin&source=landing2&trial=true')
+    openModal()
   }
 
   const handleSecondaryCTA = () => {
@@ -43,7 +43,7 @@ export default function FinalCTA() {
       ctaName: 'Ver Demo Final',
       ctaLocation: 'final_cta_section',
     })
-    router.push('/demo')
+    openModal()
   }
 
   return (
@@ -117,7 +117,7 @@ export default function FinalCTA() {
             })}
           </motion.div>
 
-          {/* CTAs */}
+          {/* CTA Único - PLG: Sin fricción */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -131,16 +131,8 @@ export default function FinalCTA() {
               className="bg-white text-neutral-900 hover:bg-neutral-100 group"
             >
               <Play className="mr-2 w-5 h-5" />
-              Comenzar Trial Gratis
+              Empieza Gratis en 30 segundos
               <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-            </Button>
-            <Button
-              variant="outline"
-              size="xl"
-              onClick={handleSecondaryCTA}
-              className="border-white/30 text-white hover:bg-white/10"
-            >
-              Ver Demo Primero
             </Button>
           </motion.div>
 

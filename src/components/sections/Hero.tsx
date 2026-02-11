@@ -83,7 +83,7 @@ export default function Hero() {
       ctaName: 'Ver Planes y Precios',
       ctaLocation: 'hero_secondary_cta',
     })
-    router.push('/planes')
+    router.push('/precios')
   }
 
   return (

@@ -13,13 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/demo`,
-      lastModified: currentDate,
-      changeFrequency: "daily" as const,
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/planes`,
+      url: `${baseUrl}/precios`,
       lastModified: currentDate,
       changeFrequency: "weekly" as const,
       priority: 0.95,
@@ -31,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/precios`,
+      url: `${baseUrl}/funciones`,
       lastModified: currentDate,
       changeFrequency: "weekly" as const,
       priority: 0.9,

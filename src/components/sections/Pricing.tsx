@@ -1,6 +1,7 @@
 'use client'
 
 import { Button, buttonVariants } from '@/components/ui/button'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import * as gtag from '@/lib/gtag'
 import {
   trackCBQAddPaymentInfo,
@@ -106,6 +107,7 @@ const plans = [
 ]
 
 export default function Pricing() {
+  const { openModal } = useAuthModal()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const router = useRouter()
@@ -140,8 +142,8 @@ export default function Pricing() {
         value: 0
       })
 
-      // Redirigir a registro gratuito
-      router.push('/demo')
+      // Abrir modal de registro PLG
+      openModal()
       return
     }
 
@@ -154,8 +156,8 @@ export default function Pricing() {
         source: 'pricing_section'
       })
 
-      // Redirigir a contacto de ventas
-      window.location.href = 'mailto:ventas@easyorder.mx'
+      // Redirigir a WhatsApp
+      window.location.href = 'https://wa.me/6672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
       return
     }
 
@@ -388,12 +390,14 @@ export default function Pricing() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="mailto:ventas@easyorder.mx"
+                href="https://wa.me/6672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise"
+                target="_blank"
+                rel="noopener noreferrer"
                 className={buttonVariants({ size: 'lg', className: "whitespace-nowrap cursor-pointer" })}
               >
                 Hablar con Ventas
               </a>
-              <Button variant="secondary" size="lg" className="h-auto py-3" onClick={() => router.push('/planes')}>
+              <Button variant="secondary" size="lg" className="h-auto py-3" onClick={() => router.push('/precios')}>
                 <span className="hidden md:inline">Comparar Planes en Detalle</span>
                 <span className="md:hidden">Comparar Planes</span>
               </Button>

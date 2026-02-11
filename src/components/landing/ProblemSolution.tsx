@@ -1,5 +1,7 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import { motion } from 'framer-motion'
 import {
   AlertCircle,
@@ -83,6 +85,7 @@ const itemVariants = {
 }
 
 export default function ProblemSolution() {
+  const { openModal } = useAuthModal()
   return (
     <section className="section-padding bg-white">
       <div className="container-custom">
@@ -106,7 +109,7 @@ export default function ProblemSolution() {
         </motion.div>
 
         {/* Before/After Comparison */}
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
+        <div className="grid grid-cols-2 gap-4 lg:gap-12">
           {/* BEFORE Column */}
           <motion.div
             variants={containerVariants}
@@ -116,35 +119,35 @@ export default function ProblemSolution() {
             className="relative"
           >
             {/* Header */}
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                <X className="w-6 h-6 text-red-500" />
+            <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+              <div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-red-100 flex items-center justify-center">
+                <X className="w-4 h-4 md:w-6 md:h-6 text-red-500" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-neutral-900">ANTES</h3>
-                <p className="text-sm text-neutral-500">Sin easy order</p>
+                <h3 className="text-base md:text-2xl font-bold text-neutral-900">ANTES</h3>
+                <p className="text-xs md:text-sm text-neutral-500">Sin easy order</p>
               </div>
             </div>
 
             {/* Items */}
-            <div className="space-y-4">
+            <div className="space-y-2 md:space-y-4">
               {beforeItems.map((item, index) => {
                 const Icon = item.icon
                 return (
                   <motion.div
                     key={index}
                     variants={itemVariants}
-                    className="bg-red-50/50 border border-red-100 rounded-xl p-4 flex items-start gap-4"
+                    className="bg-red-50/50 border border-red-100 rounded-lg md:rounded-xl p-2 md:p-4 flex items-start gap-2 md:gap-4"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-5 h-5 text-red-500" />
+                    <div className="w-6 h-6 md:w-10 md:h-10 rounded-md md:rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-3 h-3 md:w-5 md:h-5 text-red-500" />
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <X className="w-4 h-4 text-red-500" />
-                        <p className="font-semibold text-neutral-900">{item.text}</p>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start gap-1 md:gap-2 mb-0.5 md:mb-1">
+                        <X className="w-3 h-3 md:w-4 md:h-4 text-red-500 flex-shrink-0 mt-0.5" />
+                        <p className="font-semibold text-xs md:text-base text-neutral-900 leading-tight">{item.text}</p>
                       </div>
-                      <p className="text-sm text-neutral-600">{item.detail}</p>
+                      <p className="text-[10px] md:text-sm text-neutral-600 leading-tight">{item.detail}</p>
                     </div>
                   </motion.div>
                 )
@@ -157,9 +160,9 @@ export default function ProblemSolution() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.5 }}
-              className="mt-6 p-4 bg-red-100/50 rounded-xl border border-red-200"
+              className="mt-3 md:mt-6 p-2 md:p-4 bg-red-100/50 rounded-lg md:rounded-xl border border-red-200"
             >
-              <p className="text-center text-red-700 font-medium">
+              <p className="text-center text-[10px] md:text-base text-red-700 font-medium">
                 😓 Resultado: Estrés, errores y dinero perdido
               </p>
             </motion.div>
@@ -174,35 +177,35 @@ export default function ProblemSolution() {
             className="relative"
           >
             {/* Header */}
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-success" />
+            <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
+              <div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-success/10 flex items-center justify-center">
+                <CheckCircle className="w-4 h-4 md:w-6 md:h-6 text-success" />
               </div>
               <div>
-                <h3 className="text-2xl font-bold text-neutral-900">DESPUÉS</h3>
-                <p className="text-sm text-neutral-500">Con easy order</p>
+                <h3 className="text-base md:text-2xl font-bold text-neutral-900">DESPUÉS</h3>
+                <p className="text-xs md:text-sm text-neutral-500">Con easy order</p>
               </div>
             </div>
 
             {/* Items */}
-            <div className="space-y-4">
+            <div className="space-y-2 md:space-y-4">
               {afterItems.map((item, index) => {
                 const Icon = item.icon
                 return (
                   <motion.div
                     key={index}
                     variants={itemVariants}
-                    className="bg-success/5 border border-success/20 rounded-xl p-4 flex items-start gap-4"
+                    className="bg-success/5 border border-success/20 rounded-lg md:rounded-xl p-2 md:p-4 flex items-start gap-2 md:gap-4"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-success/10 flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-5 h-5 text-success" />
+                    <div className="w-6 h-6 md:w-10 md:h-10 rounded-md md:rounded-lg bg-success/10 flex items-center justify-center flex-shrink-0">
+                      <Icon className="w-3 h-3 md:w-5 md:h-5 text-success" />
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <CheckCircle className="w-4 h-4 text-success" />
-                        <p className="font-semibold text-neutral-900">{item.text}</p>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start gap-1 md:gap-2 mb-0.5 md:mb-1">
+                        <CheckCircle className="w-3 h-3 md:w-4 md:h-4 text-success flex-shrink-0 mt-0.5" />
+                        <p className="font-semibold text-xs md:text-base text-neutral-900 leading-tight">{item.text}</p>
                       </div>
-                      <p className="text-sm text-neutral-600">{item.detail}</p>
+                      <p className="text-[10px] md:text-sm text-neutral-600 leading-tight">{item.detail}</p>
                     </div>
                   </motion.div>
                 )
@@ -249,9 +252,17 @@ export default function ProblemSolution() {
             La diferencia es{' '}
             <span className="gradient-text">el sistema correcto</span>
           </p>
-          <p className="text-neutral-600">
+          <p className="text-neutral-600 mb-6">
             Deja de apagar fuegos. Empieza a controlar tu negocio.
           </p>
+          <Button
+            size="lg"
+            onClick={() => openModal()}
+            className="group"
+          >
+            Comprúébalo tú mismo
+            <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          </Button>
         </motion.div>
       </div>
     </section>

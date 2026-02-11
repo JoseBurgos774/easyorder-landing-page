@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
+import { useAuthModalSafe } from '@/contexts/AuthModalContext'
 import { Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -15,6 +15,7 @@ export default function FloatingDemoButton({
   scrollToId,
   className = '',
 }: FloatingDemoButtonProps) {
+  const authModal = useAuthModalSafe()
   const [isVisible, setIsVisible] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
 
@@ -47,6 +48,13 @@ export default function FloatingDemoButton({
   }, [])
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // Si hay AuthModalProvider, abrir modal
+    if (authModal) {
+      e.preventDefault()
+      authModal.openModal()
+      return
+    }
+
     if (scrollToId) {
       e.preventDefault()
       const element = document.getElementById(scrollToId)
@@ -64,10 +72,10 @@ export default function FloatingDemoButton({
     <button
       onClick={handleClick}
       className={`fixed bottom-6 right-6 z-50 flex items-center gap-2 px-6 py-4 bg-gradient-primary text-white font-semibold rounded-full shadow-2xl hover:shadow-primary-yellow/50 transition-all duration-300 hover:scale-105 active:scale-95 ${className}`}
-      aria-label="Solicitar demo"
+      aria-label="Comenzar gratis"
     >
       <Sparkles className="w-5 h-5" />
-      <span>Demo</span>
+      <span>Comenzar</span>
     </button>
   )
 }

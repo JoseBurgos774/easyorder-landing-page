@@ -15,59 +15,41 @@ import {
   QrCode,
   Settings,
 } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useEffect, useRef, useState } from 'react'
 
 const steps = [
   {
     number: '01',
-    title: 'Configura',
-    subtitle: '5 minutos',
-    description: 'Elige tu tipo de negocio y carga tu menú con plantillas pre-diseñadas.',
+    title: 'Crea tu menú',
+    subtitle: 'En minutos',
+    description: 'Elige tu tipo de negocio y carga tu menú con plantillas pre-diseñadas. Listo para recibir pedidos.',
     icon: Settings,
-    color: 'from-blue-500 to-cyan-500',
-    details: ['Plantilla por giro', 'Menú pre-cargado', 'Roles automáticos'],
+    color: 'from-primary-yellow to-primary-orange',
+    details: ['Plantilla por giro', 'Menú pre-cargado', 'Personaliza precios'],
   },
   {
     number: '02',
-    title: 'Recibe pedidos',
-    subtitle: 'Multicanal',
-    description: 'QR en mesa, WhatsApp, mostrador. Todo llega al mismo lugar.',
+    title: 'Comparte tu link',
+    subtitle: 'QR o WhatsApp',
+    description: 'Genera tu código QR o link de WhatsApp. Compártelo con tus clientes.',
     icon: QrCode,
-    color: 'from-primary-yellow to-primary-orange',
-    details: ['Código QR por mesa', 'WhatsApp integrado', 'Venta de mostrador'],
+    color: 'from-blue-500 to-cyan-500',
+    details: ['Código QR por mesa', 'Link de WhatsApp', 'Compártelo en redes'],
   },
   {
     number: '03',
-    title: 'Opera en tiempo real',
-    subtitle: 'Sincronizado',
-    description: 'Cocina, meseros y caja trabajan en perfecta sincronía.',
-    icon: ChefHat,
-    color: 'from-purple-500 to-pink-500',
-    details: ['Comandas automáticas', 'KDS para cocina', 'Notificaciones en vivo'],
-  },
-  {
-    number: '04',
-    title: 'Cierra el día',
-    subtitle: '3 clics',
-    description: 'Corte de caja automático. Sin contar, sin cuadrar manualmente.',
+    title: 'Recibe pedidos',
+    subtitle: 'Y cierra tranquilo',
+    description: 'Los pedidos llegan automáticamente. Cierra el día con 3 clics y recibe tu reporte.',
     icon: ClipboardList,
     color: 'from-success to-emerald-500',
-    details: ['Corte automático', 'Resumen de ventas', 'Métodos de pago'],
-  },
-  {
-    number: '05',
-    title: 'Duerme tranquilo',
-    subtitle: 'Reporte listo',
-    description: 'Recibe el reporte en tu WhatsApp antes de cerrar los ojos.',
-    icon: Moon,
-    color: 'from-indigo-500 to-violet-500',
-    details: ['Reporte al WhatsApp', 'Alertas de anomalías', 'Comparativa diaria'],
+    details: ['Pedidos en tiempo real', 'Cierre automático', 'Reporte al WhatsApp'],
   },
 ]
 
 export default function HowItWorks() {
-  const router = useRouter()
+  const { openModal } = useAuthModal()
   const sectionRef = useRef<HTMLElement>(null)
   const [activeStep, setActiveStep] = useState(0)
   const [hasMounted, setHasMounted] = useState(false)
@@ -106,7 +88,7 @@ export default function HowItWorks() {
       ctaName: 'Probar Ahora - How It Works',
       ctaLocation: 'how_it_works_section',
     })
-    router.push('/demo?role=admin&source=landing2&trial=true')
+    openModal()
   }
 
   return (
@@ -125,7 +107,7 @@ export default function HowItWorks() {
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
             De caos a control en{' '}
-            <span className="gradient-text">5 pasos</span>
+            <span className="gradient-text">3 pasos</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
             Setup completo en menos de 24 horas. Tu primer cierre del día, hoy mismo.
@@ -315,7 +297,7 @@ export default function HowItWorks() {
           <div className="flex items-center gap-2 text-neutral-600">
             <CheckCircle className="w-5 h-5 text-success" />
             <span>
-              <span className="font-semibold text-neutral-900">Soporte:</span> 24/7 incluido
+              <span className="font-semibold text-neutral-900">Guías:</span> Tutoriales interactivos
             </span>
           </div>
         </motion.div>
@@ -329,7 +311,7 @@ export default function HowItWorks() {
           className="mt-12 text-center"
         >
           <Button size="xl" onClick={handleCTAClick} className="group">
-            Probar Ahora - Es Gratis
+            Comenzar Gratis
             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </Button>
         </motion.div>

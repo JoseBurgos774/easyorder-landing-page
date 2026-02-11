@@ -17,12 +17,12 @@ export const metadata: Metadata = {
     title: 'Planes y Precios - EasyOrder',
     description:
       'Desde $0 hasta soluciones empresariales. Compara nuestros planes Free, Plus, Pro y Enterprise. 14 días de prueba gratis.',
-    url: 'https://easyorder.mx/planes',
+    url: 'https://easyorder.mx/precios',
     siteName: 'EasyOrder',
     type: 'website',
   },
   alternates: {
-    canonical: 'https://easyorder.mx/planes',
+    canonical: 'https://easyorder.mx/precios',
   },
 }
 

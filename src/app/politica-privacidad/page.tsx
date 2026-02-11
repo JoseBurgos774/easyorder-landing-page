@@ -807,7 +807,9 @@ export default function PoliticaPrivacidad() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <a
-                    href="mailto:admin@nexgen.mx"
+                    href="https://wa.me/6672729302?text=Hola,%20tengo%20una%20consulta%20sobre%20privacidad"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-block bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
                   >
                     Contactar Departamento de Privacidad
@@ -828,7 +830,7 @@ export default function PoliticaPrivacidad() {
                   <Link href="/terminos-condiciones" className="text-primary-orange hover:underline font-medium">
                     Términos y Condiciones
                   </Link>
-                  <Link href="/planes" className="text-primary-orange hover:underline font-medium">
+                  <Link href="/precios" className="text-primary-orange hover:underline font-medium">
                     Planes y Precios
                   </Link>
                   <a href="https://home.inai.org.mx" target="_blank" rel="noopener noreferrer" className="text-primary-orange hover:underline font-medium">

@@ -1,7 +1,9 @@
 'use client'
 
+import { Button } from '@/components/ui/button'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import { motion } from 'framer-motion'
-import { ArrowDown, CheckCircle, Clock, Quote, Star, TrendingUp } from 'lucide-react'
+import { ArrowDown, ArrowRight, CheckCircle, Clock, Quote, Star, TrendingUp } from 'lucide-react'
 import Image from 'next/image'
 
 const successStories = [
@@ -75,6 +77,7 @@ const itemVariants = {
 }
 
 export default function SuccessStories() {
+  const { openModal } = useAuthModal()
   const featuredStory = successStories.find((s) => s.featured)!
   const otherStories = successStories.filter((s) => !s.featured)
 
@@ -280,6 +283,24 @@ export default function SuccessStories() {
               <span className="text-sm text-neutral-600">renovación</span>
             </div>
           </div>
+        </motion.div>
+
+        {/* CTA Contextual - PLG */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.5 }}
+          className="mt-8 text-center"
+        >
+          <Button
+            size="lg"
+            onClick={() => openModal()}
+            className="group"
+          >
+            Únete a los 500+ restaurantes
+            <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          </Button>
         </motion.div>
       </div>
     </section>

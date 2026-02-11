@@ -1,0 +1,115 @@
+'use client'
+
+import { cn } from '@/lib/utils'
+import { motion, AnimatePresence } from 'framer-motion'
+import { X } from 'lucide-react'
+import { useEffect } from 'react'
+import AuthLogin from './AuthLogin'
+
+interface AuthModalProps {
+  isOpen: boolean
+  onClose: () => void
+  onWhatsAppSubmit?: (phone: string) => void
+  onGoogleClick?: () => void
+  onFacebookClick?: () => void
+}
+
+export default function AuthModal({
+  isOpen,
+  onClose,
+  onWhatsAppSubmit,
+  onGoogleClick,
+  onFacebookClick,
+}: AuthModalProps) {
+  // Cerrar con Escape
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+
+    if (isOpen) {
+      document.addEventListener('keydown', handleEscape)
+      document.body.style.overflow = 'hidden'
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleEscape)
+      document.body.style.overflow = 'unset'
+    }
+  }, [isOpen, onClose])
+
+  const handleWhatsAppSubmit = (phone: string) => {
+    if (onWhatsAppSubmit) {
+      onWhatsAppSubmit(phone)
+    } else {
+      // Default: redirigir a admin
+      window.location.href = `https://admin.easyorder.mx/auth/whatsapp?phone=${encodeURIComponent(phone)}`
+    }
+  }
+
+  const handleGoogleClick = () => {
+    if (onGoogleClick) {
+      onGoogleClick()
+    } else {
+      window.location.href = 'https://admin.easyorder.mx/auth/google'
+    }
+  }
+
+  const handleFacebookClick = () => {
+    if (onFacebookClick) {
+      onFacebookClick()
+    } else {
+      window.location.href = 'https://admin.easyorder.mx/auth/facebook'
+    }
+  }
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Overlay */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100]"
+            onClick={onClose}
+          />
+
+          {/* Modal */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none"
+          >
+            <div
+              className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto pointer-events-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Close Button */}
+              <button
+                onClick={onClose}
+                className="absolute top-4 right-4 p-2 rounded-full hover:bg-neutral-100 transition-colors z-10"
+                aria-label="Cerrar"
+              >
+                <X className="w-5 h-5 text-neutral-500" />
+              </button>
+
+              {/* Content */}
+              <div className="py-8">
+                <AuthLogin
+                  onWhatsAppSubmit={handleWhatsAppSubmit}
+                  onGoogleClick={handleGoogleClick}
+                  onFacebookClick={handleFacebookClick}
+                />
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  )
+}
