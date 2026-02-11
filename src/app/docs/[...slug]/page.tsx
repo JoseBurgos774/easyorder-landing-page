@@ -245,7 +245,7 @@ export default async function DocPage({ params }: DocPageProps) {
               ← Volver al índice
             </a>
             <a
-              href="mailto:admin@nexgen.mx"
+              href="mailto:admin@easyorder.mx"
               className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-primary-orange transition-colors"
             >
               ¿Encontraste un error? Repórtalo

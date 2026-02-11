@@ -413,8 +413,8 @@ export default function TerminosCondiciones() {
                 <div className="pl-11 space-y-4 text-neutral-700 leading-relaxed">
                   <p>
                     <strong>Área legal del Proveedor de Servicios:</strong> correo registrado ante la autoridad fiscal:{' '}
-                    <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                      admin@nexgen.mx
+                    <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                      admin@easyorder.mx
                     </a>
                   </p>
                 </div>

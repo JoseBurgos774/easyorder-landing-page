@@ -120,7 +120,7 @@ export default function DocsIndexPage() {
         </p>
         <div className="flex gap-4">
           <a
-            href="mailto:admin@nexgen.mx"
+            href="mailto:admin@easyorder.mx"
             className="px-4 py-2 bg-primary-orange text-white rounded-lg hover:bg-primary-orange/90 transition-colors"
           >
             Contactar Soporte

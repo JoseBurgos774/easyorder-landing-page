@@ -47,7 +47,7 @@ Esta Política de Privacidad describe cómo recopilamos, usamos, compartimos, al
 
 **Domicilio:** Culiacán, Sinaloa, México
 
-**Correo electrónico de contacto para temas de privacidad:** admin@nexgen.mx
+**Correo electrónico de contacto para temas de privacidad:** admin@easyorder.mx
 
 **Marca comercial:** Easy Order (en trámite de registro ante el IMPI bajo el expediente 3349535)
 
@@ -176,7 +176,7 @@ Salvo que el Establecimiento lo configure expresamente:
 - Realizar análisis de tendencias y elaborar insights de la industria
 - Entrenar modelos de inteligencia artificial (ej., bot de WhatsApp, recomendaciones)
 
-> **Base legal:** Consentimiento del titular. Puedes oponerte en cualquier momento contactándonos en admin@nexgen.mx
+> **Base legal:** Consentimiento del titular. Puedes oponerte en cualquier momento contactándonos en admin@easyorder.mx
 
 ---
 
@@ -228,7 +228,7 @@ Algunos de nuestros proveedores de servicios (Encargados) pueden estar ubicados 
 
 **Tu consentimiento:** Al aceptar esta Política de Privacidad y utilizar nuestros servicios, consientes expresamente las transferencias internacionales descritas, reconociendo que algunos países pueden tener niveles de protección distintos a México.
 
-**Derecho a conocer los países destinatarios:** Puedes solicitar información específica sobre las jurisdicciones a las que transferimos datos contactándonos en admin@nexgen.mx
+**Derecho a conocer los países destinatarios:** Puedes solicitar información específica sobre las jurisdicciones a las que transferimos datos contactándonos en admin@easyorder.mx
 
 ---
 
@@ -303,7 +303,7 @@ Conforme a la LFPDPPP, tienes los siguientes derechos sobre tus datos personales
 
 **Proceso simplificado:**
 
-1. Envía un correo electrónico a: **admin@nexgen.mx**
+1. Envía un correo electrónico a: **admin@easyorder.mx**
 2. Asunto: "Solicitud de Derechos ARCO"
 3. Incluye en el mensaje:
    - Tu nombre completo
@@ -362,7 +362,7 @@ Utilizamos datos agregados, anonimizados y, en algunos casos, seudónimizados pa
 - Implementamos salvaguardas técnicas para minimizar riesgos de re-identificación
 - Los modelos de IA no toman decisiones automatizadas que afecten significativamente derechos sin supervisión humana
 
-Puedes oponerte al uso de tus datos para entrenamiento de IA contactándonos en admin@nexgen.mx
+Puedes oponerte al uso de tus datos para entrenamiento de IA contactándonos en admin@easyorder.mx
 
 ---
 
@@ -376,7 +376,7 @@ Nuestros servicios están dirigidos a personas **mayores de 18 años** (Establec
 - El padre, madre o tutor es responsable de supervisar el uso del menú digital por el menor
 - El Establecimiento determina las políticas sobre atención a menores en su negocio
 
-Si tenemos conocimiento de que hemos recopilado datos personales de un menor sin consentimiento de sus padres o tutores, eliminaremos dicha información de inmediato. Si crees que tenemos datos de un menor, contáctanos en admin@nexgen.mx
+Si tenemos conocimiento de que hemos recopilado datos personales de un menor sin consentimiento de sus padres o tutores, eliminaremos dicha información de inmediato. Si crees que tenemos datos de un menor, contáctanos en admin@easyorder.mx
 
 ---
 
@@ -476,7 +476,7 @@ Para cualquier consulta, solicitud de derechos ARCO, o comunicación relacionada
 
 **RFC:** NSY240729KJA
 
-**Correo electrónico (Departamento de Privacidad):** admin@nexgen.mx
+**Correo electrónico (Departamento de Privacidad):** admin@easyorder.mx
 
 **Asunto sugerido:** "Solicitud de Derechos ARCO" o "Consulta de Privacidad"
 
@@ -506,7 +506,7 @@ Sí. Los Establecimientos pueden solicitar la eliminación de su cuenta. Los dat
 No. No vendemos, alquilamos ni comercializamos datos personales.
 
 **¿Cómo ejerco mis derechos ARCO?**
-Envía un correo a admin@nexgen.mx con asunto "Solicitud de Derechos ARCO" y tus datos de identificación.
+Envía un correo a admin@easyorder.mx con asunto "Solicitud de Derechos ARCO" y tus datos de identificación.
 
 ---
 
@@ -525,7 +525,7 @@ Nuestro equipo de privacidad está disponible para responder tus preguntas y ate
 
 ---
 
-**📧 Contacto**: admin@nexgen.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 **📱 WhatsApp**: +52 667 272 9302
 

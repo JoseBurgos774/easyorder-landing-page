@@ -23,7 +23,7 @@
 **Respuesta:** 24 horas
 
 #### Legal y Privacidad
-**Email:** admin@nexgen.mx
+**Email:** admin@easyorder.mx
 **Para:** Consultas legales, ARCO, DPA
 **Respuesta:** 5-10 días laborables
 

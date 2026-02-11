@@ -303,7 +303,7 @@ Si tienes preguntas sobre cómo utilizamos las cookies o sobre esta política, n
 
 ### Contacto
 
-**Email:** admin@nexgen.mx
+**Email:** admin@easyorder.mx
 
 **Asunto sugerido:** "Consulta sobre Cookies"
 
@@ -351,7 +351,7 @@ Puedes actualizar tus preferencias en cualquier momento para controlar qué cook
 
 ---
 
-**📧 Contacto**: admin@nexgen.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 **📱 WhatsApp**: +52 667 272 9302
 
