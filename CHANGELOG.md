@@ -2,6 +2,28 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [1.2.1] - 2026-02-11
+
+### 📞 Actualización de Contacto
+
+#### Número de WhatsApp Actualizado
+- **Número anterior**: `+52 667 272 9900`
+- **Número nuevo**: `+52 667 272 9302`
+- Actualizado en 47 archivos de documentación (.mdx y .md)
+
+#### Email Estandarizado
+- Unificado email de contacto a `admin@easyorder.mx` en toda la documentación
+- Corregido `hola@easyorder.mx` → `admin@easyorder.mx` en archivos de guías
+
+#### Archivos Actualizados
+- Documentación en `src/content/docs/` (18 archivos .mdx)
+- Documentación en `Docs/` (29 archivos .md)
+- Incluye guías de usuario (Admin, Mesero, Cocina)
+- Documentación de producto (Overview, Planes)
+- Sección de soporte (FAQ, Contacto)
+
+---
+
 ## [1.2.0] - 2026-02-11
 
 ### 🚀 Nuevas Funcionalidades

@@ -52,7 +52,7 @@ Ideas para nuevas funcionalidades.
 ## 📞 Contacto Directo
 
 **Email:** soporte@easyorder.mx
-**WhatsApp:** +52 667 272 9900
+**WhatsApp:** +52 667 272 9302
 **Chat:** Desde tu panel de EasyOrder
 
 ---

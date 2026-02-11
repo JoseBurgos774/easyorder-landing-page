@@ -527,5 +527,5 @@ Nuestro equipo de privacidad está disponible para responder tus preguntas y ate
 
 **📧 Contacto**: admin@nexgen.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

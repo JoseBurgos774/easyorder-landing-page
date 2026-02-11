@@ -299,7 +299,7 @@ Formato y estructura optimizados para búsqueda
 
 **📧 Contacto**: docs@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 
 ---
 

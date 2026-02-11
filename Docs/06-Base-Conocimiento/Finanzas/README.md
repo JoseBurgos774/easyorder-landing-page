@@ -79,7 +79,7 @@ Ver guía completa: [Facturación Admin](../../03-Guias-Usuario/Admin/Facturacio
 **Horario:** Lunes a Viernes, 9:00-18:00
 
 **Para consultas urgentes de facturación:**
-**WhatsApp:** +52 667 272 9900
+**WhatsApp:** +52 667 272 9302
 
 ---
 

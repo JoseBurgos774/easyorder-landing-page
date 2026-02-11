@@ -32,7 +32,7 @@ Encuentra el plan perfecto para tu restaurante. Desde emprendedores hasta cadena
 - Negocios empezando
 - Probar el sistema
 
-[Comenzar Gratis →](https://easyorder.mx/demo)
+[Comenzar Gratis →](https://easyorder.mx/)
 
 ---
 
@@ -230,5 +230,5 @@ Sí, upgrade/downgrade en cualquier momento.
 
 **📧 Contacto**: ventas@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

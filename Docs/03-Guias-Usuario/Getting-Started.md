@@ -11,7 +11,7 @@ Esta guía te ayudará a empezar con EasyOrder en menos de 30 minutos.
 ## 🎯 Pasos Iniciales
 
 ### 1. Regístrate (5 min)
-1. Ve a [easyorder.mx/demo](https://easyorder.mx/demo)
+1. Ve a [easyorder.mx/](https://easyorder.mx/)
 2. Completa el formulario con los datos de tu restaurante
 3. Recibirás un email de bienvenida con tus credenciales
 
@@ -49,12 +49,12 @@ Esta guía te ayudará a empezar con EasyOrder en menos de 30 minutos.
 
 ## ❓ ¿Necesitas Ayuda?
 
-- 📧 Email: hola@easyorder.mx
-- 📱 WhatsApp: +52 667 272 9900
+- 📧 Email: admin@easyorder.mx
+- 📱 WhatsApp: +52 667 272 9302
 - 💬 Chat en vivo desde el panel
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

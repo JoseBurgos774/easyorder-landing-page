@@ -167,7 +167,7 @@ Sí, para ventas de mostrador o take away. Usa la opción "Sin Mesa" en el POS.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

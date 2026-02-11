@@ -292,5 +292,5 @@ Para soporte técnico con la arquitectura de microservicios, contacta al equipo 
 
 **📧 Contacto**: admin@nexgen.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

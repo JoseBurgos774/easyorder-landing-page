@@ -353,5 +353,5 @@ Puedes actualizar tus preferencias en cualquier momento para controlar qué cook
 
 **📧 Contacto**: admin@nexgen.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

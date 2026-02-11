@@ -302,6 +302,6 @@ Acércate cortésmente, ofrece postre/cuenta. No presiones.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

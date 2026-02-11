@@ -186,5 +186,5 @@ Normalmente sí, pero para 5+ sucursales el costo por ubicación puede ser menor
 
 **📧 Contacto**: ventas@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 
