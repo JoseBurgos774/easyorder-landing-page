@@ -9,6 +9,7 @@ import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
 import './globals.css'
 import FloatingDemoButton from '@/components/shared/FloatingDemoButton'
+import Script from "next/script";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -185,6 +186,12 @@ export default function RootLayout({
               ],
             }),
           }}
+        />
+
+        <Script
+          src="https://backend-production-d0da3.up.railway.app/api/script.js"
+          data-site-id="1"
+          strategy="afterInteractive"
         />
       </head>
       <body
