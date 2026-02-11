@@ -157,7 +157,7 @@ export default function Pricing() {
       })
 
       // Redirigir a WhatsApp
-      window.location.href = 'https://wa.me/6672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
       return
     }
 
@@ -210,11 +210,9 @@ export default function Pricing() {
 
       // Track ViewContent cuando hacen hover
       trackCBQViewContent({
-        contentName: `Plan ${planName}`,
-        contentCategory: 'Pricing Plan',
-        contentType: 'product',
-        value: finalPrice,
-        contentIds: [planName.toLowerCase()]
+        contentName: `Plan ${planName} Hover`,
+        contentCategory: 'Pricing',
+        value: finalPrice
       })
     }
   }
@@ -390,7 +388,7 @@ export default function Pricing() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="https://wa.me/6672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise"
+                href="https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonVariants({ size: 'lg', className: "whitespace-nowrap cursor-pointer" })}

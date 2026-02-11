@@ -222,7 +222,7 @@ export default function SeccionCaracteristicas() {
             </Motion.ul>
 
             <Motion.a
-              href={`https://wa.me/6672729302?text=${encodeURIComponent(
+              href={`https://wa.me/526672729302?text=${encodeURIComponent(
                 "Quiero una demo del sistema"
               )}`}
               target="_blank"

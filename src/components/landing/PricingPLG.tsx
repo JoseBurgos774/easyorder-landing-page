@@ -191,7 +191,7 @@ export default function PricingPLG() {
         value: 200,
         source: 'pricing_plg',
       })
-      window.location.href = 'https://wa.me/6672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+      window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
       return
     }
 

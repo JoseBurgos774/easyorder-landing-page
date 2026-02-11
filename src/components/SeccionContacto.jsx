@@ -265,7 +265,7 @@ export default function SeccionContacto() {
                 </button>
 
                 <a
-                  href={`https://wa.me/6672729302?text=Hola,%20me%20interesa%20modernizar%20mi%20restaurante`}
+                  href={`https://wa.me/526672729302?text=Hola,%20me%20interesa%20modernizar%20mi%20restaurante`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2"

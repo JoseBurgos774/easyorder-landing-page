@@ -27,7 +27,7 @@ const footerSections = {
       { label: 'Acerca de', href: '/proximamente' },
       { label: 'Blog', href: '/proximamente' },
       { label: 'Carreras', href: '/proximamente' },
-      { label: 'Contacto', href: 'https://wa.me/6672729302' },
+      { label: 'Contacto', href: 'https://wa.me/526672729302' },
       { label: 'Partners', href: '/proximamente' },
     ],
   },
@@ -117,7 +117,7 @@ export default function Footer() {
               <div className="flex items-center gap-3 text-sm">
                 <Mail size={18} className="text-primary-yellow" />
                 <a
-                  href="https://wa.me/6672729302"
+                  href="https://wa.me/526672729302"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-neutral-100/80 hover:text-white transition-colors"

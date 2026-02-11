@@ -353,7 +353,7 @@ export default function PlanesPage() {
     }
 
     if (planId === 'enterprise') {
-      window.location.href = 'https://wa.me/6672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+      window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
       return
     }
 
@@ -1018,7 +1018,7 @@ export default function PlanesPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <a
-                  href="https://wa.me/6672729302?text=Hola,%20necesito%20ayuda%20para%20elegir%20un%20plan"
+                  href="https://wa.me/526672729302?text=Hola,%20necesito%20ayuda%20para%20elegir%20un%20plan"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonVariants({

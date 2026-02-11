@@ -203,7 +203,7 @@ export default function CapacitacionPage() {
                   Comenzar Gratis
                 </Button>
                 <a
-                  href="https://wa.me/6672729302?text=Hola,%20necesito%20ayuda%20con%20EasyOrder"
+                  href="https://wa.me/526672729302?text=Hola,%20necesito%20ayuda%20con%20EasyOrder"
                   target="_blank"
                   rel="noopener noreferrer"
                 >

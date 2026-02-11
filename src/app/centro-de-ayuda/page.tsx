@@ -546,7 +546,7 @@ export default function CentroAyuda() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="https://wa.me/6672729302?text=Hola,%20tengo%20una%20pregunta%20sobre%20EasyOrder"
+                href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20pregunta%20sobre%20EasyOrder"
                 target="_blank"
                 rel="noopener noreferrer"
               >

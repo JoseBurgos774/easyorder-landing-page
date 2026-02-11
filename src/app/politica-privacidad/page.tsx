@@ -807,7 +807,7 @@ export default function PoliticaPrivacidad() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <a
-                    href="https://wa.me/6672729302?text=Hola,%20tengo%20una%20consulta%20sobre%20privacidad"
+                    href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20consulta%20sobre%20privacidad"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-block bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
