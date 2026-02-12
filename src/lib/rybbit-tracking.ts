@@ -194,16 +194,40 @@ export function trackLandingSectionViewed(params: {
 
 /**
  * E) feature_used
- * Para interacciones que no son signup (WhatsApp, Chat, Demo)
+ * Para interacciones que no son signup (WhatsApp, Chat, Demo, Pricing Toggle)
  */
 export function trackFeatureUsed(params: {
-  feature_key: 'whatsapp_contact' | 'chat_opened' | 'demo_clicked' | 'video_played';
+  feature_key: 'whatsapp_contact' | 'chat_opened' | 'demo_opened' | 'video_played' | 'pricing_toggle_monthly' | 'pricing_toggle_yearly';
   context?: string;
 }) {
   track('feature_used', {
     feature_key: params.feature_key,
     context: params.context,
   });
+}
+
+/**
+ * F) activation_milestone_reached
+ * Disparar cuando el usuario alcanza un umbral de tiempo en la landing
+ * Solo una vez por sesión por milestone
+ */
+export function trackActivationMilestone(params: {
+  milestone_key: 'time_10s' | 'time_30s' | 'time_60s';
+  page?: string;
+}) {
+  // Verificar si ya se trackeó este milestone en esta sesión
+  const sessionKey = `rybbit_milestone_${params.milestone_key}`;
+  if (sessionStorage.getItem(sessionKey)) {
+    return; // Ya se trackeó
+  }
+  
+  track('activation_milestone_reached', {
+    milestone_key: params.milestone_key,
+    page: params.page || (typeof window !== 'undefined' ? window.location.pathname : '/'),
+  });
+  
+  // Marcar como trackeado
+  sessionStorage.setItem(sessionKey, 'true');
 }
 
 // ============================================

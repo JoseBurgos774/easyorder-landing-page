@@ -6,14 +6,16 @@
 
 1. **`src/lib/rybbit-tracking.ts`** - Helper centralizado de tracking con todas las funciones estandarizadas
 2. **`src/components/RybbitInit.tsx`** - Componente de inicialización
+3. **`src/components/TimeOnPageTracker.tsx`** - Tracker de milestones de tiempo (10s/30s/60s)
 
 ### Archivos Modificados
 
-3. **`src/app/layout.tsx`** - Script de Rybbit + RybbitInit
-4. **`src/components/landing/HeroPLG.tsx`** - signup_started, landing_section_viewed, feature_used
-5. **`src/components/landing/PricingPLG.tsx`** - signup_started, landing_section_viewed, feature_used
-6. **`src/components/landing/FinalCTA.tsx`** - signup_started, landing_section_viewed
-7. **`src/components/shared/Navbar.tsx`** - signup_started
+4. **`src/app/layout.tsx`** - Script de Rybbit + RybbitInit + TimeOnPageTracker
+5. **`src/components/landing/HeroPLG.tsx`** - signup_started, landing_section_viewed, feature_used
+6. **`src/components/landing/PricingPLG.tsx`** - signup_started, landing_section_viewed, feature_used, pricing_toggle
+7. **`src/components/landing/FinalCTA.tsx`** - signup_started, landing_section_viewed
+8. **`src/components/shared/Navbar.tsx`** - signup_started
+9. **`src/components/shared/FloatingDemoButton.tsx`** - signup_started
 
 ---
 
@@ -26,6 +28,7 @@
 - ✅ Hero - `cta_location: "hero"`
 - ✅ Pricing - `cta_location: "pricing"`
 - ✅ Final CTA - `cta_location: "final_cta"`
+- ✅ Floating Button - `cta_location: "floating_button"`
 
 **Props incluidas:**
 - `cta_location`: Ubicación del CTA
@@ -49,8 +52,22 @@
 **Features trackeadas:**
 - ✅ Video reproducido - `feature_key: "video_played"`, `context: "hero"`
 - ✅ WhatsApp contacto - `feature_key: "whatsapp_contact"`, `context: "pricing_enterprise"`
+- ✅ Pricing toggle mensual - `feature_key: "pricing_toggle_monthly"`, `context: "pricing"`
+- ✅ Pricing toggle anual - `feature_key: "pricing_toggle_yearly"`, `context: "pricing"`
 
-### D) signup_completed ⏳
+### D) activation_milestone_reached ✅
+
+**Milestones implementados:**
+- ✅ 10 segundos - `milestone_key: "time_10s"`
+- ✅ 30 segundos - `milestone_key: "time_30s"`
+- ✅ 60 segundos - `milestone_key: "time_60s"`
+
+**Implementación:**
+- Timers automáticos en `TimeOnPageTracker.tsx`
+- Solo se dispara una vez por sesión por milestone
+- Usa sessionStorage para evitar duplicados
+
+### E) signup_completed ⏳
 
 **Pendiente:** Implementar en el modal de autenticación cuando se complete el registro.
 
@@ -67,7 +84,7 @@ trackSignupCompleted({
 })
 ```
 
-### E) login_completed ⏳
+### F) login_completed ⏳
 
 **Pendiente:** Implementar en el modal de autenticación cuando se complete el login.
 
@@ -85,21 +102,26 @@ trackLoginCompleted({
 
 ---
 
-## 🎯 Funnels Configurados en Rybbit
+## 🎯 Funnels Recomendados en Rybbit
 
-### Funnel 1: Conversión Principal
+### Funnel A: Conversión Principal
 ```
-pageview (automático) → signup_started → signup_completed → login_completed
+pageview → signup_started → signup_completed
 ```
 
-### Funnel 2: Llegada a Pricing → Signup
+### Funnel B: Pricing → Signup
 ```
 pageview → landing_section_viewed (pricing) → signup_started → signup_completed
 ```
 
-### Funnel 3: Hero → Signup
+### Funnel C: WhatsApp Intent
 ```
-pageview → landing_section_viewed (hero) → signup_started → signup_completed
+pageview → feature_used (whatsapp_contact) → signup_started
+```
+
+### Funnel D: Calidad de Tráfico
+```
+pageview → activation_milestone_reached (time_30s) → signup_started
 ```
 
 ---
@@ -171,18 +193,19 @@ const handleWhatsAppClick = () => {
 ## 📋 Definition of Done (DoD)
 
 ### ✅ Completado
-- [x] signup_started se dispara en todos los CTAs (header/hero/pricing/final_cta)
+- [x] signup_started se dispara en todos los CTAs (header/hero/pricing/final_cta/floating_button)
 - [x] landing_section_viewed se dispara una vez por sección (hero/pricing/final_cta)
-- [x] feature_used se dispara en video y WhatsApp
+- [x] feature_used se dispara en video, WhatsApp, y pricing toggle
+- [x] activation_milestone_reached se dispara en 10s/30s/60s (sin duplicados)
 - [x] Script de Rybbit cargado en layout.tsx
 - [x] Helper centralizado creado (rybbit-tracking.ts)
 - [x] UTMs se persisten en sessionStorage
+- [x] Eventos visibles en Rybbit → Realtime ✅
 
 ### ⏳ Pendiente
-- [ ] signup_completed se dispara una sola vez por registro exitoso
-- [ ] login_completed se dispara en login exitoso
-- [ ] Verificar eventos en Rybbit → Realtime
-- [ ] Configurar funnels en dashboard de Rybbit
+- [ ] signup_completed se dispara una sola vez por registro exitoso (requiere OAuth)
+- [ ] login_completed se dispara en login exitoso (requiere OAuth)
+- [ ] Configurar Funnels A, B, C, D en dashboard de Rybbit
 
 ---
 

@@ -175,6 +175,13 @@ export default function PricingPLG() {
   const handleBillingToggle = () => {
     const newCycle = billingCycle === 'monthly' ? 'annual' : 'monthly'
     setBillingCycle(newCycle)
+    
+    // Rybbit: feature_used (pricing toggle)
+    trackFeatureUsed({ 
+      feature_key: newCycle === 'monthly' ? 'pricing_toggle_monthly' : 'pricing_toggle_yearly',
+      context: 'pricing'
+    })
+    
     trackCBQBillingCycleChange(newCycle)
   }
 

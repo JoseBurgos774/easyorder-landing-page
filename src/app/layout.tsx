@@ -5,6 +5,7 @@ import GoogleAnalytics from '@/components/GoogleAnalytics'
 import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
 import PWARegister from '@/components/shared/PWARegister'
 import RybbitInit from '@/components/RybbitInit'
+import TimeOnPageTracker from '@/components/TimeOnPageTracker'
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
@@ -211,6 +212,9 @@ export default function RootLayout({
 
         {/* Rybbit Analytics Initialization */}
         <RybbitInit />
+
+        {/* Time on Page Tracker */}
+        <TimeOnPageTracker />
 
         {/* PWA Service Worker Registration */}
         <PWARegister />
