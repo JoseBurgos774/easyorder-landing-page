@@ -10,6 +10,7 @@ import {
   trackCBQStartTrial,
   trackCBQViewContent,
 } from '@/lib/signals-gateway'
+import { trackSignupStarted, trackLandingSectionViewed, trackFeatureUsed } from '@/lib/rybbit-tracking'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
@@ -27,7 +28,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAuthModal } from '@/contexts/AuthModalContext'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 
 const plans = [
   {
@@ -133,6 +134,29 @@ export default function PricingPLG() {
   const { openModal } = useAuthModal()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const hasTrackedSectionRef = useRef(false)
+
+  // Track section viewed con IntersectionObserver
+  useEffect(() => {
+    if (!sectionRef.current || hasTrackedSectionRef.current) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+            trackLandingSectionViewed({ section_key: 'pricing' })
+            hasTrackedSectionRef.current = true
+            observer.disconnect()
+          }
+        })
+      },
+      { threshold: 0.4 }
+    )
+
+    observer.observe(sectionRef.current)
+    return () => observer.disconnect()
+  }, [])
 
   const getPrice = (plan: (typeof plans)[0]) => {
     if (plan.price === null) return 'Custom'
@@ -174,6 +198,9 @@ export default function PricingPLG() {
 
     // Free plan → Demo
     if (planId === 'free') {
+      // Rybbit: signup_started
+      trackSignupStarted({ cta_location: 'pricing' })
+
       trackCBQLead({
         contentName: 'Free Plan Selected PLG',
         contentCategory: 'Pricing',
@@ -185,6 +212,9 @@ export default function PricingPLG() {
 
     // Enterprise → Contact
     if (planId === 'enterprise') {
+      // Rybbit: feature_used (WhatsApp contact)
+      trackFeatureUsed({ feature_key: 'whatsapp_contact', context: 'pricing_enterprise' })
+
       trackCBQContact({
         contentName: 'Enterprise Sales Contact PLG',
         contactMethod: 'email',
@@ -228,7 +258,7 @@ export default function PricingPLG() {
   }
 
   return (
-    <section id="precios" className="section-padding bg-white">
+    <section ref={sectionRef} id="precios" className="section-padding bg-white">
       <div className="container-custom">
         {/* Section Header */}
         <motion.div

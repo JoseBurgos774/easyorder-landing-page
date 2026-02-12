@@ -7,6 +7,7 @@ import {
   trackCBQMobileMenuToggle,
   trackCBQNavigation
 } from '@/lib/signals-gateway'
+import { trackSignupStarted } from '@/lib/rybbit-tracking'
 import { cn } from '@/lib/utils'
 import { Menu, X } from 'lucide-react'
 import Image from 'next/image'
@@ -100,6 +101,9 @@ export default function Navbar() {
   }
 
   const handleStartClick = (e: React.MouseEvent) => {
+    // Rybbit: signup_started
+    trackSignupStarted({ cta_location: 'header' })
+
     trackCBQNavigation({
       linkText: 'Comenzar Gratis',
       linkType: 'nav_menu',

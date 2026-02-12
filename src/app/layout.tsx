@@ -4,6 +4,7 @@ import FacebookPixel from '@/components/FacebookPixel'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
 import PWARegister from '@/components/shared/PWARegister'
+import RybbitInit from '@/components/RybbitInit'
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
@@ -189,7 +190,7 @@ export default function RootLayout({
         />
 
         <Script
-          src="https://backend-production-d0da3.up.railway.app/api/script.js"
+          src="https://api-rybbit.nexgen.systems/api/script.js"
           data-site-id="1"
           strategy="afterInteractive"
         />
@@ -207,6 +208,9 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <FacebookPixel />
         </Suspense>
+
+        {/* Rybbit Analytics Initialization */}
+        <RybbitInit />
 
         {/* PWA Service Worker Registration */}
         <PWARegister />
