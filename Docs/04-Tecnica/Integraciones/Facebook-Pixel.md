@@ -196,6 +196,6 @@ URL: https://www.facebook.com/events_manager2/list/pixel/1070934041749098
 
 ---
 
-**📧 Contacto**: admin@nexgen.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

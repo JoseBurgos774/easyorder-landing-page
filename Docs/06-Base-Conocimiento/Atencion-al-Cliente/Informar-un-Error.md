@@ -127,7 +127,7 @@ Si el error es **CRÍTICO** (sistema completamente caído, no puedes procesar ve
 
 ### Contacto Urgente
 
-📱 **WhatsApp Urgente:** +52 667 272 9900
+📱 **WhatsApp Urgente:** +52 667 272 9302
 Indica: "CRÍTICO - [tu problema]"
 
 **Esperamos:**
@@ -164,5 +164,5 @@ Marca como CRÍTICO. Tendrás atención prioritaria.
 
 **📧 Contacto**: soporte@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

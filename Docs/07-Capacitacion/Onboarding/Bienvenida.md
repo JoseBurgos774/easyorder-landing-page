@@ -182,7 +182,7 @@ Ver todos: [Índice de Videos](../Videos/Indice-Videos.md)
 ### Estamos Contigo
 
 **Email:** onboarding@easyorder.mx
-**WhatsApp:** +52 667 272 9900
+**WhatsApp:** +52 667 272 9302
 **Chat:** Desde tu panel
 
 **Sesiones incluidas:**
@@ -262,5 +262,5 @@ Después de completar onboarding:
 
 **📧 Contacto**: onboarding@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

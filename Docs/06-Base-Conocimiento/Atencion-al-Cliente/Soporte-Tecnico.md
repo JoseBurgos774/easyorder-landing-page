@@ -104,7 +104,7 @@ Obtén asistencia técnica para problemas con tu cuenta, configuración, o uso d
 
 ### Por WhatsApp
 
-**Número:** +52 667 272 9900
+**Número:** +52 667 272 9302
 
 1. Guarda el contacto como "EasyOrder Soporte"
 2. Envía mensaje con tu consulta
@@ -160,7 +160,7 @@ Califica como emergencia si:
 **Solo Planes Pro y Enterprise:**
 
 📞 **Línea de Emergencia:** +52 667 XXX XXXX
-📱 **WhatsApp Urgente:** +52 667 272 9900
+📱 **WhatsApp Urgente:** +52 667 272 9302
 
 **Indica:**
 - "EMERGENCIA"
@@ -226,5 +226,5 @@ Puedes escalar a un supervisor o gerente de soporte.
 
 **📧 Contacto**: soporte@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

@@ -211,8 +211,8 @@ Documentación para desarrolladores contribuyendo al proyecto.
 
 ### Soporte al Cliente
 
-**📧 Email:** hola@easyorder.mx
-**📱 WhatsApp:** +52 667 272 9900
+**📧 Email:** admin@easyorder.mx
+**📱 WhatsApp:** +52 667 272 9302
 **🌐 Website:** [https://easyorder.mx](https://easyorder.mx)
 
 **Horario de Atención:**

@@ -587,8 +587,8 @@ export default function PoliticaCookies() {
                     <div className="space-y-3">
                       <p>
                         <strong>Email:</strong>{' '}
-                        <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                          admin@nexgen.mx
+                        <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                          admin@easyorder.mx
                         </a>
                       </p>
                       <p>

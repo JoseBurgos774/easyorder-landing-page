@@ -226,7 +226,7 @@
 **Durante el onboarding:**
 
 📧 **Email:** onboarding@easyorder.mx
-📱 **WhatsApp:** +52 667 272 9900
+📱 **WhatsApp:** +52 667 272 9302
 💬 **Chat:** Desde tu panel
 
 **Horario:** Lunes a Viernes, 9:00-18:00
@@ -244,5 +244,5 @@
 
 **📧 Contacto**: onboarding@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

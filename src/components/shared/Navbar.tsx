@@ -18,6 +18,7 @@ import { useEffect, useState } from 'react'
 const navItems = [
   { label: 'Funciones', href: '/funciones', isAnchor: false },
   { label: 'Precios', href: '/precios', isAnchor: false },
+  { label: 'Documentación', href: '/docs', isAnchor: false },
   { label: 'Centro de Capacitación', href: '/capacitacion', isAnchor: false },
   { label: 'Centro de Ayuda', href: '/centro-de-ayuda', isAnchor: false },
 ]

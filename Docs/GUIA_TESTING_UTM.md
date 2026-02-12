@@ -515,7 +515,6 @@ Si encuentras problemas que esta guía no resuelve:
 
 1. **Revisa logs en consola del navegador** (suelen dar pistas)
 2. **Verifica documentación de referencia:**
-   - `ANALISIS_SISTEMA_ANALITICA.md`
    - `GUIA_ANALISIS_CAMPAÑAS_UTM.md`
 3. **Contacta al equipo de desarrollo**
 

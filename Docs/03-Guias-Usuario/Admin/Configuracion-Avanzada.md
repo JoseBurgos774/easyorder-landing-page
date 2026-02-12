@@ -30,7 +30,7 @@ Usa tu propio dominio (Enterprise):
 - orden.turestaurante.com
 
 **Configuración:**
-1. Contacta soporte: admin@nexgen.mx
+1. Contacta soporte: admin@easyorder.mx
 2. Proporciona dominio deseado
 3. Configura DNS (te enviaremos instrucciones)
 4. Verificación y activación
@@ -178,7 +178,7 @@ No, son ilimitadas en tu plan.
 
 ---
 
-**📧 Contacto**: admin@nexgen.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

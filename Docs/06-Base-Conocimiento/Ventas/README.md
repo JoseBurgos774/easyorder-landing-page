@@ -47,8 +47,8 @@ Revisión de tu cuenta, upgrade/downgrade, renovación.
 ### Agendar Demo
 
 **Email:** ventas@easyorder.mx
-**WhatsApp:** +52 667 272 9900
-**Formulario:** [easyorder.mx/demo](https://easyorder.mx/demo)
+**WhatsApp:** +52 667 272 9302
+**Formulario:** [easyorder.mx/](https://easyorder.mx/)
 
 **Qué incluye la demo:**
 - Presentación personalizada (30 min)
@@ -87,7 +87,7 @@ Ver información detallada:
 
 **📧 Contacto Ventas**: ventas@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 
 ---
 
