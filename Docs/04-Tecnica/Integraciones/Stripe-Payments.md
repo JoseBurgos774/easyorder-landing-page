@@ -179,6 +179,6 @@ Para verificar que todo funciona:
 
 ---
 
-**📧 Contacto**: admin@nexgen.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

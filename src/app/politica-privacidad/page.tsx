@@ -54,8 +54,8 @@ export default function PoliticaPrivacidad() {
                   </p>
                   <p>
                     <strong>Correo electrónico de contacto para temas de privacidad:</strong>{' '}
-                    <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                      admin@nexgen.mx
+                    <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                      admin@easyorder.mx
                     </a>
                   </p>
                   <p>
@@ -235,8 +235,8 @@ export default function PoliticaPrivacidad() {
                     </ul>
                     <p className="text-sm text-neutral-600 italic mt-3">
                       <strong>Base legal:</strong> Consentimiento del titular. Puedes oponerte en cualquier momento contactándonos en{' '}
-                      <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                        admin@nexgen.mx
+                      <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                        admin@easyorder.mx
                       </a>
                     </p>
                   </div>
@@ -321,8 +321,8 @@ export default function PoliticaPrivacidad() {
                   </p>
                   <p>
                     <strong>Derecho a conocer los países destinatarios:</strong> Puedes solicitar información específica sobre las jurisdicciones a las que transferimos datos contactándonos en{' '}
-                    <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                      admin@nexgen.mx
+                    <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                      admin@easyorder.mx
                     </a>
                   </p>
                 </div>
@@ -452,7 +452,7 @@ export default function PoliticaPrivacidad() {
                   <div className="bg-primary-yellow/10 border-l-4 border-primary-orange p-4 mb-4">
                     <p className="font-semibold text-neutral-900 mb-2">Proceso simplificado:</p>
                     <ol className="list-decimal pl-5 space-y-2 text-sm">
-                      <li>Envía un correo electrónico a: <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">admin@nexgen.mx</a></li>
+                      <li>Envía un correo electrónico a: <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">admin@easyorder.mx</a></li>
                       <li>Asunto: "Solicitud de Derechos ARCO"</li>
                       <li>
                         Incluye en el mensaje:
@@ -570,8 +570,8 @@ export default function PoliticaPrivacidad() {
                   </ul>
                   <p>
                     Puedes oponerte al uso de tus datos para entrenamiento de IA contactándonos en{' '}
-                    <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                      admin@nexgen.mx
+                    <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                      admin@easyorder.mx
                     </a>
                   </p>
                 </div>
@@ -596,8 +596,8 @@ export default function PoliticaPrivacidad() {
                   </ul>
                   <p>
                     Si tenemos conocimiento de que hemos recopilado datos personales de un menor sin consentimiento de sus padres o tutores, eliminaremos dicha información de inmediato. Si crees que tenemos datos de un menor, contáctanos en{' '}
-                    <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                      admin@nexgen.mx
+                    <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                      admin@easyorder.mx
                     </a>
                   </p>
                 </div>
@@ -763,8 +763,8 @@ export default function PoliticaPrivacidad() {
                       </p>
                       <p>
                         <strong>Correo electrónico (Departamento de Privacidad):</strong>{' '}
-                        <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                          admin@nexgen.mx
+                        <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                          admin@easyorder.mx
                         </a>
                       </p>
                       <p>
@@ -807,7 +807,9 @@ export default function PoliticaPrivacidad() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <a
-                    href="mailto:admin@nexgen.mx"
+                    href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20consulta%20sobre%20privacidad"
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-block bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
                   >
                     Contactar Departamento de Privacidad
@@ -828,7 +830,7 @@ export default function PoliticaPrivacidad() {
                   <Link href="/terminos-condiciones" className="text-primary-orange hover:underline font-medium">
                     Términos y Condiciones
                   </Link>
-                  <Link href="/planes" className="text-primary-orange hover:underline font-medium">
+                  <Link href="/precios" className="text-primary-orange hover:underline font-medium">
                     Planes y Precios
                   </Link>
                   <a href="https://home.inai.org.mx" target="_blank" rel="noopener noreferrer" className="text-primary-orange hover:underline font-medium">

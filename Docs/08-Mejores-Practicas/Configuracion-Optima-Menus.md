@@ -295,6 +295,6 @@ No recomendado. Mantén consistencia o elimina menú físico.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

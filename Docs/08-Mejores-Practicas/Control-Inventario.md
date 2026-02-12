@@ -296,6 +296,6 @@ Control de acceso, cámaras, auditorías aleatorias, cultura de responsabilidad.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

@@ -23,7 +23,7 @@
 **Respuesta:** 24 horas
 
 #### Legal y Privacidad
-**Email:** admin@nexgen.mx
+**Email:** admin@easyorder.mx
 **Para:** Consultas legales, ARCO, DPA
 **Respuesta:** 5-10 días laborables
 
@@ -31,7 +31,7 @@
 
 ### 📱 WhatsApp
 
-**Número:** +52 667 272 9900
+**Número:** +52 667 272 9302
 
 **Para:**
 - Consultas rápidas
@@ -196,7 +196,7 @@ Sábado: 10:00-14:00 hrs
 **Contacto de Emergencia:**
 
 **Plan Pro:**
-📱 WhatsApp: +52 667 272 9900 (indicar "EMERGENCIA")
+📱 WhatsApp: +52 667 272 9302 (indicar "EMERGENCIA")
 Respuesta: <2 horas
 
 **Plan Enterprise:**
@@ -232,9 +232,9 @@ Antes de contactar soporte, revisa:
 
 ---
 
-**📧 Email General**: hola@easyorder.mx
+**📧 Email General**: admin@easyorder.mx
 **📧 Soporte**: soporte@easyorder.mx
 **📧 Ventas**: ventas@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

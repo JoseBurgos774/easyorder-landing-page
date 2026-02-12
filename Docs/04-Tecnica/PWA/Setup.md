@@ -163,6 +163,6 @@ Ninguna requerida. El sistema detecta automáticamente:
 
 ---
 
-**📧 Contacto**: admin@nexgen.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

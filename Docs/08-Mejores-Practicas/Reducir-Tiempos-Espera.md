@@ -277,6 +277,6 @@ Comunica proactivamente. Cliente informado raramente se queja.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

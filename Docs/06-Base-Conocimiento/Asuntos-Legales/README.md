@@ -55,7 +55,7 @@ Acuerdos especiales de licenciamiento.
 Cumplimos con la Ley Federal de Protección de Datos Personales en Posesión de los Particulares.
 
 **Ejercer derechos ARCO:**
-- Email: admin@nexgen.mx
+- Email: admin@easyorder.mx
 - Ver guía: [Derechos ARCO](../../01-Legal/Politica-de-Privacidad.md#10-derechos-arco)
 
 ---

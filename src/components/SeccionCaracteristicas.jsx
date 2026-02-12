@@ -57,11 +57,10 @@ export default function SeccionCaracteristicas() {
                   key={p}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setPerfilActivo(p)}
-                  className={`btn btn-sm rounded-pill px-3 py-2 fw-semibold ${
-                    perfilActivo === p
+                  className={`btn btn-sm rounded-pill px-3 py-2 fw-semibold ${perfilActivo === p
                       ? "btn-dark text-white"
                       : "btn-outline-secondary"
-                  }`}
+                    }`}
                 >
                   {p}
                 </Motion.button>
@@ -154,18 +153,17 @@ export default function SeccionCaracteristicas() {
                   <Motion.button
                     key={p}
                     onClick={() => setPerfilActivo(p)}
-                    className={`btn rounded-pill d-flex align-items-center px-3 py-2 fw-semibold shadow-sm ${
-                      perfilActivo === p
+                    className={`btn rounded-pill d-flex align-items-center px-3 py-2 fw-semibold shadow-sm ${perfilActivo === p
                         ? "active-tab"
                         : "btn-outline-dark bg-white text-dark"
-                    }`}
+                      }`}
                     style={
                       perfilActivo === p
                         ? {
-                            backgroundColor: "#2B1E27",
-                            color: "#fff",
-                            boxShadow: "0 2px 8px rgba(43,30,39,0.15)",
-                          }
+                          backgroundColor: "#2B1E27",
+                          color: "#fff",
+                          boxShadow: "0 2px 8px rgba(43,30,39,0.15)",
+                        }
                         : {}
                     }
                     whileTap={{ scale: 0.94 }}
@@ -194,11 +192,10 @@ export default function SeccionCaracteristicas() {
                   animate="visible"
                   key={b.texto}
                   onClick={() => setBeneficioSeleccionado(b)}
-                  className={`d-flex align-items-center mb-2 p-3 rounded beneficio-item ${
-                    b.texto === beneficioSeleccionado.texto
+                  className={`d-flex align-items-center mb-2 p-3 rounded beneficio-item ${b.texto === beneficioSeleccionado.texto
                       ? "beneficio-item-active"
                       : ""
-                  }`}
+                    }`}
                   style={{
                     cursor: "pointer",
                     background:
@@ -225,7 +222,7 @@ export default function SeccionCaracteristicas() {
             </Motion.ul>
 
             <Motion.a
-              href={`https://wa.me/5216672729900?text=${encodeURIComponent(
+              href={`https://wa.me/526672729302?text=${encodeURIComponent(
                 "Quiero una demo del sistema"
               )}`}
               target="_blank"

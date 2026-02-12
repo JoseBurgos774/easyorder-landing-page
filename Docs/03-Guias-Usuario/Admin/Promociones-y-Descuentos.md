@@ -176,6 +176,6 @@ Sí, aparecen destacadas en el menú digital con badge "PROMO".
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

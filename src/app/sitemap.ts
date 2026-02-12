@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { getAllDocs } from "@/lib/docs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://easyorder.mx";
@@ -13,13 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/demo`,
-      lastModified: currentDate,
-      changeFrequency: "daily" as const,
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/planes`,
+      url: `${baseUrl}/precios`,
       lastModified: currentDate,
       changeFrequency: "weekly" as const,
       priority: 0.95,
@@ -31,7 +26,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/precios`,
+      url: `${baseUrl}/funciones`,
+      lastModified: currentDate,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/docs`,
       lastModified: currentDate,
       changeFrequency: "weekly" as const,
       priority: 0.9,
@@ -118,5 +119,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return [...mainPages, ...legalPages, ...productPages];
+  // Páginas de documentación
+  const allDocs = getAllDocs();
+  const docsPages = allDocs.map((doc) => ({
+    url: `${baseUrl}/docs/${doc.slug}`,
+    lastModified: new Date(doc.lastUpdated),
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
+  return [...mainPages, ...legalPages, ...productPages, ...docsPages];
 }

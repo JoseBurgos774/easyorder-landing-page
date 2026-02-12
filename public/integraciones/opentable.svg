@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="20" fill="white"/>
+  <g transform="translate(25, 25)">
+    <!-- OpenTable circle logo -->
+    <circle cx="35" cy="35" r="32" fill="#DA3743"/>
+    <circle cx="35" cy="35" r="18" fill="white"/>
+    <circle cx="35" cy="35" r="8" fill="#DA3743"/>
+  </g>
+</svg>
