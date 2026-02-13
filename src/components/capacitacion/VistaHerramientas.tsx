@@ -18,7 +18,7 @@ import {
     Truck,
     Users
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import TutorialCard from './TutorialCard'
 import VideoModal from './VideoModal'
 
@@ -125,6 +125,8 @@ const herramientasConfig: Record<Herramienta, {
 export default function VistaHerramientas() {
   const [selectedHerramienta, setSelectedHerramienta] = useState<Herramienta | null>(null)
   const [selectedTutorialId, setSelectedTutorialId] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+  const tutorialesRef = useRef<HTMLDivElement | null>(null)
 
   const herramientasList = Object.keys(herramientasConfig) as Herramienta[]
 
@@ -145,6 +147,20 @@ export default function VistaHerramientas() {
     setSelectedTutorialId(tutorial.id)
   }
 
+  useEffect(() => {
+    if (!selectedHerramienta) {
+      setIsLoading(false)
+      return
+    }
+
+    const scrollTimer = window.setTimeout(() => {
+      tutorialesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      setIsLoading(false)
+    }, 200)
+
+    return () => window.clearTimeout(scrollTimer)
+  }, [selectedHerramienta])
+
   return (
     <>
       <div className="space-y-8">
@@ -159,12 +175,18 @@ export default function VistaHerramientas() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                onClick={() => setSelectedHerramienta(
-                  selectedHerramienta === herramienta ? null : herramienta
-                )}
+                onClick={() => {
+                  const nextHerramienta = selectedHerramienta === herramienta ? null : herramienta
+                  setSelectedHerramienta(nextHerramienta)
+                  if (nextHerramienta) {
+                    setIsLoading(true)
+                  }
+                }}
                 className={cn(
                   'bg-white rounded-2xl p-6 shadow-soft hover:shadow-xl transition-all duration-300 cursor-pointer',
-                  selectedHerramienta === herramienta && 'ring-2 ring-primary-orange'
+                  selectedHerramienta === herramienta
+                    ? 'ring-2 ring-primary-orange bg-primary-orange/5 hover:shadow-2xl hover:-translate-y-1'
+                    : 'hover:-translate-y-1'
                 )}
               >
                 <div className={cn(
@@ -206,6 +228,7 @@ export default function VistaHerramientas() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             className="bg-gradient-soft rounded-2xl p-8"
+            ref={tutorialesRef}
           >
             <div className="mb-6">
               <h3 className="text-2xl font-bold mb-2">
@@ -215,6 +238,15 @@ export default function VistaHerramientas() {
                 {herramientasConfig[selectedHerramienta].descripcion}
               </p>
             </div>
+
+            {isLoading && (
+              <div className="flex items-center gap-3 bg-white/80 rounded-xl px-4 py-3 mb-6 shadow-soft">
+                <span className="h-4 w-4 rounded-full border-2 border-primary-orange/30 border-t-primary-orange animate-spin" />
+                <p className="text-sm font-medium text-neutral-700">
+                  Cargando tutoriales...
+                </p>
+              </div>
+            )}
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {getTutorialesByHerramienta(selectedHerramienta).map((tutorial) => (
