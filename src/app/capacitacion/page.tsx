@@ -18,6 +18,7 @@ import {
     Star,
     Users
 } from 'lucide-react'
+import Link from 'next/link'
 import { useState } from 'react'
 
 type VistaMode = 'roles' | 'herramientas'

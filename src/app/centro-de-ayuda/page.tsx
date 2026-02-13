@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, HelpCircle, MessageCircle, Rocket, Wrench, Shield, BarChart3, Bot, Smartphone, Sparkles } from 'lucide-react'
+import Link from 'next/link'
 import { useState } from 'react'
 
 

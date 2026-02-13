@@ -90,15 +90,10 @@ export default function Navbar() {
     trackCBQMobileMenuToggle(newState ? 'open' : 'close')
   }
 
-  const handleLoginClick = (e: React.MouseEvent) => {
+  const handleLoginClick = () => {
     // Track login attempt
     trackCBQLoginAttempt({ source: 'navbar' })
-    
-    // Si hay AuthModalProvider, abrir modal
-    if (authModal) {
-      e.preventDefault()
-      authModal.openModal()
-    }
+    // Redirigir directamente a admin
   }
 
   const handleStartClick = (e: React.MouseEvent) => {
