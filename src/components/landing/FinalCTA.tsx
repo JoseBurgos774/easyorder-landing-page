@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { trackCBQCTAClick, trackCBQLead } from '@/lib/signals-gateway'
+import { trackSignupStarted, trackLandingSectionViewed } from '@/lib/rybbit-tracking'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -14,6 +15,7 @@ import {
   Star,
 } from 'lucide-react'
 import { useAuthModal } from '@/contexts/AuthModalContext'
+import { useEffect, useRef } from 'react'
 
 const benefits = [
   { icon: Gift, text: '14 días gratis' },
@@ -24,8 +26,34 @@ const benefits = [
 
 export default function FinalCTA() {
   const { openModal } = useAuthModal()
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const hasTrackedSectionRef = useRef(false)
+
+  // Track section viewed con IntersectionObserver
+  useEffect(() => {
+    if (!sectionRef.current || hasTrackedSectionRef.current) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+            trackLandingSectionViewed({ section_key: 'final_cta' })
+            hasTrackedSectionRef.current = true
+            observer.disconnect()
+          }
+        })
+      },
+      { threshold: 0.4 }
+    )
+
+    observer.observe(sectionRef.current)
+    return () => observer.disconnect()
+  }, [])
 
   const handleMainCTA = () => {
+    // Rybbit: signup_started
+    trackSignupStarted({ cta_location: 'final_cta' })
+
     trackCBQLead({
       contentName: 'Final CTA PLG',
       contentCategory: 'CTA',
@@ -47,7 +75,7 @@ export default function FinalCTA() {
   }
 
   return (
-    <section className="section-padding bg-gradient-dark text-white relative overflow-hidden">
+    <section ref={sectionRef} className="section-padding bg-gradient-dark text-white relative overflow-hidden">
       {/* Background decorations */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div

@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { trackCBQCTAClick, trackCBQCustomEvent, trackCBQLead } from '@/lib/signals-gateway'
+import { trackSignupStarted, trackLandingSectionViewed, trackFeatureUsed } from '@/lib/rybbit-tracking'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -33,6 +34,8 @@ export default function HeroPLG() {
   const { openModal } = useAuthModal()
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const hasTrackedVideoRef = useRef(false)
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const hasTrackedSectionRef = useRef(false)
 
   useEffect(() => {
     // Track PLG Landing View
@@ -40,6 +43,27 @@ export default function HeroPLG() {
       page: 'home',
       section: 'hero',
     })
+  }, [])
+
+  // Track section viewed con IntersectionObserver
+  useEffect(() => {
+    if (!sectionRef.current || hasTrackedSectionRef.current) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+            trackLandingSectionViewed({ section_key: 'hero' })
+            hasTrackedSectionRef.current = true
+            observer.disconnect()
+          }
+        })
+      },
+      { threshold: 0.4 }
+    )
+
+    observer.observe(sectionRef.current)
+    return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
@@ -55,6 +79,9 @@ export default function HeroPLG() {
   }, [])
 
   const handleTrialCTA = () => {
+    // Rybbit: signup_started
+    trackSignupStarted({ cta_location: 'hero' })
+
     trackCBQLead({
       contentName: 'PLG Hero Trial CTA',
       contentCategory: 'CTA',
@@ -83,6 +110,10 @@ export default function HeroPLG() {
   const handleVideoPlay = () => {
     if (hasTrackedVideoRef.current) return
     hasTrackedVideoRef.current = true
+
+    // Rybbit: feature_used
+    trackFeatureUsed({ feature_key: 'video_played', context: 'hero' })
+
     trackCBQCustomEvent('PLGVideoPlayed', {
       video_id: 'hero_demo',
       location: 'hero_plg',
@@ -90,7 +121,7 @@ export default function HeroPLG() {
   }
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden bg-gradient-soft">
+    <section ref={sectionRef} className="relative min-h-screen flex items-center overflow-hidden bg-gradient-soft">
       {/* Background decorations */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div

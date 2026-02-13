@@ -1,6 +1,7 @@
 'use client'
 
 import { useAuthModalSafe } from '@/contexts/AuthModalContext'
+import { trackSignupStarted, trackFeatureUsed } from '@/lib/rybbit-tracking'
 import { Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -48,6 +49,9 @@ export default function FloatingDemoButton({
   }, [])
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    // Rybbit: signup_started desde floating button
+    trackSignupStarted({ cta_location: 'floating_button' })
+    
     // Si hay AuthModalProvider, abrir modal
     if (authModal) {
       e.preventDefault()
