@@ -10,6 +10,7 @@ import {
     ChefHat,
     ChevronRight,
     Clock,
+  Lock,
     Shield,
     TrendingUp,
     Users
@@ -57,6 +58,14 @@ export default function VistaRoles() {
   // Calcular progreso del rol seleccionado
   const tutorialIds = tutoriales.map(t => t.id)
   const progressPercent = isLoaded ? getProgressForTutorials(tutorialIds) : 0
+  const stepsProgress = roadmap
+    ? roadmap.steps.map(step => getProgressForTutorials(step.tutorialesIds))
+    : []
+
+  const isStepLocked = (stepIndex: number) => {
+    if (!roadmap || stepIndex === 0) return false
+    return stepsProgress[stepIndex - 1] < 100
+  }
 
   return (
     <div className="space-y-8">
@@ -169,6 +178,7 @@ export default function VistaRoles() {
               const stepTutoriales = tutoriales.filter(t =>
                 step.tutorialesIds.includes(t.id)
               )
+              const stepLocked = isStepLocked(index)
 
               return (
                 <motion.div
@@ -198,22 +208,32 @@ export default function VistaRoles() {
                    <div className="grid sm:grid-cols-2 gap-3 mt-4">
                      {stepTutoriales.map((tutorial) => {
                        const isCompleted = isTutorialCompleted(tutorial.id)
+                       const isLocked = stepLocked
 
                        return (
                          <div
                            key={tutorial.id}
-                           onClick={() => setSelectedTutorial(tutorial)}
+                           onClick={() => {
+                             if (!isLocked) {
+                               setSelectedTutorial(tutorial)
+                             }
+                           }}
                            className={cn(
-                             'flex items-center gap-3 p-3 rounded-lg hover:bg-neutral-100 transition-colors cursor-pointer group relative',
-                             isCompleted ? 'bg-green-50 border border-green-200' : 'bg-neutral-50'
+                             'flex items-center gap-3 p-3 rounded-lg transition-colors group relative',
+                             isCompleted ? 'bg-green-50 border border-green-200' : 'bg-neutral-50',
+                             isLocked
+                               ? 'opacity-60 cursor-not-allowed'
+                               : 'hover:bg-neutral-100 cursor-pointer'
                            )}
                          >
                            <div className={cn(
                              'w-10 h-10 rounded-lg flex items-center justify-center shadow-sm',
-                             isCompleted ? 'bg-green-500' : 'bg-white'
+                             isCompleted ? 'bg-green-500' : isLocked ? 'bg-neutral-200' : 'bg-white'
                            )}>
                              {isCompleted ? (
                                <Check className="w-5 h-5 text-white" />
+                             ) : isLocked ? (
+                               <Lock className="w-5 h-5 text-neutral-400" />
                              ) : (
                                <ChevronRight className="w-5 h-5 text-primary-orange group-hover:translate-x-1 transition-transform" />
                              )}
