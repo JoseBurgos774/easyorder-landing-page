@@ -12,6 +12,8 @@ interface AuthModalProps {
   onWhatsAppSubmit?: (phone: string) => void
   onGoogleClick?: () => void
   onFacebookClick?: () => void
+  isGoogleLoading?: boolean
+  errorMessage?: string | null
 }
 
 export default function AuthModal({
@@ -20,6 +22,8 @@ export default function AuthModal({
   onWhatsAppSubmit,
   onGoogleClick,
   onFacebookClick,
+  isGoogleLoading = false,
+  errorMessage,
 }: AuthModalProps) {
   // Cerrar con Escape
   useEffect(() => {
@@ -104,6 +108,8 @@ export default function AuthModal({
                   onWhatsAppSubmit={handleWhatsAppSubmit}
                   onGoogleClick={handleGoogleClick}
                   onFacebookClick={handleFacebookClick}
+                  isGoogleLoading={isGoogleLoading}
+                  errorMessage={errorMessage}
                 />
               </div>
             </div>
