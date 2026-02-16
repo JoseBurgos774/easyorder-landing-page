@@ -54,7 +54,6 @@ const plans = [
       empleados: '3',
       pos: 'Básico',
       ordenes: '30/día',
-      dispositivos: '1 admin',
       inventario: 'Básico',
       reportes: 'Básicos',
       whatsapp: false,
@@ -83,7 +82,6 @@ const plans = [
       empleados: '10',
       pos: 'Completo',
       ordenes: 'Ilimitadas',
-      dispositivos: '3',
       inventario: 'Avanzado',
       reportes: 'Diarios',
       whatsapp: 'Incluido',
@@ -112,7 +110,6 @@ const plans = [
       empleados: '30',
       pos: 'POS + KDS',
       ordenes: 'Ilimitadas',
-      dispositivos: 'Ilimitados',
       inventario: 'Predicción',
       reportes: 'Analytics avanzado',
       whatsapp: 'Bot + IA',
@@ -141,7 +138,6 @@ const plans = [
       empleados: 'Ilimitados',
       pos: 'Todas las funciones',
       ordenes: 'Ilimitadas',
-      dispositivos: 'Ilimitados',
       inventario: 'Predicción + Custom',
       reportes: 'Analytics + BI',
       whatsapp: 'Personalizado',
@@ -164,7 +160,6 @@ const comparisonFeatures = [
       { name: 'Empleados', key: 'empleados', tooltip: 'Usuarios del equipo que pueden usar el sistema' },
       { name: 'POS', key: 'pos', tooltip: 'Sistema punto de venta para procesar pedidos' },
       { name: 'Órdenes/día', key: 'ordenes', tooltip: 'Límite de pedidos que puedes procesar diariamente' },
-      { name: 'Dispositivos', key: 'dispositivos', tooltip: 'Tablets/teléfonos conectados simultáneamente' },
     ],
   },
   {
@@ -603,11 +598,7 @@ export default function PlanesPage() {
                           <span className="font-medium">{plan.features.empleados}</span>
                           <span className="text-neutral-500">empleados</span>
                         </div>
-                        <div className="flex items-center gap-2 text-neutral-700">
-                          <Smartphone className="w-4 h-4 text-primary-orange" />
-                          <span className="font-medium">{plan.features.dispositivos}</span>
-                          <span className="text-neutral-500">dispositivos</span>
-                        </div>
+                        
                       </div>
                     </div>
                   </motion.div>
