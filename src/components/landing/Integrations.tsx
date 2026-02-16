@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowRight,
   CheckCircle,
@@ -10,7 +10,8 @@ import {
   Smartphone,
   Utensils,
 } from 'lucide-react'
-import Image from 'next/image'
+import Image, { StaticImageData } from 'next/image'
+import { useState, useEffect, useRef } from 'react'
 
 // Importar logos desde assets
 import ClipLogo from '@/assets/logos/Clip_logo.png'
@@ -21,6 +22,133 @@ import OpenTableLogo from '@/assets/logos/open_table.png'
 import RappiLogo from '@/assets/logos/rappi.jpg'
 import UberEatsLogo from '@/assets/logos/uber_eats.png'
 import WhatsAppLogo from '@/assets/logos/whatsapp.png'
+
+// Tipo para posición del tooltip
+type TooltipPosition = 'top' | 'bottom' | 'left' | 'right'
+
+// Componente IntegrationLogo con tooltip
+interface IntegrationLogoProps {
+  integration: {
+    name: string
+    logo: StaticImageData
+    category: string
+    description: string
+  }
+  position: TooltipPosition
+  className?: string
+  motionProps?: object
+}
+
+function IntegrationLogo({ integration, position, className = '', motionProps = {} }: IntegrationLogoProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.matchMedia('(max-width: 768px)').matches || 'ontouchstart' in window)
+    }
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  // Cerrar tooltip al hacer clic fuera (móvil)
+  useEffect(() => {
+    if (!isMobile || !isOpen) return
+    
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+    
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [isMobile, isOpen])
+
+  const handleMouseEnter = () => {
+    if (isMobile) return
+    if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    setIsOpen(true)
+  }
+
+  const handleMouseLeave = () => {
+    if (isMobile) return
+    timeoutRef.current = setTimeout(() => setIsOpen(false), 150)
+  }
+
+  const handleClick = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!isMobile) return
+    e.preventDefault()
+    e.stopPropagation()
+    setIsOpen(prev => !prev)
+  }
+
+  // Estilos de posicionamiento del tooltip
+  const tooltipPositionStyles: Record<TooltipPosition, string> = {
+    top: 'bottom-full left-1/2 -translate-x-1/2 mb-3',
+    bottom: 'top-full left-1/2 -translate-x-1/2 mt-3',
+    left: 'right-full top-1/2 -translate-y-1/2 mr-3',
+    right: 'left-full top-1/2 -translate-y-1/2 ml-3',
+  }
+
+  // Estilos de la flecha del tooltip (usando naranja del gradiente)
+  const arrowStyles: Record<TooltipPosition, string> = {
+    top: 'top-full left-1/2 -translate-x-1/2 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-[#F97316]',
+    bottom: 'bottom-full left-1/2 -translate-x-1/2 border-l-8 border-r-8 border-b-8 border-l-transparent border-r-transparent border-b-[#F97316]',
+    left: 'left-full top-1/2 -translate-y-1/2 border-t-8 border-b-8 border-l-8 border-t-transparent border-b-transparent border-l-[#F97316]',
+    right: 'right-full top-1/2 -translate-y-1/2 border-t-8 border-b-8 border-r-8 border-t-transparent border-b-transparent border-r-[#F97316]',
+  }
+
+  return (
+    <motion.div
+      {...motionProps}
+      className={`${className} z-20`}
+      ref={containerRef}
+    >
+      <div className="relative z-20">
+        <div
+          className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden"
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          onClick={handleClick}
+          onTouchEnd={handleClick}
+        >
+          <div className="relative w-full h-full p-1.5">
+            <Image src={integration.logo} alt={integration.name} fill className="object-contain" />
+          </div>
+        </div>
+        
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.15 }}
+              className={`absolute z-[100] ${tooltipPositionStyles[position]}`}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+            >
+              <div className="bg-gradient-to-br from-amber-400 via-orange-500 to-red-500 text-white rounded-2xl px-4 py-3 shadow-lg min-w-[180px] max-w-[220px]">
+                <p className="font-bold text-sm mb-1">{integration.name}</p>
+                <p className="text-xs text-orange-100 mb-1">{integration.category}</p>
+                <p className="text-xs leading-relaxed">{integration.description}</p>
+              </div>
+              <div className={`absolute w-0 h-0 ${arrowStyles[position]}`} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
+  )
+}
 
 const integrations = [
   {
@@ -249,7 +377,7 @@ export default function Integrations() {
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0"
           >
             <div className="relative bg-white rounded-full w-24 h-24 md:w-32 md:h-32 flex items-center justify-center shadow-xl overflow-hidden"
               style={{ 
@@ -279,124 +407,108 @@ export default function Integrations() {
           </motion.div>
 
           {/* OpenTable - arriba centro */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
+          <IntegrationLogo
+            integration={integrations[3]}
+            position="bottom"
             className="absolute left-1/2 -translate-x-1/2 top-0"
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden">
-              <div className="relative w-full h-full p-1.5">
-                <Image src={OpenTableLogo} alt="OpenTable" fill className="object-contain" />
-              </div>
-            </div>
-          </motion.div>
+            motionProps={{
+              initial: { opacity: 0, y: 20 },
+              whileInView: { opacity: 1, y: 0 },
+              viewport: { once: true },
+              transition: { delay: 0.2 }
+            }}
+          />
 
           {/* Uber Eats - arriba izquierda */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
+          <IntegrationLogo
+            integration={integrations[0]}
+            position="right"
             className="absolute left-[12%] md:left-[15%] top-[12%] md:top-[15%]"
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden">
-              <div className="relative w-full h-full p-1.5">
-                <Image src={UberEatsLogo} alt="Uber Eats" fill className="object-contain" />
-              </div>
-            </div>
-          </motion.div>
+            motionProps={{
+              initial: { opacity: 0, x: -20 },
+              whileInView: { opacity: 1, x: 0 },
+              viewport: { once: true },
+              transition: { delay: 0.3 }
+            }}
+          />
 
           {/* Rappi - arriba derecha */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
+          <IntegrationLogo
+            integration={integrations[1]}
+            position="left"
             className="absolute right-[12%] md:right-[15%] top-[12%] md:top-[15%]"
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden">
-              <div className="relative w-full h-full p-1.5">
-                <Image src={RappiLogo} alt="Rappi" fill className="object-contain" />
-              </div>
-            </div>
-          </motion.div>
+            motionProps={{
+              initial: { opacity: 0, x: 20 },
+              whileInView: { opacity: 1, x: 0 },
+              viewport: { once: true },
+              transition: { delay: 0.4 }
+            }}
+          />
 
           {/* DiDi Food - izquierda */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.5 }}
+          <IntegrationLogo
+            integration={integrations[2]}
+            position="right"
             className="absolute left-0 top-1/2 -translate-y-1/2"
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden">
-              <div className="relative w-full h-full p-1.5">
-                <Image src={DiDiLogo} alt="DiDi Food" fill className="object-contain" />
-              </div>
-            </div>
-          </motion.div>
+            motionProps={{
+              initial: { opacity: 0, x: -20 },
+              whileInView: { opacity: 1, x: 0 },
+              viewport: { once: true },
+              transition: { delay: 0.5 }
+            }}
+          />
 
           {/* Mercado Pago - derecha */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.6 }}
+          <IntegrationLogo
+            integration={integrations[4]}
+            position="left"
             className="absolute right-0 top-1/2 -translate-y-1/2"
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden">
-              <div className="relative w-full h-full p-1.5">
-                <Image src={MercadoPagoLogo} alt="Mercado Pago" fill className="object-contain" />
-              </div>
-            </div>
-          </motion.div>
+            motionProps={{
+              initial: { opacity: 0, x: 20 },
+              whileInView: { opacity: 1, x: 0 },
+              viewport: { once: true },
+              transition: { delay: 0.6 }
+            }}
+          />
 
           {/* Clip - abajo izquierda */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.7 }}
+          <IntegrationLogo
+            integration={integrations[5]}
+            position="right"
             className="absolute left-[12%] md:left-[15%] bottom-[12%] md:bottom-[15%]"
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden">
-              <div className="relative w-full h-full p-1.5">
-                <Image src={ClipLogo} alt="Clip" fill className="object-contain" />
-              </div>
-            </div>
-          </motion.div>
+            motionProps={{
+              initial: { opacity: 0, x: -20 },
+              whileInView: { opacity: 1, x: 0 },
+              viewport: { once: true },
+              transition: { delay: 0.7 }
+            }}
+          />
 
           {/* WhatsApp - abajo centro */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.8 }}
+          <IntegrationLogo
+            integration={integrations[6]}
+            position="top"
             className="absolute left-1/2 -translate-x-1/2 bottom-0"
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden">
-              <div className="relative w-full h-full p-1.5">
-                <Image src={WhatsAppLogo} alt="WhatsApp" fill className="object-contain" />
-              </div>
-            </div>
-          </motion.div>
+            motionProps={{
+              initial: { opacity: 0, y: 20 },
+              whileInView: { opacity: 1, y: 0 },
+              viewport: { once: true },
+              transition: { delay: 0.8 }
+            }}
+          />
 
           {/* Facturama - abajo derecha */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.9 }}
+          <IntegrationLogo
+            integration={integrations[7]}
+            position="left"
             className="absolute right-[12%] md:right-[15%] bottom-[12%] md:bottom-[15%]"
-          >
-            <div className="bg-white rounded-2xl shadow-md border border-neutral-100 w-14 h-14 md:w-16 md:h-16 hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer overflow-hidden">
-              <div className="relative w-full h-full p-1.5">
-                <Image src={FacturamaLogo} alt="Facturama" fill className="object-contain" />
-              </div>
-            </div>
-          </motion.div>
+            motionProps={{
+              initial: { opacity: 0, x: 20 },
+              whileInView: { opacity: 1, x: 0 },
+              viewport: { once: true },
+              transition: { delay: 0.9 }
+            }}
+          />
         </div>
 
         {/* Features list */}
