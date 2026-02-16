@@ -13,6 +13,8 @@ import {
   Moon,
   TrendingUp,
   X,
+  User,
+  Timer
 } from 'lucide-react'
 
 const beforeItems = [
@@ -41,6 +43,11 @@ const beforeItems = [
     text: '"Mañana lo reviso"',
     detail: 'Problemas que se acumulan día con día',
   },
+  {
+    icon: Timer,
+    text: 'Esperas que desesperan',
+    detail: 'Se tardan en tomar la orden y en traer la cuenta',
+  },
 ]
 
 const afterItems = [
@@ -68,6 +75,11 @@ const afterItems = [
     icon: Moon,
     text: 'Paz mental hoy',
     detail: 'Reporte al WhatsApp antes de dormir',
+  },
+  {
+    icon: User,
+    text: 'Orden y cuenta desde el celular',
+    detail: 'Tus clientes ordenan y piden la cuenta sin esperar al mesero',
   },
 ]
 
@@ -104,7 +116,7 @@ export default function ProblemSolution() {
             ¿Te suena familiar?
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-            El día a día de un restaurante es caótico. Pero no tiene por qué serlo.
+            El día a día de un restaurante es caótico. Hoy puedes cerrar con control y tranquilidad.
           </p>
         </motion.div>
 
@@ -121,30 +133,30 @@ export default function ProblemSolution() {
             {/* Header */}
             <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
               <div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-red-100 flex items-center justify-center">
-                <X className="w-4 h-4 md:w-6 md:h-6 text-red-500" />
+                <X className="w-4 h-4 md:w-6 md:h-6 text-[#e95730]" />
               </div>
               <div>
-                <h3 className="text-base md:text-2xl font-bold text-neutral-900">ANTES</h3>
+                <h3 className="text-base md:text-2xl font-bold text-[#e95730]">ANTES</h3>
                 <p className="text-xs md:text-sm text-neutral-500">Sin easy order</p>
               </div>
             </div>
 
             {/* Items */}
-            <div className="space-y-2 md:space-y-4">
+            <div className="space-y-2 md:space-y-4 min-h-0">
               {beforeItems.map((item, index) => {
                 const Icon = item.icon
                 return (
                   <motion.div
                     key={index}
                     variants={itemVariants}
-                    className="bg-red-50/50 border border-red-100 rounded-lg md:rounded-xl p-2 md:p-4 flex items-start gap-2 md:gap-4"
+                    className="bg-[#fdf2ee] border border-red-100 rounded-lg md:rounded-xl p-2 md:p-4 flex items-start gap-2 md:gap-4"
                   >
                     <div className="w-6 h-6 md:w-10 md:h-10 rounded-md md:rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-3 h-3 md:w-5 md:h-5 text-red-500" />
+                      <Icon className="w-3 h-3 md:w-5 md:h-5 text-[#e95730]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start gap-1 md:gap-2 mb-0.5 md:mb-1">
-                        <X className="w-3 h-3 md:w-4 md:h-4 text-red-500 flex-shrink-0 mt-0.5" />
+                        <X className="w-3 h-3 md:w-4 md:h-4 text-[#e95730] flex-shrink-0 mt-0.5" />
                         <p className="font-semibold text-xs md:text-base text-neutral-900 leading-tight">{item.text}</p>
                       </div>
                       <p className="text-[10px] md:text-sm text-neutral-600 leading-tight">{item.detail}</p>
@@ -160,9 +172,9 @@ export default function ProblemSolution() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.5 }}
-              className="mt-3 md:mt-6 p-2 md:p-4 bg-red-100/50 rounded-lg md:rounded-xl border border-red-200"
+              className="mt-3 md:mt-6 p-2 md:p-4 bg-[#fdf2ee] rounded-lg md:rounded-xl border border-red-200"
             >
-              <p className="text-center text-[10px] md:text-base text-red-700 font-medium">
+              <p className="text-center text-[10px] md:text-base text-[#e95730] font-medium">
                 😓 Resultado: Estrés, errores y dinero perdido
               </p>
             </motion.div>
@@ -179,30 +191,30 @@ export default function ProblemSolution() {
             {/* Header */}
             <div className="flex items-center gap-2 md:gap-3 mb-4 md:mb-6">
               <div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-success/10 flex items-center justify-center">
-                <CheckCircle className="w-4 h-4 md:w-6 md:h-6 text-success" />
+                <CheckCircle className="w-4 h-4 md:w-6 md:h-6 text-[#4d9863]" />
               </div>
               <div>
-                <h3 className="text-base md:text-2xl font-bold text-neutral-900">DESPUÉS</h3>
+                <h3 className="text-base md:text-2xl font-bold text-[#4d9863]">DESPUÉS</h3>
                 <p className="text-xs md:text-sm text-neutral-500">Con easy order</p>
               </div>
             </div>
 
             {/* Items */}
-            <div className="space-y-2 md:space-y-4">
+            <div className="space-y-2 md:space-y-4 min-h-0">
               {afterItems.map((item, index) => {
                 const Icon = item.icon
                 return (
                   <motion.div
                     key={index}
                     variants={itemVariants}
-                    className="bg-success/5 border border-success/20 rounded-lg md:rounded-xl p-2 md:p-4 flex items-start gap-2 md:gap-4"
+                    className="bg-[#eaf6ee] border border-success/20 rounded-lg md:rounded-xl p-2 md:p-4 flex items-start gap-2 md:gap-4"
                   >
                     <div className="w-6 h-6 md:w-10 md:h-10 rounded-md md:rounded-lg bg-success/10 flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-3 h-3 md:w-5 md:h-5 text-success" />
+                      <Icon className="w-3 h-3 md:w-5 md:h-5 text-[#4d9863]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start gap-1 md:gap-2 mb-0.5 md:mb-1">
-                        <CheckCircle className="w-3 h-3 md:w-4 md:h-4 text-success flex-shrink-0 mt-0.5" />
+                        <CheckCircle className="w-3 h-3 md:w-4 md:h-4 text-[#4d9863] flex-shrink-0 mt-0.5" />
                         <p className="font-semibold text-xs md:text-base text-neutral-900 leading-tight">{item.text}</p>
                       </div>
                       <p className="text-[10px] md:text-sm text-neutral-600 leading-tight">{item.detail}</p>
@@ -218,9 +230,9 @@ export default function ProblemSolution() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
               transition={{ delay: 0.5 }}
-              className="mt-6 p-4 bg-success/10 rounded-xl border border-success/20"
+              className="mt-6 p-4 bg-[#eaf6ee] rounded-xl border border-success/20"
             >
-              <p className="text-center text-success font-medium">
+              <p className="text-center text-[#4d9863] font-medium">
                 😌 Resultado: Control, claridad y paz mental
               </p>
             </motion.div>
