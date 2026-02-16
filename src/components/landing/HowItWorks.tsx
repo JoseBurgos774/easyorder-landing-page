@@ -25,7 +25,7 @@ const steps = [
     subtitle: 'En minutos',
     description: 'Elige tu tipo de negocio y carga tu menú con plantillas pre-diseñadas. Listo para recibir pedidos.',
     icon: Settings,
-    color: 'from-primary-yellow to-primary-orange',
+    color: 'bg-[#ffc107]',
     details: ['Plantilla por giro', 'Menú pre-cargado', 'Personaliza precios'],
   },
   {
@@ -34,7 +34,7 @@ const steps = [
     subtitle: 'QR o WhatsApp',
     description: 'Genera tu código QR o link de WhatsApp. Compártelo con tus clientes.',
     icon: QrCode,
-    color: 'from-blue-500 to-cyan-500',
+    color: 'bg-[#e95730]',
     details: ['Código QR por mesa', 'Link de WhatsApp', 'Compártelo en redes'],
   },
   {
@@ -43,7 +43,7 @@ const steps = [
     subtitle: 'Y cierra tranquilo',
     description: 'Los pedidos llegan automáticamente. Cierra el día con 3 clics y recibe tu reporte.',
     icon: ClipboardList,
-    color: 'from-success to-emerald-500',
+    color: 'bg-[#6dae73]',
     details: ['Pedidos en tiempo real', 'Cierre automático', 'Reporte al WhatsApp'],
   },
 ]
@@ -63,7 +63,7 @@ export default function HowItWorks() {
   // Track section view when visible
   useEffect(() => {
     if (!hasMounted || hasTracked.current) return
-    
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && !hasTracked.current) {
@@ -75,11 +75,11 @@ export default function HowItWorks() {
       },
       { threshold: 0.2 }
     )
-    
+
     if (sectionRef.current) {
       observer.observe(sectionRef.current)
     }
-    
+
     return () => observer.disconnect()
   }, [hasMounted])
 
@@ -110,7 +110,7 @@ export default function HowItWorks() {
             <span className="gradient-text">3 pasos</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-            Setup completo en menos de 24 horas. Tu primer cierre del día, hoy mismo.
+            Configuración completa en menos de 24 horas. Tu primer cierre del día, hoy mismo.
           </p>
         </motion.div>
 
@@ -207,9 +207,9 @@ export default function HowItWorks() {
                   {steps[activeStep].details.map((detail, i) => (
                     <span
                       key={i}
-                      className="inline-flex items-center gap-1 bg-neutral-100 rounded-full px-3 py-1 text-sm text-neutral-700"
+                      className="inline-flex items-center gap-1 bg-[#eaf6ee] rounded-full px-3 py-1 text-sm text-neutral-700"
                     >
-                      <CheckCircle className="w-4 h-4 text-success" />
+                      <CheckCircle className="w-4 h-4 text-success" style={{ color: '#4d9863' }} />
                       {detail}
                     </span>
                   ))}
@@ -259,9 +259,9 @@ export default function HowItWorks() {
                     {step.details.map((detail, i) => (
                       <span
                         key={i}
-                        className="inline-flex items-center gap-1 bg-neutral-100 rounded-full px-2 py-1 text-xs text-neutral-700"
+                        className="inline-flex items-center gap-1 bg-[#eaf6ee] rounded-full px-2 py-1 text-xs text-neutral-700"
                       >
-                        <CheckCircle className="w-3 h-3 text-success" />
+                        <CheckCircle className="w-3 h-3 text-success" style={{ color: '#4d9863' }} />
                         {detail}
                       </span>
                     ))}
@@ -295,7 +295,7 @@ export default function HowItWorks() {
           </div>
           <div className="hidden md:block w-1 h-1 rounded-full bg-neutral-300" />
           <div className="flex items-center gap-2 text-neutral-600">
-            <CheckCircle className="w-5 h-5 text-success" />
+            <CheckCircle className="w-5 h-5 text-success" style={{ color: '#4d9863' }} />
             <span>
               <span className="font-semibold text-neutral-900">Guías:</span> Tutoriales interactivos
             </span>
