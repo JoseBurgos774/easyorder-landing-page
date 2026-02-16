@@ -2,6 +2,7 @@
 
 import { loginWithGoogle } from '@/lib/api/auth'
 import AuthLogin from '@/components/auth/AuthLogin'
+import { trackSignupStarted, trackSignupCompleted, trackLoginCompleted, trackOAuthError, trackModalAbandoned } from '@/lib/rybbit-tracking'
 import { useCallback, useMemo, useRef, useState } from 'react'
 
 type GoogleCredentialResponse = {
@@ -64,7 +65,8 @@ export default function AuthPage() {
   }, [])
 
   const handleWhatsAppSubmit = (phone: string) => {
-    console.log('WhatsApp login:', { phone })
+    // Rybbit: signup_started cuando se envía el formulario de WhatsApp
+    trackSignupStarted({ cta_location: 'header' })
     window.location.href = `https://admin.easyorder.mx/auth/whatsapp?phone=${encodeURIComponent(phone)}`
   }
 
@@ -73,12 +75,34 @@ export default function AuthPage() {
       setIsGoogleLoading(true)
       setErrorMessage(null)
       try {
-        await loginWithGoogle(credential)
+        const response = await loginWithGoogle(credential)
+        
+        // Rybbit: Determinar si es signup o login basado en requiereCompletarPerfil
+        if (response.requiereCompletarPerfil) {
+          // Es un nuevo usuario (signup)
+          trackSignupCompleted({
+            auth_method: 'google',
+            plan_key: 'trial', // Por defecto trial para nuevos usuarios
+          })
+        } else {
+          // Es un usuario existente (login)
+          trackLoginCompleted({
+            auth_method: 'google',
+          })
+        }
+        
         // En este flujo solo registramos/autenticamos; delegamos navegación a admin
         window.location.href = 'https://admin.easyorder.mx'
       } catch (err) {
         const message = err instanceof Error ? err.message : 'No se pudo autenticar con Google.'
         setErrorMessage(message)
+        
+        // Rybbit: Rastrear error de OAuth
+        trackOAuthError({
+          auth_method: 'google',
+          error_message: message,
+          step: 'backend_call',
+        })
       } finally {
         setIsGoogleLoading(false)
       }
@@ -128,7 +152,8 @@ export default function AuthPage() {
   }, [ensureGoogleInitialized])
 
   const handleFacebookClick = () => {
-    console.log('Facebook login clicked')
+    // Rybbit: signup_started cuando se hace click en Facebook
+    trackSignupStarted({ cta_location: 'header' })
     window.location.href = 'https://admin.easyorder.mx/auth/facebook'
   }
 

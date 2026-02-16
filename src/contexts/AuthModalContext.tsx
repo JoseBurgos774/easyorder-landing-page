@@ -2,7 +2,8 @@
 
 import AuthModal from '@/components/auth/AuthModal'
 import { loginWithGoogle } from '@/lib/api/auth'
-import { createContext, useContext, useState, ReactNode, useCallback, useRef, useMemo } from 'react'
+import { trackSignupStarted, trackSignupCompleted, trackLoginCompleted, trackOAuthError, trackModalAbandoned } from '@/lib/rybbit-tracking'
+import { createContext, useContext, useState, ReactNode, useCallback, useRef, useMemo, useEffect } from 'react'
 
 type GoogleCredentialResponse = {
   credential?: string
@@ -47,6 +48,8 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
 
   const googleScriptPromise = useRef<Promise<void> | null>(null)
   const googleInitialized = useRef(false)
+  const modalOpenTimeRef = useRef<number | null>(null)
+  const authMethodAttemptedRef = useRef<'google' | 'facebook' | 'whatsapp' | 'none'>('none')
 
   const googleClientId = useMemo(
     () => process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
@@ -56,10 +59,28 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   const openModal = () => {
     setErrorMessage(null)
     setIsOpen(true)
+    // Rybbit: Registrar tiempo de apertura del modal
+    modalOpenTimeRef.current = Date.now()
+    authMethodAttemptedRef.current = 'none'
+    // Rybbit: signup_started cuando se abre el modal de autenticación
+    trackSignupStarted({ cta_location: 'header' })
   }
+  
   const closeModal = () => {
+    // Rybbit: Rastrear abandono si el modal se cierra sin completar
+    if (isOpen && modalOpenTimeRef.current) {
+      const timeSpentSeconds = Math.round((Date.now() - modalOpenTimeRef.current) / 1000)
+      trackModalAbandoned({
+        time_spent_seconds: timeSpentSeconds,
+        auth_method_attempted: authMethodAttemptedRef.current,
+        step_reached: errorMessage ? 'error_shown' : 'modal_opened',
+      })
+    }
+    
     setIsOpen(false)
     setErrorMessage(null)
+    modalOpenTimeRef.current = null
+    authMethodAttemptedRef.current = 'none'
   }
 
   const loadGoogleScript = useCallback(() => {
@@ -85,12 +106,35 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     async (credential: string) => {
       setIsGoogleLoading(true)
       setErrorMessage(null)
+      authMethodAttemptedRef.current = 'google'
       try {
-        await loginWithGoogle(credential)
+        const response = await loginWithGoogle(credential)
+        
+        // Rybbit: Determinar si es signup o login basado en requiereCompletarPerfil
+        if (response.requiereCompletarPerfil) {
+          // Es un nuevo usuario (signup)
+          trackSignupCompleted({
+            auth_method: 'google',
+            plan_key: 'trial', // Por defecto trial para nuevos usuarios
+          })
+        } else {
+          // Es un usuario existente (login)
+          trackLoginCompleted({
+            auth_method: 'google',
+          })
+        }
+        
         window.location.href = 'https://admin.easyorder.mx'
       } catch (err) {
         const message = err instanceof Error ? err.message : 'No se pudo autenticar con Google.'
         setErrorMessage(message)
+        
+        // Rybbit: Rastrear error de OAuth
+        trackOAuthError({
+          auth_method: 'google',
+          error_message: message,
+          step: 'backend_call',
+        })
       } finally {
         setIsGoogleLoading(false)
       }
@@ -140,10 +184,16 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   }, [ensureGoogleInitialized])
 
   const handleWhatsAppSubmit = (phone: string) => {
+    // Rybbit: signup_started cuando se envía el formulario de WhatsApp
+    authMethodAttemptedRef.current = 'whatsapp'
+    trackSignupStarted({ cta_location: 'header' })
     window.location.href = `https://admin.easyorder.mx/auth/whatsapp?phone=${encodeURIComponent(phone)}`
   }
 
   const handleFacebookClick = () => {
+    // Rybbit: signup_started cuando se hace click en Facebook
+    authMethodAttemptedRef.current = 'facebook'
+    trackSignupStarted({ cta_location: 'header' })
     window.location.href = 'https://admin.easyorder.mx/auth/facebook'
   }
 

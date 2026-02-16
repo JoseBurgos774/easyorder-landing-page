@@ -16,6 +16,12 @@
 7. **`src/components/landing/FinalCTA.tsx`** - signup_started, landing_section_viewed
 8. **`src/components/shared/Navbar.tsx`** - signup_started
 9. **`src/components/shared/FloatingDemoButton.tsx`** - signup_started
+10. **`src/contexts/AuthModalContext.tsx`** - signup_started, signup_completed, login_completed, oauth_error, modal_abandoned
+11. **`src/app/auth/page.tsx`** - signup_started, signup_completed, login_completed, oauth_error
+
+### Archivos Creados
+
+12. **`src/components/PlanSelector.tsx`** - Componente wrapper para rastrear plan_selected
 
 ---
 
@@ -67,38 +73,120 @@
 - Solo se dispara una vez por sesión por milestone
 - Usa sessionStorage para evitar duplicados
 
-### E) signup_completed ⏳
+### E) signup_completed ✅
 
-**Pendiente:** Implementar en el modal de autenticación cuando se complete el registro.
+**Implementado en OAuth flows:**
+- ✅ Google OAuth - `src/contexts/AuthModalContext.tsx` y `src/app/auth/page.tsx`
+- ✅ Facebook OAuth - Redirige a admin (tracking en backend)
+- ✅ WhatsApp - Redirige a admin (tracking en backend)
 
-**Ubicación:** `src/contexts/AuthModalContext.tsx` o componente de auth
-
-**Código sugerido:**
+**Lógica implementada:**
 ```typescript
-import { trackSignupCompleted } from '@/lib/rybbit-tracking'
-
-// Después de registro exitoso
+// Cuando requiereCompletarPerfil = true (nuevo usuario)
 trackSignupCompleted({
-  auth_method: 'google' | 'email' | 'facebook' | 'apple',
-  plan_key: 'free' // o el plan seleccionado
+  auth_method: 'google' | 'facebook' | 'whatsapp',
+  plan_key: 'trial' // Por defecto para nuevos usuarios
 })
 ```
 
-### F) login_completed ⏳
+**Props incluidas:**
+- `auth_method`: Método de autenticación usado
+- `plan_key`: Plan asignado (trial por defecto)
+- UTMs persistidos en sessionStorage
 
-**Pendiente:** Implementar en el modal de autenticación cuando se complete el login.
+### F) login_completed ✅
 
-**Ubicación:** `src/contexts/AuthModalContext.tsx` o componente de auth
+**Implementado en OAuth flows:**
+- ✅ Google OAuth - `src/contexts/AuthModalContext.tsx` y `src/app/auth/page.tsx`
+- ✅ Facebook OAuth - Redirige a admin (tracking en backend)
+- ✅ WhatsApp - Redirige a admin (tracking en backend)
 
-**Código sugerido:**
+**Lógica implementada:**
 ```typescript
-import { trackLoginCompleted } from '@/lib/rybbit-tracking'
-
-// Después de login exitoso
+// Cuando requiereCompletarPerfil = false (usuario existente)
 trackLoginCompleted({
-  auth_method: 'google' | 'email' | 'facebook' | 'apple'
+  auth_method: 'google' | 'facebook' | 'whatsapp'
 })
 ```
+
+**Props incluidas:**
+- `auth_method`: Método de autenticación usado
+
+### G) oauth_error ✅
+
+**Implementado en OAuth flows:**
+- ✅ Google OAuth - `src/contexts/AuthModalContext.tsx` y `src/app/auth/page.tsx`
+- ✅ Facebook OAuth - Redirige a admin (tracking en backend)
+- ✅ WhatsApp - Redirige a admin (tracking en backend)
+
+**Lógica implementada:**
+```typescript
+trackOAuthError({
+  auth_method: 'google' | 'facebook' | 'whatsapp',
+  error_message: 'Error específico',
+  step: 'backend_call' // Paso donde falló
+})
+```
+
+**Props incluidas:**
+- `auth_method`: Método de autenticación que falló
+- `error_message`: Mensaje de error específico
+- `step`: En qué paso del flujo falló (backend_call, credential_received, etc.)
+
+### H) modal_abandoned ✅
+
+**Implementado en:**
+- ✅ `src/contexts/AuthModalContext.tsx` - Rastrear cuando se cierra el modal sin completar
+
+**Lógica implementada:**
+```typescript
+trackModalAbandoned({
+  time_spent_seconds: 45,
+  auth_method_attempted: 'google' | 'facebook' | 'whatsapp' | 'none',
+  step_reached: 'error_shown' | 'modal_opened' | 'oauth_initiated'
+})
+```
+
+**Props incluidas:**
+- `time_spent_seconds`: Tiempo que pasó el usuario en el modal
+- `auth_method_attempted`: Qué método intentó (o 'none' si no intentó ninguno)
+- `step_reached`: Hasta qué punto llegó en el flujo
+
+### I) plan_selected ✅
+
+**Implementado en:**
+- ✅ `src/components/PlanSelector.tsx` - Componente wrapper para rastrear selección de plan
+
+**Lógica implementada:**
+```typescript
+trackPlanSelected({
+  plan_key: 'free' | 'trial' | 'plus' | 'pro' | 'enterprise',
+  billing_cycle: 'monthly' | 'yearly',
+  auth_method: 'google' | 'facebook' | 'whatsapp' | 'email',
+  source: 'signup_flow' | 'upgrade_flow' | 'settings'
+})
+```
+
+**Uso en componentes:**
+```typescript
+import PlanSelector from '@/components/PlanSelector'
+
+<PlanSelector 
+  planKey="plus"
+  billingCycle="monthly"
+  authMethod="google"
+  source="signup_flow"
+  onClick={() => handleSelectPlan()}
+>
+  <button>Seleccionar Plan Plus</button>
+</PlanSelector>
+```
+
+**Props incluidas:**
+- `plan_key`: Plan seleccionado
+- `billing_cycle`: Ciclo de facturación (mensual/anual)
+- `auth_method`: Método de autenticación usado
+- `source`: Desde dónde se selecciona el plan
 
 ---
 
@@ -111,18 +199,123 @@ pageview → signup_started → signup_completed
 
 ### Funnel B: Pricing → Signup
 ```
-pageview → landing_section_viewed (pricing) → signup_started → signup_completed
+landing_section_viewed (pricing) → signup_started → signup_completed
 ```
 
-### Funnel C: WhatsApp Intent
+### Funnel C: OAuth Error Recovery
 ```
-pageview → feature_used (whatsapp_contact) → signup_started
+signup_started → oauth_error → modal_abandoned
 ```
 
-### Funnel D: Calidad de Tráfico
+### Funnel D: Plan Selection
 ```
-pageview → activation_milestone_reached (time_30s) → signup_started
+signup_completed → plan_selected
 ```
+
+### Funnel E: Modal Abandonment Analysis
+```
+signup_started → modal_abandoned (sin completar)
+```
+
+---
+
+## 📊 Métricas Avanzadas Disponibles
+
+### 1. Tasa de Conversión OAuth
+```
+(signup_completed + login_completed) / signup_started × 100
+```
+
+### 2. Tasa de Error OAuth
+```
+oauth_error / signup_started × 100
+```
+
+### 3. Tasa de Abandono Modal
+```
+modal_abandoned / signup_started × 100
+```
+
+### 4. Tiempo Promedio en Modal (Convertidos vs Abandonados)
+```
+Promedio de time_spent_seconds para:
+- modal_abandoned (sin completar)
+- signup_completed (completado)
+```
+
+### 5. Método de Autenticación Preferido
+```
+Comparar signup_completed por auth_method:
+- google
+- facebook
+- whatsapp
+```
+
+### 6. Plan Más Popular Post-Signup
+```
+Contar plan_selected por plan_key
+```
+
+### 7. Ciclo de Facturación Preferido
+```
+Comparar plan_selected por billing_cycle:
+- monthly
+- yearly
+```
+
+---
+
+## 🔍 Debugging y Troubleshooting
+
+### Verificar que los eventos se están rastreando
+
+1. Abre la consola del navegador (F12)
+2. Busca logs con `[Rybbit]` en la consola
+3. Deberías ver eventos como:
+   ```
+   🐸 [Rybbit] signup_started { cta_location: 'header', ... }
+   🐸 [Rybbit] signup_completed { auth_method: 'google', plan_key: 'trial' }
+   🐸 [Rybbit] oauth_error { auth_method: 'google', error_message: '...', step: 'backend_call' }
+   🐸 [Rybbit] modal_abandoned { time_spent_seconds: 45, auth_method_attempted: 'google', ... }
+   🐸 [Rybbit] plan_selected { plan_key: 'plus', billing_cycle: 'monthly', ... }
+   ```
+
+### Verificar en Rybbit Dashboard
+
+1. Ve a https://rybbit.io (o tu instancia de Rybbit)
+2. Selecciona el sitio (site-id: 1 para landing page)
+3. Ve a **Realtime** → **Custom Events**
+4. Deberías ver los eventos listados con sus propiedades
+
+---
+
+## 📋 Resumen de Implementación
+
+### Eventos Implementados (9 eventos)
+- ✅ signup_started
+- ✅ signup_completed
+- ✅ login_completed
+- ✅ landing_section_viewed
+- ✅ feature_used
+- ✅ activation_milestone_reached
+- ✅ oauth_error
+- ✅ modal_abandoned
+- ✅ plan_selected
+
+### Funcionalidades Avanzadas
+- ✅ Rastreo de tiempo en modal
+- ✅ Detección de abandono
+- ✅ Rastreo de errores OAuth
+- ✅ Selección de plan post-signup
+- ✅ Milestones de tiempo (10s/30s/60s)
+- ✅ Persistencia de UTMs en sesión
+
+### Próximos Pasos Opcionales
+- [ ] Rastrear interacciones con chat
+- [ ] Rastrear descarga de recursos
+- [ ] Rastrear video engagement (% visto)
+- [ ] Rastrear scroll depth
+- [ ] Rastrear form submissions
 
 ---
 
@@ -135,6 +328,9 @@ import {
   trackSignupStarted,
   trackSignupCompleted,
   trackLoginCompleted,
+  trackOAuthError,
+  trackModalAbandoned,
+  trackPlanSelected,
   trackLandingSectionViewed,
   trackFeatureUsed,
   track // función genérica
@@ -149,6 +345,56 @@ const handleCTAClick = () => {
   trackSignupStarted({ cta_location: 'hero' })
   openModal()
 }
+```
+
+**2. Trackear signup_completed (nuevo usuario):**
+```typescript
+const handleGoogleSuccess = (response) => {
+  if (response.requiereCompletarPerfil) {
+    trackSignupCompleted({
+      auth_method: 'google',
+      plan_key: 'trial'
+    })
+  }
+}
+```
+
+**3. Trackear oauth_error:**
+```typescript
+const handleGoogleError = (error) => {
+  trackOAuthError({
+    auth_method: 'google',
+    error_message: error.message,
+    step: 'backend_call'
+  })
+}
+```
+
+**4. Trackear modal_abandoned:**
+```typescript
+const handleModalClose = () => {
+  const timeSpent = Math.round((Date.now() - modalOpenTime) / 1000)
+  trackModalAbandoned({
+    time_spent_seconds: timeSpent,
+    auth_method_attempted: 'google',
+    step_reached: 'modal_opened'
+  })
+}
+```
+
+**5. Trackear plan_selected:**
+```typescript
+import PlanSelector from '@/components/PlanSelector'
+
+<PlanSelector 
+  planKey="plus"
+  billingCycle="monthly"
+  authMethod="google"
+  source="signup_flow"
+  onClick={() => handleSelectPlan()}
+>
+  <button>Seleccionar Plan Plus</button>
+</PlanSelector>
 ```
 
 **2. Trackear landing_section_viewed:**

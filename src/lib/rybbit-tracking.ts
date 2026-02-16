@@ -167,6 +167,58 @@ export function trackLoginCompleted(params: {
 }
 
 /**
+ * G) oauth_error
+ * Disparar cuando falla un intento de autenticación OAuth
+ */
+export function trackOAuthError(params: {
+  auth_method: 'google' | 'facebook' | 'whatsapp' | 'apple';
+  error_code?: string;
+  error_message?: string;
+  step?: 'modal_open' | 'credential_received' | 'backend_call' | 'profile_completion';
+}) {
+  track('oauth_error', {
+    auth_method: params.auth_method,
+    error_code: params.error_code,
+    error_message: params.error_message,
+    step: params.step,
+  });
+}
+
+/**
+ * H) modal_abandoned
+ * Disparar cuando el usuario cierra el modal sin completar la autenticación
+ */
+export function trackModalAbandoned(params: {
+  time_spent_seconds: number;
+  auth_method_attempted?: 'google' | 'facebook' | 'whatsapp' | 'none';
+  step_reached?: 'modal_opened' | 'oauth_initiated' | 'error_shown';
+}) {
+  track('modal_abandoned', {
+    time_spent_seconds: params.time_spent_seconds,
+    auth_method_attempted: params.auth_method_attempted,
+    step_reached: params.step_reached,
+  });
+}
+
+/**
+ * I) plan_selected
+ * Disparar cuando el usuario selecciona un plan después del signup
+ */
+export function trackPlanSelected(params: {
+  plan_key: 'free' | 'trial' | 'plus' | 'pro' | 'enterprise';
+  billing_cycle?: 'monthly' | 'yearly';
+  auth_method?: 'google' | 'facebook' | 'whatsapp' | 'email';
+  source?: 'signup_flow' | 'upgrade_flow' | 'settings';
+}) {
+  track('plan_selected', {
+    plan_key: params.plan_key,
+    billing_cycle: params.billing_cycle,
+    auth_method: params.auth_method,
+    source: params.source,
+  });
+}
+
+/**
  * D) landing_section_viewed
  * Disparar cuando una sección se vuelve visible (40% viewport)
  * Solo una vez por sesión por sección
