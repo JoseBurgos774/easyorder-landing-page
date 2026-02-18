@@ -76,7 +76,7 @@ Gestión de personal y nómina.
 - Respuesta en 24-48h
 
 ### WhatsApp
-**+52 667 272 9900**
+**+52 667 272 9302**
 - Consultas rápidas
 - Problemas urgentes
 - Respuesta en horario laboral
@@ -125,5 +125,5 @@ Desde tu panel de EasyOrder
 
 **📧 Contacto**: soporte@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

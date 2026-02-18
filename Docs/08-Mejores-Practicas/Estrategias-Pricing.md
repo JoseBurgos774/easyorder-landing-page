@@ -336,6 +336,6 @@ Sí, EasyOrder permite precios por ubicación.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

@@ -252,7 +252,7 @@
 
   if (!firstUTM && !currentUTM) {
     issues.push('❌ NO se están capturando parámetros UTM en localStorage/sessionStorage');
-    recommendations.push('👉 Implementar hook useUTMTracking (ver ANALISIS_SISTEMA_ANALITICA.md)');
+    recommendations.push('👉 Implementar hook useUTMTracking en el proyecto');
   }
 
   if (!window.fbq) {

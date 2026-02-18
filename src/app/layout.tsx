@@ -1,12 +1,17 @@
 import ChatWidget from '@/components/chat/ChatWidget'
+import { AuthModalProvider } from '@/contexts/AuthModalContext'
 import FacebookPixel from '@/components/FacebookPixel'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
 import PWARegister from '@/components/shared/PWARegister'
+import RybbitInit from '@/components/RybbitInit'
+import TimeOnPageTracker from '@/components/TimeOnPageTracker'
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
 import './globals.css'
+import FloatingDemoButton from '@/components/shared/FloatingDemoButton'
+import Script from "next/script";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -18,10 +23,10 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL("https://easyorder.mx"),
   title: {
-    default: "EasyOrder - Sistema POS #1 para Restaurantes en México",
-    template: "%s | EasyOrder",
+    default: "easy order - Cierra tu Restaurante en 10 Minutos | Trial Gratis 14 Días",
+    template: "%s | easy order",
   },
-  description: 'Digitaliza tu restaurante con EasyOrder. Sistema POS con menú QR, pedidos WhatsApp, gestión de inventario y analytics. 0% comisiones. Demo gratis sin tarjeta.',
+  description: 'Sistema POS que te devuelve el control. Pedidos, operación, cierre del día y reporte en un solo lugar. Prueba gratis 14 días, sin tarjeta de crédito.',
   applicationName: 'EasyOrder',
   keywords: [
     'pos restaurante',
@@ -184,6 +189,12 @@ export default function RootLayout({
             }),
           }}
         />
+
+        <Script
+          src="https://api-rybbit.nexgen.systems/api/script.js"
+          data-site-id="1"
+          strategy="afterInteractive"
+        />
       </head>
       <body
         className="min-h-screen font-sans antialiased"
@@ -199,14 +210,27 @@ export default function RootLayout({
           <FacebookPixel />
         </Suspense>
 
+        {/* Rybbit Analytics Initialization */}
+        <RybbitInit />
+
+        {/* Time on Page Tracker */}
+        <TimeOnPageTracker />
+
         {/* PWA Service Worker Registration */}
         <PWARegister />
 
-        {/* PWA Install Banner */}
-        <PWAInstallBanner />
+        {/* PWA Install Banner */} 
+      {/*Comentado para que no aparezca */}
+        {/* <PWAInstallBanner /> */}
 
-        <main>{children}</main>
 
+        <AuthModalProvider>
+          <main>{children}</main>
+        </AuthModalProvider>
+        
+        {/* Floating Demo Button */}
+        <FloatingDemoButton scrollToId="demo" />
+        
         {/* Live Chat Widget */}
         <Suspense fallback={null}>
           <ChatWidget />

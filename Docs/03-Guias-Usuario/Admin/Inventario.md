@@ -272,7 +272,7 @@ Sí, descarga la app móvil de EasyOrder Admin.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

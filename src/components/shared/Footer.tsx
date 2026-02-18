@@ -14,9 +14,8 @@ const footerSections = {
     title: 'Producto',
     links: [
       { label: 'Características', href: '/#caracteristicas' },
-      { label: 'Precios', href: '/#precios' },
-      { label: 'Planes', href: '/planes' },
-      { label: 'Demo', href: '/demo' },
+      { label: 'Precios', href: '/precios' },
+      { label: 'Funciones', href: '/funciones' },
       { label: 'Próximamente', href: '/proximamente' },
       { label: 'Integraciones', href: '/proximamente' },
       { label: 'API', href: '/proximamente' },
@@ -28,17 +27,16 @@ const footerSections = {
       { label: 'Acerca de', href: '/proximamente' },
       { label: 'Blog', href: '/proximamente' },
       { label: 'Carreras', href: '/proximamente' },
-      { label: 'Contacto', href: '/#demo' },
+      { label: 'Contacto', href: 'https://wa.me/526672729302' },
       { label: 'Partners', href: '/proximamente' },
     ],
   },
   recursos: {
-    title: 'Recursos',
+    title: 'Autoservicio',
     links: [
-      { label: 'Centro de Capacitación', href: '/capacitacion' },
       { label: 'Centro de Ayuda', href: '/centro-de-ayuda' },
-      // { label: 'Tutoriales', href: '/capacitacion' },
       { label: 'Documentación', href: '/proximamente' },
+      { label: 'Centro de Capacitación', href: '/capacitacion' },
       { label: 'Status', href: '/status' },
       { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
       { label: 'Política de Privacidad', href: '/politica-privacidad' },
@@ -119,9 +117,11 @@ export default function Footer() {
               <div className="flex items-center gap-3 text-sm">
                 <Mail size={18} className="text-primary-yellow" />
                 <a
-                  href="mailto:admin@easyorder.mx"
+                  href="https://wa.me/526672729302"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-neutral-100/80 hover:text-white transition-colors"
-                  onClick={() => handleContactClick('Email')}
+                  onClick={() => handleContactClick('WhatsApp')}
                 >
                   admin@easyorder.mx
                 </a>
@@ -190,10 +190,10 @@ export default function Footer() {
                 Términos
               </Link>
               <Link
-                href="/planes"
+                href="/precios"
                 className="text-neutral-100/60 hover:text-white text-sm transition-colors"
               >
-                Planes
+                Precios
               </Link>
               <Link
                 href="/cookies"

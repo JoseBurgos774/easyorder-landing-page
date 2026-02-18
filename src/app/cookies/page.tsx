@@ -587,8 +587,8 @@ export default function PoliticaCookies() {
                     <div className="space-y-3">
                       <p>
                         <strong>Email:</strong>{' '}
-                        <a href="mailto:admin@nexgen.mx" className="text-primary-orange hover:underline font-semibold">
-                          admin@nexgen.mx
+                        <a href="mailto:admin@easyorder.mx" className="text-primary-orange hover:underline font-semibold">
+                          admin@easyorder.mx
                         </a>
                       </p>
                       <p>
@@ -620,7 +620,7 @@ export default function PoliticaCookies() {
                       - Condiciones generales de uso del servicio
                     </li>
                     <li>
-                      <Link href="/planes" className="text-primary-orange hover:underline font-medium">
+                      <Link href="/precios" className="text-primary-orange hover:underline font-medium">
                         Planes y Precios
                       </Link>{' '}
                       - Información sobre nuestros planes de servicio
@@ -666,7 +666,7 @@ export default function PoliticaCookies() {
                   <Link href="/terminos-condiciones" className="text-primary-orange hover:underline font-medium">
                     Términos y Condiciones
                   </Link>
-                  <Link href="/planes" className="text-primary-orange hover:underline font-medium">
+                  <Link href="/precios" className="text-primary-orange hover:underline font-medium">
                     Planes y Precios
                   </Link>
                   <a href="https://www.youronlinechoices.com/es/" target="_blank" rel="noopener noreferrer" className="text-primary-orange hover:underline font-medium">

@@ -235,6 +235,6 @@ git push origin main --force
 
 ---
 
-**📧 Contacto**: admin@nexgen.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

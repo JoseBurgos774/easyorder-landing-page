@@ -3,6 +3,9 @@
 
 @import "tailwindcss";
 
+/* Configurar dark mode para Tailwind v4 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Custom Colors */
   --color-primary-yellow: #ffc107;
@@ -78,7 +81,9 @@
   background: linear-gradient(135deg, #1a1a1a 0%, #2d3436 100%);
 }
 
-/* Text colors */
+/* Text colors - Commented out to avoid conflicts with Tailwind dark mode */
+/* These classes are redundant with Tailwind and don't support dark mode variants */
+/*
 .text-white {
   color: #ffffff !important;
 }
@@ -126,8 +131,10 @@
 .text-error {
   color: #d63031;
 }
+*/
 
-/* Background colors */
+/* Background colors - Commented out to avoid conflicts with Tailwind dark mode */
+/*
 .bg-white {
   background-color: #ffffff;
 }
@@ -151,8 +158,10 @@
 .bg-primary-orange {
   background-color: #ff8c00;
 }
+*/
 
-/* Border colors */
+/* Border colors - Commented out to avoid conflicts with Tailwind dark mode */
+/*
 .border-neutral-200 {
   border-color: #e5e7eb;
 }
@@ -164,9 +173,14 @@
 .border-white {
   border-color: #ffffff;
 }
+*/
 
 html {
   scroll-behavior: smooth;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {
@@ -175,6 +189,28 @@ body {
   font-family: var(--font-family-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 200ms ease-in-out, color 200ms ease-in-out;
+}
+
+/* Interactive elements - cursor pointer for usability standards */
+button,
+[type="button"],
+[type="submit"],
+[type="reset"],
+[role="button"],
+a[href],
+label[for],
+select,
+summary,
+[tabindex]:not([tabindex="-1"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+[type="button"]:disabled,
+[type="submit"]:disabled,
+[type="reset"]:disabled {
+  cursor: not-allowed;
 }
 
 /* Select elements styling */
@@ -232,6 +268,10 @@ select optgroup {
 
 ::-webkit-scrollbar-track {
   background-color: var(--color-neutral-100);
+}
+
+.dark ::-webkit-scrollbar-track {
+  background-color: #1f2937;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -430,4 +470,51 @@ select optgroup {
 
 .animate-bounce-soft {
   animation: bounceSoft 2s infinite;
+}
+
+/* Phone Input Custom Styles */
+.phone-input-custom {
+  display: flex;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.phone-input-custom:focus-within {
+  border-color: #ff8c00;
+  box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.2);
+}
+
+.phone-input-custom .PhoneInputCountry {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 0.5rem 0.75rem 1rem;
+  background: #f9fafb;
+  border-right: 1px solid #e5e7eb;
+}
+
+.phone-input-custom .PhoneInputCountryIcon {
+  width: 1.5rem;
+  height: 1rem;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.phone-input-custom .PhoneInputCountrySelectArrow {
+  margin-left: 0.5rem;
+  color: #6b7280;
+}
+
+.phone-input-custom .PhoneInputInput {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  color: #1a1a1a;
+}
+
+.phone-input-custom .PhoneInputInput::placeholder {
+  color: #9ca3af;
 }

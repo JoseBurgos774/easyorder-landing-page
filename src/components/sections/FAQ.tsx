@@ -221,9 +221,15 @@ export default function FAQ() {
               y ayudarte a digitalizar tu restaurante.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg">
-                <Link href="https://soporte.easyorder.mx">Hablar con un Asesor</Link>
-              </Button>
+              <a
+                href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20pregunta%20sobre%20EasyOrder"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button size="lg">
+                  Hablar con un Asesor
+                </Button>
+              </a>
               <Button variant="secondary" size="lg" asChild>
                 <Link href="/centro-de-ayuda">Ver Centro de Ayuda</Link>
               </Button>

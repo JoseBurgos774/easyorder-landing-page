@@ -294,7 +294,7 @@ Sí, exporta a Excel/PDF o programa envío automático por email.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

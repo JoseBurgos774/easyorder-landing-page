@@ -1,11 +1,13 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
+import { useAuthModalSafe } from '@/contexts/AuthModalContext'
 import {
   trackCBQLoginAttempt,
   trackCBQMobileMenuToggle,
   trackCBQNavigation
 } from '@/lib/signals-gateway'
+import { trackSignupStarted } from '@/lib/rybbit-tracking'
 import { cn } from '@/lib/utils'
 import { Menu, X } from 'lucide-react'
 import Image from 'next/image'
@@ -14,16 +16,15 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
 const navItems = [
-  { label: 'Características', href: '/#caracteristicas', isAnchor: true },
-  { label: 'Beneficios', href: '/#beneficios', isAnchor: true },
-  { label: 'Precios', href: '/#precios', isAnchor: true },
-  { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
-  { label: 'Próximamente', href: '/proximamente', isAnchor: false },
-  // { label: 'Testimonios', href: '#testimonios', isAnchor: true },
-  { label: 'FAQ', href: '/#faq', isAnchor: true },
+  { label: 'Funciones', href: '/funciones', isAnchor: false },
+  { label: 'Precios', href: '/precios', isAnchor: false },
+  { label: 'Documentación', href: '/docs', isAnchor: false },
+  { label: 'Centro de Capacitación', href: '/capacitacion', isAnchor: false },
+  { label: 'Centro de Ayuda', href: '/centro-de-ayuda', isAnchor: false },
 ]
 
 export default function Navbar() {
+  const authModal = useAuthModalSafe()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const pathname = usePathname()
@@ -92,6 +93,25 @@ export default function Navbar() {
   const handleLoginClick = () => {
     // Track login attempt
     trackCBQLoginAttempt({ source: 'navbar' })
+    // Redirigir directamente a admin
+  }
+
+  const handleStartClick = (e: React.MouseEvent) => {
+    // Rybbit: signup_started
+    trackSignupStarted({ cta_location: 'header' })
+
+    trackCBQNavigation({
+      linkText: 'Comenzar Gratis',
+      linkType: 'nav_menu',
+      destination: '/auth'
+    })
+    
+    // Si hay AuthModalProvider, abrir modal
+    if (authModal) {
+      e.preventDefault()
+      authModal.openModal()
+      setIsMobileMenuOpen(false)
+    }
   }
 
   return (
@@ -165,13 +185,12 @@ export default function Navbar() {
                 Iniciar Sesión
               </a>
             </Button>
-            <a
-              href="https://easyorder.mx/#demo"
-              onClick={() => handleLinkClick('Demo Gratis', '/#demo')}
+            <button
+              onClick={handleStartClick}
               className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap"
             >
-              Demo Gratis
-            </a>
+              Comenzar Gratis
+            </button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -229,13 +248,12 @@ export default function Navbar() {
                     Iniciar Sesión
                   </a>
                 </Button>
-                <a
-                  href="https://easyorder.mx/#demo"
-                  onClick={() => handleLinkClick('Demo Gratis', '/#demo')}
+                <button
+                  onClick={handleStartClick}
                   className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
                 >
-                  Demo Gratis
-                </a>
+                  Comenzar Gratis
+                </button>
               </div>
             </div>
           </div>

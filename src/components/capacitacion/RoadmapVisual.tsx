@@ -34,7 +34,7 @@ export default function RoadmapVisual({ roadmap }: RoadmapVisualProps) {
               const stepProgressPercent = getStepProgress(step.tutorialesIds)
               const isCompleted = stepProgressPercent === 100
               const isInProgress = stepProgressPercent > 0 && stepProgressPercent < 100
-              const isLocked = index > 0 && getStepProgress(roadmap.steps[index - 1].tutorialesIds) === 0
+              const isLocked = index > 0 && getStepProgress(roadmap.steps[index - 1].tutorialesIds) < 100
 
               return (
                 <motion.div
@@ -107,7 +107,7 @@ export default function RoadmapVisual({ roadmap }: RoadmapVisualProps) {
           const stepProgressPercent = getStepProgress(step.tutorialesIds)
           const isCompleted = stepProgressPercent === 100
           const isInProgress = stepProgressPercent > 0 && stepProgressPercent < 100
-          const isLocked = index > 0 && getStepProgress(roadmap.steps[index - 1].tutorialesIds) === 0
+          const isLocked = index > 0 && getStepProgress(roadmap.steps[index - 1].tutorialesIds) < 100
 
           return (
             <motion.div

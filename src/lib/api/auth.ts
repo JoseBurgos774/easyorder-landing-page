@@ -30,6 +30,61 @@ function ensureConfigured() {
   }
 }
 
+/**
+ * Inicia sesión / registro con Google enviando el idToken al auth-service.
+ * Devuelve los datos de usuario y si requiere completar perfil.
+ */
+export interface GoogleLoginResponse {
+  mensaje: string;
+  requiereCompletarPerfil: boolean;
+  usuario: {
+    id: number;
+    nombre: string;
+    correo: string;
+    restaurante_id: number | null;
+    verificado: boolean;
+  };
+}
+
+export async function loginWithGoogle(idToken: string): Promise<GoogleLoginResponse> {
+  ensureConfigured();
+
+  const url = `${AUTH_BASE_URL}/google`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ idToken }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo autenticar con Google.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data && (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as GoogleLoginResponse;
+}
+
 export async function registerOwnerEmail(
   email: string,
   extras?: RegisterOwnerExtras

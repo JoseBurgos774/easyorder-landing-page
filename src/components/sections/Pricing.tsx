@@ -1,6 +1,7 @@
 'use client'
 
 import { Button, buttonVariants } from '@/components/ui/button'
+import { useAuthModal } from '@/contexts/AuthModalContext'
 import * as gtag from '@/lib/gtag'
 import {
   trackCBQAddPaymentInfo,
@@ -51,7 +52,6 @@ const plans = [
       { text: '10 empleados', included: true },
       { text: 'POS completo', included: true },
       { text: 'Órdenes ilimitadas', included: true },
-      { text: '3 dispositivos', included: true },
       // { text: 'Inventario avanzado', included: true },
       { text: 'Reportes diarios', included: true },
       { text: 'WhatsApp Bot incluido', included: true },
@@ -72,7 +72,6 @@ const plans = [
       { text: '30 empleados', included: true },
       { text: 'POS + KDS', included: true },
       { text: 'Órdenes ilimitadas', included: true },
-      { text: 'Dispositivos ilimitados', included: true },
       // { text: 'Inventario con predicción', included: true },
       { text: 'Analytics avanzado', included: true },
       { text: 'WhatsApp Bot + IA', included: true },
@@ -106,6 +105,7 @@ const plans = [
 ]
 
 export default function Pricing() {
+  const { openModal } = useAuthModal()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const router = useRouter()
@@ -140,8 +140,8 @@ export default function Pricing() {
         value: 0
       })
 
-      // Redirigir a registro gratuito
-      router.push('/demo')
+      // Abrir modal de registro PLG
+      openModal()
       return
     }
 
@@ -154,8 +154,8 @@ export default function Pricing() {
         source: 'pricing_section'
       })
 
-      // Redirigir a contacto de ventas
-      window.location.href = 'mailto:ventas@easyorder.mx'
+      // Redirigir a WhatsApp
+window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
       return
     }
 
@@ -208,11 +208,9 @@ export default function Pricing() {
 
       // Track ViewContent cuando hacen hover
       trackCBQViewContent({
-        contentName: `Plan ${planName}`,
-        contentCategory: 'Pricing Plan',
-        contentType: 'product',
-        value: finalPrice,
-        contentIds: [planName.toLowerCase()]
+        contentName: `Plan ${planName} Hover`,
+        contentCategory: 'Pricing',
+        value: finalPrice
       })
     }
   }
@@ -388,12 +386,14 @@ export default function Pricing() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="mailto:ventas@easyorder.mx"
+                href="https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise"
+                target="_blank"
+                rel="noopener noreferrer"
                 className={buttonVariants({ size: 'lg', className: "whitespace-nowrap cursor-pointer" })}
               >
                 Hablar con Ventas
               </a>
-              <Button variant="secondary" size="lg" className="h-auto py-3" onClick={() => router.push('/planes')}>
+              <Button variant="secondary" size="lg" className="h-auto py-3" onClick={() => router.push('/precios')}>
                 <span className="hidden md:inline">Comparar Planes en Detalle</span>
                 <span className="md:hidden">Comparar Planes</span>
               </Button>

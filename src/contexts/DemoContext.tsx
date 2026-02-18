@@ -1,7 +1,7 @@
 "use client";
 
 import { Producto } from "@/data/demoMockup";
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
 export type DemoRole = "cliente" | "admin" | null;
 export type AdminView =
@@ -16,6 +16,13 @@ export interface CartItem {
   cantidad: number;
   modificadores?: Record<string, string>;
   notas?: string;
+}
+
+// PLG Landing specific state
+export interface PLGState {
+  source: string | null;
+  isTrialMode: boolean;
+  segment: string | null;
 }
 
 interface DemoContextType {
@@ -46,6 +53,10 @@ interface DemoContextType {
   orderNumber: string | null;
   setOrderNumber: (value: string | null) => void;
 
+  // PLG state
+  plgState: PLGState;
+  initFromURLParams: () => void;
+
   // Reset demo
   resetDemo: () => void;
 }
@@ -61,6 +72,39 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [plgState, setPLGState] = useState<PLGState>({
+    source: null,
+    isTrialMode: false,
+    segment: null,
+  });
+
+  // Initialize from URL params (called from /demo page)
+  const initFromURLParams = () => {
+    if (typeof window === "undefined") return;
+    
+    const params = new URLSearchParams(window.location.search);
+    const role = params.get("role");
+    const source = params.get("source");
+    const trial = params.get("trial");
+    const segment = params.get("segment");
+
+    // Set PLG state
+    setPLGState({
+      source: source,
+      isTrialMode: trial === "true",
+      segment: segment,
+    });
+
+    // Auto-select role if provided
+    if (role === "admin" || role === "cliente") {
+      setSelectedRole(role);
+    }
+  };
+
+  // Auto-init on mount if we're in browser
+  useEffect(() => {
+    initFromURLParams();
+  }, []);
 
   const addToCart = (item: CartItem) => {
     setCart((prev) => {
@@ -135,6 +179,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setCart([]);
     setIsOrderPlaced(false);
     setOrderNumber(null);
+    setPLGState({
+      source: null,
+      isTrialMode: false,
+      segment: null,
+    });
   };
 
   return (
@@ -158,6 +207,8 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         setIsOrderPlaced,
         orderNumber,
         setOrderNumber,
+        plgState,
+        initFromURLParams,
         resetDemo,
       }}
     >

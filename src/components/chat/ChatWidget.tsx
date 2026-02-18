@@ -52,12 +52,48 @@ export default function ChatWidget() {
   
   const [isUploading, setIsUploading] = useState(false)
   const [pendingImage, setPendingImage] = useState<{ file: File; preview: string } | null>(null)
+  const [isMobile, setIsMobile] = useState(false)
+  const [isVisible, setIsVisible] = useState(true)
+  const [hasMounted, setHasMounted] = useState(false)
   
   const socketRef = useRef<ChatSocket | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const messageInputRef = useRef<HTMLInputElement>(null)
+
+  // Set mounted state to prevent hydration mismatch
+  useEffect(() => {
+    setHasMounted(true)
+  }, [])
+
+  // Detect mobile and handle scroll
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768)
+    }
+
+    const handleScroll = () => {
+      const scrollTop = window.scrollY
+      const docHeight = document.documentElement.scrollHeight
+      const winHeight = window.innerHeight
+      const scrollPercent = (scrollTop / (docHeight - winHeight)) * 100
+
+      // Ocultar cuando está al 90% del scroll
+      setIsVisible(scrollPercent < 90)
+    }
+
+    checkMobile()
+    handleScroll() // Initial check
+
+    window.addEventListener('resize', checkMobile)
+    window.addEventListener('scroll', handleScroll)
+
+    return () => {
+      window.removeEventListener('resize', checkMobile)
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [])
 
   // Scroll to bottom
   useEffect(() => {
@@ -356,6 +392,11 @@ export default function ChatWidget() {
     })
   }
 
+  // Don't render anything until mounted to prevent hydration mismatch
+  if (!hasMounted) {
+    return null
+  }
+
   return (
     <>
       {/* Chat Button */}
@@ -366,7 +407,7 @@ export default function ChatWidget() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={handleOpen}
-            className="fixed bottom-6 right-6 z-50 w-16 h-16 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red rounded-full shadow-lg flex items-center justify-center text-white hover:shadow-xl transition-shadow group"
+            className={`fixed right-6 z-50 w-16 h-16 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red rounded-full shadow-lg flex items-center justify-center text-white hover:shadow-xl transition-shadow group ${isMobile && isVisible ? 'bottom-22' : 'bottom-6'}`}
           >
             <MessageSquare className="w-7 h-7 group-hover:scale-110 transition-transform" />
             
@@ -392,7 +433,7 @@ export default function ChatWidget() {
               height: isMinimized ? 'auto' : '560px'
             }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-6 right-6 z-50 w-96 bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+            className={`fixed right-6 z-50 w-96 bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col ${isMobile && isVisible ? 'bottom-20' : 'bottom-6'}`}
           >
             {/* Header */}
             <div 

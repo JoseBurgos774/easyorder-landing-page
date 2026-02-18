@@ -257,7 +257,7 @@ Si alguna disposición es inválida o inaplicable, las restantes conservarán su
 
 ## 24. Contacto
 
-**Área legal del Proveedor de Servicios:** correo registrado ante la autoridad fiscal: **admin@nexgen.mx**
+**Área legal del Proveedor de Servicios:** correo registrado ante la autoridad fiscal: **admin@easyorder.mx**
 
 ---
 
@@ -289,7 +289,7 @@ Si tienes preguntas sobre nuestros términos, nuestro equipo legal está disponi
 
 ---
 
-**📧 Contacto**: admin@nexgen.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 

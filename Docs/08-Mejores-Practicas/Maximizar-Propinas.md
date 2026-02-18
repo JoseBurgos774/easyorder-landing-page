@@ -317,6 +317,6 @@ Según política: fin de turno, quincenal o mensual.
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
 

@@ -51,7 +51,7 @@ export default function DemoWrapper({
   };
 
   const goToDemoOnHome = () => {
-    window.location.href = "https://easyorder.mx/demoform";
+    window.location.href = "https://easyorder.mx/";
   };
 
   return (

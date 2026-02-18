@@ -283,7 +283,7 @@ Ver programa completo: [Capacitación](../07-Capacitacion/)
 
 📧 **Email:** soporte@easyorder.mx (Todos los planes)
 💬 **Chat:** Desde tu panel (Plus+)
-📱 **WhatsApp:** +52 667 272 9900 (Plus+)
+📱 **WhatsApp:** +52 667 272 9302 (Plus+)
 📞 **Teléfono:** Línea directa (Enterprise)
 
 **Horarios:**
@@ -335,7 +335,7 @@ Ver programa completo: [Capacitación](../07-Capacitacion/)
 
 ---
 
-**📧 Contacto**: hola@easyorder.mx
+**📧 Contacto**: admin@easyorder.mx
 **🌐 Website**: https://easyorder.mx
-**📱 WhatsApp**: +52 667 272 9900
+**📱 WhatsApp**: +52 667 272 9302
 
