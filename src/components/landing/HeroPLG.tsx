@@ -12,6 +12,11 @@ import {
   CreditCard,
   Play,
   Star,
+  QrCode,
+  Wallet,
+  Package,
+  BarChart3,
+  HelpCircle,
 } from 'lucide-react'
 import Image from 'next/image'
 import { useAuthModal } from '@/contexts/AuthModalContext'
@@ -21,6 +26,13 @@ const trustBadges = [
   { icon: CreditCard, text: 'Sin tarjeta de crédito' },
   { icon: Clock, text: 'Configuración en 5 min' },
   { icon: Calendar, text: 'Cancela cuando quieras' },
+]
+
+const benefits = [
+  { icon: QrCode, text: 'QR para menú digital' },
+  { icon: Wallet, text: 'Control de pagos' },
+  { icon: Package, text: 'Gestión de stock' },
+  { icon: BarChart3, text: 'Reportes en tiempo real' },
 ]
 
 const stats = [
@@ -167,10 +179,17 @@ export default function HeroPLG() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="text-lg md:text-xl text-neutral-700 mb-8 leading-relaxed"
+              className="text-lg md:text-xl text-neutral-700 mb-4 leading-relaxed"
             >
-              Pedidos, operación, cierre y reporte en un solo lugar.{' '}
-              <span className="font-semibold text-neutral-900">Configura tu menú y recibe tu primer pedido hoy mismo.</span>
+              Pedidos, operación, cierre y reporte en un solo lugar.
+            </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.45 }}
+              className="text-lg md:text-xl font-semibold text-neutral-900 mb-8 leading-relaxed"
+            >
+              Configura tu menú y recibe tu primer pedido hoy mismo.
             </motion.p>
 
             {/* Trust Badges */}
@@ -178,14 +197,32 @@ export default function HeroPLG() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="flex flex-wrap gap-4 mb-8"
+              className="flex flex-wrap gap-x-6 gap-y-3 mb-6"
             >
               {trustBadges.map((badge, index) => {
                 const Icon = badge.icon
                 return (
-                  <div key={index} className="flex items-center gap-2 text-neutral-700">
-                    <Icon className="w-5 h-5 text-success" />
+                  <div key={index} className="flex items-center gap-2 text-neutral-600">
+                    <Icon className="w-5 h-5 text-[#4d9863]" />
                     <span className="text-sm font-medium">{badge.text}</span>
+                  </div>
+                )
+              })}
+            </motion.div>
+
+            {/* Benefits List */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6 }}
+              className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8 bg-[#f8fdf9] p-4 rounded-lg border border-[#4d9863]/10"
+            >
+              {benefits.map((benefit, index) => {
+                const Icon = benefit.icon
+                return (
+                  <div key={index} className="flex items-center gap-2 text-neutral-700">
+                    <Icon className="w-5 h-5 text-[#4d9863]" />
+                    <span className="text-sm font-medium">{benefit.text}</span>
                   </div>
                 )
               })}
@@ -195,8 +232,8 @@ export default function HeroPLG() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="flex flex-col sm:flex-row gap-4 mb-10"
+              transition={{ delay: 0.7 }}
+              className="flex flex-col sm:flex-row gap-4 mb-6"
             >
               <Button size="xl" onClick={handleTrialCTA} className="group whitespace-nowrap">
                 <Play className="mr-2 w-5 h-5" />
@@ -204,6 +241,16 @@ export default function HeroPLG() {
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Button>
             </motion.div>
+
+            {/* Final Hook */}
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8 }}
+              className="text-sm text-neutral-600 mb-10"
+            >
+              👉 <span className="font-semibold">Encuentra tu plan</span> y empieza hoy mismo
+            </motion.p>
 
             {/* Social Proof */}
             <motion.div
@@ -278,7 +325,7 @@ export default function HeroPLG() {
                 <div className="aspect-[4/3] bg-gradient-soft relative">
                   <video
                     ref={videoRef}
-                    src="/demo2.mp4"
+                    src="/Videos/Corte-y-Reporte.mp4"
                     poster="/EasyOrder.png"
                     className="w-full h-full object-cover"
                     autoPlay
@@ -296,7 +343,7 @@ export default function HeroPLG() {
                 <div className="bg-white px-6 py-4 border-t border-neutral-100">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="w-5 h-5 text-success" />
+                      <CheckCircle className="w-5 h-5 text-[#4d9863]" />
                       <span className="text-sm font-medium text-neutral-700">
                         Cierre del día completado
                       </span>
@@ -307,17 +354,19 @@ export default function HeroPLG() {
               </div>
 
               {/* Floating cards */}
+              {/* Help Bubble */}
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -top-4 -right-4 bg-white rounded-xl shadow-xl p-3 flex items-center gap-2"
+                className="absolute -top-4 -right-4 bg-[#f7a42c] rounded-xl shadow-xl p-4 max-w-[200px]"
+                style={{ cursor: 'pointer', opacity: 0.95 }}
               >
-                <div className="w-10 h-10 bg-success/10 rounded-lg flex items-center justify-center">
-                  <CheckCircle className="w-6 h-6 text-success" />
-                </div>
-                <div>
-                  <p className="text-xs text-neutral-500">Reporte enviado</p>
-                  <p className="text-sm font-bold text-neutral-900">WhatsApp</p>
+                <div className="flex items-start gap-2">
+                  <HelpCircle className="w-5 h-5 text-white flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-bold text-white mb-1">Necesitas ayuda?</p>
+                    <p className="text-xs text-white/90">¿Quieres que te mostremos cómo funciona en 2 minutos?</p>
+                  </div>
                 </div>
               </motion.div>
 
@@ -326,8 +375,8 @@ export default function HeroPLG() {
                 transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
                 className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-xl p-3 flex items-center gap-2"
               >
-                <div className="w-10 h-10 bg-primary-yellow/10 rounded-lg flex items-center justify-center">
-                  <Clock className="w-6 h-6 text-primary-orange" />
+                <div className="w-10 h-10 bg-[#4d9863]/10 rounded-lg flex items-center justify-center">
+                  <Clock className="w-6 h-6 text-[#4d9863]" />
                 </div>
                 <div>
                   <p className="text-xs text-neutral-500">Tiempo de cierre</p>
