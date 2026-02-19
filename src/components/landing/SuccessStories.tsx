@@ -261,26 +261,26 @@ export default function SuccessStories() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}
-          className="mt-12 text-center"
+          className="mt-12 flex justify-center"
         >
-          <div className="inline-flex items-center gap-6 bg-white rounded-full px-8 py-4 shadow-soft">
+          <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 bg-white rounded-2xl md:rounded-full px-4 md:px-8 py-4 shadow-soft max-w-full">
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold gradient-text">500+</span>
-              <span className="text-sm text-neutral-600">restaurantes</span>
+              <span className="text-xl md:text-2xl font-bold gradient-text">500+</span>
+              <span className="text-xs md:text-sm text-neutral-600">restaurantes</span>
             </div>
-            <div className="w-px h-8 bg-neutral-200" />
+            <div className="hidden md:block w-px h-8 bg-neutral-200" />
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold gradient-text">4.9/5</span>
+              <span className="text-xl md:text-2xl font-bold gradient-text">4.9/5</span>
               <div className="flex items-center gap-0.5">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="w-4 h-4 fill-primary-yellow text-primary-yellow" />
+                  <Star key={i} className="w-3 md:w-4 h-3 md:h-4 fill-primary-yellow text-primary-yellow" />
                 ))}
               </div>
             </div>
-            <div className="w-px h-8 bg-neutral-200" />
+            <div className="hidden md:block w-px h-8 bg-neutral-200" />
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold gradient-text">97%</span>
-              <span className="text-sm text-neutral-600">renovación</span>
+              <span className="text-xl md:text-2xl font-bold gradient-text">97%</span>
+              <span className="text-xs md:text-sm text-neutral-600">renovación</span>
             </div>
           </div>
         </motion.div>
