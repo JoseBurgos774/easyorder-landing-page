@@ -174,7 +174,7 @@ export default function SuccessStories() {
                           <span className="font-bold text-neutral-900">{metric.after}</span>
                         </div>
                       </div>
-                      <div className="bg-success/10 text-success font-bold px-3 py-1 rounded-full text-sm">
+                      <div className="bg-[#eaf6ee] text-[#4d9863] font-bold px-3 py-1 rounded-full text-sm">
                         {metric.improvement}
                       </div>
                     </div>
@@ -187,14 +187,14 @@ export default function SuccessStories() {
                 <div className="text-center">
                   <Clock className="w-16 h-16 mx-auto mb-4 opacity-90" />
                   <p className="text-6xl font-bold mb-2">10 min</p>
-                  <p className="text-xl opacity-90 mb-6">Cierre del día</p>
-                  <div className="w-24 h-1 bg-white/30 rounded mx-auto mb-6" />
+                  <p className="text-xl opacity-90 mb-2">Cierre del día</p>
+                  <p className="mb-2 text-lg opacity-80">vs</p>
                   <p className="text-lg opacity-80">
-                    vs 2+ horas antes
+                    Antes: 2+ horas
                   </p>
                   <div className="mt-8 flex items-center justify-center gap-2">
                     <TrendingUp className="w-5 h-5" />
-                    <span className="font-semibold">92% más rápido</span>
+                    <span className="font-semibold">Hasta 92% más rápido</span>
                   </div>
                 </div>
               </div>
