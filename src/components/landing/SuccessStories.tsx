@@ -170,7 +170,7 @@ export default function SuccessStories() {
                           <span className="text-neutral-400 line-through text-sm">
                             {metric.before}
                           </span>
-                          <ArrowDown className="w-4 h-4 text-success rotate-[-90deg]" />
+                          <ArrowDown className="w-4 h-4 text-[#4d9863] rotate-[-90deg]" />
                           <span className="font-bold text-neutral-900">{metric.after}</span>
                         </div>
                       </div>
@@ -244,12 +244,12 @@ export default function SuccessStories() {
               <blockquote className="text-neutral-600 italic mb-4">"{story.quote}"</blockquote>
 
               {/* Key metric */}
-              <div className="flex items-center justify-between p-3 bg-success/5 rounded-lg border border-success/20">
+              <div className="flex items-center justify-between p-3 bg-[#eaf6ee] rounded-lg border border-[#4d9863]/20">
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-success" />
+                  <CheckCircle className="w-5 h-5 text-[#4d9863]" />
                   <span className="text-sm text-neutral-600">{story.metrics[0].label}</span>
                 </div>
-                <span className="font-bold text-success">{story.metrics[0].improvement}</span>
+                <span className="font-bold text-[#4d9863]">{story.metrics[0].improvement}</span>
               </div>
             </motion.div>
           ))}

@@ -136,7 +136,15 @@ export default function Navbar() {
                 priority
               />
             </div>
-            <span className="font-bold text-xl gradient-text">EasyOrder</span>
+            <div className="relative w-36 h-8">
+              <Image
+                src="/Logos/SIN FONDO/logo-sin-bordes.png"
+                alt="EasyOrder"
+                fill
+                className="object-contain object-left"
+                priority
+              />
+            </div>
           </Link>
 
           {/* Desktop Navigation */}

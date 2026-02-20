@@ -106,7 +106,7 @@ export default function FinalCTA() {
             transition={{ delay: 0.2 }}
             className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-6 py-3 mb-8"
           >
-            <CheckCircle className="w-5 h-5 text-success" />
+            <CheckCircle className="w-5 h-5 text-[#4d9863]" />
             <span className="font-semibold">
               500+ restaurantes ya cierran el día con easy order
             </span>

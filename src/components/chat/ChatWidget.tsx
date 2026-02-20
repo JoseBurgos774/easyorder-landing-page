@@ -407,9 +407,17 @@ export default function ChatWidget() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             onClick={handleOpen}
-            className={`fixed right-6 z-50 w-16 h-16 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red rounded-full shadow-lg flex items-center justify-center text-white hover:shadow-xl transition-shadow group ${isMobile && isVisible ? 'bottom-22' : 'bottom-6'}`}
+             className={`fixed right-6 z-50 bg-[#f7a42c] rounded-2xl shadow-lg hover:shadow-xl transition-shadow p-4 max-w-xs ${isMobile && isVisible ? 'bottom-22' : 'bottom-6'}`}
           >
-            <MessageSquare className="w-7 h-7 group-hover:scale-110 transition-transform" />
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                <MessageSquare className="w-4 h-4 text-white" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-bold text-white mb-1">Necesitas ayuda?</p>
+                <p className="text-xs text-white/90">¿Quieres que te mostremos cómo funciona en 2 minutos?</p>
+              </div>
+            </div>
             
             {/* Unread indicator */}
             {hasUnread && (
