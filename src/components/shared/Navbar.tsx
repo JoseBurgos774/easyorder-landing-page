@@ -19,8 +19,8 @@ const navItems = [
   { label: 'Funciones', href: '/funciones', isAnchor: false },
   { label: 'Planes', href: '/precios', isAnchor: false },
   { label: 'Documentación', href: '/docs', isAnchor: false },
-  { label: 'Centro de Capacitación', href: '/capacitacion', isAnchor: false },
-  { label: 'Centro de Ayuda', href: '/centro-de-ayuda', isAnchor: false },
+  { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
+  { label: 'Ayuda', href: '/centro-de-ayuda', isAnchor: false },
 ]
 
 export default function Navbar() {
@@ -190,8 +190,19 @@ export default function Navbar() {
 
           {/* Desktop CTA Buttons */}
           <div className="hidden lg:flex items-center gap-3">
+
             <Button variant="ghost" asChild className={cn(
-              'whitespace-nowrap font-semibold',
+              'whitespace-nowrap font-bold border border-primary-orange bg-white text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5',
+              isScrolled ? '' : ''
+            )}>
+              <Link href="/descarga" onClick={() => handleLinkClick('Descargar', '/descarga')}>
+                Descargar
+              </Link>
+            </Button>
+
+
+            <Button variant="ghost" asChild className={cn(
+              'whitespace-nowrap border  font-bold',
               isScrolled ? 'text-neutral-800' : 'text-neutral-800'
             )}>
               <a
@@ -204,14 +215,7 @@ export default function Navbar() {
               </a>
             </Button>
 
-            <Button variant="ghost" asChild className={cn(
-              'whitespace-nowrap font-bold text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5',
-              isScrolled ? '' : ''
-            )}>
-              <Link href="/descarga" onClick={() => handleLinkClick('Descargar', '/descarga')}>
-                Descargar
-              </Link>
-            </Button>
+
 
             <button
               onClick={handleStartClick}
@@ -274,7 +278,7 @@ export default function Navbar() {
               <div className="pt-4 space-y-3 border-t">
                 <Button variant="secondary" asChild className="w-full whitespace-nowrap font-bold">
                   <Link href="/descarga" onClick={() => handleLinkClick('Descargar', '/descarga')}>
-                    Descargar App
+                    Descargar
                   </Link>
                 </Button>
 
