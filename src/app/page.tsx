@@ -27,7 +27,7 @@ export default function HomePage() {
       </Suspense>
 
       <Navbar />
-      
+
       <main>
         <HeroPLG />
         <ProblemSolution />
@@ -39,7 +39,7 @@ export default function HomePage() {
         <FAQPLG />
         <FinalCTA />
       </main>
-      
+
       <Footer />
     </>
   )

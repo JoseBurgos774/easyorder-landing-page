@@ -19,8 +19,8 @@ const navItems = [
   { label: 'Funciones', href: '/funciones', isAnchor: false },
   { label: 'Planes', href: '/precios', isAnchor: false },
   { label: 'Documentación', href: '/docs', isAnchor: false },
-  { label: 'Centro de Capacitación', href: '/capacitacion', isAnchor: false },
-  { label: 'Centro de Ayuda', href: '/centro-de-ayuda', isAnchor: false },
+  { label: 'Capacitación', href: '/capacitacion', isAnchor: false },
+  { label: 'Ayuda', href: '/centro-de-ayuda', isAnchor: false },
 ]
 
 export default function Navbar() {
@@ -54,7 +54,7 @@ export default function Navbar() {
     e.preventDefault()
     const hash = href.replace('/', '')
     const target = document.querySelector(hash)
-    
+
     if (target) {
       const offset = 80
       const bodyRect = document.body.getBoundingClientRect().top
@@ -105,7 +105,7 @@ export default function Navbar() {
       linkType: 'nav_menu',
       destination: '/auth'
     })
-    
+
     // Si hay AuthModalProvider, abrir modal
     if (authModal) {
       e.preventDefault()
@@ -156,8 +156,13 @@ export default function Navbar() {
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.href, item.label)}
                   className={cn(
-                    'text-sm font-medium transition-colors hover:text-primary-orange relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary-orange after:transition-all after:duration-300 hover:after:w-full',
-                    isScrolled ? 'text-neutral-800' : 'text-neutral-800'
+                    'text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300',
+                    item.label === 'Descarga'
+                      ? 'text-[#F7A42C] after:w-full after:bg-[#F7A42C]'
+                      : cn(
+                        'hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full',
+                        isScrolled ? 'text-neutral-800' : 'text-neutral-800'
+                      )
                   )}
                 >
                   {item.label}
@@ -168,8 +173,13 @@ export default function Navbar() {
                   href={item.href}
                   onClick={() => handleLinkClick(item.label, item.href)}
                   className={cn(
-                    'text-sm font-medium transition-colors hover:text-primary-orange relative after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary-orange after:transition-all after:duration-300 hover:after:w-full',
-                    isScrolled ? 'text-neutral-800' : 'text-neutral-800'
+                    'text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300',
+                    item.label === 'Descarga'
+                      ? 'text-[#F7A42C] after:w-full after:bg-[#F7A42C]'
+                      : cn(
+                        'hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full',
+                        isScrolled ? 'text-neutral-800' : 'text-neutral-800'
+                      )
                   )}
                 >
                   {item.label}
@@ -179,10 +189,21 @@ export default function Navbar() {
           </div>
 
           {/* Desktop CTA Buttons */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-3">
+
             <Button variant="ghost" asChild className={cn(
-              'whitespace-nowrap',
-              isScrolled ? 'text-neutral-800' : 'text-neutral-800 hover:bg-white/10'
+              'whitespace-nowrap font-bold border border-primary-orange bg-white text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5',
+              isScrolled ? '' : ''
+            )}>
+              <Link href="/descarga" onClick={() => handleLinkClick('Descargar', '/descarga')}>
+                Descargar
+              </Link>
+            </Button>
+
+
+            <Button variant="ghost" asChild className={cn(
+              'whitespace-nowrap border  font-bold',
+              isScrolled ? 'text-neutral-800' : 'text-neutral-800'
             )}>
               <a
                 href="https://admin.easyorder.mx"
@@ -190,12 +211,15 @@ export default function Navbar() {
                 rel="noopener noreferrer"
                 onClick={handleLoginClick}
               >
-                Iniciar Sesión
+                Ingresar
               </a>
             </Button>
+
+
+
             <button
               onClick={handleStartClick}
-              className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap"
+              className="inline-flex items-center justify-center rounded-lg font-bold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[2.75rem] px-6 py-2 text-sm bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap"
             >
               Comenzar Gratis
             </button>
@@ -230,7 +254,10 @@ export default function Navbar() {
                     key={item.label}
                     href={item.href}
                     onClick={(e) => handleNavClick(e, item.href, item.label)}
-                    className="block py-2 text-neutral-800 font-medium hover:text-primary-orange transition-colors"
+                    className={cn(
+                      "block py-2 font-medium transition-colors",
+                      item.label === 'Descarga' ? "text-[#F7A42C]" : "text-neutral-800 hover:text-primary-orange"
+                    )}
                   >
                     {item.label}
                   </a>
@@ -239,14 +266,23 @@ export default function Navbar() {
                     key={item.label}
                     href={item.href}
                     onClick={() => handleLinkClick(item.label, item.href)}
-                    className="block py-2 text-neutral-800 font-medium hover:text-primary-orange transition-colors"
+                    className={cn(
+                      "block py-2 font-medium transition-colors",
+                      item.label === 'Descarga' ? "text-[#F7A42C]" : "text-neutral-800 hover:text-primary-orange"
+                    )}
                   >
                     {item.label}
                   </Link>
                 )
               )}
               <div className="pt-4 space-y-3 border-t">
-                <Button variant="secondary" asChild className="w-full whitespace-nowrap">
+                <Button variant="secondary" asChild className="w-full whitespace-nowrap font-bold">
+                  <Link href="/descarga" onClick={() => handleLinkClick('Descargar', '/descarga')}>
+                    Descargar
+                  </Link>
+                </Button>
+
+                <Button variant="ghost" asChild className="w-full whitespace-nowrap font-semibold">
                   <a
                     href="https://admin.easyorder.mx"
                     target="_blank"
@@ -256,9 +292,10 @@ export default function Navbar() {
                     Iniciar Sesión
                   </a>
                 </Button>
+
                 <button
                   onClick={handleStartClick}
-                  className="inline-flex items-center justify-center rounded-lg font-semibold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
+                  className="inline-flex items-center justify-center rounded-lg font-bold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-[3rem] px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
                 >
                   Comenzar Gratis
                 </button>
