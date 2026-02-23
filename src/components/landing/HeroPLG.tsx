@@ -192,30 +192,12 @@ export default function HeroPLG() {
               Configura tu menú y recibe tu primer pedido hoy mismo.
             </motion.p>
 
-            {/* Trust Badges */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="flex flex-wrap gap-x-6 gap-y-3 mb-6"
-            >
-              {trustBadges.map((badge, index) => {
-                const Icon = badge.icon
-                return (
-                  <div key={index} className="flex items-center gap-2 text-neutral-600">
-                    <Icon className="w-5 h-5 text-[#4d9863]" />
-                    <span className="text-sm font-medium">{badge.text}</span>
-                  </div>
-                )
-              })}
-            </motion.div>
-
             {/* Benefits List */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8 bg-[#f8fdf9] p-4 rounded-lg border border-[#4d9863]/10"
+              className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8 p-4 rounded-lg"
             >
               {benefits.map((benefit, index) => {
                 const Icon = benefit.icon
@@ -235,23 +217,41 @@ export default function HeroPLG() {
               transition={{ delay: 0.7 }}
               className="flex flex-col sm:flex-row gap-4 mb-6"
             >
-              <Button size="xl" onClick={handleTrialCTA} className="group whitespace-nowrap">
+              <Button size="xl" onClick={handleTrialCTA} className="group whitespace-nowrap flex-1">
                 <Play className="mr-2 w-5 h-5" />
                 Comenzar Gratis
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Button>
+              {/* Final Hook */}
+              <Button
+                size="xl"
+                variant="outline"
+                onClick={() => window.location.href = '/precios'}
+                className="border-2 border-primary-orange text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1"
+              >
+                Encuentra tu plan
+                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              </Button>
             </motion.div>
 
-            {/* Final Hook */}
-            <motion.p
+
+      {/* Trust Badges */}
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
-              className="text-sm text-neutral-600 mb-10"
+              transition={{ delay: 0.5 }}
+              className="flex flex-wrap gap-x-6 gap-y-3 mb-6"
             >
-              👉 <span className="font-semibold">Encuentra tu plan</span> y empieza hoy mismo
-            </motion.p>
-
+              {trustBadges.map((badge, index) => {
+                const Icon = badge.icon
+                return (
+                  <div key={index} className="flex items-center gap-2 text-neutral-600">
+                    <Icon className="w-5 h-5 text-[#4d9863]" />
+                    <span className="text-sm font-medium">{badge.text}</span>
+                  </div>
+                )
+              })}
+            </motion.div>
             {/* Social Proof */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -325,7 +325,7 @@ export default function HeroPLG() {
                 <div className="aspect-[4/3] bg-gradient-soft relative">
                   <video
                     ref={videoRef}
-                    src="/Videos/Corte-y-Reporte.mp4"
+                    src="https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/1.+Video+principal%2C+corte+de+caja.mp4"
                     poster="/EasyOrder.png"
                     className="w-full h-full object-cover"
                     autoPlay
@@ -358,15 +358,15 @@ export default function HeroPLG() {
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -top-4 -right-4 bg-[#f7a42c] rounded-xl shadow-xl p-4 max-w-[200px]"
+                className="absolute -top-4 -right-4 bg-white rounded-xl shadow-xl p-3 flex items-center gap-2"
                 style={{ cursor: 'pointer', opacity: 0.95 }}
               >
-                <div className="flex items-start gap-2">
-                  <HelpCircle className="w-5 h-5 text-white flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-bold text-white mb-1">Necesitas ayuda?</p>
-                    <p className="text-xs text-white/90">¿Quieres que te mostremos cómo funciona en 2 minutos?</p>
-                  </div>
+                <div className="w-10 h-10 bg-success/10 rounded-lg flex items-center justify-center">
+                  <CheckCircle className="w-6 h-6 text-success" />
+                </div>
+                <div>
+                  <p className="text-xs text-neutral-500">Reporte enviado</p>
+                  <p className="text-sm font-bold text-neutral-900">WhatsApp</p>
                 </div>
               </motion.div>
 

@@ -25,6 +25,7 @@ export default function AuthLogin({
   errorMessage,
 }: AuthLoginProps) {
   const [phoneNumber, setPhoneNumber] = useState<string | undefined>()
+  const [email, setEmail] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
   const handleWhatsAppSubmit = async (e: React.FormEvent) => {
@@ -58,10 +59,10 @@ export default function AuthLogin({
       {/* Header */}
       <div className="text-center mb-8">
         <h1 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
-          Bienvenido de Vuelta
+          Bienvenido
         </h1>
         <p className="text-neutral-600">
-          Inicia sesión con tu cuenta
+          Crea una cuenta para comenzar a tomar el control.
         </p>
       </div>
 
@@ -75,6 +76,15 @@ export default function AuthLogin({
           onChange={setPhoneNumber}
           placeholder="Número de teléfono"
           className="phone-input-custom"
+        />
+
+        {/* Email Input */}
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Correo electrónico"
+          className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-orange focus:border-transparent"
         />
 
         {/* WhatsApp Button */}
