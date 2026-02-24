@@ -82,7 +82,7 @@ const segments = [
       { icon: Zap, text: 'Comandas detalladas a cocina' },
     ],
     stats: { orders: '60+', time: '12 min', happy: '96%' },
-    video: '/Menu/3.webp',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/5.+Inventario.mp4',
     testimonial: '"El control de inventario me salvó de tirar mercancía."',
   },
   {
@@ -161,7 +161,6 @@ export default function SegmentTabs() {
           className="flex flex-wrap justify-center gap-3 mb-12"
         >
           {segments.map((segment) => {
-            const Icon = segment.icon
             const isActive = segment.id === activeSegment
             return (
               <button
@@ -174,7 +173,14 @@ export default function SegmentTabs() {
                     : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
                 )}
               >
-                <Icon className="w-5 h-5" />
+                <div className="w-5 h-5 relative">
+                  <Image
+                    src={segment.customIcon}
+                    alt={segment.name}
+                    fill
+                    className="object-contain"
+                  />
+                </div>
                 <span className="hidden sm:inline">{segment.name}</span>
                 <span className="sm:hidden">{segment.name.split('/')[0].trim()}</span>
               </button>
