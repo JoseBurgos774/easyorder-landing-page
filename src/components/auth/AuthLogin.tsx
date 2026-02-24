@@ -10,19 +10,25 @@ import 'react-phone-number-input/style.css'
 interface AuthLoginProps {
   className?: string
   onWhatsAppSubmit?: (phone: string) => void
+  onEmailSubmit?: (email: string) => void
   onGoogleClick?: () => void
   onFacebookClick?: () => void
   isGoogleLoading?: boolean
+  isEmailLoading?: boolean
   errorMessage?: string | null
+  successMessage?: string | null
 }
 
 export default function AuthLogin({
   className,
   onWhatsAppSubmit,
+  onEmailSubmit,
   onGoogleClick,
   onFacebookClick,
   isGoogleLoading = false,
+  isEmailLoading = false,
   errorMessage,
+  successMessage,
 }: AuthLoginProps) {
   const [phoneNumber, setPhoneNumber] = useState<string | undefined>()
   const [email, setEmail] = useState('')
@@ -38,6 +44,17 @@ export default function AuthLogin({
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email) return
+
+    onEmailSubmit?.(email)
+  }
+
+  const isValidEmail = (emailValue: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)
   }
 
   return (
@@ -98,6 +115,27 @@ export default function AuthLogin({
           </svg>
           Continuar con WhatsApp
         </button>
+
+        {/* Email Button */}
+        <button
+          type="button"
+          onClick={handleEmailSubmit}
+          disabled={isEmailLoading || !email || !isValidEmail(email)}
+          className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary-orange hover:bg-orange-600 text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+          {isEmailLoading ? 'Registrando...' : 'Continuar con Correo'}
+        </button>
+
+        {/* Success Message */}
+        {successMessage && (
+          <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
+            <p className="text-sm text-green-700 text-center">{successMessage}</p>
+          </div>
+        )}
       </form>
 
       {/* Divider */}
@@ -139,7 +177,7 @@ export default function AuthLogin({
           <span className="text-neutral-700 font-medium">Continuar con Facebook</span>
         </button>
 
-        {errorMessage && (
+        {errorMessage && !successMessage && (
           <p className="text-sm text-red-600 text-center pt-2">{errorMessage}</p>
         )}
       </div>

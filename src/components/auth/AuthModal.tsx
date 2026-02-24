@@ -10,20 +10,26 @@ interface AuthModalProps {
   isOpen: boolean
   onClose: () => void
   onWhatsAppSubmit?: (phone: string) => void
+  onEmailSubmit?: (email: string) => void
   onGoogleClick?: () => void
   onFacebookClick?: () => void
   isGoogleLoading?: boolean
+  isEmailLoading?: boolean
   errorMessage?: string | null
+  successMessage?: string | null
 }
 
 export default function AuthModal({
   isOpen,
   onClose,
   onWhatsAppSubmit,
+  onEmailSubmit,
   onGoogleClick,
   onFacebookClick,
   isGoogleLoading = false,
+  isEmailLoading = false,
   errorMessage,
+  successMessage,
 }: AuthModalProps) {
   // Cerrar con Escape
   useEffect(() => {
@@ -106,10 +112,13 @@ export default function AuthModal({
               <div className="py-8">
                 <AuthLogin
                   onWhatsAppSubmit={handleWhatsAppSubmit}
+                  onEmailSubmit={onEmailSubmit}
                   onGoogleClick={handleGoogleClick}
                   onFacebookClick={handleFacebookClick}
                   isGoogleLoading={isGoogleLoading}
+                  isEmailLoading={isEmailLoading}
                   errorMessage={errorMessage}
+                  successMessage={successMessage}
                 />
               </div>
             </div>

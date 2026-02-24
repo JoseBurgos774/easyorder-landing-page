@@ -1,6 +1,6 @@
 'use client'
 
-import { loginWithGoogle } from '@/lib/api/auth'
+import { loginWithGoogle, registerOwnerEmail } from '@/lib/api/auth'
 import AuthLogin from '@/components/auth/AuthLogin'
 import { trackSignupStarted, trackSignupCompleted, trackLoginCompleted, trackOAuthError, trackModalAbandoned } from '@/lib/rybbit-tracking'
 import { useCallback, useMemo, useRef, useState } from 'react'
@@ -35,7 +35,9 @@ declare global {
 
 export default function AuthPage() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
+  const [isEmailLoading, setIsEmailLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   const googleScriptPromise = useRef<Promise<void> | null>(null)
   const googleInitialized = useRef(false)
@@ -157,14 +159,48 @@ export default function AuthPage() {
     window.location.href = 'https://admin.easyorder.mx/auth/facebook'
   }
 
+  const handleEmailSubmit = useCallback(async (email: string) => {
+    setErrorMessage(null)
+    setSuccessMessage(null)
+    setIsEmailLoading(true)
+
+    try {
+      await registerOwnerEmail(email, { source: 'landing' })
+      
+      // Rybbit: signup completado con email
+      trackSignupCompleted({
+        auth_method: 'email',
+        plan_key: 'free',
+      })
+
+      setSuccessMessage(
+        '¡Registro exitoso! Revisa tu correo electrónico para verificar tu cuenta y establecer tu contraseña.'
+      )
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo registrar el correo.'
+      setErrorMessage(message)
+      
+      trackOAuthError({
+        auth_method: 'email',
+        error_message: message,
+        step: 'register_email',
+      })
+    } finally {
+      setIsEmailLoading(false)
+    }
+  }, [])
+
   return (
     <main className="min-h-screen bg-gradient-soft flex items-center justify-center py-12">
       <AuthLogin
         onWhatsAppSubmit={handleWhatsAppSubmit}
+        onEmailSubmit={handleEmailSubmit}
         onGoogleClick={handleGoogleClick}
         onFacebookClick={handleFacebookClick}
         isGoogleLoading={isGoogleLoading}
+        isEmailLoading={isEmailLoading}
         errorMessage={errorMessage}
+        successMessage={successMessage}
       />
     </main>
   )

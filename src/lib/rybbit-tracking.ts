@@ -171,10 +171,10 @@ export function trackLoginCompleted(params: {
  * Disparar cuando falla un intento de autenticación OAuth
  */
 export function trackOAuthError(params: {
-  auth_method: 'google' | 'facebook' | 'whatsapp' | 'apple';
+  auth_method: 'google' | 'facebook' | 'whatsapp' | 'apple' | 'email';
   error_code?: string;
   error_message?: string;
-  step?: 'modal_open' | 'credential_received' | 'backend_call' | 'profile_completion';
+  step?: 'modal_open' | 'credential_received' | 'backend_call' | 'profile_completion' | 'register_email';
 }) {
   track('oauth_error', {
     auth_method: params.auth_method,
@@ -190,7 +190,7 @@ export function trackOAuthError(params: {
  */
 export function trackModalAbandoned(params: {
   time_spent_seconds: number;
-  auth_method_attempted?: 'google' | 'facebook' | 'whatsapp' | 'none';
+  auth_method_attempted?: 'google' | 'facebook' | 'whatsapp' | 'email' | 'none';
   step_reached?: 'modal_opened' | 'oauth_initiated' | 'error_shown';
 }) {
   track('modal_abandoned', {

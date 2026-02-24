@@ -1,7 +1,7 @@
 'use client'
 
 import AuthModal from '@/components/auth/AuthModal'
-import { loginWithGoogle } from '@/lib/api/auth'
+import { loginWithGoogle, registerOwnerEmail } from '@/lib/api/auth'
 import { trackSignupStarted, trackSignupCompleted, trackLoginCompleted, trackOAuthError, trackModalAbandoned } from '@/lib/rybbit-tracking'
 import { createContext, useContext, useState, ReactNode, useCallback, useRef, useMemo, useEffect } from 'react'
 
@@ -49,7 +49,9 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   const googleScriptPromise = useRef<Promise<void> | null>(null)
   const googleInitialized = useRef(false)
   const modalOpenTimeRef = useRef<number | null>(null)
-  const authMethodAttemptedRef = useRef<'google' | 'facebook' | 'whatsapp' | 'none'>('none')
+  const authMethodAttemptedRef = useRef<'google' | 'facebook' | 'whatsapp' | 'email' | 'none'>('none')
+  const [isEmailLoading, setIsEmailLoading] = useState(false)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   const googleClientId = useMemo(
     () => process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
@@ -58,6 +60,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
 
   const openModal = () => {
     setErrorMessage(null)
+    setSuccessMessage(null)
     setIsOpen(true)
     // Rybbit: Registrar tiempo de apertura del modal
     modalOpenTimeRef.current = Date.now()
@@ -79,6 +82,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     
     setIsOpen(false)
     setErrorMessage(null)
+    setSuccessMessage(null)
     modalOpenTimeRef.current = null
     authMethodAttemptedRef.current = 'none'
   }
@@ -197,6 +201,38 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     window.location.href = 'https://admin.easyorder.mx/auth/facebook'
   }
 
+  const handleEmailSubmit = useCallback(async (email: string) => {
+    setErrorMessage(null)
+    setSuccessMessage(null)
+    setIsEmailLoading(true)
+    authMethodAttemptedRef.current = 'email'
+
+    try {
+      await registerOwnerEmail(email, { source: 'landing' })
+      
+      // Rybbit: signup completado con email
+      trackSignupCompleted({
+        auth_method: 'email',
+        plan_key: 'free',
+      })
+
+      setSuccessMessage(
+        '¡Registro exitoso! Revisa tu correo electrónico para verificar tu cuenta y establecer tu contraseña.'
+      )
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo registrar el correo.'
+      setErrorMessage(message)
+      
+      trackOAuthError({
+        auth_method: 'email',
+        error_message: message,
+        step: 'register_email',
+      })
+    } finally {
+      setIsEmailLoading(false)
+    }
+  }, [])
+
   return (
     <AuthModalContext.Provider value={{ isOpen, openModal, closeModal }}>
       {children}
@@ -204,10 +240,13 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         isOpen={isOpen}
         onClose={closeModal}
         onWhatsAppSubmit={handleWhatsAppSubmit}
+        onEmailSubmit={handleEmailSubmit}
         onGoogleClick={handleGoogleClick}
         onFacebookClick={handleFacebookClick}
         isGoogleLoading={isGoogleLoading}
+        isEmailLoading={isEmailLoading}
         errorMessage={errorMessage}
+        successMessage={successMessage}
       />
     </AuthModalContext.Provider>
   )
