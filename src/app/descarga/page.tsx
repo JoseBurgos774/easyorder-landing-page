@@ -36,10 +36,12 @@ function PortraitPhone({
     src,
     alt,
     size = 'md',
+    priority = false,
 }: {
     src: string
     alt: string
     size?: 'sm' | 'md' | 'lg' | 'xl'
+    priority?: boolean
 }) {
     const sizes = {
         sm: {
@@ -47,7 +49,6 @@ function PortraitPhone({
             rounded: 'rounded-[24px]',
             inner: 'rounded-[20px]',
             p: 'p-[4px]',
-            island: 'w-[40px] h-[12px] top-[5px]',
             bar: 'w-[36px] h-[3px] bottom-[3px]',
         },
         md: {
@@ -55,7 +56,6 @@ function PortraitPhone({
             rounded: 'rounded-[30px]',
             inner: 'rounded-[25px]',
             p: 'p-[5px]',
-            island: 'w-[50px] h-[14px] top-[6px]',
             bar: 'w-[44px] h-[3px] bottom-[4px]',
         },
         lg: {
@@ -63,7 +63,6 @@ function PortraitPhone({
             rounded: 'rounded-[36px]',
             inner: 'rounded-[30px]',
             p: 'p-[6px]',
-            island: 'w-[60px] h-[16px] top-[7px]',
             bar: 'w-[52px] h-[3px] bottom-[5px]',
         },
         xl: {
@@ -71,7 +70,6 @@ function PortraitPhone({
             rounded: 'rounded-[44px]',
             inner: 'rounded-[38px]',
             p: 'p-[7px]',
-            island: 'w-[80px] h-[22px] top-[8px]',
             bar: 'w-[70px] h-[4px] bottom-[5px]',
         },
     }
@@ -82,12 +80,9 @@ function PortraitPhone({
                 className={`relative bg-neutral-900 ${s.rounded} ${s.p} shadow-[0_12px_48px_rgba(0,0,0,0.20)] ring-1 ring-neutral-700/50`}
             >
                 <div
-                    className={`absolute ${s.island} left-1/2 -translate-x-1/2 z-30 bg-black rounded-full`}
-                />
-                <div
                     className={`relative ${s.inner} overflow-hidden aspect-[9/19.5] bg-black`}
                 >
-                    <Image src={src} alt={alt} fill className="object-cover" />
+                    <Image src={src} alt={alt} width={1206} height={2622} className="object-cover w-full h-full" quality={100} priority={priority} unoptimized />
                 </div>
                 <div
                     className={`absolute ${s.bar} left-1/2 -translate-x-1/2 bg-white/30 rounded-full z-30`}
@@ -102,17 +97,18 @@ function LandscapePhone({
     src,
     alt,
     width = 'w-full max-w-[560px]',
+    priority = false,
 }: {
     src: string
     alt: string
     width?: string
+    priority?: boolean
 }) {
     return (
         <div className={`relative ${width} mx-auto`}>
-            <div className="relative bg-neutral-900 rounded-[18px] sm:rounded-[22px] p-[4px] sm:p-[5px] shadow-[0_12px_48px_rgba(0,0,0,0.20)] ring-1 ring-neutral-700/50">
-                <div className="absolute top-1/2 left-[4px] sm:left-[5px] -translate-y-1/2 z-30 w-[10px] sm:w-[14px] h-[36px] sm:h-[48px] bg-black rounded-full" />
+            <div className="relative bg-neutral-900 rounded-[18px] sm:rounded-[22px] p-[4px] sm:p-[5px] shadow-[0_12px_48_rgba(0,0,0,0.20)] ring-1 ring-neutral-700/50">
                 <div className="relative rounded-[14px] sm:rounded-[17px] overflow-hidden aspect-[19.5/9] bg-black">
-                    <Image src={src} alt={alt} fill className="object-cover" />
+                    <Image src={src} alt={alt} width={2622} height={1206} className="object-cover w-full h-full" quality={100} priority={priority} unoptimized />
                 </div>
                 <div className="absolute top-1/2 right-[6px] sm:right-[7px] -translate-y-1/2 w-[2px] sm:w-[3px] h-[30px] sm:h-[40px] bg-white/30 rounded-full z-30" />
             </div>
@@ -121,29 +117,67 @@ function LandscapePhone({
     )
 }
 
-/* ─── All 20 screenshots with metadata ─── */
+function TabletFrame({
+    src,
+    alt,
+    width = 'w-full max-w-[640px]',
+    priority = false,
+}: {
+    src: string
+    alt: string
+    width?: string
+    priority?: boolean
+}) {
+    return (
+        <div className={`relative ${width} mx-auto`}>
+            <div className="relative bg-neutral-900 rounded-[32px] p-[8px] shadow-[0_24px_80px_rgba(0,0,0,0.25)] ring-1 ring-neutral-700/50 border-[3px] border-neutral-800">
+                <div className="relative rounded-[24px] overflow-hidden aspect-[4/3] bg-black">
+                    <Image src={src} alt={alt} width={2732} height={2048} className="object-cover w-full h-full" quality={100} priority={priority} unoptimized />
+                </div>
+                <div className="absolute top-1/2 -right-[3px] -translate-y-1/2 w-[3px] h-[40px] bg-neutral-700 rounded-l-md" />
+            </div>
+            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[80%] h-[20px] bg-primary-orange/5 blur-2xl rounded-full" />
+        </div>
+    )
+}
 
-const allScreenshots = [
+/* ─── All screenshots with metadata ─── */
 
-    { id: 2, src: '/CapturasApp/2.jpg', title: 'Plan Pro', desc: 'Configuración y detalles de suscripción', orientation: 'portrait' as const },
-    { id: 3, src: '/CapturasApp/3.jpg', title: 'Mi Perfil', desc: 'Perfil de usuario con configuraciones', orientation: 'portrait' as const },
-    { id: 4, src: '/CapturasApp/4.jpg', title: 'Dashboard', desc: 'Panel principal con KPIs e ingresos', orientation: 'portrait' as const },
-    { id: 5, src: '/CapturasApp/5.jpg', title: 'Actualización', desc: 'Pantalla de actualización de la app', orientation: 'portrait' as const },
-    { id: 6, src: '/CapturasApp/6.jpg', title: 'Movimientos', desc: 'Historial de movimientos de caja', orientation: 'portrait' as const },
-    { id: 7, src: '/CapturasApp/7.jpg', title: 'Estadísticas', desc: 'Resumen de sucursal con ventas y pedidos', orientation: 'portrait' as const },
-    { id: 8, src: '/CapturasApp/8.jpg', title: 'Control de Salas', desc: 'Mapa interactivo de mesas con estados', orientation: 'landscape' as const },
-    { id: 9, src: '/CapturasApp/9.jpg', title: 'Ingresos por Categoría', desc: 'Gráfica de dona con desglose de ventas', orientation: 'portrait' as const },
-    { id: 10, src: '/CapturasApp/10.jpg', title: 'Categorías Activas', desc: 'Gestión de categorías del menú', orientation: 'portrait' as const },
-    { id: 11, src: '/CapturasApp/11.jpg', title: 'Detalles Sucursal', desc: 'Información completa de la sucursal', orientation: 'portrait' as const },
+type ScreenshotOrientation = 'portrait' | 'landscape' | 'tablet'
 
-    { id: 13, src: '/CapturasApp/13.jpg', title: 'Detalle Producto', desc: 'Vista de producto con gestión de estado', orientation: 'portrait' as const },
-    { id: 14, src: '/CapturasApp/14.jpg', title: 'Ficha de Producto', desc: 'Detalle completo con imagen y precio', orientation: 'portrait' as const },
-    { id: 15, src: '/CapturasApp/15.jpg', title: 'Sucursales', desc: 'Lista de sucursales activas e inactivas', orientation: 'portrait' as const },
-    { id: 16, src: '/CapturasApp/16.jpg', title: 'Detalle Pedido', desc: 'Pedido pagado con información completa', orientation: 'portrait' as const },
+interface Screenshot {
+    id: number
+    src: string
+    title: string
+    desc: string
+    orientation: ScreenshotOrientation
+}
 
-    { id: 18, src: '/CapturasApp/18.jpg', title: 'Equipo de Trabajo', desc: 'Gestión de meseros, cocineros y gerentes', orientation: 'portrait' as const },
-    { id: 19, src: '/CapturasApp/19.jpg', title: 'Cortes Detalle', desc: 'Resumen financiero por apertura de caja', orientation: 'portrait' as const },
-    { id: 20, src: '/CapturasApp/20.jpg', title: 'Análisis Producto', desc: 'Tendencia de venta y desglose por hora', orientation: 'portrait' as const },
+const allScreenshots: Screenshot[] = [
+    { id: 1, src: '/CapturasApp/1.png', title: 'Bienvenida', desc: 'Pantalla de inicio y acceso al sistema', orientation: 'portrait' },
+    { id: 2, src: '/CapturasApp/2.png', title: 'Tu tranquilidad es nuestra prioridad', desc: 'Configuración y detalles de tu cuenta con la seguridad que se merece', orientation: 'portrait' },
+    { id: 3, src: '/CapturasApp/3.png', title: 'Revisa la venta general de tu Negocio', desc: 'Conoce el rendimiento de tu negocio', orientation: 'portrait' },
+    { id: 4, src: '/CapturasApp/4.png', title: 'Dashboard iPad', desc: 'Panel de control con vista completa de la operación', orientation: 'tablet' },
+    { id: 5, src: '/CapturasApp/5.png', title: 'Flujo de Ventas', desc: 'Gestión detallada de pedidos y transacciones en iPad', orientation: 'tablet' },
+    { id: 6, src: '/CapturasApp/6.png', title: 'Operación Pro', desc: 'Control avanzado de sucursal y finanzas desde tablet', orientation: 'tablet' },
+    { id: 7, src: '/CapturasApp/7.png', title: 'Centro de Trabajadores', desc: 'Organiza y gestiona a tu equipo de trabajo', orientation: 'portrait' },
+    { id: 8, src: '/CapturasApp/8.png', title: 'Maneja tu plan desde tu celular', desc: 'Controla tu plan desde tu celular', orientation: 'portrait' },
+    { id: 9, src: '/CapturasApp/9.png', title: 'Ingresos por Caja', desc: 'Visualiza tus ingresos por caja', orientation: 'portrait' },
+    { id: 10, src: '/CapturasApp/10.png', title: 'Menús Activas', desc: 'Gestión de menús', orientation: 'portrait' },
+    { id: 11, src: '/CapturasApp/11.png', title: 'Categorias para tus productos', desc: 'Organiza tus productos por categorias', orientation: 'portrait' },
+    { id: 12, src: '/CapturasApp/12.png', title: 'Gestión Inventario', desc: 'Control de stock y suministros', orientation: 'portrait' },
+    { id: 13, src: '/CapturasApp/13.png', title: 'Detalle Producto', desc: 'Vista de producto con gestión de estado', orientation: 'portrait' },
+    { id: 14, src: '/CapturasApp/14.png', title: 'Ficha de Producto', desc: 'Detalle completo con imagen y precio', orientation: 'portrait' },
+    { id: 15, src: '/CapturasApp/15.png', title: 'Mira la venta de cada Producto', desc: 'Conoce el rendimiento de cada uno de tus productos', orientation: 'portrait' },
+    { id: 16, src: '/CapturasApp/16.png', title: 'Detalle Pedido', desc: 'Pedido pagado con información completa', orientation: 'portrait' },
+    { id: 17, src: '/CapturasApp/17.png', title: 'Información de tu Restaurante', desc: 'Información completa de tu restaurante', orientation: 'portrait' },
+    { id: 18, src: '/CapturasApp/18.png', title: 'Graficas con la información de tu negocio', desc: 'Conoce el rendimiento de tu negocio', orientation: 'portrait' },
+    { id: 19, src: '/CapturasApp/19.png', title: 'Pagos internos', desc: 'Realiza pagos internos desde la app', orientation: 'portrait' },
+    { id: 20, src: '/CapturasApp/20.png', title: 'Venta de mesas', desc: 'Tendencia de venta y desglose por hora', orientation: 'portrait' },
+    { id: 21, src: '/CapturasApp/21.png', title: 'Detalles de Sucursales', desc: 'Información completa de la sucursal', orientation: 'portrait' },
+    { id: 22, src: '/CapturasApp/22.png', title: 'Agregar tus Sucursales', desc: 'Agrega tus sucursales para gestionar tus ventas', orientation: 'portrait' },
+    { id: 23, src: '/CapturasApp/24.png', title: 'Notificaciones', desc: 'Alertas en tiempo real del negocio', orientation: 'portrait' },
+    { id: 24, src: '/CapturasApp/23.png', title: 'Centro de Ayuda', desc: 'Soporte y tutoriales integrados', orientation: 'portrait' },
 ]
 
 /* ─── Feature categories with their screenshot IDs ─── */
@@ -155,7 +189,7 @@ const featureCategories = [
         subtitle: 'Visualiza el rendimiento de tu negocio en tiempo real',
         icon: BarChart3,
         gradient: 'from-primary-yellow to-primary-orange',
-        screenshotIds: [4, 7, 9, 20],
+        screenshotIds: [4, 7, 9, 20, 21, 22],
     },
     {
         id: 'tables',
@@ -163,7 +197,7 @@ const featureCategories = [
         subtitle: 'Gestiona mesas, estados y asignaciones desde una sola vista',
         icon: LayoutGrid,
         gradient: 'from-emerald-500 to-green-500',
-        screenshotIds: [8],
+        screenshotIds: [8, 4],
     },
     {
         id: 'payments',
@@ -171,7 +205,7 @@ const featureCategories = [
         subtitle: 'Movimientos de caja, pedidos y cortes al detalle',
         icon: Receipt,
         gradient: 'from-blue-500 to-indigo-500',
-        screenshotIds: [6, 16, 19],
+        screenshotIds: [6, 16, 19, 17],
     },
     {
         id: 'menu',
@@ -179,7 +213,7 @@ const featureCategories = [
         subtitle: 'Administra categorías, productos y fichas técnicas',
         icon: UtensilsCrossed,
         gradient: 'from-primary-orange to-primary-red',
-        screenshotIds: [10, 14, 13],
+        screenshotIds: [10, 14, 13, 12],
     },
     {
         id: 'staff',
@@ -195,7 +229,7 @@ const featureCategories = [
         subtitle: 'Tu cuenta, plan de suscripción y ajustes generales',
         icon: Settings,
         gradient: 'from-neutral-600 to-neutral-800',
-        screenshotIds: [3, 2, 5],
+        screenshotIds: [3, 2, 5, 1, 23, 24],
     },
 ]
 
@@ -344,32 +378,32 @@ export default function DescargaPage() {
 
                         <div className="relative flex justify-center items-center min-h-[600px] lg:min-h-[750px]">
 
-                            {/* ── LANDSCAPE PHONE: Control de Salas (izquierda) ── */}
+                            {/* ── LANDSCAPE TABLET: Dashboard Pro (izquierda) ── */}
                             <motion.div
                                 initial={{ opacity: 0, x: -80, rotate: -5 }}
                                 whileInView={{ opacity: 1, x: 0, rotate: -2 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.8, delay: 0.2 }}
-                                className="hidden lg:block absolute left-[-30px] xl:left-[-160px] top-[18%] z-30"
+                                className="hidden lg:block absolute left-[-80px] xl:left-[-120px] top-[15%] z-30"
                             >
                                 <motion.div
                                     animate={{ y: [0, -15, 0] }}
                                     transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
                                 >
-                                    <div className="relative group">
-                                        <div className="absolute -inset-4 bg-primary-orange/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                                        <LandscapePhone src="/CapturasApp/8.jpg" alt="Control de Salas - Mapa de mesas" width="lg:w-[35rem] w-full" />
+                                    <div className="relative left-[-180px] group">
+                                        <div className="absolute left-[-80px] xl:left-[-120px] -inset-4 bg-primary-orange/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
+                                        <TabletFrame src="/CapturasApp/4.png" alt="Dashboard Pro en iPad" width="lg:w-[40rem] w-full" priority />
                                     </div>
                                     <div className="flex items-center justify-center gap-2 mt-6">
                                         <div className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 shadow-soft rounded-full">
-                                            <LayoutGrid className="w-3.5 h-3.5 text-primary-orange" />
-                                            <span className="text-xs text-neutral-800 font-bold uppercase tracking-wider">Control de Salas</span>
+                                            <BarChart3 className="w-3.5 h-3.5 text-primary-orange" />
+                                            <span className="text-xs text-neutral-800 font-bold uppercase tracking-wider">Dashboard Pro (iPad)</span>
                                         </div>
                                     </div>
                                 </motion.div>
                             </motion.div>
 
-                            {/* ── SMARTPHONE CENTRAL ── */}
+                            {/* ── SMARTPHONE CENTRAL (Portrait) ── */}
                             <motion.div
                                 initial={{ opacity: 0, y: 80 }}
                                 whileInView={{ opacity: 1, y: 0 }}
@@ -381,11 +415,11 @@ export default function DescargaPage() {
                                 <div className="absolute -inset-16 bg-primary-orange/10 blur-[100px] rounded-full pointer-events-none" />
                                 <div className="relative group">
                                     <div className="absolute -inset-2 bg-gradient-to-br from-primary-yellow to-primary-orange blur opacity-20 rounded-[3rem]" />
-                                    <PortraitPhone src="/CapturasApp/4.jpg" alt="EasyOrder Dashboard" size="xl" />
+                                    <PortraitPhone src="/CapturasApp/7.png" alt="EasyOrder App" size="xl" priority />
                                 </div>
                             </motion.div>
 
-                            {/* ── PORTRAIT PHONE: Estadísticas (derecha arriba) ── */}
+                            {/* ── PORTRAIT PHONE (derecha arriba) ── */}
                             <motion.div
                                 initial={{ opacity: 0, x: 80, rotate: 5 }}
                                 whileInView={{ opacity: 1, x: 0, rotate: 3 }}
@@ -399,7 +433,7 @@ export default function DescargaPage() {
                                 >
                                     <div className="relative group">
                                         <div className="absolute -inset-4 bg-primary-yellow/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                                        <PortraitPhone src="/CapturasApp/9.jpg" alt="Ingresos por Categoría" size="md" />
+                                        <PortraitPhone src="/CapturasApp/18.png" alt="Ingresos por Categoría" size="md" />
                                     </div>
                                     <div className="flex items-center justify-center gap-2 mt-6">
                                         <div className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 shadow-soft rounded-full">
@@ -410,7 +444,7 @@ export default function DescargaPage() {
                                 </motion.div>
                             </motion.div>
 
-                            {/* ── PORTRAIT PHONE: Cortes de Caja (derecha abajo) ── */}
+                            {/* ── PORTRAIT PHONE (derecha abajo) ── */}
                             <motion.div
                                 initial={{ opacity: 0, y: 80, rotate: -2 }}
                                 whileInView={{ opacity: 1, y: 0, rotate: -4 }}
@@ -424,7 +458,7 @@ export default function DescargaPage() {
                                 >
                                     <div className="relative group">
                                         <div className="absolute -inset-4 bg-primary-red/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                                        <PortraitPhone src="/CapturasApp/19.jpg" alt="Cortes de Caja" size="sm" />
+                                        <PortraitPhone src="/CapturasApp/9.png" alt="Cortes de Caja" size="sm" />
                                     </div>
                                     <div className="flex items-center justify-center gap-2 mt-4">
                                         <div className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 shadow-soft rounded-full">
@@ -444,7 +478,7 @@ export default function DescargaPage() {
                                 viewport={{ once: true }}
                                 className="flex flex-col items-center px-4"
                             >
-                                <LandscapePhone src="/CapturasApp/8.jpg" alt="Control de Salas" width="w-full" />
+                                <TabletFrame src="/CapturasApp/4.png" alt="Control de Salas iPad" width="w-full" />
                                 <div className="flex items-center gap-2 mt-6">
                                     <div className="flex items-center gap-2 px-4 py-2 bg-neutral-100 rounded-full shadow-inner border border-neutral-200">
                                         <LayoutGrid className="w-4 h-4 text-primary-orange" />
@@ -461,7 +495,7 @@ export default function DescargaPage() {
                                     transition={{ delay: 0.1 }}
                                     className="flex flex-col items-center"
                                 >
-                                    <PortraitPhone src="/CapturasApp/9.jpg" alt="Estadísticas" size="sm" />
+                                    <PortraitPhone src="/CapturasApp/18.png" alt="Estadísticas" size="sm" />
                                     <div className="flex items-center gap-2 mt-4">
                                         <PieChart className="w-4 h-4 text-primary-orange" />
                                         <span className="text-[10px] text-neutral-800 font-bold uppercase tracking-widest">Ventas</span>
@@ -475,7 +509,7 @@ export default function DescargaPage() {
                                     transition={{ delay: 0.2 }}
                                     className="flex flex-col items-center"
                                 >
-                                    <PortraitPhone src="/CapturasApp/19.jpg" alt="Cortes de Caja" size="sm" />
+                                    <PortraitPhone src="/CapturasApp/19.png" alt="Cortes de Caja" size="sm" />
                                     <div className="flex items-center gap-2 mt-4">
                                         <Wallet className="w-4 h-4 text-primary-orange" />
                                         <span className="text-[10px] text-neutral-800 font-bold uppercase tracking-widest">Cortes</span>
@@ -628,60 +662,52 @@ export default function DescargaPage() {
                                         </div>
 
                                         {/* Screenshots — landscape vs portrait layout */}
-                                        {cat.id === 'tables' ? (
-                                            <div className="flex flex-col items-center">
-                                                <motion.div
-                                                    {...fadeUp}
-                                                    transition={{ duration: 0.6, delay: 0.1 }}
-                                                >
-                                                    <LandscapePhone
-                                                        src={screenshots[0].src}
-                                                        alt={screenshots[0].title}
-                                                        width="lg:w-[35rem] w-full"
-                                                    />
-                                                    <div className="text-center mt-5">
-                                                        <p className="text-neutral-900 font-semibold text-sm">
-                                                            {screenshots[0].title}
-                                                        </p>
-                                                        <p className="text-neutral-500 text-xs mt-1">
-                                                            {screenshots[0].desc}
-                                                        </p>
-                                                    </div>
-                                                </motion.div>
-                                            </div>
-                                        ) : (
-                                            <div
-                                                className={`grid gap-6 md:gap-8 ${screenshots.length === 3
+                                        <div
+                                            className={`grid gap-6 md:gap-8 ${cat.id === 'tables' || screenshots.some(s => s.orientation === 'tablet')
+                                                ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-2 lg:max-w-4xl mx-auto'
+                                                : screenshots.length === 3
                                                     ? 'grid-cols-2 sm:grid-cols-3'
                                                     : 'grid-cols-2 sm:grid-cols-4'
-                                                    } justify-items-center`}
-                                            >
-                                                {screenshots.map((screen, idx) => (
-                                                    <motion.div
-                                                        key={screen.id}
-                                                        {...fadeUp}
-                                                        transition={{ duration: 0.5, delay: idx * 0.1 }}
-                                                        className="flex flex-col items-center group"
-                                                    >
-                                                        <div className="transition-transform duration-300 group-hover:-translate-y-2">
+                                                } justify-items-center`}
+                                        >
+                                            {screenshots.map((screen, idx) => (
+                                                <motion.div
+                                                    key={screen.id}
+                                                    {...fadeUp}
+                                                    transition={{ duration: 0.5, delay: idx * 0.1 }}
+                                                    className={`flex flex-col items-center group ${screen.orientation === 'tablet' ? 'col-span-full' : ''}`}
+                                                >
+                                                    <div className="transition-transform duration-300 group-hover:-translate-y-2">
+                                                        {screen.orientation === 'tablet' ? (
+                                                            <TabletFrame
+                                                                src={screen.src}
+                                                                alt={screen.title}
+                                                            />
+                                                        ) : screen.orientation === 'landscape' ? (
+                                                            <LandscapePhone
+                                                                src={screen.src}
+                                                                alt={screen.title}
+                                                                width="lg:w-[30rem] w-full"
+                                                            />
+                                                        ) : (
                                                             <PortraitPhone
                                                                 src={screen.src}
                                                                 alt={screen.title}
                                                                 size="md"
                                                             />
-                                                        </div>
-                                                        <div className="text-center mt-4">
-                                                            <p className="text-neutral-900 font-semibold text-sm">
-                                                                {screen.title}
-                                                            </p>
-                                                            <p className="text-neutral-500 text-xs mt-1 max-w-[160px] mx-auto">
-                                                                {screen.desc}
-                                                            </p>
-                                                        </div>
-                                                    </motion.div>
-                                                ))}
-                                            </div>
-                                        )}
+                                                        )}
+                                                    </div>
+                                                    <div className="text-center mt-4">
+                                                        <p className="text-neutral-900 font-semibold text-sm">
+                                                            {screen.title}
+                                                        </p>
+                                                        <p className="text-neutral-500 text-xs mt-1 max-w-[200px] mx-auto">
+                                                            {screen.desc}
+                                                        </p>
+                                                    </div>
+                                                </motion.div>
+                                            ))}
+                                        </div>
                                     </motion.div>
                                 )
                             })}
@@ -800,7 +826,7 @@ export default function DescargaPage() {
 
                                         {/* Phone Case */}
                                         <div className="relative z-10 rotate-2 group-hover:rotate-0 transition-transform duration-700">
-                                            <PortraitPhone src="/CapturasApp/4.jpg" alt="Final Showcase" size="xl" />
+                                            <PortraitPhone src="/CapturasApp/1.png" alt="Final Showcase" size="xl" />
                                         </div>
 
                                         {/* Glow effect under phone */}
