@@ -17,6 +17,10 @@ interface AuthLoginProps {
   isEmailLoading?: boolean
   errorMessage?: string | null
   successMessage?: string | null
+  pendingVerificationEmail?: string | null
+  resendCooldown?: number
+  isResendLoading?: boolean
+  onResendClick?: () => void
 }
 
 export default function AuthLogin({
@@ -29,6 +33,10 @@ export default function AuthLogin({
   isEmailLoading = false,
   errorMessage,
   successMessage,
+  pendingVerificationEmail,
+  resendCooldown = 0,
+  isResendLoading = false,
+  onResendClick,
 }: AuthLoginProps) {
   const [phoneNumber, setPhoneNumber] = useState<string | undefined>()
   const [email, setEmail] = useState('')
@@ -83,6 +91,64 @@ export default function AuthLogin({
         </p>
       </div>
 
+      {pendingVerificationEmail && (
+        <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+          <div className="flex items-start gap-3">
+            <div className="flex-shrink-0 mt-0.5">
+              <svg className="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-amber-800 mb-1">
+                Verificación pendiente
+              </p>
+              <p className="text-sm text-amber-700 mb-3">
+                Ya existe una cuenta con <strong className="break-all">{pendingVerificationEmail}</strong> pendiente de verificación. Revisa tu bandeja de entrada o reenvía el correo.
+              </p>
+              <button
+                type="button"
+                onClick={onResendClick}
+                disabled={isResendLoading || resendCooldown > 0}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isResendLoading ? (
+                  <>
+                    <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                    </svg>
+                    Reenviando...
+                  </>
+                ) : resendCooldown > 0 ? (
+                  `Reenviar en ${resendCooldown}s`
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="23 4 23 10 17 10"/>
+                      <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                    </svg>
+                    Reenviar correo de verificación
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {successMessage && (
+            <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-sm text-green-700 text-center">{successMessage}</p>
+            </div>
+          )}
+          {errorMessage && (
+            <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-600 text-center">{errorMessage}</p>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* WhatsApp Form */}
       <form onSubmit={handleWhatsAppSubmit} className="space-y-4">
         {/* Phone Input with Country Selector */}
@@ -131,7 +197,7 @@ export default function AuthLogin({
         </button>
 
         {/* Success Message */}
-        {successMessage && (
+        {successMessage && !pendingVerificationEmail && (
           <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
             <p className="text-sm text-green-700 text-center">{successMessage}</p>
           </div>
@@ -177,7 +243,7 @@ export default function AuthLogin({
           <span className="text-neutral-700 font-medium">Continuar con Facebook</span>
         </button>
 
-        {errorMessage && !successMessage && (
+        {errorMessage && !successMessage && !pendingVerificationEmail && (
           <p className="text-sm text-red-600 text-center pt-2">{errorMessage}</p>
         )}
       </div>

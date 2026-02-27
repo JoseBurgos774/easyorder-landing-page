@@ -85,16 +85,21 @@ export async function loginWithGoogle(idToken: string): Promise<GoogleLoginRespo
   return (await res.json()) as GoogleLoginResponse;
 }
 
+export interface RegisterResult {
+  success: boolean;
+  pendingVerification?: boolean;
+  correo?: string;
+  message?: string;
+}
+
 export async function registerOwnerEmail(
   email: string,
   extras?: RegisterOwnerExtras
-): Promise<void> {
+): Promise<RegisterResult> {
   ensureConfigured();
 
   const url = `${AUTH_BASE_URL}/register`;
   const payload: Record<string, unknown> = {
-    // Backend (auth-service) espera 'correo_electronico' en /register
-    // Mantenemos también 'correo' por compatibilidad futura con otros servicios si aplica.
     correo_electronico: email,
     correo: email,
   };
@@ -124,6 +129,57 @@ export async function registerOwnerEmail(
 
   if (!res.ok) {
     let message = "No se pudo registrar el correo.";
+    let codigo: string | undefined;
+    let correo: string | undefined;
+    try {
+      const data = await res.json();
+      const maybeMsg = (data && (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+      codigo = data?.codigo;
+      correo = data?.correo;
+    } catch {
+      // ignore json parse errors
+    }
+
+    if (codigo === "PENDING_VERIFICATION") {
+      return { success: false, pendingVerification: true, correo: correo || email, message };
+    }
+
+    throw new Error(message);
+  }
+
+  return { success: true };
+}
+
+/**
+ * Reenvía el correo de verificación para una cuenta pendiente.
+ */
+export async function resendVerificationEmail(email: string): Promise<string> {
+  ensureConfigured();
+
+  const url = `${AUTH_BASE_URL}/resend`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ correo_electronico: email }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo reenviar el correo de verificación.";
     try {
       const data = await res.json();
       const maybeMsg = (data && (data.mensaje || data.message || data.error || data.detalle)) as
@@ -135,4 +191,8 @@ export async function registerOwnerEmail(
     }
     throw new Error(message);
   }
+
+  const data = await res.json();
+  return data.mensaje || "Correo de verificación reenviado.";
 }
+
