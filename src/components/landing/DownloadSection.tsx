@@ -75,15 +75,17 @@ export default function DownloadSection() {
                             className="relative w-[260px] sm:w-[280px] md:w-[300px]"
                         >
                             <div className="relative bg-neutral-900 rounded-[44px] p-[7px] shadow-[0_20px_80px_rgba(0,0,0,0.20)] ring-1 ring-neutral-700/50">
-                                {/* Dynamic Island */}
-                                <div className="absolute top-[8px] left-1/2 -translate-x-1/2 z-30 w-[80px] h-[22px] bg-black rounded-full" />
                                 {/* Screen */}
                                 <div className="relative rounded-[38px] overflow-hidden aspect-[9/19.5] bg-black">
                                     <Image
-                                        src="/CapturasApp/4.jpg"
+                                        src="/CapturasApp/7.png"
                                         alt="EasyOrder Dashboard"
-                                        fill
-                                        className="object-cover"
+                                        width={1206}
+                                        height={2622}
+                                        className="object-cover w-full h-full"
+                                        quality={100}
+                                        priority
+                                        unoptimized
                                     />
                                 </div>
                                 {/* Home bar */}
@@ -104,18 +106,19 @@ export default function DownloadSection() {
                             animate={{ y: [0, -10, 0] }}
                             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
                         >
-                            <div className="relative w-[280px]">
-                                <div className="relative bg-neutral-900 rounded-[22px] p-[5px] shadow-[0_12px_48px_rgba(0,0,0,0.20)] ring-1 ring-neutral-700/50">
-                                    <div className="absolute top-1/2 left-[5px] -translate-y-1/2 z-30 w-[14px] h-[48px] bg-black rounded-full" />
-                                    <div className="relative rounded-[17px] overflow-hidden aspect-[19.5/9] bg-black">
+                            <div className="relative w-[320px] sm:w-[380px]">
+                                <div className="relative bg-neutral-900 rounded-[28px] p-[6px] shadow-[0_12px_48px_rgba(0,0,0,0.20)] ring-1 ring-neutral-700/50 border-[2px] border-neutral-800">
+                                    <div className="relative rounded-[22px] overflow-hidden aspect-[4/3] bg-black">
                                         <Image
-                                            src="/CapturasApp/8.jpg"
-                                            alt="Control de Mesas"
-                                            fill
-                                            className="object-cover"
+                                            src="/CapturasApp/6.png"
+                                            alt="Control de Mesas iPad"
+                                            width={2732}
+                                            height={2048}
+                                            className="object-cover w-full h-full"
+                                            quality={100}
+                                            unoptimized
                                         />
                                     </div>
-                                    <div className="absolute top-1/2 right-[7px] -translate-y-1/2 w-[3px] h-[40px] bg-white/30 rounded-full z-30" />
                                 </div>
                             </div>
                             <p className="text-center text-xs text-neutral-600 font-medium mt-3">Control de Salas</p>
@@ -135,13 +138,15 @@ export default function DownloadSection() {
                         >
                             <div className="relative w-[160px]">
                                 <div className="relative bg-neutral-900 rounded-[28px] p-[5px] shadow-[0_12px_48px_rgba(0,0,0,0.20)] ring-1 ring-neutral-700/50">
-                                    <div className="absolute top-[6px] left-1/2 -translate-x-1/2 z-30 w-[48px] h-[14px] bg-black rounded-full" />
                                     <div className="relative rounded-[23px] overflow-hidden aspect-[9/19.5] bg-black">
                                         <Image
-                                            src="/CapturasApp/9.jpg"
+                                            src="/CapturasApp/9.png"
                                             alt="Estadísticas de Ventas"
-                                            fill
-                                            className="object-cover"
+                                            width={1206}
+                                            height={2622}
+                                            className="object-cover w-full h-full"
+                                            quality={100}
+                                            unoptimized
                                         />
                                     </div>
                                     <div className="absolute bottom-[4px] left-1/2 -translate-x-1/2 w-[42px] h-[3px] bg-white/30 rounded-full z-30" />
@@ -164,13 +169,15 @@ export default function DownloadSection() {
                         >
                             <div className="relative w-[140px]">
                                 <div className="relative bg-neutral-900 rounded-[24px] p-[4px] shadow-[0_12px_48px_rgba(0,0,0,0.20)] ring-1 ring-neutral-700/50">
-                                    <div className="absolute top-[5px] left-1/2 -translate-x-1/2 z-30 w-[40px] h-[12px] bg-black rounded-full" />
                                     <div className="relative rounded-[20px] overflow-hidden aspect-[9/19.5] bg-black">
                                         <Image
-                                            src="/CapturasApp/19.jpg"
+                                            src="/CapturasApp/19.png"
                                             alt="Cortes de Caja"
-                                            fill
-                                            className="object-cover"
+                                            width={1206}
+                                            height={2622}
+                                            className="object-cover w-full h-full"
+                                            quality={100}
+                                            unoptimized
                                         />
                                     </div>
                                     <div className="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-[36px] h-[3px] bg-white/30 rounded-full z-30" />
@@ -183,16 +190,16 @@ export default function DownloadSection() {
 
                 {/* Mobile Alternative — stacked mockups */}
                 <div className="lg:hidden mt-16 space-y-6 px-4">
-                    {/* Landscape phone */}
+                    {/* Tablet mockup */}
                     <div className="flex flex-col items-center">
-                        <div className="relative w-full max-w-[380px]">
-                            <div className="relative bg-neutral-900 rounded-[22px] p-[5px] shadow-xl ring-1 ring-neutral-700/50">
-                                <div className="relative rounded-[17px] overflow-hidden aspect-[19.5/9] bg-black">
-                                    <Image src="/CapturasApp/8.jpg" alt="Control de Salas" fill className="object-cover" />
+                        <div className="relative w-full max-w-[420px]">
+                            <div className="relative bg-neutral-900 rounded-[28px] p-[6px] shadow-xl ring-1 ring-neutral-700/50">
+                                <div className="relative rounded-[22px] overflow-hidden aspect-[4/3] bg-black">
+                                    <Image src="/CapturasApp/6.png" alt="Control de Salas" width={2732} height={2048} className="object-cover w-full h-full" quality={100} unoptimized />
                                 </div>
                             </div>
                         </div>
-                        <p className="text-xs text-neutral-600 font-medium mt-3">Control de Salas</p>
+                        <p className="text-xs text-neutral-600 font-medium mt-3">Control de Salas (iPad)</p>
                     </div>
 
                     {/* Portrait phones grid */}
@@ -201,7 +208,7 @@ export default function DownloadSection() {
                             <div className="relative w-[140px]">
                                 <div className="relative bg-neutral-900 rounded-[24px] p-[4px] shadow-xl ring-1 ring-neutral-700/50">
                                     <div className="relative rounded-[20px] overflow-hidden aspect-[9/19.5] bg-black">
-                                        <Image src="/CapturasApp/9.jpg" alt="Estadísticas" fill className="object-cover" />
+                                        <Image src="/CapturasApp/9.png" alt="Estadísticas" width={1206} height={2622} className="object-cover w-full h-full" quality={100} unoptimized />
                                     </div>
                                 </div>
                             </div>
@@ -211,7 +218,7 @@ export default function DownloadSection() {
                             <div className="relative w-[140px]">
                                 <div className="relative bg-neutral-900 rounded-[24px] p-[4px] shadow-xl ring-1 ring-neutral-700/50">
                                     <div className="relative rounded-[20px] overflow-hidden aspect-[9/19.5] bg-black">
-                                        <Image src="/CapturasApp/19.jpg" alt="Cortes de Caja" fill className="object-cover" />
+                                        <Image src="/CapturasApp/19.png" alt="Cortes de Caja" width={1206} height={2622} className="object-cover w-full h-full" quality={100} unoptimized />
                                     </div>
                                 </div>
                             </div>
