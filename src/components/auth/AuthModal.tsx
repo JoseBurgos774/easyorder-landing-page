@@ -17,6 +17,10 @@ interface AuthModalProps {
   isEmailLoading?: boolean
   errorMessage?: string | null
   successMessage?: string | null
+  pendingVerificationEmail?: string | null
+  resendCooldown?: number
+  isResendLoading?: boolean
+  onResendClick?: () => void
 }
 
 export default function AuthModal({
@@ -30,6 +34,10 @@ export default function AuthModal({
   isEmailLoading = false,
   errorMessage,
   successMessage,
+  pendingVerificationEmail,
+  resendCooldown = 0,
+  isResendLoading = false,
+  onResendClick,
 }: AuthModalProps) {
   // Cerrar con Escape
   useEffect(() => {
@@ -119,6 +127,10 @@ export default function AuthModal({
                   isEmailLoading={isEmailLoading}
                   errorMessage={errorMessage}
                   successMessage={successMessage}
+                  pendingVerificationEmail={pendingVerificationEmail}
+                  resendCooldown={resendCooldown}
+                  isResendLoading={isResendLoading}
+                  onResendClick={onResendClick}
                 />
               </div>
             </div>

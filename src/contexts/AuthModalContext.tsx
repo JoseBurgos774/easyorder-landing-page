@@ -1,7 +1,7 @@
 'use client'
 
 import AuthModal from '@/components/auth/AuthModal'
-import { loginWithGoogle, registerOwnerEmail } from '@/lib/api/auth'
+import { loginWithGoogle, registerOwnerEmail, resendVerificationEmail } from '@/lib/api/auth'
 import { trackSignupStarted, trackSignupCompleted, trackLoginCompleted, trackOAuthError, trackModalAbandoned } from '@/lib/rybbit-tracking'
 import { createContext, useContext, useState, ReactNode, useCallback, useRef, useMemo, useEffect } from 'react'
 
@@ -53,14 +53,40 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [isEmailLoading, setIsEmailLoading] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
+  // Resend verification states
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null)
+  const [resendCooldown, setResendCooldown] = useState(0)
+  const [isResendLoading, setIsResendLoading] = useState(false)
+  const cooldownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
   const googleClientId = useMemo(
     () => process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
     []
   )
 
+  // Countdown timer effect
+  useEffect(() => {
+    if (resendCooldown > 0) {
+      cooldownTimerRef.current = setInterval(() => {
+        setResendCooldown((prev) => {
+          if (prev <= 1) {
+            if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current)
+            return 0
+          }
+          return prev - 1
+        })
+      }, 1000)
+    }
+    return () => {
+      if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current)
+    }
+  }, [resendCooldown > 0])
+
   const openModal = () => {
     setErrorMessage(null)
     setSuccessMessage(null)
+    setPendingVerificationEmail(null)
+    setResendCooldown(0)
     setIsOpen(true)
     // Rybbit: Registrar tiempo de apertura del modal
     modalOpenTimeRef.current = Date.now()
@@ -83,6 +109,8 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     setIsOpen(false)
     setErrorMessage(null)
     setSuccessMessage(null)
+    setPendingVerificationEmail(null)
+    setResendCooldown(0)
     modalOpenTimeRef.current = null
     authMethodAttemptedRef.current = 'none'
   }
@@ -204,11 +232,19 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   const handleEmailSubmit = useCallback(async (email: string) => {
     setErrorMessage(null)
     setSuccessMessage(null)
+    setPendingVerificationEmail(null)
     setIsEmailLoading(true)
     authMethodAttemptedRef.current = 'email'
 
     try {
-      await registerOwnerEmail(email, { source: 'landing' })
+      const result = await registerOwnerEmail(email, { source: 'landing' })
+
+      if (result.pendingVerification) {
+        // Correo existe pero no está verificado → mostrar CTA de reenvío
+        setPendingVerificationEmail(result.correo || email)
+        setErrorMessage(null)
+        return
+      }
       
       // Rybbit: signup completado con email
       trackSignupCompleted({
@@ -233,6 +269,25 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const handleResendVerification = useCallback(async () => {
+    if (!pendingVerificationEmail || resendCooldown > 0) return
+
+    setIsResendLoading(true)
+    setErrorMessage(null)
+    setSuccessMessage(null)
+
+    try {
+      const mensaje = await resendVerificationEmail(pendingVerificationEmail)
+      setSuccessMessage(mensaje)
+      setResendCooldown(60)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo reenviar el correo.'
+      setErrorMessage(message)
+    } finally {
+      setIsResendLoading(false)
+    }
+  }, [pendingVerificationEmail, resendCooldown])
+
   return (
     <AuthModalContext.Provider value={{ isOpen, openModal, closeModal }}>
       {children}
@@ -247,6 +302,10 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         isEmailLoading={isEmailLoading}
         errorMessage={errorMessage}
         successMessage={successMessage}
+        pendingVerificationEmail={pendingVerificationEmail}
+        resendCooldown={resendCooldown}
+        isResendLoading={isResendLoading}
+        onResendClick={handleResendVerification}
       />
     </AuthModalContext.Provider>
   )
