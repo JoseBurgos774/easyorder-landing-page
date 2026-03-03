@@ -361,8 +361,8 @@ export default function HeroPLG() {
                 className="absolute -top-4 -right-4 bg-white rounded-xl shadow-xl p-3 flex items-center gap-2"
                 style={{ cursor: 'pointer', opacity: 0.95 }}
               >
-                <div className="w-10 h-10 bg-success/10 rounded-lg flex items-center justify-center">
-                  <CheckCircle className="w-6 h-6 text-success" />
+                <div className="w-10 h-10 bg-[#4d9863]/10 rounded-lg flex items-center justify-center">
+                  <CheckCircle className="w-6 h-6 text-[#4d9863]" />
                 </div>
                 <div>
                   <p className="text-xs text-neutral-500">Reporte enviado</p>
