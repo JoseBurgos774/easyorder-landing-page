@@ -23,10 +23,10 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL("https://easyorder.mx"),
   title: {
-    default: "easy order - Cierra tu Restaurante en 10 Minutos | Trial Gratis 14 Días",
+    default: "easy order | Cierra el día con control y tranquilidad",
     template: "%s | easy order",
   },
-  description: 'Sistema POS que te devuelve el control. Pedidos, operación, cierre del día y reporte en un solo lugar. Prueba gratis 14 días, sin tarjeta de crédito.',
+  description: 'Todo bajo control para que cierres tranquilo: pedidos, cocina, caja e inventario con reporte claro. Empieza ahora: crea tu cuenta.',
   applicationName: 'EasyOrder',
   keywords: [
     'pos restaurante',
