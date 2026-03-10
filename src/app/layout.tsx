@@ -193,6 +193,8 @@ export default function RootLayout({
         <Script
           src="https://api-rybbit.nexgen.systems/api/script.js"
           data-site-id="1"
+          data-session-replay="true"
+          data-track-errors="true"
           strategy="afterInteractive"
         />
       </head>

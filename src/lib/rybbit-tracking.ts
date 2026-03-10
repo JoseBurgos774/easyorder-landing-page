@@ -224,7 +224,7 @@ export function trackPlanSelected(params: {
  * Solo una vez por sesión por sección
  */
 export function trackLandingSectionViewed(params: {
-  section_key: 'hero' | 'benefits' | 'demo' | 'pricing' | 'faq' | 'final_cta' | 'how_it_works' | 'integrations' | 'success_stories';
+  section_key: 'hero' | 'benefits' | 'demo' | 'pricing' | 'faq' | 'final_cta' | 'how_it_works' | 'integrations' | 'success_stories' | 'problem_solution' | 'segment_tabs';
   variant?: 'a' | 'b';
   order?: number;
 }) {
@@ -256,6 +256,86 @@ export function trackFeatureUsed(params: {
     feature_key: params.feature_key,
     context: params.context,
   });
+}
+
+/**
+ * J) email_submitted
+ * Disparar cuando el usuario envía su correo (ANTES de completar registro)
+ * Esto permite distinguir entre "puso correo" vs "completó registro"
+ */
+export function trackEmailSubmitted(params: {
+  email_domain?: string;
+  cta_location?: 'hero' | 'header' | 'pricing' | 'footer' | 'floating_button' | 'final_cta' | 'modal';
+}) {
+  const campaign = getCampaignData();
+  
+  track('email_submitted', {
+    email_domain: params.email_domain,
+    cta_location: params.cta_location,
+    ...campaign,
+  });
+}
+
+/**
+ * K) registration_pending_verification
+ * Disparar cuando el registro queda pendiente de verificación de email
+ * El usuario puso su correo pero NO ha completado el registro
+ */
+export function trackRegistrationPendingVerification(params: {
+  auth_method: 'email';
+  email_domain?: string;
+}) {
+  track('registration_pending_verification', {
+    auth_method: params.auth_method,
+    email_domain: params.email_domain,
+  });
+}
+
+/**
+ * L) scroll_depth_reached
+ * Disparar cuando el usuario alcanza cierto porcentaje de scroll
+ */
+export function trackScrollDepthReached(params: {
+  depth_percentage: 25 | 50 | 75 | 90 | 100;
+  page?: string;
+}) {
+  // Verificar si ya se trackeó este depth en esta sesión
+  const sessionKey = `rybbit_scroll_depth_${params.depth_percentage}`;
+  if (sessionStorage.getItem(sessionKey)) {
+    return; // Ya se trackeó
+  }
+  
+  track('scroll_depth_reached', {
+    depth_percentage: params.depth_percentage,
+    page: params.page || (typeof window !== 'undefined' ? window.location.pathname : '/'),
+  });
+  
+  // Marcar como trackeado
+  sessionStorage.setItem(sessionKey, 'true');
+}
+
+/**
+ * M) landing_exit_intent
+ * Disparar cuando el usuario muestra intención de salir (mouse sale del viewport)
+ */
+export function trackLandingExitIntent(params: {
+  last_section_viewed?: string;
+  time_on_page_seconds: number;
+  scroll_depth_percentage: number;
+}) {
+  // Solo trackear una vez por sesión
+  const sessionKey = 'rybbit_exit_intent_tracked';
+  if (sessionStorage.getItem(sessionKey)) {
+    return;
+  }
+  
+  track('landing_exit_intent', {
+    last_section_viewed: params.last_section_viewed,
+    time_on_page_seconds: params.time_on_page_seconds,
+    scroll_depth_percentage: params.scroll_depth_percentage,
+  });
+  
+  sessionStorage.setItem(sessionKey, 'true');
 }
 
 /**
@@ -291,7 +371,7 @@ export function trackActivationMilestone(params: {
  * Usar con IntersectionObserver
  */
 export function useSectionTracking(
-  sectionKey: 'hero' | 'benefits' | 'demo' | 'pricing' | 'faq' | 'final_cta' | 'how_it_works' | 'integrations' | 'success_stories',
+  sectionKey: 'hero' | 'benefits' | 'demo' | 'pricing' | 'faq' | 'final_cta' | 'how_it_works' | 'integrations' | 'success_stories' | 'problem_solution' | 'segment_tabs',
   options?: { variant?: 'a' | 'b'; order?: number }
 ) {
   if (typeof window === 'undefined') return;
@@ -309,6 +389,45 @@ export function useSectionTracking(
               order: options?.order,
             });
             observer.disconnect(); // Solo trackear una vez
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+    
+    observer.observe(element);
+  };
+}
+
+/**
+ * Hook para crear un ref callback que trackea cuando una sección es visible
+ * Uso: <section ref={useSectionTrackingRef('hero')} />
+ */
+export function createSectionTrackingCallback(
+  sectionKey: 'hero' | 'benefits' | 'demo' | 'pricing' | 'faq' | 'final_cta' | 'how_it_works' | 'integrations' | 'success_stories' | 'problem_solution' | 'segment_tabs',
+  options?: { variant?: 'a' | 'b'; order?: number }
+): (element: HTMLElement | null) => void {
+  let observer: IntersectionObserver | null = null;
+  
+  return (element: HTMLElement | null) => {
+    // Cleanup previous observer
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    
+    if (!element || typeof window === 'undefined') return;
+    
+    observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+            trackLandingSectionViewed({
+              section_key: sectionKey,
+              variant: options?.variant,
+              order: options?.order,
+            });
+            observer?.disconnect();
           }
         });
       },

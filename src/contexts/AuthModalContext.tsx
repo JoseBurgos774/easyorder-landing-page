@@ -2,7 +2,7 @@
 
 import AuthModal from '@/components/auth/AuthModal'
 import { loginWithGoogle, registerOwnerEmail, resendVerificationEmail } from '@/lib/api/auth'
-import { trackSignupStarted, trackSignupCompleted, trackLoginCompleted, trackOAuthError, trackModalAbandoned } from '@/lib/rybbit-tracking'
+import { trackSignupStarted, trackSignupCompleted, trackLoginCompleted, trackOAuthError, trackModalAbandoned, trackEmailSubmitted, trackRegistrationPendingVerification } from '@/lib/rybbit-tracking'
 import { createContext, useContext, useState, ReactNode, useCallback, useRef, useMemo, useEffect } from 'react'
 
 type GoogleCredentialResponse = {
@@ -236,17 +236,29 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     setIsEmailLoading(true)
     authMethodAttemptedRef.current = 'email'
 
+    // Rybbit: Trackear que el usuario envió su correo (ANTES de saber si se registró)
+    const emailDomain = email.split('@')[1] || undefined
+    trackEmailSubmitted({
+      email_domain: emailDomain,
+      cta_location: 'modal',
+    })
+
     try {
       const result = await registerOwnerEmail(email, { source: 'landing' })
 
       if (result.pendingVerification) {
         // Correo existe pero no está verificado → mostrar CTA de reenvío
+        // Rybbit: El usuario NO completó el registro, solo puso su correo
+        trackRegistrationPendingVerification({
+          auth_method: 'email',
+          email_domain: emailDomain,
+        })
         setPendingVerificationEmail(result.correo || email)
         setErrorMessage(null)
         return
       }
       
-      // Rybbit: signup completado con email
+      // Rybbit: signup completado con email (el usuario SÍ completó el registro)
       trackSignupCompleted({
         auth_method: 'email',
         plan_key: 'free',

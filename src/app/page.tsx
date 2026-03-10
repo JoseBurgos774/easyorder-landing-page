@@ -2,6 +2,7 @@
 
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
+import SectionTracker from '@/components/SectionTracker'
 import UTMTracker from '@/components/UTMTracker'
 import { useScrollTracking } from '@/hooks/useScrollTracking'
 import { Suspense } from 'react'
@@ -29,15 +30,33 @@ export default function HomePage() {
       <Navbar />
 
       <main>
-        <HeroPLG />
-        <ProblemSolution />
-        <HowItWorks />
-        <SegmentTabs />
-        <SuccessStories />
-        <Integrations />
-        <PricingPLG />
-        <FAQPLG />
-        <FinalCTA />
+        <SectionTracker sectionKey="hero" order={1}>
+          <HeroPLG />
+        </SectionTracker>
+        <SectionTracker sectionKey="problem_solution" order={2}>
+          <ProblemSolution />
+        </SectionTracker>
+        <SectionTracker sectionKey="how_it_works" order={3}>
+          <HowItWorks />
+        </SectionTracker>
+        <SectionTracker sectionKey="segment_tabs" order={4}>
+          <SegmentTabs />
+        </SectionTracker>
+        <SectionTracker sectionKey="success_stories" order={5}>
+          <SuccessStories />
+        </SectionTracker>
+        <SectionTracker sectionKey="integrations" order={6}>
+          <Integrations />
+        </SectionTracker>
+        <SectionTracker sectionKey="pricing" order={7}>
+          <PricingPLG />
+        </SectionTracker>
+        <SectionTracker sectionKey="faq" order={8}>
+          <FAQPLG />
+        </SectionTracker>
+        <SectionTracker sectionKey="final_cta" order={9}>
+          <FinalCTA />
+        </SectionTracker>
       </main>
 
       <Footer />

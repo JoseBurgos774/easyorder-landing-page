@@ -1,5 +1,6 @@
 import { trackScrollDepth } from "@/lib/analytics";
 import { trackScrollMilestone as trackFBScrollMilestone } from "@/lib/facebook-pixel";
+import { trackScrollDepthReached } from "@/lib/rybbit-tracking";
 import { trackCBQScrollDepth } from "@/lib/signals-gateway";
 import { useEffect, useRef, useState } from "react";
 
@@ -33,6 +34,9 @@ export const useScrollTracking = () => {
 
           // Track en Signals Gateway
           trackCBQScrollDepth(milestone);
+
+          // Track en Rybbit Analytics
+          trackScrollDepthReached({ depth_percentage: milestone as 25 | 50 | 75 | 90 | 100 });
         }
       });
     };
