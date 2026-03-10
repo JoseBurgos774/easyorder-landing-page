@@ -42,6 +42,7 @@ interface AuthModalContextType {
 const AuthModalContext = createContext<AuthModalContextType | undefined>(undefined)
 
 export function AuthModalProvider({ children }: { children: ReactNode }) {
+  const adminUrl = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://admin.easyorder.mx'
   const [isOpen, setIsOpen] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -139,39 +140,17 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       setIsGoogleLoading(true)
       setErrorMessage(null)
       authMethodAttemptedRef.current = 'google'
-      try {
-        const response = await loginWithGoogle(credential)
-        
-        // Rybbit: Determinar si es signup o login basado en requiereCompletarPerfil
-        if (response.requiereCompletarPerfil) {
-          // Es un nuevo usuario (signup)
-          trackSignupCompleted({
-            auth_method: 'google',
-            plan_key: 'trial', // Por defecto trial para nuevos usuarios
-          })
-        } else {
-          // Es un usuario existente (login)
-          trackLoginCompleted({
-            auth_method: 'google',
-          })
-        }
-        
-        window.location.href = 'https://admin.easyorder.mx'
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'No se pudo autenticar con Google.'
-        setErrorMessage(message)
-        
-        // Rybbit: Rastrear error de OAuth
-        trackOAuthError({
-          auth_method: 'google',
-          error_message: message,
-          step: 'backend_call',
-        })
-      } finally {
-        setIsGoogleLoading(false)
-      }
+      
+      // Registrar en analytics
+      trackSignupCompleted({
+        auth_method: 'google',
+        plan_key: 'trial',
+      })
+      
+      // Redirigir al admin con el idToken en el hash para que cree sesión en Core
+      window.location.href = `${adminUrl}/login#id_token=${encodeURIComponent(credential)}`
     },
-    []
+    [adminUrl]
   )
 
   const ensureGoogleInitialized = useCallback(async () => {
@@ -197,36 +176,125 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     }
   }, [googleClientId, handleGoogleCredential, loadGoogleScript])
 
+  const openOAuthPopup = useCallback(async () => {
+    try {
+      const authServiceUrl = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL
+      if (!authServiceUrl) {
+        throw new Error('URL del servicio de autenticación no configurada.')
+      }
+
+      const callbackUrl = `${window.location.origin}/auth/google/callback`
+      const res = await fetch(
+        `${authServiceUrl}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`
+      )
+      const data = await res.json()
+
+      if (!data.url) throw new Error('No se pudo obtener la URL de Google.')
+
+      const width = 500
+      const height = 600
+      const left = window.screen.width / 2 - width / 2
+      const top = window.screen.height / 2 - height / 2
+
+      const popup = window.open(
+        data.url,
+        'GoogleOAuth',
+        `width=${width},height=${height},left=${left},top=${top}`
+      )
+
+      if (!popup) {
+        throw new Error('El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.')
+      }
+
+      const handleMessage = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return
+
+        if (event.data?.type === 'GOOGLE_AUTH_SUCCESS') {
+          window.removeEventListener('message', handleMessage)
+          popup?.close()
+
+          // Rastrear resultado
+          trackSignupCompleted({
+            auth_method: 'google',
+            plan_key: 'trial',
+          })
+
+          // Redirigir al admin con el idToken para que cree sesión en Core
+          const token = event.data.idToken
+          if (token) {
+            window.location.href = `${adminUrl}/login#id_token=${encodeURIComponent(token)}`
+          } else {
+            // Si no hay idToken (caso legacy), solo redirigir
+            window.location.href = `${adminUrl}/login`
+          }
+        } else if (event.data?.type === 'GOOGLE_AUTH_ERROR') {
+          window.removeEventListener('message', handleMessage)
+          popup?.close()
+          setErrorMessage(event.data.error || 'Error en Google Sign-In')
+          setIsGoogleLoading(false)
+
+          trackOAuthError({
+            auth_method: 'google',
+            error_message: event.data.error || 'OAuth popup error',
+            step: 'oauth_popup',
+          })
+        }
+      }
+      window.addEventListener('message', handleMessage)
+
+      // Verificar si el popup fue cerrado manualmente
+      const popupChecker = setInterval(() => {
+        if (popup.closed) {
+          clearInterval(popupChecker)
+          window.removeEventListener('message', handleMessage)
+          setIsGoogleLoading(false)
+        }
+      }, 1000)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Error al conectar con Google.'
+      setErrorMessage(message)
+      setIsGoogleLoading(false)
+
+      trackOAuthError({
+        auth_method: 'google',
+        error_message: message,
+        step: 'oauth_popup_init',
+      })
+    }
+  }, [])
+
   const handleGoogleClick = useCallback(async () => {
     setErrorMessage(null)
     setIsGoogleLoading(true)
+    authMethodAttemptedRef.current = 'google'
     try {
       await ensureGoogleInitialized()
       window.google?.accounts.id.prompt((notification) => {
         if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          setErrorMessage('No se pudo abrir el flujo de Google. Intenta nuevamente.')
-          setIsGoogleLoading(false)
+          // GSI falló → abrir popup OAuth 2.0 como fallback
+          console.log('🔄 GSI prompt no disponible, usando fallback OAuth popup...')
+          openOAuthPopup()
         }
       })
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'No se pudo iniciar Google OAuth.'
-      setErrorMessage(message)
-      setIsGoogleLoading(false)
+    } catch {
+      // GSI no cargó o no disponible → directo a popup OAuth 2.0
+      console.log('🔄 GSI no disponible, usando fallback OAuth popup...')
+      openOAuthPopup()
     }
-  }, [ensureGoogleInitialized])
+  }, [ensureGoogleInitialized, openOAuthPopup])
 
   const handleWhatsAppSubmit = (phone: string) => {
     // Rybbit: signup_started cuando se envía el formulario de WhatsApp
     authMethodAttemptedRef.current = 'whatsapp'
     trackSignupStarted({ cta_location: 'header' })
-    window.location.href = `https://admin.easyorder.mx/auth/whatsapp?phone=${encodeURIComponent(phone)}`
+    window.location.href = `${adminUrl}/auth/whatsapp?phone=${encodeURIComponent(phone)}`
   }
 
   const handleFacebookClick = () => {
     // Rybbit: signup_started cuando se hace click en Facebook
     authMethodAttemptedRef.current = 'facebook'
     trackSignupStarted({ cta_location: 'header' })
-    window.location.href = 'https://admin.easyorder.mx/auth/facebook'
+    window.location.href = `${adminUrl}/auth/facebook`
   }
 
   const handleEmailSubmit = useCallback(async (email: string) => {

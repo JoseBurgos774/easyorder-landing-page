@@ -174,7 +174,7 @@ export function trackOAuthError(params: {
   auth_method: 'google' | 'facebook' | 'whatsapp' | 'apple' | 'email';
   error_code?: string;
   error_message?: string;
-  step?: 'modal_open' | 'credential_received' | 'backend_call' | 'profile_completion' | 'register_email';
+  step?: 'modal_open' | 'credential_received' | 'backend_call' | 'profile_completion' | 'register_email' | 'oauth_popup' | 'oauth_popup_init';
 }) {
   track('oauth_error', {
     auth_method: params.auth_method,

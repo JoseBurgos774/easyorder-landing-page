@@ -192,7 +192,7 @@ export default function Navbar() {
           <div className="hidden lg:flex items-center gap-3">
 
             <Button variant="ghost" asChild className={cn(
-              'whitespace-nowrap font-bold border border-primary-orange bg-white text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5',
+              'border-2 border-primary-orange text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1',
               isScrolled ? '' : ''
             )}>
               <Link href="/descarga" onClick={() => handleLinkClick('Descargar', '/descarga')}>
@@ -202,7 +202,7 @@ export default function Navbar() {
 
 
             <Button variant="ghost" asChild className={cn(
-              'whitespace-nowrap border  font-bold',
+              'border-2  text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1',
               isScrolled ? 'text-neutral-800' : 'text-neutral-800'
             )}>
               <a
