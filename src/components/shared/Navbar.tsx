@@ -136,15 +136,18 @@ export default function Navbar() {
                 priority
               />
             </div>
-            <div className="relative w-36 h-8">
-              <Image
-                src="/Logos/SIN FONDO/logo-sin-bordes.png"
-                alt="EasyOrder"
-                fill
-                className="object-contain object-left"
-                priority
-              />
-            </div>
+            <span
+              className="font-bold text-2xl"
+              style={{
+                background:
+                  "linear-gradient(135deg, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+              }}
+            >
+              EasyOrder
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
