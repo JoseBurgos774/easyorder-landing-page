@@ -18,14 +18,22 @@ export interface RegisterOwnerExtras {
   metadata?: Record<string, unknown>;
 }
 
-const AUTH_BASE_URL = (process.env.NEXT_PUBLIC_AUTH_SERVICE_URL + "/api/auth" || "").replace(/\/$/, "");
+const AUTH_BASE_URL = (
+  process.env.NEXT_PUBLIC_AUTH_SERVICE_URL + "/api/auth" || ""
+).replace(/\/$/, "");
+function getCoreApiBaseUrl(): string {
+  return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").replace(
+    /\/$/,
+    "",
+  );
+}
 
 function ensureConfigured() {
   if (!AUTH_BASE_URL) {
     // In client bundle this becomes a no-op warning at runtime
     // eslint-disable-next-line no-console
     console.warn(
-      "NEXT_PUBLIC_AUTH_SERVICE_URL is not set. POST /register will fail."
+      "NEXT_PUBLIC_AUTH_SERVICE_URL is not set. POST /register will fail.",
     );
   }
 }
@@ -46,7 +54,9 @@ export interface GoogleLoginResponse {
   };
 }
 
-export async function loginWithGoogle(idToken: string): Promise<GoogleLoginResponse> {
+export async function loginWithGoogle(
+  idToken: string,
+): Promise<GoogleLoginResponse> {
   ensureConfigured();
 
   const url = `${AUTH_BASE_URL}/google`;
@@ -72,7 +82,8 @@ export async function loginWithGoogle(idToken: string): Promise<GoogleLoginRespo
     let message = "No se pudo autenticar con Google.";
     try {
       const data = await res.json();
-      const maybeMsg = (data && (data.mensaje || data.message || data.error || data.detalle)) as
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -87,8 +98,8 @@ export async function loginWithGoogle(idToken: string): Promise<GoogleLoginRespo
 
 export async function registerOwnerEmail(
   email: string,
-  extras?: RegisterOwnerExtras
-): Promise<void> {
+  extras?: RegisterOwnerExtras,
+): Promise<RegisterResult> {
   ensureConfigured();
 
   const url = `${AUTH_BASE_URL}/register`;
@@ -101,7 +112,8 @@ export async function registerOwnerEmail(
 
   if (extras && typeof extras === "object") {
     if (extras.source) payload.source = extras.source;
-    if (extras.stripeCustomerId) payload.stripeCustomerId = extras.stripeCustomerId;
+    if (extras.stripeCustomerId)
+      payload.stripeCustomerId = extras.stripeCustomerId;
     if (extras.metadata) payload.metadata = extras.metadata;
   }
 
@@ -124,9 +136,67 @@ export async function registerOwnerEmail(
 
   if (!res.ok) {
     let message = "No se pudo registrar el correo.";
+    let codigo: string | undefined;
+    let correo: string | undefined;
     try {
       const data = await res.json();
-      const maybeMsg = (data && (data.mensaje || data.message || data.error || data.detalle)) as
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+      codigo = data?.codigo;
+      correo = data?.correo;
+    } catch {
+      // ignore json parse errors
+    }
+
+    if (codigo === "PENDING_VERIFICATION") {
+      return {
+        success: false,
+        pendingVerification: true,
+        correo: correo || email,
+        message,
+      };
+    }
+
+    throw new Error(message);
+  }
+
+  return { success: true };
+}
+
+/**
+ * Reenvía el correo de verificación para una cuenta pendiente.
+ */
+export async function resendVerificationEmail(email: string): Promise<string> {
+  ensureConfigured();
+
+  const url = `${AUTH_BASE_URL}/resend`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ correo_electronico: email }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo reenviar el correo de verificación.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -135,4 +205,199 @@ export async function registerOwnerEmail(
     }
     throw new Error(message);
   }
+}
+
+export interface CoreAuthenticatedUser {
+  id: number;
+  nombre: string;
+  correo_electronico?: string;
+  rol_id: number;
+  restauranteId?: number | null;
+  sucursalId?: number | null;
+}
+
+export interface CoreLoginResponse {
+  success: boolean;
+  accessToken: string | null;
+  usuario: CoreAuthenticatedUser;
+}
+
+export interface CoreActiveSessionResponse {
+  success: boolean;
+  authenticated: boolean;
+  app?: "administracion" | "meseros" | "cocina" | "comensales" | string;
+  usuario?: CoreAuthenticatedUser;
+}
+
+export type CoreStrictApp = "administracion" | "meseros" | "cocina";
+
+export async function getCentralizedActiveSession(): Promise<CoreActiveSessionResponse> {
+  const url = `${getCoreApiBaseUrl()}/api/auth/v1/active-session`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo validar la sesión activa.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as CoreActiveSessionResponse;
+}
+
+export async function selectCentralizedStrictApp(
+  app: CoreStrictApp,
+): Promise<{ success: boolean; app?: string }> {
+  const url = `${getCoreApiBaseUrl()}/api/auth/v1/select-app`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ app }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo guardar el portal seleccionado.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as { success: boolean; app?: string };
+}
+
+export async function loginWithEmailPasswordCentralized(input: {
+  correo_electronico: string;
+  contrasenia: string;
+  recordarme?: boolean;
+}): Promise<CoreLoginResponse> {
+  const url = `${getCoreApiBaseUrl()}/api/auth/v2/login`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        correo_electronico: input.correo_electronico,
+        contrasenia: input.contrasenia,
+        recordarme: Boolean(input.recordarme),
+      }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo iniciar sesión.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as CoreLoginResponse;
+}
+
+export async function loginWithGoogleCentralized(input: {
+  idToken: string;
+  recordarme?: boolean;
+}): Promise<CoreLoginResponse> {
+  const url = `${getCoreApiBaseUrl()}/api/auth/v2/google-login`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        idToken: input.idToken,
+        recordarme: Boolean(input.recordarme),
+      }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo iniciar sesión con Google.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as CoreLoginResponse;
 }
