@@ -18,6 +18,13 @@ export interface RegisterOwnerExtras {
   metadata?: Record<string, unknown>;
 }
 
+export interface RegisterResult {
+  success: boolean;
+  pendingVerification?: boolean;
+  correo?: string;
+  message?: string;
+}
+
 const AUTH_BASE_URL = (
   process.env.NEXT_PUBLIC_AUTH_SERVICE_URL + "/api/auth" || ""
 ).replace(/\/$/, "");
@@ -169,7 +176,7 @@ export async function registerOwnerEmail(
 /**
  * Reenvía el correo de verificación para una cuenta pendiente.
  */
-export async function resendVerificationEmail(email: string): Promise<string> {
+export async function resendVerificationEmail(email: string): Promise<void> {
   ensureConfigured();
 
   const url = `${AUTH_BASE_URL}/resend`;
