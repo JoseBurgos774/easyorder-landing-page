@@ -1,4 +1,4 @@
-import ChatWidget from '@/components/chat/ChatWidget'
+import ElevenLabsAgent from '@/components/chat/ElevenLabsAgent'
 import { AuthModalProvider } from '@/contexts/AuthModalContext'
 import FacebookPixel from '@/components/FacebookPixel'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
@@ -255,10 +255,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         {/* Floating Demo Button */}
         <FloatingDemoButton scrollToId="demo" />
         
-        {/* Live Chat Widget */}
-        <Suspense fallback={null}>
-          <ChatWidget />
-        </Suspense>
+        {/* ElevenLabs ConvAI Agent */}
+        <ElevenLabsAgent />
       </body>
     </html>
   );

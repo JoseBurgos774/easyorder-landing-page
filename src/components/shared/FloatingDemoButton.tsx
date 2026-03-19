@@ -75,7 +75,7 @@ export default function FloatingDemoButton({
   return (
     <button
       onClick={handleClick}
-      className={`fixed bottom-6 right-6 z-50 flex items-center gap-2 px-6 py-4 bg-gradient-primary text-white font-semibold rounded-full shadow-2xl hover:shadow-primary-yellow/50 transition-all duration-300 hover:scale-105 active:scale-95 ${className}`}
+      className={`fixed bottom-20 right-6 z-50 flex items-center gap-2 px-6 py-4 bg-gradient-primary text-white font-semibold rounded-full shadow-2xl hover:shadow-primary-yellow/50 transition-all duration-300 hover:scale-105 active:scale-95 ${className}`}
       aria-label="Comenzar gratis"
     >
       <Sparkles className="w-5 h-5" />
