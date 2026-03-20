@@ -187,7 +187,7 @@ export async function registerOwnerEmail(
 /**
  * Reenvía el correo de verificación para una cuenta pendiente.
  */
-export async function resendVerificationEmail(email: string): Promise<void> {
+export async function resendVerificationEmail(email: string): Promise<string> {
   ensureConfigured();
 
   const url = `${AUTH_BASE_URL}/resend`;
