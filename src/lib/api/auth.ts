@@ -25,9 +25,15 @@ export interface RegisterResult {
   message?: string;
 }
 
-const AUTH_BASE_URL = (
-  process.env.NEXT_PUBLIC_AUTH_SERVICE_URL + "/api/auth" || ""
-).replace(/\/$/, "");
+function getAuthApiBaseUrl(): string {
+  const raw = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
+  if (!raw) return "http://localhost:4000/api/auth";
+
+  const base = raw.replace(/\/$/, "");
+  return base.endsWith("/api/auth") ? base : `${base}/api/auth`;
+}
+
+const AUTH_BASE_URL = getAuthApiBaseUrl();
 function getCoreApiBaseUrl(): string {
   return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").replace(
     /\/$/,
@@ -212,6 +218,118 @@ export async function resendVerificationEmail(email: string): Promise<void> {
     }
     throw new Error(message);
   }
+}
+
+export interface ResetTokenValidationResponse {
+  success: boolean;
+  valid: boolean;
+  mensaje?: string;
+  codigo?: string;
+  expira_en_minutos?: number;
+}
+
+export async function requestPasswordRecovery(
+  correo_electronico: string,
+): Promise<{ success: boolean; mensaje?: string }> {
+  const url = `${AUTH_BASE_URL}/forgot-password`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ correo_electronico }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(
+      data?.mensaje || "No se pudo procesar la solicitud de recuperación.",
+    );
+  }
+
+  return data as { success: boolean; mensaje?: string };
+}
+
+export async function validatePasswordResetToken(
+  token: string,
+): Promise<ResetTokenValidationResponse> {
+  const url = `${AUTH_BASE_URL}/reset-password/validate?token=${encodeURIComponent(token)}`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo validar el enlace de recuperación.";
+    throw new Error(msg);
+  }
+
+  const data = (await res
+    .json()
+    .catch(() => ({}))) as ResetTokenValidationResponse;
+  if (!res.ok) {
+    throw new Error(data?.mensaje || "No se pudo validar el token.");
+  }
+
+  return data;
+}
+
+export async function resetPasswordWithToken(input: {
+  token: string;
+  nueva_contrasenia: string;
+  confirmar_contrasenia: string;
+  cerrar_todas_sesiones?: boolean;
+}): Promise<{
+  success: boolean;
+  mensaje?: string;
+  sesiones_cerradas?: number;
+}> {
+  const url = `${AUTH_BASE_URL}/reset-password`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(input),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data?.mensaje || "No se pudo restablecer la contraseña.");
+  }
+
+  return data as {
+    success: boolean;
+    mensaje?: string;
+    sesiones_cerradas?: number;
+  };
 }
 
 export interface CoreAuthenticatedUser {

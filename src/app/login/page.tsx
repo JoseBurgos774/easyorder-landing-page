@@ -504,7 +504,7 @@ export default function LoginPage() {
                     Recordarme
                   </label>
                   <Link
-                    href="/recuperar-contrasena"
+                    href="/forgot-password"
                     className="font-medium text-primary-orange hover:text-orange-600"
                   >
                     Recuperar contraseña
