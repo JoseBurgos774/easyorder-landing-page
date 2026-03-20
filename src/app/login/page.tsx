@@ -434,6 +434,7 @@ export default function LoginPage() {
                   <input
                     id="correo"
                     type="email"
+                    suppressHydrationWarning
                     value={correo}
                     onChange={(event) => setCorreo(event.target.value)}
                     autoComplete="email"
@@ -455,6 +456,7 @@ export default function LoginPage() {
                     <input
                       id="contrasenia"
                       type={mostrarContrasenia ? "text" : "password"}
+                      suppressHydrationWarning
                       value={contrasenia}
                       onChange={(event) => setContrasenia(event.target.value)}
                       autoComplete="current-password"
@@ -465,6 +467,7 @@ export default function LoginPage() {
                     />
                     <button
                       type="button"
+                      suppressHydrationWarning
                       onClick={() => setMostrarContrasenia((value) => !value)}
                       disabled={!!usuarioPendiente}
                       aria-label={
@@ -492,6 +495,7 @@ export default function LoginPage() {
                   <label className="inline-flex items-center gap-2 text-neutral-700">
                     <input
                       type="checkbox"
+                      suppressHydrationWarning
                       checked={recordarme}
                       onChange={(event) => setRecordarme(event.target.checked)}
                       disabled={!!usuarioPendiente}
@@ -515,6 +519,7 @@ export default function LoginPage() {
 
                 <button
                   type="submit"
+                  suppressHydrationWarning
                   disabled={cargando || !!usuarioPendiente}
                   className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                 >
@@ -529,6 +534,7 @@ export default function LoginPage() {
 
               <button
                 type="button"
+                suppressHydrationWarning
                 onClick={handleGoogleClick}
                 disabled={cargandoGoogle || !!usuarioPendiente}
                 className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-900 transition hover:border-primary-orange hover:bg-orange-50/40 disabled:cursor-not-allowed disabled:opacity-70"

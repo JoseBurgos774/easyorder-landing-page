@@ -4,8 +4,14 @@ export type RoleOption = "admin" | "mesero";
 
 export const resolvePortalBaseUrls = () => {
   return {
-    admin: process.env.NEXT_PUBLIC_ADMIN_URL || "http://localhost:5173",
-    mesero: process.env.NEXT_PUBLIC_MESERO_URL || "http://localhost:5174",
+    admin:
+      process.env.NEXT_PUBLIC_ADMIN_URL ||
+      process.env.NEXT_PUBLIC_ADMINISTRACION_URL ||
+      "http://localhost:5173",
+    mesero:
+      process.env.NEXT_PUBLIC_MESERO_URL ||
+      process.env.NEXT_PUBLIC_MESEROS_URL ||
+      "http://localhost:5174",
     cocina: process.env.NEXT_PUBLIC_COCINA_URL || "http://localhost:5175",
   };
 };

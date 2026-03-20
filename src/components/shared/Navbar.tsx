@@ -140,15 +140,7 @@ export default function Navbar() {
       setIsResolvingLogin(false);
     }
 
-    const nextPath = sanitizeNextPath(
-      `${window.location.pathname}${window.location.search}${window.location.hash}` ||
-        "/",
-    );
-    const loginHref =
-      nextPath === "/"
-        ? "/login"
-        : `/login?next=${encodeURIComponent(nextPath)}`;
-    window.location.assign(loginHref);
+    window.location.assign("/login");
   };
 
   const handleStartClick = (e: React.MouseEvent) => {
