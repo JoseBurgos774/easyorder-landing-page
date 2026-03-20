@@ -84,6 +84,7 @@ export default function LoginPage() {
   const [mostrarContrasenia, setMostrarContrasenia] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [cargandoGoogle, setCargandoGoogle] = useState(false);
+  const [cargandoFacebook, setCargandoFacebook] = useState(false);
   const [resolviendoPortal, setResolviendoPortal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [usuarioPendiente, setUsuarioPendiente] =
@@ -91,9 +92,21 @@ export default function LoginPage() {
 
   const googleScriptPromise = useRef<Promise<void> | null>(null);
   const googleInitialized = useRef(false);
+  const googleFallbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  const googlePopupOpenedRef = useRef(false);
 
   const googleClientId = useMemo(
     () => process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+    [],
+  );
+  const authServiceUrl = useMemo(
+    () => process.env.NEXT_PUBLIC_AUTH_SERVICE_URL,
+    [],
+  );
+  const adminUrl = useMemo(
+    () => process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.easyorder.mx",
     [],
   );
 
@@ -240,6 +253,11 @@ export default function LoginPage() {
 
   const handleGoogleCredential = useCallback(
     async (credential: string) => {
+      googlePopupOpenedRef.current = false;
+      if (googleFallbackTimeoutRef.current) {
+        clearTimeout(googleFallbackTimeoutRef.current);
+        googleFallbackTimeoutRef.current = null;
+      }
       setCargandoGoogle(true);
       setError(null);
       setUsuarioPendiente(null);
@@ -289,25 +307,188 @@ export default function LoginPage() {
     }
   }, [googleClientId, handleGoogleCredential, loadGoogleScript]);
 
-  const handleGoogleClick = useCallback(async () => {
+  const openGoogleOAuthPopup = useCallback(async () => {
+    try {
+      if (googlePopupOpenedRef.current) return;
+      googlePopupOpenedRef.current = true;
+
+      if (!authServiceUrl) {
+        throw new Error("URL del servicio de autenticación no configurada.");
+      }
+
+      const callbackUrl = `${window.location.origin}/auth/google/callback`;
+      const res = await fetch(
+        `${authServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`,
+      );
+      const data = await res.json();
+
+      if (!res.ok || !data.url) {
+        throw new Error(
+          data?.mensaje || "No se pudo obtener la URL de Google.",
+        );
+      }
+
+      const width = 500;
+      const height = 650;
+      const left = window.screen.width / 2 - width / 2;
+      const top = window.screen.height / 2 - height / 2;
+
+      const popup = window.open(
+        data.url,
+        "GoogleOAuth",
+        `width=${width},height=${height},left=${left},top=${top}`,
+      );
+
+      if (!popup) {
+        throw new Error(
+          "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.",
+        );
+      }
+
+      const handleMessage = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return;
+
+        if (event.data?.type === "GOOGLE_AUTH_SUCCESS") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+
+          const token = event.data?.idToken;
+          if (!token) {
+            setError("No se recibió el token de Google.");
+            setCargandoGoogle(false);
+            return;
+          }
+
+          void handleGoogleCredential(token);
+        }
+
+        if (event.data?.type === "GOOGLE_AUTH_ERROR") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+          setError(event.data?.error || "Error en Google Sign-In.");
+          setCargandoGoogle(false);
+        }
+      };
+
+      window.addEventListener("message", handleMessage);
+
+      const popupChecker = setInterval(() => {
+        if (popup.closed) {
+          clearInterval(popupChecker);
+          window.removeEventListener("message", handleMessage);
+          setCargandoGoogle(false);
+          googlePopupOpenedRef.current = false;
+        }
+      }, 1000);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Error al conectar con Google.";
+      setError(message);
+      setCargandoGoogle(false);
+      googlePopupOpenedRef.current = false;
+    }
+  }, [authServiceUrl, handleGoogleCredential]);
+
+  const handleGoogleClickUnified = useCallback(async () => {
     setError(null);
     setCargandoGoogle(true);
+    googlePopupOpenedRef.current = false;
+
+    if (googleFallbackTimeoutRef.current) {
+      clearTimeout(googleFallbackTimeoutRef.current);
+      googleFallbackTimeoutRef.current = null;
+    }
 
     try {
       await ensureGoogleInitialized();
+
+      // Si GSI no responde en un tiempo corto, forzamos popup OAuth.
+      googleFallbackTimeoutRef.current = setTimeout(() => {
+        void openGoogleOAuthPopup();
+      }, 1500);
+
       window.google?.accounts.id.prompt((notification) => {
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          setError("No se pudo abrir el flujo de Google. Intenta nuevamente.");
-          setCargandoGoogle(false);
+        if (googleFallbackTimeoutRef.current) {
+          clearTimeout(googleFallbackTimeoutRef.current);
+          googleFallbackTimeoutRef.current = null;
         }
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          void openGoogleOAuthPopup();
+          return;
+        }
+
+        // En algunos navegadores FedCM no abre UI visible; garantizamos fallback.
+        googleFallbackTimeoutRef.current = setTimeout(() => {
+          void openGoogleOAuthPopup();
+        }, 600);
       });
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "No se pudo iniciar Google OAuth.";
-      setError(message);
-      setCargandoGoogle(false);
+    } catch {
+      if (googleFallbackTimeoutRef.current) {
+        clearTimeout(googleFallbackTimeoutRef.current);
+        googleFallbackTimeoutRef.current = null;
+      }
+      void openGoogleOAuthPopup();
     }
-  }, [ensureGoogleInitialized]);
+  }, [ensureGoogleInitialized, openGoogleOAuthPopup]);
+
+  const handleFacebookClick = useCallback(async () => {
+    setError(null);
+    setUsuarioPendiente(null);
+    setResolviendoPortal(false);
+    setCargandoFacebook(true);
+
+    const width = 520;
+    const height = 700;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+
+    const popup = window.open(
+      `${adminUrl}/auth/facebook`,
+      "FacebookOAuth",
+      `width=${width},height=${height},left=${left},top=${top}`,
+    );
+
+    if (!popup) {
+      setError(
+        "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.",
+      );
+      setCargandoFacebook(false);
+      return;
+    }
+
+    const startedAt = Date.now();
+    const timeoutMs = 2 * 60 * 1000;
+
+    const poll = window.setInterval(async () => {
+      if (popup.closed) {
+        window.clearInterval(poll);
+        setCargandoFacebook(false);
+        return;
+      }
+
+      if (Date.now() - startedAt > timeoutMs) {
+        window.clearInterval(poll);
+        popup.close();
+        setError(
+          "La autenticación con Facebook tardó demasiado. Intenta nuevamente.",
+        );
+        setCargandoFacebook(false);
+        return;
+      }
+
+      try {
+        const active = await getCentralizedActiveSession();
+        if (active?.authenticated && active.usuario) {
+          window.clearInterval(poll);
+          popup.close();
+          await doRedirectByRole(active.usuario);
+          setCargandoFacebook(false);
+        }
+      } catch {
+        // Mientras no exista sesión aún, seguimos esperando.
+      }
+    }, 1000);
+  }, [adminUrl, doRedirectByRole]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-gradient-soft py-8 md:py-12 lg:py-0">
@@ -535,8 +716,10 @@ export default function LoginPage() {
               <button
                 type="button"
                 suppressHydrationWarning
-                onClick={handleGoogleClick}
-                disabled={cargandoGoogle || !!usuarioPendiente}
+                onClick={handleGoogleClickUnified}
+                disabled={
+                  cargandoGoogle || cargandoFacebook || !!usuarioPendiente
+                }
                 className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-900 transition hover:border-primary-orange hover:bg-orange-50/40 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
@@ -560,6 +743,28 @@ export default function LoginPage() {
                 {cargandoGoogle
                   ? "Conectando con Google..."
                   : "Continuar con Google"}
+              </button>
+
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={handleFacebookClick}
+                disabled={
+                  cargandoFacebook || cargandoGoogle || !!usuarioPendiente
+                }
+                className="mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-900 transition hover:border-primary-orange hover:bg-orange-50/40 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="#1877F2"
+                  aria-hidden
+                >
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12S0 5.446 0 12.073c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+                {cargandoFacebook
+                  ? "Conectando con Facebook..."
+                  : "Continuar con Facebook"}
               </button>
 
               <Link
