@@ -21,10 +21,15 @@ import { useState } from 'react'
 const segments = [
   {
     id: 'taqueria',
-    name: 'Taquería / Antojitos',
+    name: 'Pedidos con QR',
+    title: 'Tus clientes ordenan desde su celular',
     icon: Flame,
+    customIcon: '/svg/iconos/Íconos Landing Page-13.svg',
     color: 'from-orange-500 to-red-500',
+    iconColor: 'white',
+    iconBg: '#e95730',
     tagline: 'Alto volumen, máxima velocidad',
+    badge: 'Perfecto para tus clientes',
     description:
       'Procesa decenas de pedidos por hora sin perder ninguno. Ideal para negocios con flujo constante y menú rápido.',
     benefits: [
@@ -33,15 +38,20 @@ const segments = [
       { icon: CheckCircle, text: 'Cierre automático al final del turno' },
     ],
     stats: { orders: '150+', time: '8 min', happy: '98%' },
-    image: '/Menu/1.webp',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/2.+Tus+clientes+ordenan+desde+su+celular.mp4',
     testimonial: '"Antes perdía pedidos en las horas pico. Ahora todo fluye automático."',
   },
   {
     id: 'fonda',
-    name: 'Fonda / Comida Corrida',
+    name: 'Menú siempre actualizado',
+    title: 'Menú siempre actualizado',
     icon: Utensils,
+    customIcon: '/svg/iconos/Íconos Landing Page-14.svg',
     color: 'from-amber-500 to-orange-500',
+    iconColor: 'white',
+    iconBg: '#e97a1d',
     tagline: 'Menú diario, control total',
+    badge: 'Menú siempre al día',
     description:
       'Cambia tu menú diario en segundos, controla costos por platillo y lleva el registro de comidas vendidas.',
     benefits: [
@@ -50,32 +60,42 @@ const segments = [
       { icon: Clock, text: 'Reporte de ventas por platillo' },
     ],
     stats: { orders: '80+', time: '10 min', happy: '97%' },
-    image: '/Menu/2.webp',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/3.+Cambia+tu+men%C3%BA.mp4',
     testimonial: '"Ahora sé exactamente cuánto gano con cada guisado."',
   },
   {
     id: 'mariscos',
-    name: 'Marisquería',
+    name: 'Monitorea tu inventario',
+    title: 'Inventario bajo tu control',
     icon: Fish,
-    color: 'from-cyan-500 to-blue-500',
+    customIcon: '/svg/iconos/Íconos Landing Page-15.svg',
+    color: 'from-yellow-400 to-amber-500',
+    iconColor: 'white',
+    iconBg: '#ffc107',
     tagline: 'Inventario perecedero bajo control',
+    badge: 'Inventario claro',
     description:
-      'Monitorea tu inventario de mariscos en tiempo real, con alertas de stock bajo y registro de merma.',
+      'Monitorea tu inventario en tiempo real, con alertas de stock bajo y registro de merma.',
     benefits: [
       { icon: CheckCircle, text: 'Alertas de inventario bajo' },
       { icon: Clock, text: 'Registro de merma y frescura' },
       { icon: Zap, text: 'Comandas detalladas a cocina' },
     ],
     stats: { orders: '60+', time: '12 min', happy: '96%' },
-    image: '/Menu/3.webp',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/5.+Inventario.mp4',
     testimonial: '"El control de inventario me salvó de tirar mercancía."',
   },
   {
     id: 'cafeteria',
-    name: 'Cafetería',
+    name: 'Gestiona tus mesas',
+    title: 'Mesas bajo tu control',
     icon: Coffee,
-    color: 'from-amber-600 to-yellow-500',
+    customIcon: '/svg/iconos/Íconos Landing Page-16.svg',
+    color: 'from-green-500 to-emerald-500',
+    iconColor: 'white',
+    iconBg: '#4d9863',
     tagline: 'Mesas, propinas y turnos',
+    badge: 'Mesas ordenadas',
     description:
       'Gestiona mesas, divide cuentas, registra propinas y controla turnos de baristas sin complicaciones.',
     benefits: [
@@ -84,7 +104,7 @@ const segments = [
       { icon: Clock, text: 'Control de turnos y propinas' },
     ],
     stats: { orders: '100+', time: '9 min', happy: '99%' },
-    image: '/Menu/4.webp',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/4.+Tus+mesas+en+orden.mp4',
     testimonial: '"Mis clientes aman pagar desde su mesa. Y yo amo el cierre rápido."',
   },
 ]
@@ -121,14 +141,14 @@ export default function SegmentTabs() {
           className="text-center mb-12"
         >
           <span className="inline-block px-4 py-2 bg-primary-yellow/10 text-primary-orange rounded-full text-sm font-semibold mb-4">
-            PARA TU NEGOCIO
+            FUNCIONES IDEALES PARA TU NEGOCIO
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
             Hecho para{' '}
-            <span className="gradient-text">tu tipo de restaurante</span>
+            <span className="gradient-text">tu restaurante</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-            Cada giro tiene sus retos. easy order se adapta a ti, no al revés.
+            Acciones simples que te dan control desde el día 1.
           </p>
         </motion.div>
 
@@ -141,7 +161,6 @@ export default function SegmentTabs() {
           className="flex flex-wrap justify-center gap-3 mb-12"
         >
           {segments.map((segment) => {
-            const Icon = segment.icon
             const isActive = segment.id === activeSegment
             return (
               <button
@@ -154,7 +173,14 @@ export default function SegmentTabs() {
                     : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
                 )}
               >
-                <Icon className="w-5 h-5" />
+                <div className="w-5 h-5 relative">
+                  <Image
+                    src={segment.customIcon}
+                    alt={segment.name}
+                    fill
+                    className="object-contain"
+                  />
+                </div>
                 <span className="hidden sm:inline">{segment.name}</span>
                 <span className="sm:hidden">{segment.name.split('/')[0].trim()}</span>
               </button>
@@ -176,19 +202,16 @@ export default function SegmentTabs() {
             <div>
               {/* Segment header */}
               <div className="flex items-center gap-3 mb-4">
-                <div
-                  className={cn(
-                    'w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center',
-                    currentSegment.color
-                  )}
-                >
-                  {(() => {
-                    const Icon = currentSegment.icon
-                    return <Icon className="w-6 h-6 text-white" />
-                  })()}
+                <div className="w-12 h-12 relative">
+                  <Image
+                    src={currentSegment.customIcon}
+                    alt={currentSegment.name}
+                    fill
+                    className="object-contain"
+                  />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold text-neutral-900">{currentSegment.name}</h3>
+                  <h3 className="text-2xl font-bold text-neutral-900">{currentSegment.title}</h3>
                   <p className="text-sm text-primary-orange font-medium">
                     {currentSegment.tagline}
                   </p>
@@ -204,8 +227,8 @@ export default function SegmentTabs() {
                   const Icon = benefit.icon
                   return (
                     <div key={index} className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center">
-                        <Icon className="w-4 h-4 text-success" />
+                      <div className="w-8 h-8 rounded-lg bg-[#eaf6ee] flex items-center justify-center">
+                        <Icon className="w-4 h-4 text-[#4d9863]" />
                       </div>
                       <span className="text-neutral-700 font-medium">{benefit.text}</span>
                     </div>
@@ -258,14 +281,25 @@ export default function SegmentTabs() {
                   </div>
                 </div>
 
-                {/* Screenshot */}
+                {/* Screenshot or Video */}
                 <div className="aspect-[4/3] relative bg-neutral-100">
-                  <Image
-                    src={currentSegment.image}
-                    alt={`Demo ${currentSegment.name}`}
-                    fill
-                    className="object-cover"
-                  />
+                  {currentSegment.video ? (
+                    <video
+                      src={currentSegment.video}
+                      className="w-full h-full object-cover"
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                    />
+                  ) : (
+                    <Image
+                      src={currentSegment.video}
+                      alt={`Demo ${currentSegment.name}`}
+                      fill
+                      className="object-cover"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -277,17 +311,15 @@ export default function SegmentTabs() {
               >
                 <div className="flex items-center gap-2">
                   <div
-                    className={cn(
-                      'w-8 h-8 rounded-lg bg-gradient-to-br flex items-center justify-center',
-                      currentSegment.color
-                    )}
+                    className="w-8 h-8 rounded-lg flex items-center justify-center"
+                    style={{ backgroundColor: currentSegment.iconBg }}
                   >
                     <CheckCircle className="w-4 h-4 text-white" />
                   </div>
                   <div>
                     <p className="text-xs text-neutral-500">Perfecto para</p>
                     <p className="text-sm font-bold text-neutral-900">
-                      {currentSegment.name.split('/')[0].trim()}
+                      {currentSegment.badge}
                     </p>
                   </div>
                 </div>

@@ -1,4 +1,4 @@
-import ChatWidget from '@/components/chat/ChatWidget'
+import ElevenLabsAgent from '@/components/chat/ElevenLabsAgent'
 import { AuthModalProvider } from '@/contexts/AuthModalContext'
 import FacebookPixel from '@/components/FacebookPixel'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
@@ -23,10 +23,10 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   metadataBase: new URL("https://easyorder.mx"),
   title: {
-    default: "easy order - Cierra tu Restaurante en 10 Minutos | Trial Gratis 14 Días",
+    default: "easy order | Cierra el día con control y tranquilidad",
     template: "%s | easy order",
   },
-  description: 'Sistema POS que te devuelve el control. Pedidos, operación, cierre del día y reporte en un solo lugar. Prueba gratis 14 días, sin tarjeta de crédito.',
+  description: 'Todo bajo control para que cierres tranquilo: pedidos, cocina, caja e inventario con reporte claro. Empieza ahora: crea tu cuenta.',
   applicationName: 'EasyOrder',
   keywords: [
     'pos restaurante',
@@ -124,6 +124,18 @@ export default function RootLayout({
   return (
     <html lang="es-MX" className={poppins.variable}>
       <head>
+        {/* Google Tag Manager - Added as high as possible in head */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PWB8GZ84');`,
+          }}
+        />
+        {/* End Google Tag Manager */}
+
         <meta name="theme-color" content="#FFC107" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -193,6 +205,7 @@ export default function RootLayout({
         <Script
           src="https://api-rybbit.nexgen.systems/api/script.js"
           data-site-id="1"
+          data-tracking-errors="true"
           strategy="afterInteractive"
         />
       </head>
@@ -200,6 +213,17 @@ export default function RootLayout({
         className="min-h-screen font-sans antialiased"
         suppressHydrationWarning
       >
+        {/* Google Tag Manager (noscript) - Immediately after body opening tag */}
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-PWB8GZ84"
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+          ></iframe>
+        </noscript>
+        {/* End Google Tag Manager (noscript) */}
+
         {/* Google Analytics con Suspense para evitar bloqueo de renderizado */}
         <Suspense fallback={null}>
           <GoogleAnalytics />
@@ -231,10 +255,8 @@ export default function RootLayout({
         {/* Floating Demo Button */}
         <FloatingDemoButton scrollToId="demo" />
         
-        {/* Live Chat Widget */}
-        <Suspense fallback={null}>
-          <ChatWidget />
-        </Suspense>
+        {/* ElevenLabs ConvAI Agent */}
+        <ElevenLabsAgent />
       </body>
     </html>
   );

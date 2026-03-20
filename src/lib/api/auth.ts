@@ -109,6 +109,13 @@ export async function loginWithGoogle(
   return (await res.json()) as GoogleLoginResponse;
 }
 
+export interface RegisterResult {
+  success: boolean;
+  pendingVerification?: boolean;
+  correo?: string;
+  message?: string;
+}
+
 export async function registerOwnerEmail(
   email: string,
   extras?: RegisterOwnerExtras,
@@ -117,8 +124,6 @@ export async function registerOwnerEmail(
 
   const url = `${AUTH_BASE_URL}/register`;
   const payload: Record<string, unknown> = {
-    // Backend (auth-service) espera 'correo_electronico' en /register
-    // Mantenemos también 'correo' por compatibilidad futura con otros servicios si aplica.
     correo_electronico: email,
     correo: email,
   };
@@ -218,6 +223,9 @@ export async function resendVerificationEmail(email: string): Promise<void> {
     }
     throw new Error(message);
   }
+
+  const data = await res.json();
+  return data.mensaje || "Correo de verificación reenviado.";
 }
 
 export interface ResetTokenValidationResponse {

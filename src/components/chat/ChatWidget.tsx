@@ -49,13 +49,14 @@ export default function ChatWidget() {
   const [visitorPhone, setVisitorPhone] = useState('')
   const [phoneError, setPhoneError] = useState('')
   const [showPreChat, setShowPreChat] = useState(true)
-  
+
   const [isUploading, setIsUploading] = useState(false)
   const [pendingImage, setPendingImage] = useState<{ file: File; preview: string } | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
   const [hasMounted, setHasMounted] = useState(false)
-  
+  const [isHovered, setIsHovered] = useState(false)
+
   const socketRef = useRef<ChatSocket | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -231,12 +232,12 @@ export default function ChatWidget() {
 
   const handleStartChat = () => {
     if (!visitorName.trim() || !visitorPhone.trim()) return
-    
+
     if (!validatePhone(visitorPhone)) {
       setPhoneError('El teléfono debe tener al menos 10 dígitos')
       return
     }
-    
+
     setShowPreChat(false)
     initializeChat()
 
@@ -402,22 +403,44 @@ export default function ChatWidget() {
       {/* Chat Button */}
       <AnimatePresence>
         {!isOpen && (
-          <motion.button
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            onClick={handleOpen}
-            className={`fixed right-6 z-50 w-16 h-16 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red rounded-full shadow-lg flex items-center justify-center text-white hover:shadow-xl transition-shadow group ${isMobile && isVisible ? 'bottom-22' : 'bottom-6'}`}
-          >
-            <MessageSquare className="w-7 h-7 group-hover:scale-110 transition-transform" />
-            
-            {/* Unread indicator */}
-            {hasUnread && (
-              <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-xs font-bold animate-pulse">
-                !
-              </span>
-            )}
-          </motion.button>
+          <div className={`fixed right-6 z-50 ${isMobile && isVisible ? 'bottom-22' : 'bottom-6'}`}>
+            {/* Hover bubble */}
+            <AnimatePresence>
+              {isHovered && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  className="absolute bottom-20 right-0 bg-gradient-to-r from-primary-orange to-primary-yellow rounded-2xl shadow-xl p-4 max-w-xs"
+                >
+                  <p className="text-sm font-semibold text-white">
+                    Necesitas ayuda, ¿Quieres que te mostremos cómo funciona en 2 minutos?
+                  </p>
+                  {/* Arrow pointing down to button */}
+                  <div className="absolute -bottom-2 right-6 w-4 h-4 bg-primary-yellow rotate-45"></div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <motion.button
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0, opacity: 0 }}
+              onClick={handleOpen}
+              onMouseEnter={() => setIsHovered(true)}
+              onMouseLeave={() => setIsHovered(false)}
+              className="w-16 h-16 bg-gradient-to-r from-primary-yellow via-primary-orange to-primary-red rounded-full shadow-lg flex items-center justify-center text-white hover:shadow-xl transition-shadow group"
+            >
+              <MessageSquare className="w-7 h-7 group-hover:scale-110 transition-transform" />
+
+              {/* Unread indicator */}
+              {hasUnread && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-xs font-bold animate-pulse">
+                  !
+                </span>
+              )}
+            </motion.button>
+          </div>
         )}
       </AnimatePresence>
 
@@ -622,7 +645,7 @@ export default function ChatWidget() {
                           </button>
                         </div>
                       )}
-                      
+
                       <div className="flex items-center gap-2">
                         {/* Hidden file input */}
                         <input
@@ -632,7 +655,7 @@ export default function ChatWidget() {
                           onChange={handleImageUpload}
                           className="hidden"
                         />
-                        
+
                         {/* Image upload button */}
                         <button
                           onClick={() => fileInputRef.current?.click()}
@@ -646,7 +669,7 @@ export default function ChatWidget() {
                             <ImageIcon className="w-5 h-5" />
                           )}
                         </button>
-                        
+
                         <input
                           ref={messageInputRef}
                           type="text"
@@ -704,7 +727,7 @@ function MessageBubble({ message }: { message: Message }) {
             <Headset className="w-3 h-3 text-white" />
           </div>
         )}
-        
+
         <div
           className={`rounded-2xl px-4 py-2 ${
             isVisitor
@@ -763,4 +786,3 @@ function MessageBubble({ message }: { message: Message }) {
     </div>
   )
 }
-

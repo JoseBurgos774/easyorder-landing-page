@@ -183,7 +183,18 @@ export default function Navbar() {
                 priority
               />
             </div>
-            <span className="font-bold text-xl gradient-text">EasyOrder</span>
+            <span
+              className="font-bold text-2xl"
+              style={{
+                background:
+                  "linear-gradient(135deg, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                color: "transparent",
+              }}
+            >
+              EasyOrder
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -343,6 +354,7 @@ export default function Navbar() {
                     {isResolvingLogin ? "Ingresando..." : "Iniciar Sesión"}
                   </Link>
                 </Button>
+
                 <button
                   onClick={handleStartClick}
                   className="inline-flex items-center justify-center rounded-lg font-bold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-12 px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
