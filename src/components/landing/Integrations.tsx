@@ -233,7 +233,7 @@ export default function Integrations() {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <span className="inline-block px-4 py-2 bg-info/10 text-info rounded-full text-sm font-semibold mb-4">
+          <span className="inline-block px-4 py-2 bg-[#c9d1e8] rounded-full text-sm font-semibold mb-4 text-[#0e1121]">
             INTEGRACIONES
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
@@ -520,15 +520,15 @@ export default function Integrations() {
           className="mt-12 flex flex-wrap justify-center items-center gap-8 text-neutral-600 text-sm"
         >
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-success" />
+            <CheckCircle className="w-5 h-5 text-[#4d9863] bg-[#c9d1e8]/10 rounded-full" />
             <span>Sincronización en tiempo real</span>
           </div>
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-success" />
+            <CheckCircle className="w-5 h-5 text-[#4d9863] bg-[#c9d1e8]/10 rounded-full" />
             <span>Sin costos adicionales</span>
           </div>
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-success" />
+            <CheckCircle className="w-5 h-5 text-[#4d9863] bg-[#c9d1e8]/10 rounded-full" />
             <span>Configuración en minutos</span>
           </div>
         </motion.div>

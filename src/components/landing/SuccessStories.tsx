@@ -170,11 +170,11 @@ export default function SuccessStories() {
                           <span className="text-neutral-400 line-through text-sm">
                             {metric.before}
                           </span>
-                          <ArrowDown className="w-4 h-4 text-success rotate-[-90deg]" />
+                          <ArrowDown className="w-4 h-4 text-[#4d9863] rotate-[-90deg]" />
                           <span className="font-bold text-neutral-900">{metric.after}</span>
                         </div>
                       </div>
-                      <div className="bg-success/10 text-success font-bold px-3 py-1 rounded-full text-sm">
+                      <div className="bg-[#eaf6ee] text-[#4d9863] font-bold px-3 py-1 rounded-full text-sm">
                         {metric.improvement}
                       </div>
                     </div>
@@ -187,14 +187,14 @@ export default function SuccessStories() {
                 <div className="text-center">
                   <Clock className="w-16 h-16 mx-auto mb-4 opacity-90" />
                   <p className="text-6xl font-bold mb-2">10 min</p>
-                  <p className="text-xl opacity-90 mb-6">Cierre del día</p>
-                  <div className="w-24 h-1 bg-white/30 rounded mx-auto mb-6" />
+                  <p className="text-xl opacity-90 mb-2">Cierre del día</p>
+                  <p className="mb-2 text-lg opacity-80">vs</p>
                   <p className="text-lg opacity-80">
-                    vs 2+ horas antes
+                    Antes: 2+ horas
                   </p>
                   <div className="mt-8 flex items-center justify-center gap-2">
                     <TrendingUp className="w-5 h-5" />
-                    <span className="font-semibold">92% más rápido</span>
+                    <span className="font-semibold">Hasta 92% más rápido</span>
                   </div>
                 </div>
               </div>
@@ -244,12 +244,12 @@ export default function SuccessStories() {
               <blockquote className="text-neutral-600 italic mb-4">"{story.quote}"</blockquote>
 
               {/* Key metric */}
-              <div className="flex items-center justify-between p-3 bg-success/5 rounded-lg border border-success/20">
+              <div className="flex items-center justify-between p-3 bg-[#eaf6ee] rounded-lg border border-[#4d9863]/20">
                 <div className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-success" />
+                  <CheckCircle className="w-5 h-5 text-[#4d9863]" />
                   <span className="text-sm text-neutral-600">{story.metrics[0].label}</span>
                 </div>
-                <span className="font-bold text-success">{story.metrics[0].improvement}</span>
+                <span className="font-bold text-[#4d9863]">{story.metrics[0].improvement}</span>
               </div>
             </motion.div>
           ))}
@@ -261,26 +261,26 @@ export default function SuccessStories() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}
-          className="mt-12 text-center"
+          className="mt-12 flex justify-center"
         >
-          <div className="inline-flex items-center gap-6 bg-white rounded-full px-8 py-4 shadow-soft">
+          <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 bg-white rounded-2xl md:rounded-full px-4 md:px-8 py-4 shadow-soft max-w-full">
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold gradient-text">500+</span>
-              <span className="text-sm text-neutral-600">restaurantes</span>
+              <span className="text-xl md:text-2xl font-bold gradient-text">500+</span>
+              <span className="text-xs md:text-sm text-neutral-600">restaurantes</span>
             </div>
-            <div className="w-px h-8 bg-neutral-200" />
+            <div className="hidden md:block w-px h-8 bg-neutral-200" />
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold gradient-text">4.9/5</span>
+              <span className="text-xl md:text-2xl font-bold gradient-text">4.9/5</span>
               <div className="flex items-center gap-0.5">
                 {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="w-4 h-4 fill-primary-yellow text-primary-yellow" />
+                  <Star key={i} className="w-3 md:w-4 h-3 md:h-4 fill-primary-yellow text-primary-yellow" />
                 ))}
               </div>
             </div>
-            <div className="w-px h-8 bg-neutral-200" />
+            <div className="hidden md:block w-px h-8 bg-neutral-200" />
             <div className="flex items-center gap-2">
-              <span className="text-2xl font-bold gradient-text">97%</span>
-              <span className="text-sm text-neutral-600">renovación</span>
+              <span className="text-xl md:text-2xl font-bold gradient-text">97%</span>
+              <span className="text-xs md:text-sm text-neutral-600">renovación</span>
             </div>
           </div>
         </motion.div>

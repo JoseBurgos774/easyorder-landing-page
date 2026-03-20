@@ -20,7 +20,7 @@ import { useEffect, useRef } from 'react'
 const benefits = [
   { icon: Gift, text: '14 días gratis' },
   { icon: Shield, text: 'Sin tarjeta requerida' },
-  { icon: Clock, text: 'Setup en 24h' },
+  { icon: Clock, text: 'Configuración en 24h' },
   { icon: Moon, text: 'Primer cierre hoy' },
 ]
 
@@ -106,7 +106,7 @@ export default function FinalCTA() {
             transition={{ delay: 0.2 }}
             className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-6 py-3 mb-8"
           >
-            <CheckCircle className="w-5 h-5 text-success" />
+            <CheckCircle className="w-5 h-5 text-[#4d9863]" />
             <span className="font-semibold">
               500+ restaurantes ya cierran el día con easy order
             </span>
@@ -121,7 +121,7 @@ export default function FinalCTA() {
 
           {/* Subheadline */}
           <p className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto">
-            Empieza tu trial gratis hoy. Sin tarjeta, sin compromiso.
+            Empieza tu prueba gratis hoy. Sin tarjeta, sin compromiso.
             <br />
             Tu primer reporte puede estar en tu WhatsApp esta noche.
           </p>
@@ -156,11 +156,11 @@ export default function FinalCTA() {
             <Button
               size="xl"
               onClick={handleMainCTA}
-              className="bg-white text-neutral-900 hover:bg-neutral-100 group"
+              className="bg-white hover:bg-neutral-100 group !text-neutral-900"
             >
-              <Play className="mr-2 w-5 h-5" />
-              Empieza Gratis en 30 segundos
-              <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <Play className="mr-2 w-5 h-5 text-neutral-900" />
+              Probar easy order ahora
+              <ArrowRight className="ml-2 w-5 h-5 text-neutral-900 group-hover:translate-x-1 transition-transform" />
             </Button>
           </motion.div>
 
@@ -184,7 +184,7 @@ export default function FinalCTA() {
 
             {/* Guarantee */}
             <p className="text-sm text-white/60">
-              Si no te convence en 14 días, simplemente no pagues. Sin preguntas.
+              Si en 14 días no te convence, no pagas. Así de simple.
             </p>
           </motion.div>
         </motion.div>

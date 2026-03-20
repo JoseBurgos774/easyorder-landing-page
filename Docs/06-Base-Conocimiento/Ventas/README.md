@@ -70,18 +70,37 @@ Ver información detallada:
 ## 🤝 Proceso de Venta
 
 ```
-1. Contacto Inicial
+1. Contacto Inicial (Awareness Call)
    ↓
-2. Demo Personalizada
+2. Follow-up / Envío de Info
    ↓
-3. Cotización
+3. Demo Personalizada
    ↓
-4. Contrato
+4. Cotización
    ↓
-5. Onboarding
+5. Contrato
    ↓
-6. Go Live 🚀
+6. Onboarding
+   ↓
+7. Go Live 🚀
 ```
+
+---
+
+## 📞 Knowledge Base para Agentes de Awareness Call
+
+Para el equipo de awareness call (contacto inicial), se cuenta con un knowledge base completo:
+
+**→ [Knowledge Base Awareness Call Agent](../../11-Awareness-Call-Agent/README.md)**
+
+Incluye:
+- Fundamentos y mentalidad del agente
+- Conocimiento de producto destilado para llamadas
+- Conocimiento de mercado (ICP, dolores, decisores)
+- Scripts y estructura de llamada
+- Biblioteca de manejo de objeciones
+- Framework de clasificación y CRM
+- Programa de entrenamiento con roleplays y scorecard
 
 ---
 

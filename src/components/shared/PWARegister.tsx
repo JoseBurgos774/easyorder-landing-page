@@ -45,9 +45,10 @@ export default function PWARegister() {
           })
 
           // Escuchar cambios de controlador
+          // NOTA: No recargamos automáticamente para evitar doble recarga en primera visita
+          // Solo recargamos cuando el usuario acepta actualizar (línea 40)
           navigator.serviceWorker.addEventListener('controllerchange', () => {
-            console.log('[PWA] Controller changed, reloading page')
-            window.location.reload()
+            console.log('[PWA] Controller changed')
           })
         } catch (error) {
           console.error('[PWA] Service Worker registration failed:', error)

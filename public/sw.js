@@ -38,7 +38,7 @@ self.addEventListener("install", (event) => {
       .then(() => {
         // Activar inmediatamente el nuevo service worker
         return self.skipWaiting();
-      })
+      }),
   );
 });
 
@@ -59,13 +59,13 @@ self.addEventListener("activate", (event) => {
             .map((cacheName) => {
               console.log("[SW] Deleting old cache:", cacheName);
               return caches.delete(cacheName);
-            })
+            }),
         );
       })
       .then(() => {
         // Tomar control de todas las páginas inmediatamente
         return self.clients.claim();
-      })
+      }),
   );
 });
 
@@ -76,6 +76,23 @@ self.addEventListener("fetch", (event) => {
 
   // Solo manejar peticiones HTTP/HTTPS
   if (!request.url.startsWith("http")) {
+    return;
+  }
+
+  // No interceptar llamadas de API ni mutaciones para no enmascarar
+  // errores de red/CORS con respuestas 503 del service worker.
+  const isApiRequest =
+    url.pathname.startsWith("/api/") ||
+    [
+      "api.easyorder.mx",
+      "dev-api.easyorder.mx",
+      "auth.easyorder.mx",
+      "dev-auth.easyorder.mx",
+      "status.easyorder.mx",
+      "dev-status.easyorder.mx",
+    ].includes(url.hostname);
+
+  if (request.method !== "GET" || isApiRequest) {
     return;
   }
 
@@ -119,7 +136,7 @@ self.addEventListener("fetch", (event) => {
             }),
           });
         });
-      })
+      }),
   );
 });
 
@@ -136,7 +153,7 @@ self.addEventListener("message", (event) => {
         return Promise.all(
           cacheNames.map((cacheName) => {
             return caches.delete(cacheName);
-          })
+          }),
         );
       })
       .then(() => {

@@ -37,17 +37,18 @@ const plans = [
     description: 'Empieza ahora, sin compromiso',
     price: 0,
     icon: Sparkles,
-    color: 'from-primary-yellow to-primary-orange',
+    color: 'from-[#4d9863] to-[#4d9863]',
     popular: true,
     badge: 'EMPIEZA GRATIS',
     cta: 'Comenzar Ahora',
     features: [
       { text: '1 sucursal', included: true },
       { text: '1000 órdenes/mes', included: true },
-      { text: 'POS básico', included: true },
+      { text: 'Sistema de punto de venta básico', included: true },
       { text: 'Reporte semanal', included: true },
       { text: '2 usuarios', included: true },
-      { text: 'Cierre diario completo', included: false },
+      { text: 'Control de inventario basico', included: true },
+      { text: 'Metricas diarias', included: false },
       { text: 'Alertas automáticas', included: false },
       { text: 'WhatsApp Bot', included: false },
     ],
@@ -60,14 +61,14 @@ const plans = [
     price: 349,
     annualPrice: 279,
     icon: TrendingUp,
-    color: 'from-primary-yellow to-primary-orange',
+    color: 'from-[#ffc107] to-[#ffc107]',
     popular: true,
     badge: '14 DÍAS GRATIS',
-    cta: 'Comenzar Trial Gratis',
+    cta: 'Comenzar prueba gratis',
     features: [
       { text: '2 sucursales', included: true },
       { text: 'Órdenes ilimitadas', included: true },
-      { text: 'POS completo', included: true },
+      { text: 'Sistema de punto de venta completo', included: true },
       { text: 'Cierre diario + reporte', included: true },
       { text: '10 usuarios', included: true },
       { text: 'Alertas automáticas', included: true },
@@ -83,17 +84,17 @@ const plans = [
     price: 899,
     annualPrice: 719,
     icon: Rocket,
-    color: 'from-purple-500 to-pink-500',
+    color: 'from-[#e97a1d] to-[#e97a1d]',
     popular: false,
     badge: '7 DÍAS GRATIS',
-    cta: 'Comenzar Trial Gratis',
+    cta: 'Comenzar prueba gratis',
     features: [
       { text: '3 sucursales', included: true },
       { text: 'Órdenes ilimitadas', included: true },
-      { text: 'POS + KDS cocina', included: true },
-      { text: 'Analytics avanzado', included: true },
+      { text: 'Control de cocina en tiempo real', included: true },
+      { text: 'Reportes y métricas avanzados', included: true },
       { text: '30 usuarios', included: true },
-      { text: 'Alertas + anomalías', included: true },
+      { text: 'Detección de irregularidades', included: true },
       { text: 'WhatsApp Bot + IA', included: true },
       { text: 'Integraciones delivery', included: true },
     ],
@@ -102,22 +103,22 @@ const plans = [
   {
     id: 'enterprise',
     name: 'Enterprise',
-    description: 'Soluciones a medida',
+    description: 'Solución personalizada',
     price: null,
     icon: Crown,
-    color: 'from-neutral-800 to-neutral-900',
+    color: 'from-[#e95730] to-[#e95730]',
     popular: false,
     badge: null,
     cta: 'Contactar Ventas',
     features: [
       { text: 'Sucursales ilimitadas', included: true },
       { text: 'Todo ilimitado', included: true },
-      { text: 'SLA 99.9%', included: true },
+      { text: 'Sistema con disponibilidad garantizada', included: true },
       { text: 'Soporte 24/7 dedicado', included: true },
-      { text: 'Onboarding personalizado', included: true },
-      { text: 'Integraciones custom', included: true },
+      { text: 'Te dejamos listo para operar', included: true },
+      { text: 'Integraciones a medida', included: true },
       { text: 'Servidor dedicado', included: true },
-      { text: 'API prioritaria', included: true },
+      { text: 'Conexión con tus sistemas', included: true },
     ],
     note: 'Para cadenas y franquicias',
   },
@@ -126,7 +127,7 @@ const plans = [
 const trustElements = [
   { icon: Shield, text: 'Sin tarjeta para trial' },
   { icon: Clock, text: 'Cancela cuando quieras' },
-  { icon: Zap, text: 'Setup en 24h' },
+  { icon: Zap, text: 'Configuración en 24h' },
   { icon: Gift, text: 'Migración gratis' },
 ]
 
@@ -275,16 +276,14 @@ export default function PricingPLG() {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <span className="inline-block px-4 py-2 bg-success/10 text-success rounded-full text-sm font-semibold mb-4">
-            TRIAL GRATIS 14 DÍAS
+          <span className="inline-block px-4 py-2 bg-[#eaf6ee] text-[#4d9863] rounded-full text-sm font-semibold mb-4">
+            Prueba gratis de 14 días
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
             Prueba <span className="gradient-text">sin compromiso</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto mb-8">
-            14 días con todas las funciones. Si no pagas, bajas a Free automáticamente.
-            <br />
-            <span className="font-semibold text-neutral-900">Sin sorpresas, sin tarjeta requerida.</span>
+            Disfruta 14 días con todas las funciones. Al finalizar la prueba, puedes seguir en el plan Free sin costo.
           </p>
 
           {/* Billing Toggle */}
@@ -295,11 +294,14 @@ export default function PricingPLG() {
                 billingCycle === 'monthly' ? 'text-neutral-900' : 'text-neutral-400'
               )}
             >
-              Mensual
+              Plan mensual
             </span>
             <button
               onClick={handleBillingToggle}
-              className="relative w-16 h-8 bg-neutral-200 rounded-full transition-colors data-[checked=true]:bg-gradient-primary"
+              className={cn(
+                "relative w-16 h-8 rounded-full transition-colors",
+                billingCycle === 'monthly' ? 'bg-[#fff6da]' : 'bg-[#eaf6ee]'
+              )}
               data-checked={billingCycle === 'annual'}
             >
               <motion.div
@@ -314,7 +316,7 @@ export default function PricingPLG() {
                 billingCycle === 'annual' ? 'text-neutral-900' : 'text-neutral-400'
               )}
             >
-              Anual
+              Plan anual
               <span className="ml-2 text-xs font-bold text-success">Ahorra 20%</span>
             </span>
           </div>
@@ -340,7 +342,7 @@ export default function PricingPLG() {
                 {/* Badge */}
                 {plan.badge && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                    <div className="bg-success text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1">
+                    <div className="bg-[#6dae73] text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1">
                       <Gift className="w-3 h-3" />
                       {plan.badge}
                     </div>
@@ -440,7 +442,7 @@ export default function PricingPLG() {
             const Icon = element.icon
             return (
               <div key={index} className="flex items-center gap-2 text-neutral-600">
-                <Icon className="w-5 h-5 text-success" />
+                <Icon className="w-5 h-5 text-[#4d9863]" />
                 <span className="text-sm font-medium">{element.text}</span>
               </div>
             )
@@ -456,10 +458,9 @@ export default function PricingPLG() {
           className="mt-12 max-w-2xl mx-auto"
         >
           <div className="bg-neutral-50 rounded-xl p-6 text-center">
-            <h4 className="font-semibold text-neutral-900 mb-2">¿Qué pasa después del trial?</h4>
+            <h4 className="font-semibold text-neutral-900 mb-2">¿Qué pasa después de la prueba?</h4>
             <p className="text-neutral-600 text-sm">
-              Si decides no continuar, tu cuenta baja automáticamente a <strong>Free</strong>.
-              No pierdes tus datos, solo las funciones premium. Puedes volver a Plus o Pro cuando quieras.
+              Al finalizar los 14 días, tu cuenta continúa en el plan Free sin costo. Puedes cambiar a Plus o Pro en cualquier momento.
             </p>
           </div>
         </motion.div>

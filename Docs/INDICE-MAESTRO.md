@@ -165,13 +165,94 @@
 - [ ] CI-CD.md (por crear)
 - [ ] Changelog.md (por crear)
 
+### 11-Awareness-Call-Agent/ (30 documentos) ✅
+
+Knowledge base completo para agentes de awareness call de EasyOrder.
+
+- [x] README.md (índice principal)
+
+#### 01-Fundamentos/ (3 documentos)
+- [x] Mentalidad-y-Rol.md
+- [x] Perfil-del-Agente.md
+- [x] Metricas-y-KPIs.md
+
+#### 02-Conocimiento-Producto/ (5 documentos)
+- [x] EasyOrder-en-30-Segundos.md
+- [x] Modulos-y-Beneficios.md
+- [x] Planes-y-Como-Posicionarlos.md
+- [x] Integraciones-Clave.md
+- [x] Diferenciadores-vs-Competencia.md
+
+#### 03-Conocimiento-Mercado/ (4 documentos)
+- [x] ICP-Perfil-Cliente-Ideal.md
+- [x] Mapa-de-Dolores-por-Segmento.md
+- [x] Roles-y-Decisores.md
+- [x] Contexto-Industria-Mexico.md
+
+#### 04-Guion-y-Estructura/ (6 documentos)
+- [x] Estructura-de-Llamada.md
+- [x] Script-Base.md
+- [x] Variaciones-por-Segmento.md
+- [x] Variaciones-por-Rol.md
+- [x] Frases-de-Apertura.md
+- [x] Frases-de-Cierre-Awareness.md
+
+#### 05-Objeciones/ (6 documentos)
+- [x] Biblioteca-de-Objeciones.md
+- [x] Objeciones-de-Tiempo.md
+- [x] Objeciones-de-Interes.md
+- [x] Objeciones-de-Decision.md
+- [x] Objeciones-de-Precio.md
+- [x] Objeciones-de-Desconfianza.md
+
+#### 06-Clasificacion-y-CRM/ (4 documentos)
+- [x] Framework-de-Clasificacion.md
+- [x] Senales-de-Interes.md
+- [x] Notas-y-Trazabilidad.md
+- [x] Cadencia-de-Seguimiento.md
+
+#### 07-Entrenamiento/ (5 documentos)
+- [x] Onboarding-del-Agente.md
+- [x] Roleplay-Escenarios.md
+- [x] Checklist-Diario.md
+- [x] Errores-Comunes.md
+- [x] Evaluacion-y-Scorecard.md
+
+### 12-Web-Chat-Agent/ (15 documentos) ✅
+
+Knowledge base para el agente de chat web en la landing page de EasyOrder.
+
+- [x] README.md (índice principal)
+- [x] 00-AGENT-INSTRUCTIONS.md (instrucciones maestras)
+
+#### 01-Producto/ (5 documentos)
+- [x] EasyOrder-Que-Es.md
+- [x] Modulos-y-Beneficios.md
+- [x] Planes-y-Precios.md
+- [x] Comparativa-Competencia.md
+- [x] Integraciones.md
+
+#### 02-Comercial/ (3 documentos)
+- [x] Preguntas-Frecuentes.md
+- [x] Casos-de-Exito.md
+- [x] Garantias-y-Confianza.md
+
+#### 03-Conversacion/ (3 documentos)
+- [x] Flujos-de-Chat.md
+- [x] Frases-CTA.md
+- [x] Manejo-de-Objeciones.md
+
+#### 04-Clasificacion/ (2 documentos)
+- [x] Tipos-de-Visitante.md
+- [x] Escalacion-y-Handoff.md
+
 ---
 
 ## 📊 Estadísticas
 
-### Documentos Completos: 50+
+### Documentos Completos: 95+
 ### Documentos Pendientes: 40+
-### Cobertura: ~55%
+### Cobertura: ~70%
 
 ### Por Categoría
 
@@ -187,6 +268,8 @@
 | Mejores Prácticas | 6/6 | 0 | 100% ✅ |
 | Seguridad | 0/5 | 5 | 0% |
 | Desarrolladores | 0/7 | 7 | 0% |
+| Awareness Call Agent | 30/30 | 0 | 100% ✅ |
+| Web Chat Agent | 15/15 | 0 | 100% ✅ |
 
 ---
 
@@ -221,6 +304,12 @@ Empieza aquí: [Quick Start](10-Desarrolladores/Quick-Start.md) (por crear)
 
 ### Para Soporte
 Empieza aquí: [Base de Conocimiento](06-Base-Conocimiento/README.md)
+
+### Para Agentes de Awareness Call
+Empieza aquí: [Knowledge Base Awareness](11-Awareness-Call-Agent/README.md)
+
+### Para Agente Web Chat
+Empieza aquí: [Knowledge Base Web Chat](12-Web-Chat-Agent/README.md)
 
 ---
 

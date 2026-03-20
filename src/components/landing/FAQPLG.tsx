@@ -9,54 +9,54 @@ import { useState } from 'react'
 
 const faqs = [
   {
-    question: '¿Qué pasa después del trial de 14 días?',
+    question: '¿Qué pasa después de la prueba de 14 días?',
     answer:
-      'Si decides continuar, eliges tu plan y sigues usando todas las funciones. Si no pagas, tu cuenta baja automáticamente a Free. No pierdes tus datos, solo las funciones premium como cierre diario completo, alertas y WhatsApp Bot. Puedes volver a Plus o Pro cuando quieras.',
+      'Al finalizar la prueba, tú decides cómo continuar. Puedes elegir un plan Plus o Pro, o seguir usando el plan Free sin costo. Tu información siempre se conserva y puedes cambiar de plan cuando quieras.',
   },
   {
-    question: '¿Necesito tarjeta de crédito para el trial?',
+    question: '¿Necesito tarjeta de crédito para la prueba de 14 días?',
     answer:
-      'No. El trial de 14 días es completamente gratis y sin tarjeta. Solo la necesitarás si decides continuar con Plus o Pro después del periodo de prueba.',
+      'Puedes empezar sin tarjeta de crédito. Prueba todo durante 14 días, y si te funciona, eliges el plan que mejor se adapte a tu negocio.',
   },
   {
     question: '¿Cuánto tiempo toma configurar easy order?',
     answer:
-      'El setup completo toma 20-30 minutos con nuestro wizard guiado. Seleccionas tu tipo de negocio, cargas tu menú (tenemos plantillas pre-diseñadas), creas tus usuarios y listo. Tu primer cierre del día puede ser hoy mismo.',
+      'No te preocupes, es más rápido de lo que imaginas. En unos 20 - 30 minutos puedes tener tu cuenta lista. Te guiamos en cada paso para que empieces a vender el mismo día.',
   },
   {
-    question: '¿Funciona sin internet?',
+    question: '¿easy order funciona sin internet?',
     answer:
-      'Sí. easy order tiene modo offline que te permite seguir procesando pedidos aunque pierdas conexión. Cuando vuelve el internet, todo se sincroniza automáticamente. Ideal para zonas con conectividad variable.',
+      'Sí. Si se va el internet, puedes seguir tomando pedidos sin problema. Cuando la conexión regresa, todo se actualiza automáticamente. Así no pierdes ventas, incluso en zonas con señal inestable.',
   },
   {
     question: '¿Mis empleados necesitan capacitación?',
     answer:
-      'El sistema está diseñado para ser intuitivo. La mayoría de los usuarios aprenden en menos de una hora. Además, incluimos tutoriales en video por rol (caja, cocina, mesero) y soporte por WhatsApp si necesitan ayuda.',
+      'No es necesario. easy order es muy fácil de usar y la mayoría aprende en menos de una hora. Además, tienes tutoriales en video y nuestro equipo está disponible por WhatsApp si necesitan ayuda.',
   },
   {
     question: '¿Puedo cambiar de plan en cualquier momento?',
     answer:
-      'Sí. Puedes subir de Free a Plus, de Plus a Pro, o bajar en cualquier momento. Los upgrades aplican inmediatamente, los downgrades aplican en tu siguiente ciclo de facturación.',
+      'Claro que sí. Puedes cambiar de plan en cualquier momento. Los cambios a un plan superior son inmediatos, y si decides bajar, se ajusta en tu próximo pago.',
   },
   {
     question: '¿Qué incluye el plan Free?',
     answer:
-      'El plan Free incluye: 1 sucursal, 30 órdenes por día, POS básico, 2 usuarios y reporte semanal. Es perfecto para negocios muy pequeños o para probar el sistema antes de comprometerse. No tiene fecha de expiración.',
+      'Con el plan Free puedes empezar sin costo. Incluye una sucursal, hasta 30 órdenes por día, control básico de ventas, 2 usuarios y reportes semanales. Puedes usarlo el tiempo que necesites.',
   },
   {
     question: '¿Cómo recibo el reporte diario?',
     answer:
-      'Con Plus o Pro, recibes un resumen diario automático en tu WhatsApp después de cerrar. Incluye: ventas totales, método de pago, productos más vendidos, y alertas si algo no cuadra. Paz mental antes de dormir.',
+      'Con los planes Plus o Pro, recibes un resumen automático en tu WhatsApp al cerrar el día. Incluye tus ventas, métodos de pago, productos más vendidos y alertas importantes. Para que cierres el día con tranquilidad.',
   },
   {
     question: '¿Puedo conectar easy order con apps de delivery?',
     answer:
-      'Sí, con el plan Pro. Integramos con Uber Eats, Rappi, DiDi Food y más. Todos los pedidos llegan a un solo lugar, sin importar de dónde vengan. Ideal si manejas alto volumen de delivery.',
+      'Sí, con el plan Pro puedes integrar Uber Eats, Rappi, DiDi Food y más. Todos tus pedidos llegan a un solo lugar, sin importar de dónde vengan. Así mantienes el control incluso en horas de mucho movimiento.',
   },
   {
     question: '¿Qué pasa con mis datos si cancelo?',
     answer:
-      'Si bajas a Free, conservas acceso a tus datos pero con funciones limitadas. Si decides cancelar completamente, puedes exportar todos tus datos desde el panel. Nunca perdemos tu información sin tu consentimiento.',
+      'Tu información siempre está segura. Si pasas al plan Free, mantienes acceso a tus datos. Si decides cancelar, puedes exportar todos tus datos. Nunca perdemos tu información sin tu consentimiento.',
   },
 ]
 
@@ -86,7 +86,7 @@ export default function FAQPLG() {
             Resolvemos tus <span className="gradient-text">dudas</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-            Todo lo que necesitas saber antes de empezar tu trial gratis.
+            Todo lo que necesitas saber antes de empezar tu prueba gratis.
           </p>
         </motion.div>
 
