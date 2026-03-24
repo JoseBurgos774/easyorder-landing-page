@@ -3,7 +3,9 @@
 import {
   CoreAuthenticatedUser,
   getCentralizedActiveSession,
+  getFacebookAuthUrl,
   loginWithEmailPasswordCentralized,
+  loginWithFacebookCentralized,
   loginWithGoogleCentralized,
   selectCentralizedStrictApp,
 } from "@/lib/api/auth";
@@ -431,64 +433,111 @@ export default function LoginPage() {
     }
   }, [ensureGoogleInitialized, openGoogleOAuthPopup]);
 
+  const handleFacebookToken = useCallback(
+    async (tempToken: string) => {
+      setCargandoFacebook(true);
+      setError(null);
+      setUsuarioPendiente(null);
+      setResolviendoPortal(false);
+
+      try {
+        const response = await loginWithFacebookCentralized({
+          tempToken,
+          recordarme,
+        });
+        await doRedirectByRole(response.usuario);
+      } catch (err) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : "No se pudo autenticar con Facebook.";
+        setError(message);
+      } finally {
+        setCargandoFacebook(false);
+      }
+    },
+    [doRedirectByRole, recordarme],
+  );
+
   const handleFacebookClick = useCallback(async () => {
     setError(null);
     setUsuarioPendiente(null);
     setResolviendoPortal(false);
     setCargandoFacebook(true);
 
-    const width = 520;
-    const height = 700;
-    const left = window.screen.width / 2 - width / 2;
-    const top = window.screen.height / 2 - height / 2;
+    try {
+      const callbackUrl = `${window.location.origin}/auth/facebook/callback`;
+      const authData = await getFacebookAuthUrl(callbackUrl);
 
-    const popup = window.open(
-      `${adminUrl}/auth/facebook`,
-      "FacebookOAuth",
-      `width=${width},height=${height},left=${left},top=${top}`,
-    );
+      if (!authData.authUrl) {
+        throw new Error("No se pudo obtener la URL de Facebook.");
+      }
 
-    if (!popup) {
-      setError(
-        "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.",
+      const width = 520;
+      const height = 700;
+      const left = window.screen.width / 2 - width / 2;
+      const top = window.screen.height / 2 - height / 2;
+
+      const popup = window.open(
+        authData.authUrl,
+        "FacebookOAuth",
+        `width=${width},height=${height},left=${left},top=${top}`,
       );
-      setCargandoFacebook(false);
-      return;
-    }
 
-    const startedAt = Date.now();
-    const timeoutMs = 2 * 60 * 1000;
-
-    const poll = window.setInterval(async () => {
-      if (popup.closed) {
-        window.clearInterval(poll);
-        setCargandoFacebook(false);
-        return;
-      }
-
-      if (Date.now() - startedAt > timeoutMs) {
-        window.clearInterval(poll);
-        popup.close();
-        setError(
-          "La autenticación con Facebook tardó demasiado. Intenta nuevamente.",
+      if (!popup) {
+        throw new Error(
+          "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.",
         );
-        setCargandoFacebook(false);
-        return;
       }
 
-      try {
-        const active = await getCentralizedActiveSession();
-        if (active?.authenticated && active.usuario) {
-          window.clearInterval(poll);
+      const handleMessage = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return;
+
+        if (event.data?.type === "FACEBOOK_AUTH_SUCCESS") {
+          window.removeEventListener("message", handleMessage);
           popup.close();
-          await doRedirectByRole(active.usuario);
+
+          const token = event.data?.token;
+          if (!token) {
+            setError("No se recibió el token de Facebook.");
+            setCargandoFacebook(false);
+            return;
+          }
+
+          void handleFacebookToken(token);
+        }
+
+        if (event.data?.type === "FACEBOOK_AUTH_CANCELLED") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+          setCargandoFacebook(false);
+          // No mostrar error - el usuario simplemente canceló
+        }
+
+        if (event.data?.type === "FACEBOOK_AUTH_ERROR") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+          setError(event.data?.message || event.data?.error || "Error en Facebook Sign-In.");
           setCargandoFacebook(false);
         }
-      } catch {
-        // Mientras no exista sesión aún, seguimos esperando.
-      }
-    }, 1000);
-  }, [adminUrl, doRedirectByRole]);
+      };
+
+      window.addEventListener("message", handleMessage);
+
+      const popupChecker = setInterval(() => {
+        if (popup.closed) {
+          clearInterval(popupChecker);
+          window.removeEventListener("message", handleMessage);
+          setCargandoFacebook(false);
+        }
+      }, 1000);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Error al conectar con Facebook.";
+      setError(message);
+      setCargandoFacebook(false);
+    }
+  }, [handleFacebookToken]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-gradient-soft py-8 md:py-12 lg:py-0">

@@ -2,6 +2,8 @@
 
 import AuthModal from "@/components/auth/AuthModal";
 import {
+  getFacebookAuthUrl,
+  loginWithFacebookCentralized,
   loginWithGoogleCentralized,
   registerOwnerEmail,
   resendVerificationEmail,
@@ -86,6 +88,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     "google" | "facebook" | "whatsapp" | "email" | "none"
   >("none");
   const [isEmailLoading, setIsEmailLoading] = useState(false);
+  const [isFacebookLoading, setIsFacebookLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Resend verification states
@@ -401,12 +404,149 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     window.location.href = `${adminUrl}/auth/whatsapp?phone=${encodeURIComponent(phone)}`;
   };
 
-  const handleFacebookClick = () => {
-    // Rybbit: signup_started cuando se hace click en Facebook
+  const handleFacebookToken = useCallback(
+    async (tempToken: string) => {
+      setIsFacebookLoading(true);
+      setErrorMessage(null);
+
+      try {
+        const response = await loginWithFacebookCentralized({
+          tempToken,
+          recordarme: true,
+        });
+
+        trackLoginCompleted({ auth_method: "facebook" });
+
+        let preferredRole: "admin" | undefined;
+        if (response.usuario.rol_id === 4) {
+          preferredRole = "admin";
+          try {
+            await selectCentralizedStrictApp("administracion");
+          } catch {
+            // Si falla la persistencia del portal, continuamos con la redirección.
+          }
+        }
+
+        const target = getDestinationByRole(response.usuario, "/", preferredRole);
+        if (target) {
+          window.location.href = target;
+          return;
+        }
+
+        setErrorMessage(
+          "Tu cuenta no tiene acceso configurado. Contacta soporte.",
+        );
+      } catch (err) {
+        const message =
+          err instanceof Error
+            ? err.message
+            : "No se pudo autenticar con Facebook.";
+        setErrorMessage(message);
+        trackOAuthError({
+          auth_method: "facebook",
+          error_message: message,
+          step: "backend_call",
+        });
+      } finally {
+        setIsFacebookLoading(false);
+      }
+    },
+    [],
+  );
+
+  const handleFacebookClick = useCallback(async () => {
+    setErrorMessage(null);
+    setIsFacebookLoading(true);
     authMethodAttemptedRef.current = "facebook";
     trackSignupStarted({ cta_location: "header" });
-    window.location.href = `${adminUrl}/auth/facebook`;
-  };
+
+    try {
+      const callbackUrl = `${window.location.origin}/auth/facebook/callback`;
+      const authData = await getFacebookAuthUrl(callbackUrl);
+
+      if (!authData.authUrl) {
+        throw new Error("No se pudo obtener la URL de Facebook.");
+      }
+
+      const width = 520;
+      const height = 700;
+      const left = window.screen.width / 2 - width / 2;
+      const top = window.screen.height / 2 - height / 2;
+
+      const popup = window.open(
+        authData.authUrl,
+        "FacebookOAuth",
+        `width=${width},height=${height},left=${left},top=${top}`,
+      );
+
+      if (!popup) {
+        throw new Error(
+          "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.",
+        );
+      }
+
+      const handleMessage = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return;
+
+        if (event.data?.type === "FACEBOOK_AUTH_SUCCESS") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+
+          const token = event.data?.token;
+          if (!token) {
+            setErrorMessage("No se recibió el token de Facebook.");
+            setIsFacebookLoading(false);
+            return;
+          }
+
+          void handleFacebookToken(token);
+        }
+
+        if (event.data?.type === "FACEBOOK_AUTH_CANCELLED") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+          setIsFacebookLoading(false);
+          // No mostrar error - el usuario simplemente canceló
+        }
+
+        if (event.data?.type === "FACEBOOK_AUTH_ERROR") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+          setErrorMessage(
+            event.data?.message || event.data?.error || "Error en Facebook Sign-In.",
+          );
+          setIsFacebookLoading(false);
+
+          trackOAuthError({
+            auth_method: "facebook",
+            error_message: event.data?.error || "OAuth popup error",
+            step: "oauth_popup",
+          });
+        }
+      };
+
+      window.addEventListener("message", handleMessage);
+
+      const popupChecker = setInterval(() => {
+        if (popup.closed) {
+          clearInterval(popupChecker);
+          window.removeEventListener("message", handleMessage);
+          setIsFacebookLoading(false);
+        }
+      }, 1000);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Error al conectar con Facebook.";
+      setErrorMessage(message);
+      setIsFacebookLoading(false);
+
+      trackOAuthError({
+        auth_method: "facebook",
+        error_message: message,
+        step: "oauth_popup_init",
+      });
+    }
+  }, [handleFacebookToken]);
 
   const handleEmailSubmit = useCallback(async (email: string) => {
     setErrorMessage(null);
@@ -492,6 +632,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         onGoogleClick={handleGoogleClick}
         onFacebookClick={handleFacebookClick}
         isGoogleLoading={isGoogleLoading}
+        isFacebookLoading={isFacebookLoading}
         isEmailLoading={isEmailLoading}
         errorMessage={errorMessage}
         successMessage={successMessage}
