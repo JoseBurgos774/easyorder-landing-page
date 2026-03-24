@@ -29,35 +29,6 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-type GoogleCredentialResponse = {
-  credential?: string;
-};
-
-type GooglePromptNotification = {
-  isNotDisplayed: () => boolean;
-  isSkippedMoment: () => boolean;
-};
-
-type GoogleIdentity = {
-  accounts: {
-    id: {
-      initialize: (options: {
-        client_id: string;
-        callback: (response: GoogleCredentialResponse) => void;
-        use_fedcm_for_prompt?: boolean;
-      }) => void;
-      prompt: (
-        callback?: (notification: GooglePromptNotification) => void,
-      ) => void;
-    };
-  };
-};
-
-declare global {
-  interface Window {
-    google?: GoogleIdentity;
-  }
-}
 
 const valueProps = [
   {
@@ -92,23 +63,8 @@ export default function LoginPage() {
   const [usuarioPendiente, setUsuarioPendiente] =
     useState<CoreAuthenticatedUser | null>(null);
 
-  const googleScriptPromise = useRef<Promise<void> | null>(null);
-  const googleInitialized = useRef(false);
-  const googleFallbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const googlePopupOpenedRef = useRef(false);
-
-  const googleClientId = useMemo(
-    () => process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-    [],
-  );
   const authServiceUrl = useMemo(
     () => process.env.NEXT_PUBLIC_AUTH_SERVICE_URL,
-    [],
-  );
-  const adminUrl = useMemo(
-    () => process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.easyorder.mx",
     [],
   );
 
@@ -232,88 +188,13 @@ export default function LoginPage() {
     [correo, contrasenia, doRedirectByRole, recordarme],
   );
 
-  const loadGoogleScript = useCallback(() => {
-    if (typeof window === "undefined")
-      return Promise.reject(new Error("Window not available"));
-    if (window.google?.accounts?.id) return Promise.resolve();
+  const handleGoogleClick = useCallback(async () => {
+    setError(null);
+    setUsuarioPendiente(null);
+    setResolviendoPortal(false);
+    setCargandoGoogle(true);
 
-    if (!googleScriptPromise.current) {
-      googleScriptPromise.current = new Promise<void>((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://accounts.google.com/gsi/client";
-        script.async = true;
-        script.defer = true;
-        script.onload = () => resolve();
-        script.onerror = () =>
-          reject(new Error("No se pudo cargar Google Identity Services"));
-        document.head.appendChild(script);
-      });
-    }
-
-    return googleScriptPromise.current;
-  }, []);
-
-  const handleGoogleCredential = useCallback(
-    async (credential: string) => {
-      googlePopupOpenedRef.current = false;
-      if (googleFallbackTimeoutRef.current) {
-        clearTimeout(googleFallbackTimeoutRef.current);
-        googleFallbackTimeoutRef.current = null;
-      }
-      setCargandoGoogle(true);
-      setError(null);
-      setUsuarioPendiente(null);
-      setResolviendoPortal(false);
-
-      try {
-        const response = await loginWithGoogleCentralized({
-          idToken: credential,
-          recordarme,
-        });
-        await doRedirectByRole(response.usuario);
-      } catch (err) {
-        const message =
-          err instanceof Error
-            ? err.message
-            : "No se pudo autenticar con Google.";
-        setError(message);
-      } finally {
-        setCargandoGoogle(false);
-      }
-    },
-    [doRedirectByRole, recordarme],
-  );
-
-  const ensureGoogleInitialized = useCallback(async () => {
-    if (!googleClientId)
-      throw new Error("NEXT_PUBLIC_GOOGLE_CLIENT_ID no esta configurado");
-    await loadGoogleScript();
-    if (!window.google?.accounts?.id)
-      throw new Error("Google Identity Services no disponible");
-
-    if (!googleInitialized.current) {
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: async (response) => {
-          const credential = response.credential;
-          if (credential) {
-            await handleGoogleCredential(credential);
-          } else {
-            setError("No se recibio el token de Google.");
-            setCargandoGoogle(false);
-          }
-        },
-        use_fedcm_for_prompt: true,
-      });
-      googleInitialized.current = true;
-    }
-  }, [googleClientId, handleGoogleCredential, loadGoogleScript]);
-
-  const openGoogleOAuthPopup = useCallback(async () => {
     try {
-      if (googlePopupOpenedRef.current) return;
-      googlePopupOpenedRef.current = true;
-
       if (!authServiceUrl) {
         throw new Error("URL del servicio de autenticación no configurada.");
       }
@@ -347,7 +228,7 @@ export default function LoginPage() {
         );
       }
 
-      const handleMessage = (event: MessageEvent) => {
+      const handleMessage = async (event: MessageEvent) => {
         if (event.origin !== window.location.origin) return;
 
         if (event.data?.type === "GOOGLE_AUTH_SUCCESS") {
@@ -361,7 +242,21 @@ export default function LoginPage() {
             return;
           }
 
-          void handleGoogleCredential(token);
+          try {
+            const response = await loginWithGoogleCentralized({
+              idToken: token,
+              recordarme,
+            });
+            await doRedirectByRole(response.usuario);
+          } catch (err) {
+            const message =
+              err instanceof Error
+                ? err.message
+                : "No se pudo autenticar con Google.";
+            setError(message);
+          } finally {
+            setCargandoGoogle(false);
+          }
         }
 
         if (event.data?.type === "GOOGLE_AUTH_ERROR") {
@@ -379,7 +274,6 @@ export default function LoginPage() {
           clearInterval(popupChecker);
           window.removeEventListener("message", handleMessage);
           setCargandoGoogle(false);
-          googlePopupOpenedRef.current = false;
         }
       }, 1000);
     } catch (err) {
@@ -387,51 +281,8 @@ export default function LoginPage() {
         err instanceof Error ? err.message : "Error al conectar con Google.";
       setError(message);
       setCargandoGoogle(false);
-      googlePopupOpenedRef.current = false;
     }
-  }, [authServiceUrl, handleGoogleCredential]);
-
-  const handleGoogleClickUnified = useCallback(async () => {
-    setError(null);
-    setCargandoGoogle(true);
-    googlePopupOpenedRef.current = false;
-
-    if (googleFallbackTimeoutRef.current) {
-      clearTimeout(googleFallbackTimeoutRef.current);
-      googleFallbackTimeoutRef.current = null;
-    }
-
-    try {
-      await ensureGoogleInitialized();
-
-      // Si GSI no responde en un tiempo corto, forzamos popup OAuth.
-      googleFallbackTimeoutRef.current = setTimeout(() => {
-        void openGoogleOAuthPopup();
-      }, 1500);
-
-      window.google?.accounts.id.prompt((notification) => {
-        if (googleFallbackTimeoutRef.current) {
-          clearTimeout(googleFallbackTimeoutRef.current);
-          googleFallbackTimeoutRef.current = null;
-        }
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          void openGoogleOAuthPopup();
-          return;
-        }
-
-        // En algunos navegadores FedCM no abre UI visible; garantizamos fallback.
-        googleFallbackTimeoutRef.current = setTimeout(() => {
-          void openGoogleOAuthPopup();
-        }, 600);
-      });
-    } catch {
-      if (googleFallbackTimeoutRef.current) {
-        clearTimeout(googleFallbackTimeoutRef.current);
-        googleFallbackTimeoutRef.current = null;
-      }
-      void openGoogleOAuthPopup();
-    }
-  }, [ensureGoogleInitialized, openGoogleOAuthPopup]);
+  }, [authServiceUrl, doRedirectByRole, recordarme]);
 
   const handleFacebookToken = useCallback(
     async (tempToken: string) => {
@@ -765,7 +616,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 suppressHydrationWarning
-                onClick={handleGoogleClickUnified}
+                onClick={handleGoogleClick}
                 disabled={
                   cargandoGoogle || cargandoFacebook || !!usuarioPendiente
                 }

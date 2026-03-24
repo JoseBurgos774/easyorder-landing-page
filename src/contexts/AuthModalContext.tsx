@@ -30,35 +30,6 @@ import {
   useEffect,
 } from "react";
 
-type GoogleCredentialResponse = {
-  credential?: string;
-};
-
-type GooglePromptNotification = {
-  isNotDisplayed: () => boolean;
-  isSkippedMoment: () => boolean;
-};
-
-type GoogleIdentity = {
-  accounts: {
-    id: {
-      initialize: (options: {
-        client_id: string;
-        callback: (response: GoogleCredentialResponse) => void;
-        use_fedcm_for_prompt?: boolean;
-      }) => void;
-      prompt: (
-        callback?: (notification: GooglePromptNotification) => void,
-      ) => void;
-    };
-  };
-};
-
-declare global {
-  interface Window {
-    google?: GoogleIdentity;
-  }
-}
 
 interface AuthModalContextType {
   isOpen: boolean;
@@ -77,12 +48,6 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const googleScriptPromise = useRef<Promise<void> | null>(null);
-  const googleInitialized = useRef(false);
-  const googleFallbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const googlePopupOpenedRef = useRef(false);
   const modalOpenTimeRef = useRef<number | null>(null);
   const authMethodAttemptedRef = useRef<
     "google" | "facebook" | "whatsapp" | "email" | "none"
@@ -99,10 +64,6 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   const [isResendLoading, setIsResendLoading] = useState(false);
   const cooldownTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const googleClientId = useMemo(
-    () => process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-    [],
-  );
   const authServiceUrl = useMemo(
     () => process.env.NEXT_PUBLIC_AUTH_SERVICE_URL,
     [],
@@ -162,111 +123,14 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     authMethodAttemptedRef.current = "none";
   };
 
-  const loadGoogleScript = useCallback(() => {
-    if (typeof window === "undefined")
-      return Promise.reject(new Error("Window not available"));
-    if (window.google?.accounts?.id) return Promise.resolve();
 
-    if (!googleScriptPromise.current) {
-      googleScriptPromise.current = new Promise<void>((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://accounts.google.com/gsi/client";
-        script.async = true;
-        script.defer = true;
-        script.onload = () => resolve();
-        script.onerror = () =>
-          reject(new Error("No se pudo cargar Google Identity Services"));
-        document.head.appendChild(script);
-      });
-    }
-
-    return googleScriptPromise.current;
-  }, []);
-
-  const handleGoogleCredential = useCallback(async (credential: string) => {
-    googlePopupOpenedRef.current = false;
-    if (googleFallbackTimeoutRef.current) {
-      clearTimeout(googleFallbackTimeoutRef.current);
-      googleFallbackTimeoutRef.current = null;
-    }
-
-    setIsGoogleLoading(true);
+  const handleGoogleClick = useCallback(async () => {
     setErrorMessage(null);
+    setIsGoogleLoading(true);
     authMethodAttemptedRef.current = "google";
+    trackSignupStarted({ cta_location: "header" });
 
     try {
-      const response = await loginWithGoogleCentralized({
-        idToken: credential,
-        recordarme: true,
-      });
-
-      trackLoginCompleted({ auth_method: "google" });
-
-      let preferredRole: "admin" | undefined;
-      if (response.usuario.rol_id === 4) {
-        preferredRole = "admin";
-        try {
-          await selectCentralizedStrictApp("administracion");
-        } catch {
-          // Si falla la persistencia del portal, continuamos con la redirección.
-        }
-      }
-
-      const target = getDestinationByRole(response.usuario, "/", preferredRole);
-      if (target) {
-        window.location.href = target;
-        return;
-      }
-
-      setErrorMessage(
-        "Tu cuenta no tiene acceso configurado. Contacta soporte.",
-      );
-    } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "No se pudo autenticar con Google.";
-      setErrorMessage(message);
-      trackOAuthError({
-        auth_method: "google",
-        error_message: message,
-        step: "backend_call",
-      });
-    } finally {
-      setIsGoogleLoading(false);
-    }
-  }, []);
-
-  const ensureGoogleInitialized = useCallback(async () => {
-    if (!googleClientId)
-      throw new Error("NEXT_PUBLIC_GOOGLE_CLIENT_ID no está configurado");
-    await loadGoogleScript();
-    if (!window.google?.accounts?.id)
-      throw new Error("Google Identity Services no disponible");
-
-    if (!googleInitialized.current) {
-      window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        callback: async (response) => {
-          const credential = response.credential;
-          if (credential) {
-            await handleGoogleCredential(credential);
-          } else {
-            setErrorMessage("No se recibió el token de Google.");
-            setIsGoogleLoading(false);
-          }
-        },
-        use_fedcm_for_prompt: true,
-      });
-      googleInitialized.current = true;
-    }
-  }, [googleClientId, handleGoogleCredential, loadGoogleScript]);
-
-  const openOAuthPopup = useCallback(async () => {
-    try {
-      if (googlePopupOpenedRef.current) return;
-      googlePopupOpenedRef.current = true;
-
       if (!authServiceUrl) {
         throw new Error("URL del servicio de autenticación no configurada.");
       }
@@ -277,13 +141,14 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       );
       const data = await res.json();
 
-      if (!res.ok || !data.url)
+      if (!res.ok || !data.url) {
         throw new Error(
           data?.mensaje || "No se pudo obtener la URL de Google.",
         );
+      }
 
       const width = 500;
-      const height = 600;
+      const height = 650;
       const left = window.screen.width / 2 - width / 2;
       const top = window.screen.height / 2 - height / 2;
 
@@ -299,43 +164,84 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         );
       }
 
-      const handleMessage = (event: MessageEvent) => {
+      const handleMessage = async (event: MessageEvent) => {
         if (event.origin !== window.location.origin) return;
 
         if (event.data?.type === "GOOGLE_AUTH_SUCCESS") {
           window.removeEventListener("message", handleMessage);
-          popup?.close();
-          const token = event.data.idToken;
-          if (token) {
-            void handleGoogleCredential(token);
-          } else {
+          popup.close();
+
+          const token = event.data?.idToken;
+          if (!token) {
             setErrorMessage("No se recibió el token de Google.");
             setIsGoogleLoading(false);
-            googlePopupOpenedRef.current = false;
+            return;
           }
-        } else if (event.data?.type === "GOOGLE_AUTH_ERROR") {
+
+          try {
+            const response = await loginWithGoogleCentralized({
+              idToken: token,
+              recordarme: true,
+            });
+
+            trackLoginCompleted({ auth_method: "google" });
+
+            let preferredRole: "admin" | undefined;
+            if (response.usuario.rol_id === 4) {
+              preferredRole = "admin";
+              try {
+                await selectCentralizedStrictApp("administracion");
+              } catch {
+                // Si falla la persistencia del portal, continuamos con la redirección.
+              }
+            }
+
+            const target = getDestinationByRole(response.usuario, "/", preferredRole);
+            if (target) {
+              window.location.href = target;
+              return;
+            }
+
+            setErrorMessage(
+              "Tu cuenta no tiene acceso configurado. Contacta soporte.",
+            );
+          } catch (err) {
+            const message =
+              err instanceof Error
+                ? err.message
+                : "No se pudo autenticar con Google.";
+            setErrorMessage(message);
+            trackOAuthError({
+              auth_method: "google",
+              error_message: message,
+              step: "backend_call",
+            });
+          } finally {
+            setIsGoogleLoading(false);
+          }
+        }
+
+        if (event.data?.type === "GOOGLE_AUTH_ERROR") {
           window.removeEventListener("message", handleMessage);
-          popup?.close();
-          setErrorMessage(event.data.error || "Error en Google Sign-In");
+          popup.close();
+          setErrorMessage(event.data?.error || "Error en Google Sign-In.");
           setIsGoogleLoading(false);
-          googlePopupOpenedRef.current = false;
 
           trackOAuthError({
             auth_method: "google",
-            error_message: event.data.error || "OAuth popup error",
+            error_message: event.data?.error || "OAuth popup error",
             step: "oauth_popup",
           });
         }
       };
+
       window.addEventListener("message", handleMessage);
 
-      // Verificar si el popup fue cerrado manualmente
       const popupChecker = setInterval(() => {
         if (popup.closed) {
           clearInterval(popupChecker);
           window.removeEventListener("message", handleMessage);
           setIsGoogleLoading(false);
-          googlePopupOpenedRef.current = false;
         }
       }, 1000);
     } catch (err) {
@@ -343,7 +249,6 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         err instanceof Error ? err.message : "Error al conectar con Google.";
       setErrorMessage(message);
       setIsGoogleLoading(false);
-      googlePopupOpenedRef.current = false;
 
       trackOAuthError({
         auth_method: "google",
@@ -351,51 +256,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         step: "oauth_popup_init",
       });
     }
-  }, [authServiceUrl, handleGoogleCredential]);
-
-  const handleGoogleClick = useCallback(async () => {
-    setErrorMessage(null);
-    setIsGoogleLoading(true);
-    authMethodAttemptedRef.current = "google";
-
-    googlePopupOpenedRef.current = false;
-    if (googleFallbackTimeoutRef.current) {
-      clearTimeout(googleFallbackTimeoutRef.current);
-      googleFallbackTimeoutRef.current = null;
-    }
-
-    try {
-      await ensureGoogleInitialized();
-
-      // Si GSI no responde rápido, forzamos popup para no dejar al usuario esperando.
-      googleFallbackTimeoutRef.current = setTimeout(() => {
-        void openOAuthPopup();
-      }, 1200);
-
-      window.google?.accounts.id.prompt((notification) => {
-        if (googleFallbackTimeoutRef.current) {
-          clearTimeout(googleFallbackTimeoutRef.current);
-          googleFallbackTimeoutRef.current = null;
-        }
-
-        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-          void openOAuthPopup();
-          return;
-        }
-
-        // En algunos navegadores FedCM no muestra selector visible; garantizamos fallback.
-        googleFallbackTimeoutRef.current = setTimeout(() => {
-          void openOAuthPopup();
-        }, 600);
-      });
-    } catch {
-      if (googleFallbackTimeoutRef.current) {
-        clearTimeout(googleFallbackTimeoutRef.current);
-        googleFallbackTimeoutRef.current = null;
-      }
-      void openOAuthPopup();
-    }
-  }, [ensureGoogleInitialized, openOAuthPopup]);
+  }, [authServiceUrl]);
 
   const handleWhatsAppSubmit = (phone: string) => {
     // Rybbit: signup_started cuando se envía el formulario de WhatsApp
