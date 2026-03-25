@@ -16,6 +16,7 @@
     "verify-fb-pixel": "node scripts/verify-facebook-pixel.cjs"
   },
   "dependencies": {
+    "@elevenlabs/react": "^0.15.0",
     "@emailjs/browser": "^4.4.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",

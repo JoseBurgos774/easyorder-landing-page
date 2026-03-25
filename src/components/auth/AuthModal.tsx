@@ -10,34 +10,46 @@ interface AuthModalProps {
   isOpen: boolean
   onClose: () => void
   onWhatsAppSubmit?: (phone: string) => void
+  onWhatsAppVerify?: (phone: string, code: string) => void
   onEmailSubmit?: (email: string) => void
   onGoogleClick?: () => void
   onFacebookClick?: () => void
   isGoogleLoading?: boolean
   isEmailLoading?: boolean
+  isWhatsAppLoading?: boolean
   errorMessage?: string | null
   successMessage?: string | null
   pendingVerificationEmail?: string | null
   resendCooldown?: number
   isResendLoading?: boolean
   onResendClick?: () => void
+  otpStep?: 'phone' | 'code'
+  otpExpireSeconds?: number
+  onRequestNewCode?: () => void
+  onBackToPhone?: () => void
 }
 
 export default function AuthModal({
   isOpen,
   onClose,
   onWhatsAppSubmit,
+  onWhatsAppVerify,
   onEmailSubmit,
   onGoogleClick,
   onFacebookClick,
   isGoogleLoading = false,
   isEmailLoading = false,
+  isWhatsAppLoading = false,
   errorMessage,
   successMessage,
   pendingVerificationEmail,
   resendCooldown = 0,
   isResendLoading = false,
   onResendClick,
+  otpStep = 'phone',
+  otpExpireSeconds = 300,
+  onRequestNewCode,
+  onBackToPhone,
 }: AuthModalProps) {
   // Cerrar con Escape
   useEffect(() => {
@@ -120,17 +132,23 @@ export default function AuthModal({
               <div className="py-8">
                 <AuthLogin
                   onWhatsAppSubmit={handleWhatsAppSubmit}
+                  onWhatsAppVerify={onWhatsAppVerify}
                   onEmailSubmit={onEmailSubmit}
                   onGoogleClick={handleGoogleClick}
                   onFacebookClick={handleFacebookClick}
                   isGoogleLoading={isGoogleLoading}
                   isEmailLoading={isEmailLoading}
+                  isWhatsAppLoading={isWhatsAppLoading}
                   errorMessage={errorMessage}
                   successMessage={successMessage}
                   pendingVerificationEmail={pendingVerificationEmail}
                   resendCooldown={resendCooldown}
                   isResendLoading={isResendLoading}
                   onResendClick={onResendClick}
+                  otpStep={otpStep}
+                  otpExpireSeconds={otpExpireSeconds}
+                  onRequestNewCode={onRequestNewCode}
+                  onBackToPhone={onBackToPhone}
                 />
               </div>
             </div>
