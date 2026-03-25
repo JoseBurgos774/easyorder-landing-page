@@ -534,3 +534,197 @@ export async function loginWithGoogleCentralized(input: {
 
   return (await res.json()) as CoreLoginResponse;
 }
+
+/**
+ * Solicitar código OTP vía WhatsApp (auth-service directo)
+ */
+export interface RequestOTPResponse {
+  success: boolean;
+  mensaje: string;
+  expira_en_segundos?: number;
+  codigo?: string;
+  magic_token?: string;
+}
+
+export async function requestWhatsAppOTP(
+  telefono: string,
+): Promise<RequestOTPResponse> {
+  ensureConfigured();
+
+  const url = `${AUTH_BASE_URL}/whatsapp/request-otp`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ telefono }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo enviar el código.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as RequestOTPResponse;
+}
+
+/**
+ * Login completo vía Core usando OTP de WhatsApp.
+ * Envía teléfono + código al endpoint centralizado /v2/whatsapp-login.
+ */
+export async function loginWithWhatsAppCentralized(input: {
+  telefono: string;
+  codigo: string;
+  recordarme?: boolean;
+}): Promise<CoreLoginResponse> {
+  const url = `${getCoreApiBaseUrl()}/api/auth/v2/whatsapp-login`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        telefono: input.telefono,
+        codigo: input.codigo,
+        recordarme: Boolean(input.recordarme),
+      }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo iniciar sesión con WhatsApp.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as CoreLoginResponse;
+}
+
+/**
+ * Verify a WhatsApp Magic Link token to login automatically.
+ */
+export async function verifyWhatsAppMagicLink(input: {
+  token: string;
+  recordarme?: boolean;
+}): Promise<CoreLoginResponse> {
+  const url = `${getCoreApiBaseUrl()}/api/auth/v2/whatsapp-magic-link`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        token: input.token,
+        recordarme: Boolean(input.recordarme),
+      }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "El enlace es inválido o ha expirado.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as CoreLoginResponse;
+}
+
+/**
+ * Claim a WhatsApp session after receiving SSE cross-device notification.
+ */
+export async function claimWhatsAppSession(input: {
+  claim_token: string;
+  recordarme?: boolean;
+}): Promise<CoreLoginResponse> {
+  const url = `${getCoreApiBaseUrl()}/api/auth/v2/whatsapp-claim`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        claim_token: input.claim_token,
+        recordarme: Boolean(input.recordarme),
+      }),
+    });
+  } catch (networkErr) {
+    throw new Error(
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.",
+    );
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo reclamar la sesión.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error)) as string | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {}
+    throw new Error(message);
+  }
+
+  return (await res.json()) as CoreLoginResponse;
+}
