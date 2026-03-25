@@ -1,6 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
+import { getCoreApiBaseUrl } from '@/lib/api/auth'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback } from 'react'
@@ -9,10 +10,16 @@ import 'react-phone-number-input/style.css'
 
 type OTPStep = 'phone' | 'code'
 
+interface WhatsAppOTPResponse {
+  magic_token?: string
+  expira_en_segundos?: number
+}
+
 interface AuthLoginProps {
   className?: string
-  onWhatsAppSubmit?: (phone: string) => void
+  onWhatsAppSubmit?: (phone: string) => Promise<WhatsAppOTPResponse | void> | void
   onWhatsAppVerify?: (phone: string, code: string) => void
+  onMagicLinkSuccess?: (claimToken: string) => void
   onEmailSubmit?: (email: string) => void
   onGoogleClick?: () => void
   onFacebookClick?: () => void
@@ -29,12 +36,14 @@ interface AuthLoginProps {
   otpExpireSeconds?: number
   onRequestNewCode?: () => void
   onBackToPhone?: () => void
+  apiUrl?: string
 }
 
 export default function AuthLogin({
   className,
   onWhatsAppSubmit,
   onWhatsAppVerify,
+  onMagicLinkSuccess,
   onEmailSubmit,
   onGoogleClick,
   onFacebookClick,
@@ -51,12 +60,14 @@ export default function AuthLogin({
   otpExpireSeconds = 300,
   onRequestNewCode,
   onBackToPhone,
+  apiUrl,
 }: AuthLoginProps) {
   const [phoneNumber, setPhoneNumber] = useState<string | undefined>()
   const [email, setEmail] = useState('')
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', ''])
   const [expireTimer, setExpireTimer] = useState(otpExpireSeconds)
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
+  const sseRef = useRef<EventSource | null>(null)
 
   // Reset timer when step changes to 'code'
   useEffect(() => {
@@ -76,6 +87,24 @@ export default function AuthLogin({
     }, 1000)
     return () => clearInterval(interval)
   }, [otpStep, expireTimer])
+
+  // Cleanup SSE on unmount or step change
+  useEffect(() => {
+    return () => {
+      if (sseRef.current) {
+        sseRef.current.close()
+        sseRef.current = null
+      }
+    }
+  }, [])
+
+  // Close SSE when going back to phone step
+  useEffect(() => {
+    if (otpStep === 'phone' && sseRef.current) {
+      sseRef.current.close()
+      sseRef.current = null
+    }
+  }, [otpStep])
 
   const handleDigitChange = useCallback((index: number, value: string) => {
     if (!/^\d*$/.test(value)) return
@@ -129,10 +158,44 @@ export default function AuthLogin({
   const otpCode = otpDigits.join('')
   const isOtpComplete = otpCode.length === 6
 
-  const handleWhatsAppSubmit = (e: React.FormEvent) => {
+  const handleWhatsAppSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!phoneNumber) return
-    onWhatsAppSubmit?.(phoneNumber)
+    
+    const result = await onWhatsAppSubmit?.(phoneNumber)
+    
+    // --- SSE Cross-Device: Listen for magic link click ---
+    const magicToken = result?.magic_token
+    if (magicToken && onMagicLinkSuccess) {
+      // Close previous SSE if any
+      if (sseRef.current) { 
+        sseRef.current.close()
+        sseRef.current = null 
+      }
+
+      const coreUrl = apiUrl || getCoreApiBaseUrl()
+      const sseUrl = `${coreUrl}/api/auth/v2/whatsapp-stream?token=${magicToken}`
+      const sse = new EventSource(sseUrl, { withCredentials: true })
+      sseRef.current = sse
+
+      sse.onmessage = async (event) => {
+        try {
+          const data = JSON.parse(event.data)
+          if (data.status === 'consumed' && data.claim_token) {
+            sse.close()
+            sseRef.current = null
+            onMagicLinkSuccess(data.claim_token)
+          }
+        } catch {
+          // Ignore parse errors
+        }
+      }
+
+      sse.onerror = () => {
+        sse.close()
+        sseRef.current = null
+      }
+    }
   }
 
   const handleOtpSubmit = (e: React.FormEvent) => {
