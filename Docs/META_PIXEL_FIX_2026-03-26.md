@@ -67,6 +67,34 @@ const enhancedParams = {
 
 El pixel `1384355869971933` fue desconectado en todos los archivos:
 
+> **NOTA sobre el pixel antiguo:** El pixel `1384355869971933` aparece en Meta Events Manager como "easyorder.mx/Deprecated". Este pixel ya está desconectado del código, pero Meta puede tardar varios días en dejar de mostrarlo en la lista. Los errores que muestra son históricos y no se generarán nuevos eventos en ese pixel.
+
+### 3. Error de StartTrial sin Currency
+
+El error "StartTrial - Falta completar el campo Divisa" se refiere a eventos históricos. Las funciones actuales ya incluyen `currency: "MXN"`:
+
+```typescript
+// En facebook-pixel.ts
+trackFBEvent("StartTrial", {
+  content_name: `Trial - ${plan}`,
+  content_category: "Free Trial",
+  value: 0,
+  currency: "MXN",  // ✅ Ya incluido
+  predicted_ltv: 4188,
+});
+
+// En signals-gateway.ts
+trackCBQEvent("StartTrial", {
+  content_name: data.contentName,
+  content_category: "Free Trial",
+  value: 0,
+  currency: "MXN",  // ✅ Ya incluido
+  predicted_ltv: data.predictedLtv || 4188,
+});
+```
+
+Este error desaparecerá en 24-48 horas después del despliegue.
+
 ```typescript
 // Antes
 export const FB_PIXEL_ID_2 = "1384355869971933";
@@ -96,6 +124,13 @@ export const FB_PIXEL_ID_2: string | null = null;
 
 ### `src/app/api/facebook-conversions/route.ts`
 - Línea 97: Actualizado array de pixels activos
+
+### `src/lib/signals-gateway.ts` *(Actualización adicional 2026-03-26)*
+- Línea 4: Removido import de `getUserData`
+- Líneas 46-53: Removido email/phone de `trackCBQEvent`
+- Líneas 80-86: Removido email/phone de `trackCBQCustomEvent`
+
+**Razón:** El Signals Gateway (`cbq`) también estaba enviando email/phone en cada evento, causando duplicados en los eventos `PageView`.
 
 ---
 
