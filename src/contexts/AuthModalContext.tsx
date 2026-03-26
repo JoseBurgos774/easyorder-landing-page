@@ -5,6 +5,7 @@ import {
   loginWithGoogleCentralized,
   loginWithWhatsAppCentralized,
   requestWhatsAppOTP,
+  claimWhatsAppSession,
   registerOwnerEmail,
   resendVerificationEmail,
   selectCentralizedStrictApp,
@@ -413,6 +414,12 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       const result = await requestWhatsAppOTP(phone);
       setOtpExpireSeconds(result.expira_en_segundos || 300);
       setOtpStep("code");
+      
+      // Return magic_token for SSE listener in AuthLogin component
+      return {
+        magic_token: result.magic_token,
+        expira_en_segundos: result.expira_en_segundos,
+      };
     } catch (err) {
       const message =
         err instanceof Error
@@ -423,6 +430,53 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         auth_method: "whatsapp",
         error_message: message,
         step: "request_otp",
+      });
+    } finally {
+      setIsWhatsAppLoading(false);
+    }
+  }, []);
+
+  const handleMagicLinkSuccess = useCallback(async (claimToken: string) => {
+    setIsWhatsAppLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const response = await claimWhatsAppSession({
+        claim_token: claimToken,
+        recordarme: true,
+      });
+
+      trackLoginCompleted({ auth_method: "whatsapp" });
+
+      let preferredRole: "admin" | undefined;
+      if (response.usuario.rol_id === 4) {
+        preferredRole = "admin";
+        try {
+          await selectCentralizedStrictApp("administracion");
+        } catch {
+          // Si falla la persistencia del portal, continuamos.
+        }
+      }
+
+      const target = getDestinationByRole(response.usuario, "/", preferredRole);
+      if (target) {
+        window.location.href = target;
+        return;
+      }
+
+      setErrorMessage(
+        "Tu cuenta no tiene acceso configurado. Contacta soporte.",
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "No se pudo completar la autenticación.";
+      setErrorMessage(message);
+      trackOAuthError({
+        auth_method: "whatsapp",
+        error_message: message,
+        step: "verify_otp",
       });
     } finally {
       setIsWhatsAppLoading(false);
@@ -576,6 +630,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         onClose={closeModal}
         onWhatsAppSubmit={handleWhatsAppSubmit}
         onWhatsAppVerify={handleWhatsAppVerify}
+        onMagicLinkSuccess={handleMagicLinkSuccess}
         onEmailSubmit={handleEmailSubmit}
         onGoogleClick={handleGoogleClick}
         onFacebookClick={handleFacebookClick}

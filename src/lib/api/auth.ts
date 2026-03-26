@@ -34,7 +34,7 @@ function getAuthApiBaseUrl(): string {
 }
 
 const AUTH_BASE_URL = getAuthApiBaseUrl();
-function getCoreApiBaseUrl(): string {
+export function getCoreApiBaseUrl(): string {
   return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").replace(
     /\/$/,
     "",
