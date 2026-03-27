@@ -55,8 +55,41 @@ export function useGoogleAuth({
     setError(null);
     setIsLoading(true);
 
+    // Abrir popup INMEDIATAMENTE para evitar bloqueo en móviles
+    const width = 500;
+    const height = 650;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
+
+    const popup = window.open(
+      "about:blank",
+      "GoogleOAuth",
+      `width=${width},height=${height},left=${left},top=${top}`
+    );
+
+    if (!popup) {
+      setError("El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.");
+      setIsLoading(false);
+      return;
+    }
+
+    // Mostrar loading en el popup
+    popup.document.write(`
+      <html>
+        <head><title>Conectando con Google...</title></head>
+        <body style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;background:#f5f5f5;">
+          <div style="text-align:center;">
+            <div style="width:40px;height:40px;border:3px solid #ddd;border-top-color:#4285f4;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px;"></div>
+            <p style="color:#666;">Conectando con Google...</p>
+          </div>
+          <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+        </body>
+      </html>
+    `);
+
     try {
       if (!resolvedAuthServiceUrl) {
+        popup.close();
         throw new Error("URL del servicio de autenticación no configurada.");
       }
 
@@ -67,27 +100,14 @@ export function useGoogleAuth({
       const data = await res.json();
 
       if (!res.ok || !data.url) {
+        popup.close();
         throw new Error(
           data?.mensaje || "No se pudo obtener la URL de Google."
         );
       }
 
-      const width = 500;
-      const height = 650;
-      const left = window.screen.width / 2 - width / 2;
-      const top = window.screen.height / 2 - height / 2;
-
-      const popup = window.open(
-        data.url,
-        "GoogleOAuth",
-        `width=${width},height=${height},left=${left},top=${top}`
-      );
-
-      if (!popup) {
-        throw new Error(
-          "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo."
-        );
-      }
+      // Redirigir el popup a la URL de Google
+      popup.location.href = data.url;
 
       const handleMessage = async (event: MessageEvent) => {
         if (event.origin !== window.location.origin) return;
