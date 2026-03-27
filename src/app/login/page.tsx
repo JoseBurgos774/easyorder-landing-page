@@ -455,7 +455,9 @@ export default function LoginPage() {
     setError(null);
     setCargandoWhatsapp(true);
     try {
-      const result = await requestWhatsAppOTP(whatsappPhone);
+      const isMobile = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);
+      const source = isMobile ? 'mobile' : 'desktop';
+      const result = await requestWhatsAppOTP(whatsappPhone, source);
       setOtpExpireTimer(result.expira_en_segundos || 300);
       setOtpDigits(["", "", "", "", "", ""]);
       setWhatsappStep("code");
@@ -903,7 +905,15 @@ export default function LoginPage() {
                   >
                     {/* ── Phone Step ── */}
                     {whatsappStep === "phone" && (
-                      <div className="space-y-5">
+                      <form 
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          if (!cargandoWhatsapp && whatsappPhone) {
+                            handleWhatsappRequestOTP();
+                          }
+                        }}
+                        className="space-y-5"
+                      >
                         <div>
                           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#25D366]">WhatsApp</p>
                           <h3 className="mt-2 text-xl font-bold text-neutral-900">Ingresa tu número</h3>
@@ -921,8 +931,7 @@ export default function LoginPage() {
                           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
                         )}
                         <button
-                          type="button"
-                          onClick={handleWhatsappRequestOTP}
+                          type="submit"
                           disabled={cargandoWhatsapp || !whatsappPhone}
                           className="h-12 w-full rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#128C7E] disabled:cursor-not-allowed disabled:opacity-70"
                         >
@@ -935,7 +944,7 @@ export default function LoginPage() {
                         >
                           ← Volver al login
                         </button>
-                      </div>
+                      </form>
                     )}
 
                     {/* ── Code Step ── */}

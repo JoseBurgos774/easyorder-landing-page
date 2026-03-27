@@ -20,6 +20,7 @@ const recursos = [
     descripcion: 'Descarga guías de referencia rápida para cada módulo',
     cta: 'Descargar PDFs',
     color: 'from-red-500 to-pink-500',
+    href: '/centro-de-ayuda',
   },
   {
     icon: BookOpen,
@@ -27,6 +28,7 @@ const recursos = [
     descripcion: 'Accede a la documentación técnica detallada',
     cta: 'Ver Documentación',
     color: 'from-blue-500 to-cyan-500',
+    href: '/docs',
   },
   {
     icon: Video,
@@ -34,6 +36,7 @@ const recursos = [
     descripcion: 'Sesiones de capacitación en vivo anteriores',
     cta: 'Ver Webinars',
     color: 'from-purple-500 to-pink-500',
+    href: '/capacitacion',
   },
   {
     icon: HelpCircle,
@@ -41,6 +44,7 @@ const recursos = [
     descripcion: 'Respuestas a las dudas más comunes',
     cta: 'Ver FAQ',
     color: 'from-green-500 to-emerald-500',
+    href: '/centro-de-ayuda',
   },
 ]
 
@@ -101,16 +105,18 @@ export default function RecursosAdicionales() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-gradient-soft rounded-2xl p-6 hover:shadow-lg transition-shadow"
+                className="bg-gradient-soft rounded-2xl hover:shadow-lg transition-shadow flex flex-col"
               >
-                <div className={`w-14 h-14 bg-gradient-to-br ${recurso.color} rounded-xl flex items-center justify-center mb-4`}>
-                  <Icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="font-bold text-lg mb-2">{recurso.titulo}</h3>
-                <p className="text-sm text-neutral-600 mb-4">{recurso.descripcion}</p>
-                <Button variant="outline" size="sm" className="w-full">
-                  {recurso.cta}
-                </Button>
+                <Link href={recurso.href} className="p-6 flex flex-col h-full items-start">
+                  <div className={`w-14 h-14 bg-gradient-to-br ${recurso.color} rounded-xl flex items-center justify-center mb-4`}>
+                    <Icon className="w-7 h-7 text-white" />
+                  </div>
+                  <h3 className="font-bold text-lg mb-2">{recurso.titulo}</h3>
+                  <p className="text-sm text-neutral-600 mb-4 flex-1">{recurso.descripcion}</p>
+                  <Button variant="outline" size="sm" className="w-full mt-auto cursor-pointer pointer-events-none">
+                    {recurso.cta}
+                  </Button>
+                </Link>
               </motion.div>
             )
           })}
