@@ -535,6 +535,90 @@ export async function loginWithGoogleCentralized(input: {
   return (await res.json()) as CoreLoginResponse;
 }
 
+export async function loginWithFacebookCentralized(input: {
+  tempToken: string;
+  recordarme?: boolean;
+}): Promise<CoreLoginResponse> {
+  const url = `${getCoreApiBaseUrl()}/api/auth/v2/facebook-login`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tempToken: input.tempToken,
+        recordarme: Boolean(input.recordarme),
+      }),
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo iniciar sesión con Facebook.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as CoreLoginResponse;
+}
+
+export async function getFacebookAuthUrl(
+  redirectUri: string,
+): Promise<{ success: boolean; authUrl: string; state: string }> {
+  const url = `${getAuthApiBaseUrl()}/facebook/auth-url?redirect_uri=${encodeURIComponent(redirectUri)}`;
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+  } catch (networkErr) {
+    const msg =
+      networkErr instanceof Error
+        ? networkErr.message
+        : "No se pudo conectar con el servicio de autenticación.";
+    throw new Error(msg);
+  }
+
+  if (!res.ok) {
+    let message = "No se pudo obtener la URL de Facebook.";
+    try {
+      const data = await res.json();
+      const maybeMsg = (data &&
+        (data.mensaje || data.message || data.error || data.detalle)) as
+        | string
+        | undefined;
+      if (maybeMsg) message = maybeMsg;
+    } catch {
+      // ignore json parse errors
+    }
+    throw new Error(message);
+  }
+
+  return (await res.json()) as { success: boolean; authUrl: string; state: string };
+}
+
 /**
  * Solicitar código OTP vía WhatsApp (auth-service directo)
  */

@@ -21,6 +21,7 @@ interface AuthModalProps {
   onGoogleClick?: () => void
   onFacebookClick?: () => void
   isGoogleLoading?: boolean
+  isFacebookLoading?: boolean
   isEmailLoading?: boolean
   isWhatsAppLoading?: boolean
   errorMessage?: string | null
@@ -46,6 +47,7 @@ export default function AuthModal({
   onGoogleClick,
   onFacebookClick,
   isGoogleLoading = false,
+  isFacebookLoading = false,
   isEmailLoading = false,
   isWhatsAppLoading = false,
   errorMessage,
@@ -147,6 +149,7 @@ export default function AuthModal({
                   onGoogleClick={handleGoogleClick}
                   onFacebookClick={handleFacebookClick}
                   isGoogleLoading={isGoogleLoading}
+                  isFacebookLoading={isFacebookLoading}
                   isEmailLoading={isEmailLoading}
                   isWhatsAppLoading={isWhatsAppLoading}
                   errorMessage={errorMessage}
