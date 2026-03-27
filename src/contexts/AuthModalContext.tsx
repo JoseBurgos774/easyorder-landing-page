@@ -5,6 +5,9 @@ import {
   getFacebookAuthUrl,
   loginWithFacebookCentralized,
   loginWithGoogleCentralized,
+  loginWithWhatsAppCentralized,
+  requestWhatsAppOTP,
+  claimWhatsAppSession,
   registerOwnerEmail,
   resendVerificationEmail,
   selectCentralizedStrictApp,
@@ -54,7 +57,11 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   >("none");
   const [isEmailLoading, setIsEmailLoading] = useState(false);
   const [isFacebookLoading, setIsFacebookLoading] = useState(false);
+  const [isWhatsAppLoading, setIsWhatsAppLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [otpStep, setOtpStep] = useState<"phone" | "code">("phone");
+  const [otpExpireSeconds, setOtpExpireSeconds] = useState(300);
+  const whatsappPhoneRef = useRef<string | null>(null);
 
   // Resend verification states
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<
@@ -93,6 +100,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     setSuccessMessage(null);
     setPendingVerificationEmail(null);
     setResendCooldown(0);
+    setOtpStep("phone");
     setIsOpen(true);
     // Rybbit: Registrar tiempo de apertura del modal
     modalOpenTimeRef.current = Date.now();
@@ -119,6 +127,8 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     setSuccessMessage(null);
     setPendingVerificationEmail(null);
     setResendCooldown(0);
+    setOtpStep("phone");
+    whatsappPhoneRef.current = null;
     modalOpenTimeRef.current = null;
     authMethodAttemptedRef.current = "none";
   };
@@ -258,12 +268,143 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     }
   }, [authServiceUrl]);
 
-  const handleWhatsAppSubmit = (phone: string) => {
-    // Rybbit: signup_started cuando se envía el formulario de WhatsApp
+  const handleWhatsAppSubmit = useCallback(async (phone: string) => {
+    setErrorMessage(null);
+    setIsWhatsAppLoading(true);
     authMethodAttemptedRef.current = "whatsapp";
-    trackSignupStarted({ cta_location: "header" });
-    window.location.href = `${adminUrl}/auth/whatsapp?phone=${encodeURIComponent(phone)}`;
-  };
+    whatsappPhoneRef.current = phone;
+
+    try {
+      const result = await requestWhatsAppOTP(phone);
+      setOtpExpireSeconds(result.expira_en_segundos || 300);
+      setOtpStep("code");
+      
+      // Return magic_token for SSE listener in AuthLogin component
+      return {
+        magic_token: result.magic_token,
+        expira_en_segundos: result.expira_en_segundos,
+      };
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "No se pudo enviar el código.";
+      setErrorMessage(message);
+      trackOAuthError({
+        auth_method: "whatsapp",
+        error_message: message,
+        step: "request_otp",
+      });
+    } finally {
+      setIsWhatsAppLoading(false);
+    }
+  }, []);
+
+  const handleMagicLinkSuccess = useCallback(async (claimToken: string) => {
+    setIsWhatsAppLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const response = await claimWhatsAppSession({
+        claim_token: claimToken,
+        recordarme: true,
+      });
+
+      trackLoginCompleted({ auth_method: "whatsapp" });
+
+      let preferredRole: "admin" | undefined;
+      if (response.usuario.rol_id === 4) {
+        preferredRole = "admin";
+        try {
+          await selectCentralizedStrictApp("administracion");
+        } catch {
+          // Si falla la persistencia del portal, continuamos.
+        }
+      }
+
+      const target = getDestinationByRole(response.usuario, "/", preferredRole);
+      if (target) {
+        window.location.href = target;
+        return;
+      }
+
+      setErrorMessage(
+        "Tu cuenta no tiene acceso configurado. Contacta soporte.",
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "No se pudo completar la autenticación.";
+      setErrorMessage(message);
+      trackOAuthError({
+        auth_method: "whatsapp",
+        error_message: message,
+        step: "verify_otp",
+      });
+    } finally {
+      setIsWhatsAppLoading(false);
+    }
+  }, []);
+
+  const handleWhatsAppVerify = useCallback(async (phone: string, code: string) => {
+    setErrorMessage(null);
+    setIsWhatsAppLoading(true);
+
+    try {
+      const response = await loginWithWhatsAppCentralized({
+        telefono: phone,
+        codigo: code,
+        recordarme: true,
+      });
+
+      trackLoginCompleted({ auth_method: "whatsapp" });
+
+      let preferredRole: "admin" | undefined;
+      if (response.usuario.rol_id === 4) {
+        preferredRole = "admin";
+        try {
+          await selectCentralizedStrictApp("administracion");
+        } catch {
+          // Si falla la persistencia del portal, continuamos.
+        }
+      }
+
+      const target = getDestinationByRole(response.usuario, "/", preferredRole);
+      if (target) {
+        window.location.href = target;
+        return;
+      }
+
+      setErrorMessage(
+        "Tu cuenta no tiene acceso configurado. Contacta soporte.",
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "No se pudo verificar el código.";
+      setErrorMessage(message);
+      trackOAuthError({
+        auth_method: "whatsapp",
+        error_message: message,
+        step: "verify_otp",
+      });
+    } finally {
+      setIsWhatsAppLoading(false);
+    }
+  }, []);
+
+  const handleRequestNewCode = useCallback(async () => {
+    if (whatsappPhoneRef.current) {
+      await handleWhatsAppSubmit(whatsappPhoneRef.current);
+    }
+  }, [handleWhatsAppSubmit]);
+
+  const handleBackToPhone = useCallback(() => {
+    setOtpStep("phone");
+    setErrorMessage(null);
+  }, []);
 
   const handleFacebookToken = useCallback(
     async (tempToken: string) => {
@@ -489,18 +630,25 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         isOpen={isOpen}
         onClose={closeModal}
         onWhatsAppSubmit={handleWhatsAppSubmit}
+        onWhatsAppVerify={handleWhatsAppVerify}
+        onMagicLinkSuccess={handleMagicLinkSuccess}
         onEmailSubmit={handleEmailSubmit}
         onGoogleClick={handleGoogleClick}
         onFacebookClick={handleFacebookClick}
         isGoogleLoading={isGoogleLoading}
         isFacebookLoading={isFacebookLoading}
         isEmailLoading={isEmailLoading}
+        isWhatsAppLoading={isWhatsAppLoading}
         errorMessage={errorMessage}
         successMessage={successMessage}
         pendingVerificationEmail={pendingVerificationEmail}
         resendCooldown={resendCooldown}
         isResendLoading={isResendLoading}
         onResendClick={handleResendVerification}
+        otpStep={otpStep}
+        otpExpireSeconds={otpExpireSeconds}
+        onRequestNewCode={handleRequestNewCode}
+        onBackToPhone={handleBackToPhone}
       />
     </AuthModalContext.Provider>
   );

@@ -11,8 +11,11 @@
 import crypto from "crypto";
 
 // IDs de los pixels
+// Pixel principal - El único activo
 const PIXEL_ID_1 = process.env.NEXT_PUBLIC_FB_PIXEL_ID || "1070934041749098";
-const PIXEL_ID_2 = "1384355869971933";
+// Pixel secundario - DESCONECTADO el 2026-03-26 por solicitud de Luis Rosas
+// const PIXEL_ID_2 = "1384355869971933";
+const PIXEL_ID_2: string | null = null;
 const ACCESS_TOKEN = process.env.FB_ACCESS_TOKEN || "";
 const TEST_EVENT_CODE =
   process.env.NODE_ENV === "development" ? "TEST86585" : undefined;
@@ -228,7 +231,8 @@ export async function sendConversionEvent(
 }
 
 /**
- * Envía el mismo evento a ambos pixels
+ * Envía el evento al pixel principal (y al secundario si está activo)
+ * NOTA: Pixel secundario desconectado el 2026-03-26
  */
 export async function sendConversionEventToAllPixels(
   eventName: string,
@@ -237,24 +241,21 @@ export async function sendConversionEventToAllPixels(
   customData?: ConversionCustomData,
   sourceUrl?: string
 ) {
-  const results = await Promise.allSettled([
-    sendConversionEvent(
-      eventName,
-      eventId,
-      userData,
-      customData,
-      sourceUrl,
-      PIXEL_ID_1
-    ),
-    sendConversionEvent(
-      eventName,
-      eventId,
-      userData,
-      customData,
-      sourceUrl,
-      PIXEL_ID_2
-    ),
-  ]);
+  // Solo enviar al pixel principal (el secundario está desconectado)
+  const pixelsToSend = [PIXEL_ID_1, PIXEL_ID_2].filter(Boolean) as string[];
+  
+  const results = await Promise.allSettled(
+    pixelsToSend.map(pixelId =>
+      sendConversionEvent(
+        eventName,
+        eventId,
+        userData,
+        customData,
+        sourceUrl,
+        pixelId
+      )
+    )
+  );
 
   const allSuccessful = results.every(
     (r) => r.status === "fulfilled" && r.value.success
@@ -263,7 +264,7 @@ export async function sendConversionEventToAllPixels(
   return {
     success: allSuccessful,
     results: results.map((r, i) => ({
-      pixelId: i === 0 ? PIXEL_ID_1 : PIXEL_ID_2,
+      pixelId: pixelsToSend[i],
       ...(r.status === "fulfilled"
         ? r.value
         : { success: false, error: "Promise rejected" }),

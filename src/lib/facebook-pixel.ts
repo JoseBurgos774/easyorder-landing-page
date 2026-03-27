@@ -1,12 +1,15 @@
 // Facebook Pixel Configuration for EasyOrder.mx
+// Pixel principal (1070934041749098) - El único activo
 export const FB_PIXEL_ID =
   process.env.NEXT_PUBLIC_FB_PIXEL_ID || "1070934041749098";
 
-// Segundo Pixel de Facebook
-export const FB_PIXEL_ID_2 = "1384355869971933";
+// Segundo Pixel de Facebook - DESCONECTADO temporalmente
+// Se desconectó el 2026-03-26 por solicitud de Luis Rosas
+// export const FB_PIXEL_ID_2 = "1384355869971933";
+export const FB_PIXEL_ID_2: string | null = null;
 
-// IDs de ambos pixels
-export const FB_PIXEL_IDS = [FB_PIXEL_ID, FB_PIXEL_ID_2];
+// IDs de pixels activos (solo el principal)
+export const FB_PIXEL_IDS = [FB_PIXEL_ID].filter(Boolean);
 
 import { analyticsAPI } from "./analytics-api";
 import {
@@ -146,18 +149,22 @@ export const initFacebookPixel = () => {
     // Obtener datos de usuario guardados (si existen)
     const userData = getUserData();
 
-    // Inicializar AMBOS pixels
+    // Inicializar pixel principal con Advanced Matching
+    // NOTA: Los datos de usuario (email, phone) se pasan SOLO aquí en init
+    // para evitar duplicados en los eventos
     // @ts-ignore
     window.fbq("init", FB_PIXEL_ID, userData);
-    // @ts-ignore
-    window.fbq("init", FB_PIXEL_ID_2, userData);
+
+    // Pixel secundario desconectado temporalmente
+    // if (FB_PIXEL_ID_2) {
+    //   window.fbq("init", FB_PIXEL_ID_2, userData);
+    // }
 
     // Track PageView inicial
     // @ts-ignore
     window.fbq("track", "PageView");
 
-    console.log("✅ Facebook Pixel 1 inicializado:", FB_PIXEL_ID);
-    console.log("✅ Facebook Pixel 2 inicializado:", FB_PIXEL_ID_2);
+    console.log("✅ Facebook Pixel inicializado:", FB_PIXEL_ID);
     if (userData.email) {
       console.log("✅ Advanced Matching con datos de usuario guardados");
     }
@@ -194,15 +201,14 @@ export const trackFBEvent = (
     const userData = getUserData();
 
     // Combinar parámetros con IDs de sesión
+    // IMPORTANTE: NO incluir email/phone aquí para evitar duplicados
+    // Los datos de usuario se envían SOLO en fbq('init') con Advanced Matching
     const enhancedParams = {
       ...params,
       user_id: userId, // ID persistente del usuario
       session_id: sessionId, // ID de la sesión actual
-      // Advanced Matching si hay datos guardados
-      ...(userData.email && { email: userData.email }),
-      ...(userData.phone && { phone: userData.phone }),
-      ...(userData.firstName && { first_name: userData.firstName }),
-      ...(userData.lastName && { last_name: userData.lastName }),
+      // NO enviar email/phone aquí - ya se envían en Advanced Matching (init)
+      // Esto evita el error de "correos/teléfonos duplicados" en Meta
     };
 
     // Si se proporciona eventId específico, usarlo (para formularios multi-paso)
@@ -245,15 +251,14 @@ export const trackFBCustomEvent = (
     const userData = getUserData();
 
     // Combinar parámetros con IDs de sesión
+    // IMPORTANTE: NO incluir email/phone aquí para evitar duplicados
+    // Los datos de usuario se envían SOLO en fbq('init') con Advanced Matching
     const enhancedParams = {
       ...params,
       user_id: userId,
       session_id: sessionId,
-      // Advanced Matching si hay datos guardados
-      ...(userData.email && { email: userData.email }),
-      ...(userData.phone && { phone: userData.phone }),
-      ...(userData.firstName && { first_name: userData.firstName }),
-      ...(userData.lastName && { last_name: userData.lastName }),
+      // NO enviar email/phone aquí - ya se envían en Advanced Matching (init)
+      // Esto evita el error de "correos/teléfonos duplicados" en Meta
     };
 
     // Usar eventId específico si se proporciona, si no usar userId

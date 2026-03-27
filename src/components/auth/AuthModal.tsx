@@ -6,40 +6,61 @@ import { X } from 'lucide-react'
 import { useEffect } from 'react'
 import AuthLogin from './AuthLogin'
 
+interface WhatsAppOTPResponse {
+  magic_token?: string
+  expira_en_segundos?: number
+}
+
 interface AuthModalProps {
   isOpen: boolean
   onClose: () => void
-  onWhatsAppSubmit?: (phone: string) => void
+  onWhatsAppSubmit?: (phone: string) => Promise<WhatsAppOTPResponse | void> | void
+  onWhatsAppVerify?: (phone: string, code: string) => void
+  onMagicLinkSuccess?: (claimToken: string) => void
   onEmailSubmit?: (email: string) => void
   onGoogleClick?: () => void
   onFacebookClick?: () => void
   isGoogleLoading?: boolean
   isFacebookLoading?: boolean
   isEmailLoading?: boolean
+  isWhatsAppLoading?: boolean
   errorMessage?: string | null
   successMessage?: string | null
   pendingVerificationEmail?: string | null
   resendCooldown?: number
   isResendLoading?: boolean
   onResendClick?: () => void
+  otpStep?: 'phone' | 'code'
+  otpExpireSeconds?: number
+  onRequestNewCode?: () => void
+  onBackToPhone?: () => void
+  apiUrl?: string
 }
 
 export default function AuthModal({
   isOpen,
   onClose,
   onWhatsAppSubmit,
+  onWhatsAppVerify,
+  onMagicLinkSuccess,
   onEmailSubmit,
   onGoogleClick,
   onFacebookClick,
   isGoogleLoading = false,
   isFacebookLoading = false,
   isEmailLoading = false,
+  isWhatsAppLoading = false,
   errorMessage,
   successMessage,
   pendingVerificationEmail,
   resendCooldown = 0,
   isResendLoading = false,
   onResendClick,
+  otpStep = 'phone',
+  otpExpireSeconds = 300,
+  onRequestNewCode,
+  onBackToPhone,
+  apiUrl,
 }: AuthModalProps) {
   // Cerrar con Escape
   useEffect(() => {
@@ -58,9 +79,9 @@ export default function AuthModal({
     }
   }, [isOpen, onClose])
 
-  const handleWhatsAppSubmit = (phone: string) => {
+  const handleWhatsAppSubmit = async (phone: string) => {
     if (onWhatsAppSubmit) {
-      onWhatsAppSubmit(phone)
+      return await onWhatsAppSubmit(phone)
     } else {
       // Default: redirigir a admin
       window.location.href = `https://admin.easyorder.mx/auth/whatsapp?phone=${encodeURIComponent(phone)}`
@@ -122,18 +143,26 @@ export default function AuthModal({
               <div className="py-8">
                 <AuthLogin
                   onWhatsAppSubmit={handleWhatsAppSubmit}
+                  onWhatsAppVerify={onWhatsAppVerify}
+                  onMagicLinkSuccess={onMagicLinkSuccess}
                   onEmailSubmit={onEmailSubmit}
                   onGoogleClick={handleGoogleClick}
                   onFacebookClick={handleFacebookClick}
                   isGoogleLoading={isGoogleLoading}
                   isFacebookLoading={isFacebookLoading}
                   isEmailLoading={isEmailLoading}
+                  isWhatsAppLoading={isWhatsAppLoading}
                   errorMessage={errorMessage}
                   successMessage={successMessage}
                   pendingVerificationEmail={pendingVerificationEmail}
                   resendCooldown={resendCooldown}
                   isResendLoading={isResendLoading}
                   onResendClick={onResendClick}
+                  otpStep={otpStep}
+                  otpExpireSeconds={otpExpireSeconds}
+                  onRequestNewCode={onRequestNewCode}
+                  onBackToPhone={onBackToPhone}
+                  apiUrl={apiUrl}
                 />
               </div>
             </div>

@@ -28,6 +28,8 @@ export default function FacebookPixel() {
   return (
     <>
       {/* Signals Gateway Pixel + Meta Pixel Code - Unified Integration */}
+      {/* NOTA: Pixel 1384355869971933 desconectado el 2026-03-26 por solicitud de Luis Rosas */}
+      {/* Solo se usa el pixel principal: 1070934041749098 */}
       <Script
         id="unified-pixel-gateway"
         strategy="afterInteractive"
@@ -49,7 +51,7 @@ export default function FacebookPixel() {
               })
               (window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js', 'https://d2uxrh81yqdxy0.cloudfront.net/sdk/6792880440803059747/events.js');
               fbq('init', '${FB_PIXEL_ID}');
-              fbq('init', '1384355869971933');
+              // Pixel secundario desconectado: fbq('init', '1384355869971933');
               fbq('track', 'PageView');
               cbq('setHost', 'https://meta-api-routing.easyorder.mx/');
               cbq('init', '6792880440803059747');
@@ -60,22 +62,16 @@ export default function FacebookPixel() {
         }}
       />
 
-      {/* Noscript fallback for Meta Pixels */}
+      {/* Noscript fallback for Meta Pixel - Solo pixel principal */}
       <noscript>
         <img
           height="1"
           width="1"
           style={{ display: 'none' }}
           src={`https://www.facebook.com/tr?id=${FB_PIXEL_ID}&ev=PageView&noscript=1`}
-          alt="fb-pixel-1"
+          alt="fb-pixel"
         />
-        <img
-          height="1"
-          width="1"
-          style={{ display: 'none' }}
-          src="https://www.facebook.com/tr?id=1384355869971933&ev=PageView&noscript=1"
-          alt="fb-pixel-2"
-        />
+        {/* Pixel secundario desconectado el 2026-03-26 */}
       </noscript>
     </>
   )

@@ -1,7 +1,7 @@
 // Signals Gateway Pixel Configuration for EasyOrder.mx
 // Este archivo maneja todos los eventos de Signals Gateway (cbq)
 
-import { getSessionId, getUserData, getUserId } from "./user-session";
+import { getSessionId, getUserId } from "./user-session";
 
 // Tipos de TypeScript para eventos
 export interface SignalsEventParams {
@@ -42,17 +42,14 @@ export const trackCBQEvent = (
   if (typeof window !== "undefined" && window.cbq) {
     const userId = getUserId();
     const sessionId = getSessionId();
-    const userData = getUserData();
 
+    // IMPORTANTE: NO incluir email/phone aquí para evitar duplicados
+    // Los datos de usuario se envían SOLO en la inicialización del pixel (Advanced Matching)
+    // Esto evita el error de "correos/teléfonos duplicados" en Meta
     const enhancedParams = {
       ...params,
       user_id: userId,
       session_id: sessionId,
-      // Advanced Matching si hay datos guardados
-      ...(userData.email && { email: userData.email }),
-      ...(userData.phone && { phone: userData.phone }),
-      ...(userData.firstName && { first_name: userData.firstName }),
-      ...(userData.lastName && { last_name: userData.lastName }),
     };
 
     const finalEventId = eventId || userId;
@@ -79,16 +76,13 @@ export const trackCBQCustomEvent = (
   if (typeof window !== "undefined" && window.cbq) {
     const userId = getUserId();
     const sessionId = getSessionId();
-    const userData = getUserData();
 
+    // IMPORTANTE: NO incluir email/phone aquí para evitar duplicados
+    // Los datos de usuario se envían SOLO en la inicialización del pixel (Advanced Matching)
     const enhancedParams = {
       ...params,
       user_id: userId,
       session_id: sessionId,
-      ...(userData.email && { email: userData.email }),
-      ...(userData.phone && { phone: userData.phone }),
-      ...(userData.firstName && { first_name: userData.firstName }),
-      ...(userData.lastName && { last_name: userData.lastName }),
     };
 
     const finalEventId = eventId || userId;

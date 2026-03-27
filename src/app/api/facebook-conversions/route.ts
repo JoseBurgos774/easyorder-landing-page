@@ -94,7 +94,7 @@ export async function GET() {
     status: "online",
     endpoint: "/api/facebook-conversions",
     method: "POST",
-    pixels: ["1070934041749098", "1384355869971933"],
+    pixels: ["1070934041749098"], // Pixel secundario 1384355869971933 desconectado el 2026-03-26
     message: "Facebook Conversions API endpoint is ready",
   });
 }

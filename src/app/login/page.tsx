@@ -7,8 +7,13 @@ import {
   loginWithEmailPasswordCentralized,
   loginWithFacebookCentralized,
   loginWithGoogleCentralized,
+  loginWithWhatsAppCentralized,
+  requestWhatsAppOTP,
   selectCentralizedStrictApp,
+  claimWhatsAppSession,
 } from "@/lib/api/auth";
+import PhoneInput from "react-phone-number-input";
+import "react-phone-number-input/style.css";
 import {
   RoleOption,
   getDestinationByKnownApp,
@@ -58,7 +63,15 @@ export default function LoginPage() {
   const [cargando, setCargando] = useState(false);
   const [cargandoGoogle, setCargandoGoogle] = useState(false);
   const [cargandoFacebook, setCargandoFacebook] = useState(false);
+  const [cargandoWhatsapp, setCargandoWhatsapp] = useState(false);
   const [resolviendoPortal, setResolviendoPortal] = useState(false);
+
+  // WhatsApp OTP states
+  const [whatsappStep, setWhatsappStep] = useState<"hidden" | "phone" | "code">("hidden");
+  const [whatsappPhone, setWhatsappPhone] = useState<string | undefined>();
+  const [otpDigits, setOtpDigits] = useState<string[]>(["" ,"", "", "", "", ""]);
+  const [otpExpireTimer, setOtpExpireTimer] = useState(300);
+  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [usuarioPendiente, setUsuarioPendiente] =
     useState<CoreAuthenticatedUser | null>(null);
@@ -390,6 +403,148 @@ export default function LoginPage() {
     }
   }, [handleFacebookToken]);
 
+  const handleWhatsappClick = useCallback(() => {
+    setError(null);
+    setUsuarioPendiente(null);
+    setWhatsappStep("phone");
+  }, []);
+
+  const sseRef = useRef<EventSource | null>(null);
+
+  const handleWhatsappRequestOTP = useCallback(async () => {
+    if (!whatsappPhone) return;
+    setError(null);
+    setCargandoWhatsapp(true);
+    try {
+      const result = await requestWhatsAppOTP(whatsappPhone);
+      setOtpExpireTimer(result.expira_en_segundos || 300);
+      setOtpDigits(["", "", "", "", "", ""]);
+      setWhatsappStep("code");
+      setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
+
+      // --- SSE Cross-Device: Listen for magic link click ---
+      const magicToken = result.magic_token;
+      if (magicToken) {
+        // Close previous SSE if any
+        if (sseRef.current) { sseRef.current.close(); sseRef.current = null; }
+
+        const coreUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000").replace(/\/$/, "");
+        const sse = new EventSource(`${coreUrl}/api/auth/v2/whatsapp-stream?token=${magicToken}`, { withCredentials: true });
+        sseRef.current = sse;
+
+        sse.onmessage = async (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.status === "consumed" && data.claim_token) {
+              sse.close();
+              sseRef.current = null;
+              setCargandoWhatsapp(true);
+              const response = await claimWhatsAppSession({
+                claim_token: data.claim_token,
+                recordarme,
+              });
+              await doRedirectByRole(response.usuario);
+            }
+          } catch (err) {
+            console.error("[SSE] Error procesando evento:", err);
+          }
+        };
+
+        sse.onerror = () => {
+          sse.close();
+          sseRef.current = null;
+        };
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "No se pudo enviar el código.";
+      setError(message);
+    } finally {
+      setCargandoWhatsapp(false);
+    }
+  }, [whatsappPhone, recordarme, doRedirectByRole]);
+
+  const handleWhatsappVerify = useCallback(async (code: string) => {
+    if (!whatsappPhone || code.length !== 6) return;
+    setError(null);
+    setCargandoWhatsapp(true);
+    try {
+      const response = await loginWithWhatsAppCentralized({
+        telefono: whatsappPhone,
+        codigo: code,
+        recordarme,
+      });
+      await doRedirectByRole(response.usuario);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "No se pudo verificar el código.";
+      setError(message);
+    } finally {
+      setCargandoWhatsapp(false);
+    }
+  }, [whatsappPhone, recordarme, doRedirectByRole]);
+
+  const handleOtpDigitChange = useCallback((index: number, value: string) => {
+    if (!/^\d*$/.test(value)) return;
+    setOtpDigits(prev => {
+      const next = [...prev];
+      if (value.length > 1) {
+        const digits = value.slice(0, 6 - index).split("");
+        digits.forEach((d, i) => { if (index + i < 6) next[index + i] = d; });
+        const focusIdx = Math.min(index + digits.length, 5);
+        setTimeout(() => otpInputRefs.current[focusIdx]?.focus(), 0);
+      } else {
+        next[index] = value;
+        if (value && index < 5) setTimeout(() => otpInputRefs.current[index + 1]?.focus(), 0);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleOtpKeyDown = useCallback((index: number, e: React.KeyboardEvent) => {
+    if (e.key === "Backspace") {
+      setOtpDigits(prev => {
+        if (!prev[index] && index > 0) {
+          const next = [...prev];
+          next[index - 1] = "";
+          setTimeout(() => otpInputRefs.current[index - 1]?.focus(), 0);
+          return next;
+        }
+        return prev;
+      });
+    }
+  }, []);
+
+  const handleOtpPaste = useCallback((e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (pasted) {
+      const digits = pasted.split("");
+      setOtpDigits(prev => {
+        const next = [...prev];
+        digits.forEach((d, i) => { next[i] = d; });
+        return next;
+      });
+      setTimeout(() => otpInputRefs.current[Math.min(digits.length, 5)]?.focus(), 0);
+    }
+  }, []);
+
+  const otpCode = otpDigits.join("");
+
+  // Auto-submit OTP when 6 digits entered
+  useEffect(() => {
+    if (whatsappStep === "code" && otpCode.length === 6) {
+      void handleWhatsappVerify(otpCode);
+    }
+  }, [otpCode, whatsappStep, handleWhatsappVerify]);
+
+  // OTP countdown timer
+  useEffect(() => {
+    if (whatsappStep !== "code" || otpExpireTimer <= 0) return;
+    const iv = setInterval(() => setOtpExpireTimer(t => Math.max(0, t - 1)), 1000);
+    return () => clearInterval(iv);
+  }, [whatsappStep, otpExpireTimer]);
+
+  const formatOtpTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-gradient-soft py-8 md:py-12 lg:py-0">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -666,7 +821,25 @@ export default function LoginPage() {
                   ? "Conectando con Facebook..."
                   : "Continuar con Facebook"}
               </button>
-
+              <button 
+                type="button"
+                suppressHydrationWarning
+                onClick={handleWhatsappClick}
+                disabled={
+                  cargandoWhatsapp ||
+                  cargandoGoogle || cargandoFacebook || !!usuarioPendiente
+                }
+                className="mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-900 transition hover:border-primary-orange hover:bg-orange-50/40 disabled:cursor-not-allowed disabled:opacity-70"
+                >
+                  <svg 
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="#25D366"
+                  aria-hidden>
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                  </svg>
+                  {cargandoWhatsapp ? "Conectando con WhatsApp..." : "Continuar con WhatsApp"}
+              </button>
               <Link
                 href="/"
                 className="p-2 mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700 md:hidden"
@@ -674,6 +847,125 @@ export default function LoginPage() {
                 <ArrowLeft className="h-4 w-4" />
                 Volver al inicio
               </Link>
+
+              {/* ===== WhatsApp OTP Overlay ===== */}
+              {whatsappStep !== "hidden" && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
+                  className="absolute inset-0 z-20 flex items-center justify-center rounded-[27px] bg-white/95 p-5 backdrop-blur-sm md:p-8"
+                >
+                  <motion.div
+                    initial={{ scale: 0.98, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    className="w-full max-w-md"
+                  >
+                    {/* ── Phone Step ── */}
+                    {whatsappStep === "phone" && (
+                      <div className="space-y-5">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#25D366]">WhatsApp</p>
+                          <h3 className="mt-2 text-xl font-bold text-neutral-900">Ingresa tu número</h3>
+                          <p className="mt-1 text-sm text-neutral-600">Te enviaremos un código de 6 dígitos por WhatsApp.</p>
+                        </div>
+                        <PhoneInput
+                          international
+                          defaultCountry="MX"
+                          value={whatsappPhone}
+                          onChange={setWhatsappPhone}
+                          placeholder="Número de teléfono"
+                          className="phone-input-custom"
+                        />
+                        {error && (
+                          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleWhatsappRequestOTP}
+                          disabled={cargandoWhatsapp || !whatsappPhone}
+                          className="h-12 w-full rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#128C7E] disabled:cursor-not-allowed disabled:opacity-70"
+                        >
+                          {cargandoWhatsapp ? "Enviando código..." : "Enviar código"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setWhatsappStep("hidden"); setError(null); }}
+                          className="w-full text-center text-sm text-neutral-500 hover:text-neutral-700 transition"
+                        >
+                          ← Volver al login
+                        </button>
+                      </div>
+                    )}
+
+                    {/* ── Code Step ── */}
+                    {whatsappStep === "code" && (
+                      <div className="space-y-5">
+                        <div className="text-center">
+                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#25D366]">WhatsApp</p>
+                          <h3 className="mt-2 text-xl font-bold text-neutral-900">Ingresa el código</h3>
+                          <p className="mt-1 text-sm text-neutral-600">Enviamos un código de 6 dígitos a</p>
+                          <p className="text-sm font-semibold text-neutral-800">{whatsappPhone}</p>
+                        </div>
+                        <div className="flex justify-center gap-2" onPaste={handleOtpPaste}>
+                          {otpDigits.map((digit, i) => (
+                            <input
+                              key={i}
+                              ref={el => { otpInputRefs.current[i] = el; }}
+                              type="text"
+                              inputMode="numeric"
+                              maxLength={1}
+                              value={digit}
+                              onChange={e => handleOtpDigitChange(i, e.target.value)}
+                              onKeyDown={e => handleOtpKeyDown(i, e)}
+                              className="h-14 w-12 rounded-xl border-2 border-neutral-200 bg-white text-center text-2xl font-bold text-neutral-900 outline-none transition focus:border-[#25D366] focus:ring-2 focus:ring-[#25D366]/20"
+                              autoComplete="one-time-code"
+                            />
+                          ))}
+                        </div>
+                        <div className="text-center">
+                          {otpExpireTimer > 0 ? (
+                            <p className="text-sm text-neutral-500">
+                              Expira en <span className="font-semibold text-neutral-700">{formatOtpTime(otpExpireTimer)}</span>
+                            </p>
+                          ) : (
+                            <p className="text-sm font-medium text-red-500">El código ha expirado</p>
+                          )}
+                        </div>
+                        {error && (
+                          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => void handleWhatsappVerify(otpCode)}
+                          disabled={otpCode.length !== 6 || cargandoWhatsapp || otpExpireTimer === 0}
+                          className="h-12 w-full rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#128C7E] disabled:cursor-not-allowed disabled:opacity-70"
+                        >
+                          {cargandoWhatsapp ? "Verificando..." : "Verificar código"}
+                        </button>
+                        <div className="flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => { setWhatsappStep("phone"); setError(null); }}
+                            className="text-sm text-neutral-500 hover:text-neutral-700 transition"
+                          >
+                            ← Cambiar número
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleWhatsappRequestOTP}
+                            disabled={cargandoWhatsapp}
+                            className="text-sm font-medium text-[#25D366] hover:text-[#128C7E] transition disabled:opacity-50"
+                          >
+                            Reenviar código
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </motion.div>
+                </motion.div>
+              )}
 
               {usuarioPendiente && roleOptions.length > 1 && (
                 <motion.div

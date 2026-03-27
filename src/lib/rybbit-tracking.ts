@@ -159,7 +159,7 @@ export function trackSignupCompleted(params: {
  * Disparar cuando el login se completa exitosamente
  */
 export function trackLoginCompleted(params: {
-  auth_method: 'email' | 'google' | 'facebook' | 'apple';
+  auth_method: 'email' | 'google' | 'facebook' | 'apple' | 'whatsapp';
 }) {
   track('login_completed', {
     auth_method: params.auth_method,
@@ -174,7 +174,7 @@ export function trackOAuthError(params: {
   auth_method: 'google' | 'facebook' | 'whatsapp' | 'apple' | 'email';
   error_code?: string;
   error_message?: string;
-  step?: 'modal_open' | 'credential_received' | 'backend_call' | 'profile_completion' | 'register_email' | 'oauth_popup' | 'oauth_popup_init';
+  step?: 'modal_open' | 'credential_received' | 'backend_call' | 'profile_completion' | 'register_email' | 'oauth_popup' | 'oauth_popup_init' | 'request_otp' | 'verify_otp';
 }) {
   track('oauth_error', {
     auth_method: params.auth_method,
