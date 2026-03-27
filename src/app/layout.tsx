@@ -250,10 +250,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
         <AuthModalProvider>
           <main>{children}</main>
+          
+          {/* Floating Demo Button */}
+          <FloatingDemoButton />
         </AuthModalProvider>
-        
-        {/* Floating Demo Button */}
-        <FloatingDemoButton scrollToId="demo" />
         
         {/* ElevenLabs ConvAI Agent */}
         <ElevenLabsAgent />
