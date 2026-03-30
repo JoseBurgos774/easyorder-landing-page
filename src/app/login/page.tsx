@@ -12,8 +12,9 @@ import {
   selectCentralizedStrictApp,
   claimWhatsAppSession,
 } from "@/lib/api/auth";
-import PhoneInput from "react-phone-number-input";
+import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
+import PhoneCountrySelect from "@/components/auth/PhoneCountrySelect";
 import {
   RoleOption,
   getDestinationByKnownApp,
@@ -69,6 +70,7 @@ export default function LoginPage() {
   // WhatsApp OTP states
   const [whatsappStep, setWhatsappStep] = useState<"hidden" | "phone" | "code">("hidden");
   const [whatsappPhone, setWhatsappPhone] = useState<string | undefined>();
+  const [whatsappResendCooldown, setWhatsappResendCooldown] = useState(0);
   const [otpDigits, setOtpDigits] = useState<string[]>(["" ,"", "", "", "", ""]);
   const [otpExpireTimer, setOtpExpireTimer] = useState(300);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -451,9 +453,10 @@ export default function LoginPage() {
   const sseRef = useRef<EventSource | null>(null);
 
   const handleWhatsappRequestOTP = useCallback(async () => {
-    if (!whatsappPhone) return;
+    if (!whatsappPhone || !isValidPhoneNumber(whatsappPhone)) return;
     setError(null);
     setCargandoWhatsapp(true);
+    setWhatsappResendCooldown(60);
     try {
       const isMobile = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);
       const source = isMobile ? 'mobile' : 'desktop';
@@ -583,6 +586,13 @@ export default function LoginPage() {
     const iv = setInterval(() => setOtpExpireTimer(t => Math.max(0, t - 1)), 1000);
     return () => clearInterval(iv);
   }, [whatsappStep, otpExpireTimer]);
+
+  // WhatsApp resend countdown
+  useEffect(() => {
+    if (whatsappResendCooldown <= 0) return;
+    const iv = setInterval(() => setWhatsappResendCooldown(t => Math.max(0, t - 1)), 1000);
+    return () => clearInterval(iv);
+  }, [whatsappResendCooldown]);
 
   const formatOtpTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
@@ -922,6 +932,7 @@ export default function LoginPage() {
                         <PhoneInput
                           international
                           defaultCountry="MX"
+                          countrySelectComponent={PhoneCountrySelect}
                           value={whatsappPhone}
                           onChange={setWhatsappPhone}
                           placeholder="Número de teléfono"
@@ -932,7 +943,7 @@ export default function LoginPage() {
                         )}
                         <button
                           type="submit"
-                          disabled={cargandoWhatsapp || !whatsappPhone}
+                          disabled={cargandoWhatsapp || !whatsappPhone || !isValidPhoneNumber(whatsappPhone)}
                           className="h-12 w-full rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#128C7E] disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           {cargandoWhatsapp ? "Enviando código..." : "Enviar código"}
@@ -995,7 +1006,7 @@ export default function LoginPage() {
                         <div className="flex items-center justify-between">
                           <button
                             type="button"
-                            onClick={() => { setWhatsappStep("phone"); setError(null); }}
+                            onClick={() => { setWhatsappStep("phone"); setError(null); setWhatsappResendCooldown(0); }}
                             className="text-sm text-neutral-500 hover:text-neutral-700 transition"
                           >
                             ← Cambiar número
@@ -1003,10 +1014,10 @@ export default function LoginPage() {
                           <button
                             type="button"
                             onClick={handleWhatsappRequestOTP}
-                            disabled={cargandoWhatsapp}
+                            disabled={cargandoWhatsapp || whatsappResendCooldown > 0}
                             className="text-sm font-medium text-[#25D366] hover:text-[#128C7E] transition disabled:opacity-50"
                           >
-                            Reenviar código
+                            {whatsappResendCooldown > 0 ? `Reenviar en ${whatsappResendCooldown}s` : "Reenviar código"}
                           </button>
                         </div>
                       </div>
