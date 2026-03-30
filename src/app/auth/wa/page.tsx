@@ -15,6 +15,7 @@ function MagicLinkContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const source = searchParams.get("source");
 
   const [status, setStatus] = useState<"loading" | "success" | "error">(
     "loading",
@@ -31,6 +32,7 @@ function MagicLinkContent() {
       try {
         const response = await verifyWhatsAppMagicLink({
           token,
+          source,
           recordarme: true,
         });
 

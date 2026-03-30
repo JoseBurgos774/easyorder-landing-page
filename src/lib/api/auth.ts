@@ -632,6 +632,7 @@ export interface RequestOTPResponse {
 
 export async function requestWhatsAppOTP(
   telefono: string,
+  source?: string,
 ): Promise<RequestOTPResponse> {
   ensureConfigured();
 
@@ -644,7 +645,7 @@ export async function requestWhatsAppOTP(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ telefono }),
+      body: JSON.stringify({ telefono, source }),
     });
   } catch (networkErr) {
     const msg =
@@ -728,6 +729,7 @@ export async function loginWithWhatsAppCentralized(input: {
  */
 export async function verifyWhatsAppMagicLink(input: {
   token: string;
+  source?: string | null;
   recordarme?: boolean;
 }): Promise<CoreLoginResponse> {
   const url = `${getCoreApiBaseUrl()}/api/auth/v2/whatsapp-magic-link`;
@@ -742,6 +744,7 @@ export async function verifyWhatsAppMagicLink(input: {
       },
       body: JSON.stringify({
         token: input.token,
+        source: input.source,
         recordarme: Boolean(input.recordarme),
       }),
     });

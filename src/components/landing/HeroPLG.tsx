@@ -225,9 +225,9 @@ export default function HeroPLG() {
               {/* Final Hook */}
               <Button
                 size="xl"
-                variant="outline"
+                variant="secondary"
                 onClick={() => window.location.href = '/precios'}
-                className="border-2 border-primary-orange text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1"
+                className="border-2 border-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1"
               >
                 Encuentra tu plan
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
