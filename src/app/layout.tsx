@@ -2,6 +2,7 @@ import ElevenLabsAgent from '@/components/chat/ElevenLabsAgent'
 import { AuthModalProvider } from '@/contexts/AuthModalContext'
 import FacebookPixel from '@/components/FacebookPixel'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
+import TikTokPixel from '@/components/TikTokPixel'
 import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
 import PWARegister from '@/components/shared/PWARegister'
 import RybbitInit from '@/components/RybbitInit'
@@ -232,6 +233,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         {/* Facebook Pixel */}
         <Suspense fallback={null}>
           <FacebookPixel />
+        </Suspense>
+
+        {/* TikTok Pixel */}
+        <Suspense fallback={null}>
+          <TikTokPixel />
         </Suspense>
 
         {/* Rybbit Analytics Initialization */}
