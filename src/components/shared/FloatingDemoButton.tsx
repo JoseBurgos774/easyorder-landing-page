@@ -1,24 +1,23 @@
 'use client'
 
 import { useAuthModalSafe } from '@/contexts/AuthModalContext'
-import { trackSignupStarted, trackFeatureUsed } from '@/lib/rybbit-tracking'
-import { Sparkles } from 'lucide-react'
+import { trackSignupStarted } from '@/lib/rybbit-tracking'
+import { trackCBQNavigation } from '@/lib/signals-gateway'
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 
 interface FloatingDemoButtonProps {
   href?: string
-  scrollToId?: string
   className?: string
 }
 
 export default function FloatingDemoButton({
-  href,
-  scrollToId,
   className = '',
 }: FloatingDemoButtonProps) {
   const authModal = useAuthModalSafe()
   const [isVisible, setIsVisible] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
+  const pathname = usePathname()
 
   useEffect(() => {
     // Detectar si es mobile
@@ -52,25 +51,20 @@ export default function FloatingDemoButton({
     // Rybbit: signup_started desde floating button
     trackSignupStarted({ cta_location: 'floating_button' })
     
+    trackCBQNavigation({
+      linkText: "Abre tu cuenta",
+      linkType: "floating_button",
+      destination: "/auth",
+    });
+
     // Si hay AuthModalProvider, abrir modal
     if (authModal) {
       e.preventDefault()
       authModal.openModal()
-      return
-    }
-
-    if (scrollToId) {
-      e.preventDefault()
-      const element = document.getElementById(scrollToId)
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }
-    } else if (href) {
-      window.location.href = href
     }
   }
 
-  if (!isMobile || !isVisible) return null
+  if (!isMobile || !isVisible || pathname === '/login' || pathname?.startsWith('/auth')) return null
 
   return (
     <button
@@ -78,7 +72,6 @@ export default function FloatingDemoButton({
       className={`fixed bottom-20 right-6 z-50 flex items-center gap-2 px-6 py-4 bg-gradient-primary text-white font-semibold rounded-full shadow-2xl hover:shadow-primary-yellow/50 transition-all duration-300 hover:scale-105 active:scale-95 ${className}`}
       aria-label="Comenzar gratis"
     >
-      <Sparkles className="w-5 h-5" />
       <span>Comenzar</span>
     </button>
   )

@@ -189,7 +189,9 @@ body {
   font-family: var(--font-family-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 200ms ease-in-out, color 200ms ease-in-out;
+  transition:
+    background-color 200ms ease-in-out,
+    color 200ms ease-in-out;
 }
 
 /* Interactive elements - cursor pointer for usability standards */
@@ -517,4 +519,195 @@ select optgroup {
 
 .phone-input-custom .PhoneInputInput::placeholder {
   color: #9ca3af;
+}
+
+/* Hide default country select (replaced by custom component) */
+.phone-input-custom .PhoneInputCountrySelect {
+  display: none !important;
+}
+
+/* Custom Country Select Dropdown */
+.phone-country-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.phone-country-select__trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0 0 0 4px;
+  outline: none;
+}
+
+.phone-country-select__trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.phone-country-select__trigger .PhoneInputCountryIcon {
+  width: 1.5rem;
+  height: 1rem;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.phone-country-select__arrow {
+  color: #6b7280;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.phone-country-select__arrow--open {
+  transform: rotate(180deg);
+}
+
+.phone-country-select__dropdown {
+  position: absolute;
+  width: 300px;
+  max-height: 340px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.06);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: phoneCountryFadeIn 0.15s ease-out;
+}
+
+@keyframes phoneCountryFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.phone-country-select__search-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  background: #fafafa;
+}
+
+.phone-country-select__search-icon {
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.phone-country-select__search {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 0.875rem;
+  color: #1a1a1a;
+  background: transparent;
+}
+
+.phone-country-select__search::placeholder {
+  color: #9ca3af;
+}
+
+.phone-country-select__list {
+  overflow-y: auto;
+  flex: 1;
+  padding: 4px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+
+.phone-country-select__list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.phone-country-select__list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.phone-country-select__list::-webkit-scrollbar-thumb {
+  background-color: #d1d5db;
+  border-radius: 9999px;
+}
+
+.phone-country-select__empty {
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
+
+.phone-country-select__divider {
+  height: 1px;
+  background: #f3f4f6;
+  margin: 4px 12px;
+}
+
+.phone-country-select__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.875rem;
+  color: #374151;
+  transition: background-color 0.1s;
+}
+
+.phone-country-select__option:hover {
+  background-color: #f9fafb;
+}
+
+.phone-country-select__option--selected {
+  background-color: #fff7ed;
+  color: #1a1a1a;
+  font-weight: 500;
+}
+
+.phone-country-select__option--selected:hover {
+  background-color: #ffedd5;
+}
+
+.phone-country-select__option-flag {
+  flex-shrink: 0;
+}
+
+.phone-country-select__option-flag .PhoneInputCountryIcon {
+  width: 1.5rem;
+  height: 1rem;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.phone-country-select__option-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone-country-select__option-code {
+  color: #9ca3af;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.phone-country-select__check {
+  color: #ff8c00;
+  flex-shrink: 0;
 }

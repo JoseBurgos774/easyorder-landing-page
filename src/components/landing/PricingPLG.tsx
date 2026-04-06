@@ -335,7 +335,7 @@ export default function PricingPLG() {
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 onMouseEnter={() => handlePlanHover(plan.id)}
                 className={cn(
-                  'relative bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300',
+                  'relative bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300 flex flex-col h-full',
                   plan.popular && 'ring-2 ring-primary-orange scale-[1.02]'
                 )}
               >
@@ -349,7 +349,7 @@ export default function PricingPLG() {
                   </div>
                 )}
 
-                <div className="p-6">
+                <div className="p-6 flex flex-col h-full">
                   {/* Plan header */}
                   <div className="flex items-center gap-3 mb-4">
                     <div
@@ -382,7 +382,7 @@ export default function PricingPLG() {
                   </div>
 
                   {/* Features */}
-                  <ul className="space-y-2 mb-6">
+                  <ul className="space-y-2 mb-6 flex-1">
                     {plan.features.map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-2">
                         {feature.included ? (

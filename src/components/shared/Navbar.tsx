@@ -240,38 +240,25 @@ export default function Navbar() {
 
           {/* Desktop CTA Buttons */}
           <div className="hidden lg:flex items-center gap-3">
-            <Button
-              variant="ghost"
-              asChild
-              className={cn(
-                "border-2 border-primary-orange text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1",
-                isScrolled ? "" : "",
-              )}
+            <Link
+              href="/descarga"
+              onClick={() => handleLinkClick("Descargar", "/descarga")}
+              className="inline-flex items-center justify-center h-10 px-5 text-sm font-semibold text-primary-orange bg-orange-50/50 border border-primary-orange/30 rounded-full hover:bg-primary-orange hover:text-white hover:border-primary-orange hover:shadow-md transition-all duration-300"
             >
-              <Link
-                href="/descarga"
-                onClick={() => handleLinkClick("Descargar", "/descarga")}
-              >
-                Descargar
-              </Link>
-            </Button>
+              Descargar
+            </Link>
 
-            <Button
-              variant="ghost"
-              asChild
-              className={cn(
-                "border-2 border-slate-300 bg-white text-slate-800 hover:text-slate-900 hover:bg-slate-50 hover:border-primary-orange hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1",
-                isScrolled ? "" : "",
-              )}
+            <Link
+              href="/login"
+              onClick={handleLoginClick}
+              className="inline-flex items-center justify-center h-10 px-5 text-sm font-semibold text-black-700 bg-white border border-neutral-200 shadow-sm rounded-full hover:text-primary-orange hover:border-primary-orange/30 hover:bg-orange-50/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
             >
-              <Link href="/login" onClick={handleLoginClick}>
-                {isResolvingLogin ? "Ingresando..." : "Ingresar"}
-              </Link>
-            </Button>
+              {isResolvingLogin ? "Ingresando..." : "Ingresar"}
+            </Link>
 
             <button
               onClick={handleStartClick}
-              className="inline-flex items-center justify-center rounded-lg font-bold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-11 px-6 py-2 text-sm bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md whitespace-nowrap"
+              className="inline-flex items-center justify-center h-10 px-6 text-sm font-bold text-white bg-gradient-primary rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
             >
               Comenzar Gratis
             </button>
@@ -281,8 +268,7 @@ export default function Navbar() {
           <button
             onClick={handleMenuToggle}
             className={cn(
-              "lg:hidden p-2 rounded-lg transition-colors",
-              isScrolled ? "text-neutral-800" : "text-white",
+              "lg:hidden p-2 rounded-lg transition-colors text-orange-500",
             )}
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -331,33 +317,26 @@ export default function Navbar() {
                   </Link>
                 ),
               )}
-              <div className="pt-4 space-y-3 border-t">
-                <Button
-                  variant="secondary"
-                  asChild
-                  className="w-full whitespace-nowrap font-bold"
+              <div className="pt-4 space-y-3 border-t border-neutral-100">
+                <Link
+                  href="/descarga"
+                  onClick={() => handleLinkClick("Descargar", "/descarga")}
+                  className="w-full inline-flex items-center justify-center h-12 px-6 text-base font-semibold text-primary-orange bg-orange-50/50 border border-primary-orange/30 rounded-xl active:bg-orange-100 transition-colors"
                 >
-                  <Link
-                    href="/descarga"
-                    onClick={() => handleLinkClick("Descargar", "/descarga")}
-                  >
-                    Descargar
-                  </Link>
-                </Button>
+                  Descargar
+                </Link>
 
-                <Button
-                  variant="ghost"
-                  asChild
-                  className="w-full whitespace-nowrap font-semibold border border-slate-300"
+                <Link
+                  href="/login"
+                  onClick={handleLoginClick}
+                  className="w-full inline-flex items-center justify-center h-12 px-6 text-base font-bold text-neutral-700 bg-white border border-neutral-200 shadow-sm rounded-xl hover:text-primary-orange hover:border-primary-orange/30 hover:bg-orange-50/50 transition-all duration-300"
                 >
-                  <Link href="/login" onClick={handleLoginClick}>
-                    {isResolvingLogin ? "Ingresando..." : "Iniciar Sesión"}
-                  </Link>
-                </Button>
+                  {isResolvingLogin ? "Ingresando..." : "Iniciar Sesión"}
+                </Link>
 
                 <button
                   onClick={handleStartClick}
-                  className="inline-flex items-center justify-center rounded-lg font-bold ring-offset-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-orange focus-visible:ring-offset-2 text-center leading-tight min-h-12 px-5 sm:px-8 py-2.5 text-sm sm:text-base bg-gradient-primary text-white hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 active:shadow-md w-full whitespace-nowrap"
+                  className="w-full inline-flex items-center justify-center h-12 px-6 text-base font-bold text-white bg-gradient-primary rounded-xl shadow-md active:shadow-inner transition-all"
                 >
                   Comenzar Gratis
                 </button>
