@@ -38,7 +38,7 @@ const segments = [
       { icon: CheckCircle, text: 'Cierre automático al final del turno' },
     ],
     stats: { orders: '150+', time: '8 min', happy: '98%' },
-    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/2.+Tus+clientes+ordenan+desde+su+celular.mp4',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/MENU%CC%81+INTERACTIVO+LP+CS.mp4',
     testimonial: '"Antes perdía pedidos en las horas pico. Ahora todo fluye automático."',
   },
   {
@@ -60,7 +60,7 @@ const segments = [
       { icon: Clock, text: 'Reporte de ventas por platillo' },
     ],
     stats: { orders: '80+', time: '10 min', happy: '97%' },
-    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/3.+Cambia+tu+men%C3%BA.mp4',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ACTUALIZA+EL+MENU%CC%81+LP+CS.mp4',
     testimonial: '"Ahora sé exactamente cuánto gano con cada guisado."',
   },
   {
@@ -82,7 +82,7 @@ const segments = [
       { icon: Zap, text: 'Comandas detalladas a cocina' },
     ],
     stats: { orders: '60+', time: '12 min', happy: '96%' },
-    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/5.+Inventario.mp4',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/INSUMOS+LP+CS.mp4',
     testimonial: '"El control de inventario me salvó de tirar mercancía."',
   },
   {
@@ -104,7 +104,7 @@ const segments = [
       { icon: Clock, text: 'Control de turnos y propinas' },
     ],
     stats: { orders: '100+', time: '9 min', happy: '99%' },
-    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/4.+Tus+mesas+en+orden.mp4',
+    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ASIGNACIO%CC%81N+DE+MESAS+LP+CS.mp4',
     testimonial: '"Mis clientes aman pagar desde su mesa. Y yo amo el cierre rápido."',
   },
 ]
@@ -265,49 +265,67 @@ export default function SegmentTabs() {
             </div>
 
             {/* Right: Visual */}
-            <div className="relative">
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl">
-                {/* Browser chrome */}
-                <div className="bg-neutral-800 px-4 py-3 flex items-center gap-2">
-                  <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-red-500" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                    <div className="w-3 h-3 rounded-full bg-green-500" />
+            <div className={cn("relative", currentSegment.id === 'taqueria' ? "max-w-[280px] sm:max-w-[320px] mx-auto" : "")}>
+              {currentSegment.id === 'taqueria' ? (
+                <div className="relative rounded-[2.5rem] border-[10px] border-neutral-900 overflow-hidden shadow-2xl bg-black aspect-[9/19.5]">
+                  {/* Mobile Notch */}
+                  <div className="absolute top-0 inset-x-0 h-6 z-10 flex justify-center">
+                    <div className="w-1/3 h-5 bg-neutral-900 rounded-b-2xl"></div>
                   </div>
-                  <div className="flex-1 flex justify-center">
-                    <div className="bg-neutral-700 rounded px-4 py-1 text-xs text-neutral-400">
-                      easyorder.mx/menu
+                  {/* Mobile Video */}
+                  <video
+                    src={currentSegment.video}
+                    className="w-full h-full object-contain"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                  />
+                </div>
+              ) : (
+                <div className="relative rounded-2xl overflow-hidden shadow-2xl">
+                  {/* Browser chrome */}
+                  <div className="bg-neutral-800 px-4 py-3 flex items-center gap-2">
+                    <div className="flex gap-1.5">
+                      <div className="w-3 h-3 rounded-full bg-red-500" />
+                      <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                      <div className="w-3 h-3 rounded-full bg-green-500" />
+                    </div>
+                    <div className="flex-1 flex justify-center">
+                      <div className="bg-neutral-700 rounded px-4 py-1 text-xs text-neutral-400">
+                        easyorder.mx/menu
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Screenshot or Video */}
-                <div className="aspect-[4/3] relative bg-neutral-100">
-                  {currentSegment.video ? (
-                    <video
-                      src={currentSegment.video}
-                      className="w-full h-full object-cover"
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                    />
-                  ) : (
-                    <Image
-                      src={currentSegment.video}
-                      alt={`Demo ${currentSegment.name}`}
-                      fill
-                      className="object-cover"
-                    />
-                  )}
+                  {/* Screenshot or Video */}
+                  <div className="relative bg-neutral-100">
+                    {currentSegment.video ? (
+                      <video
+                        src={currentSegment.video}
+                        className="w-full h-full object-cover"
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                      />
+                    ) : (
+                      <Image
+                        src={currentSegment.video}
+                        alt={`Demo ${currentSegment.name}`}
+                        fill
+                        className="object-cover"
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Floating badge */}
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -top-4 -right-4 bg-white rounded-xl shadow-xl p-3"
+                className="absolute -top-4 -right-4 z-50 bg-white rounded-xl shadow-xl p-3"
               >
                 <div className="flex items-center gap-2">
                   <div

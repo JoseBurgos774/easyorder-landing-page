@@ -295,7 +295,9 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
     whatsappPhoneRef.current = phone;
 
     try {
-      const result = await requestWhatsAppOTP(phone);
+      const isMobile = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);
+      const source = isMobile ? 'mobile' : 'desktop';
+      const result = await requestWhatsAppOTP(phone, source);
       setOtpExpireSeconds(result.expira_en_segundos || 300);
       setOtpStep("code");
       

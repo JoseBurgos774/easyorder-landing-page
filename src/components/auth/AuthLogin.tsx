@@ -5,8 +5,9 @@ import { getCoreApiBaseUrl } from '@/lib/api/auth'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback } from 'react'
-import PhoneInput from 'react-phone-number-input'
+import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
+import PhoneCountrySelect from './PhoneCountrySelect'
 
 type OTPStep = 'phone' | 'code'
 
@@ -68,6 +69,7 @@ export default function AuthLogin({
   const [email, setEmail] = useState('')
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', ''])
   const [expireTimer, setExpireTimer] = useState(otpExpireSeconds)
+  const [whatsappResendCooldown, setWhatsappResendCooldown] = useState(0)
   const inputRefs = useRef<(HTMLInputElement | null)[]>([])
   const sseRef = useRef<EventSource | null>(null)
 
@@ -89,6 +91,15 @@ export default function AuthLogin({
     }, 1000)
     return () => clearInterval(interval)
   }, [otpStep, expireTimer])
+
+  // Countdown timer for whatsapp resend
+  useEffect(() => {
+    if (whatsappResendCooldown <= 0) return
+    const interval = setInterval(() => {
+      setWhatsappResendCooldown((prev) => Math.max(0, prev - 1))
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [whatsappResendCooldown])
 
   // Cleanup SSE on unmount or step change
   useEffect(() => {
@@ -162,8 +173,9 @@ export default function AuthLogin({
 
   const handleWhatsAppSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!phoneNumber) return
+    if (!phoneNumber || !isValidPhoneNumber(phoneNumber)) return
     
+    setWhatsappResendCooldown(60)
     const result = await onWhatsAppSubmit?.(phoneNumber)
     
     // --- SSE Cross-Device: Listen for magic link click ---
@@ -337,6 +349,7 @@ export default function AuthLogin({
             <PhoneInput
               international
               defaultCountry="MX"
+              countrySelectComponent={PhoneCountrySelect}
               value={phoneNumber}
               onChange={setPhoneNumber}
               placeholder="Número de teléfono"
@@ -355,7 +368,7 @@ export default function AuthLogin({
             {/* WhatsApp Button */}
             <button
               type="submit"
-              disabled={isWhatsAppLoading || !phoneNumber}
+              disabled={isWhatsAppLoading || !phoneNumber || !isValidPhoneNumber(phoneNumber)}
               className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#25D366] hover:bg-[#128C7E] text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isWhatsAppLoading ? (
@@ -509,18 +522,24 @@ export default function AuthLogin({
           <div className="flex items-center justify-between">
             <button
               type="button"
-              onClick={onBackToPhone}
+              onClick={() => {
+                setWhatsappResendCooldown(0)
+                onBackToPhone?.()
+              }}
               className="text-sm text-neutral-500 hover:text-neutral-700 transition-colors"
             >
               ← Cambiar número
             </button>
             <button
               type="button"
-              onClick={onRequestNewCode}
-              disabled={isWhatsAppLoading}
+              onClick={() => {
+                setWhatsappResendCooldown(60)
+                onRequestNewCode?.()
+              }}
+              disabled={isWhatsAppLoading || whatsappResendCooldown > 0}
               className="text-sm text-[#25D366] hover:text-[#128C7E] font-medium transition-colors disabled:opacity-50"
             >
-              Reenviar código
+              {whatsappResendCooldown > 0 ? `Reenviar en ${whatsappResendCooldown}s` : 'Reenviar código'}
             </button>
           </div>
         </form>

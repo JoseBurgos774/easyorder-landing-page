@@ -225,9 +225,9 @@ export default function HeroPLG() {
               {/* Final Hook */}
               <Button
                 size="xl"
-                variant="outline"
+                variant="secondary"
                 onClick={() => window.location.href = '/precios'}
-                className="border-2 border-primary-orange text-primary-orange hover:text-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1"
+                className="border-2 border-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1"
               >
                 Encuentra tu plan
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -325,7 +325,7 @@ export default function HeroPLG() {
                 <div className="aspect-[4/3] relative bg-[#FFF8E7]">
                   <video
                     ref={videoRef}
-                    src="https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/1.+Video+principal%2C+corte+de+caja.mp4"
+                    src="https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/CORTE+DE+CAJA+LP+CS.mp4"
                     //poster="/video-poster.jpg"
                     className="w-full h-full object-cover"
                     autoPlay

@@ -523,7 +523,7 @@ export default function PlanesPage() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.6, delay: index * 0.1 }}
                     className={cn(
-                      'relative bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300 group',
+                      'relative bg-white rounded-2xl shadow-soft hover:shadow-xl transition-all duration-300 group flex flex-col h-full',
                       plan.popular && 'ring-2 ring-primary-orange lg:scale-105'
                     )}
                   >
@@ -536,17 +536,19 @@ export default function PlanesPage() {
                       </div>
                     )}
 
-                    <div className="p-6">
+                    <div className="p-6 flex flex-col h-full">
                       {/* Plan Icon & Name */}
-                      <div className="flex items-center gap-3 mb-4">
-                        <div
-                          className={`w-12 h-12 bg-gradient-to-br ${plan.color} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}
-                        >
-                          <Icon className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                          <h3 className="text-xl font-bold">{plan.name}</h3>
-                          <p className="text-xs text-neutral-600">{plan.description}</p>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-4">
+                          <div
+                            className={`w-12 h-12 bg-gradient-to-br ${plan.color} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}
+                          >
+                            <Icon className="w-6 h-6 text-white" />
+                          </div>
+                          <div>
+                            <h3 className="text-xl font-bold">{plan.name}</h3>
+                            <p className="text-xs text-neutral-600">{plan.description}</p>
+                          </div>
                         </div>
                       </div>
 

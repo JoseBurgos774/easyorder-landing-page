@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, HelpCircle, MessageCircle, Rocket, Wrench, Shield, BarChart3, Bot, Smartphone, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
+import { CustomSelect } from '@/components/ui/CustomSelect'
 
 
 const faqs = [
@@ -334,19 +335,14 @@ export default function CentroAyuda() {
             <div className="mx-auto max-w-xl w-full">
               <label className="sr-only" htmlFor="ayuda-category">Seleccionar categoría</label>
               <div className="relative">
-                <select
-                  id="ayuda-category"
+                <CustomSelect
+                  options={faqs.map((category) => ({
+                    label: category.category,
+                    value: category.category,
+                  }))}
                   value={activeCategory}
-                  onChange={(e) => setActiveCategory(e.target.value)}
-                  className="w-full h-12 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200 pl-4 pr-10 appearance-none focus:outline-none focus:ring-2 focus:ring-primary-orange/40 focus:border-neutral-300"
-                >
-                  {faqs.map((category) => (
-                    <option key={category.category} value={category.category}>
-                      {category.category}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" />
+                  onChange={setActiveCategory}
+                />
               </div>
             </div>
           </motion.div>
