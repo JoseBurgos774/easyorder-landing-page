@@ -294,16 +294,17 @@ export default function SuccessStories() {
           className="mt-8 text-center"
         >
           <Button
+            asChild
             size="lg"
-            onClick={() => openModal()}
             className="group"
           >
-            Únete a los 500+ restaurantes
-            <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <a href="/auth" onClick={(e) => { e.preventDefault(); openModal(); }}>
+              Únete a los 500+ restaurantes
+              <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </a>
           </Button>
         </motion.div>
       </div>
     </section>
   )
 }
-

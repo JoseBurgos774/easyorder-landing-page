@@ -167,7 +167,7 @@ export default function SegmentTabs() {
                 key={segment.id}
                 onClick={() => handleTabClick(segment.id)}
                 className={cn(
-                  'flex items-center gap-2 px-5 py-3 rounded-full font-medium transition-all duration-300',
+                  'flex items-center gap-2 px-5 py-3 min-h-[44px] rounded-full font-medium transition-all duration-300',
                   isActive
                     ? 'bg-gradient-primary text-white shadow-lg scale-105'
                     : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
@@ -258,9 +258,11 @@ export default function SegmentTabs() {
               </blockquote>
 
               {/* CTA */}
-              <Button size="lg" onClick={handleCTAClick} className="group">
-                Probar con menú de ejemplo
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+              <Button asChild size="lg" className="group">
+                <a href="/auth" onClick={(e) => { e.preventDefault(); handleCTAClick(); }}>
+                  Probar con menú de ejemplo
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </a>
               </Button>
             </div>
 
