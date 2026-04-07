@@ -24,7 +24,7 @@ export const roadmaps: Roadmap[] = [
     rol: "administrador",
     nombre: "Administrador",
     descripcion:
-      "Aprende a configurar y gestionar todo el sistema EasyOrder desde cero",
+      "Aprende a configurar y gestionar todo el sistema easyorder desde cero",
     duracionTotal: 320,
     color: "from-blue-500 to-cyan-500",
     icon: "Shield",

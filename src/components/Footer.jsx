@@ -7,7 +7,7 @@ const Footer = () => (
 
         {/* Sobre EasyOrder */}
         <div className="col-12 col-md-4">
-          <h5 className="fw-bold">EasyOrder</h5>
+          <h5 className="fw-bold">easyorder</h5>
           <p className="small">
             Ordena fácil y disfruta más con nuestra plataforma. Síguenos en redes para estar al día con nuestras actualizaciones.
           </p>
@@ -87,7 +87,7 @@ const Footer = () => (
       {/* Derechos reservados */}
       <div className="row">
         <div className="col text-center small">
-          &copy; {new Date().getFullYear()} EasyOrder. Todos los derechos reservados.
+          &copy; {new Date().getFullYear()} easyorder. Todos los derechos reservados.
         </div>
       </div>
     </div>

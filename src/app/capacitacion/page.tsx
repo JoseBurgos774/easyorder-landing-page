@@ -74,7 +74,7 @@ export default function CapacitacionPage() {
                 CENTRO DE CAPACITACIÓN
               </span>
               <h1 className="text-4xl md:text-6xl font-bold mb-6">
-                Domina EasyOrder con
+                Domina easyorder con
                 <br />
                 <span className="gradient-text">tutoriales profesionales</span>
               </h1>
