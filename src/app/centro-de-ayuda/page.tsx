@@ -16,9 +16,9 @@ const faqs = [
   {
     category: 'General',
     questions: [
-      { q: '¿Qué es easyorder y cómo funciona?', a: 'easyorder es un ecosistema de gestión para restaurantes que centraliza pedidos, pagos, inventario, personal y reportes. Los comensales ordenan mediante código QR o WhatsApp y el restaurante controla todo desde un panel único.' },
-      { q: '¿Qué ventajas tiene frente a otros sistemas POS?', a: 'A diferencia de otros POS, easyorder conecta todas las áreas: cocina, meseros, cajas y administración. Ofrece reportes en tiempo real, permisos granulares y experiencia directa para el comensal sin intermediarios.' },
-      { q: '¿Necesito instalar algo?', a: 'No. easyorder funciona 100 % en la nube. Puedes acceder desde cualquier navegador, tableta o teléfono. Las apps móviles para meseros y cocina están disponibles en Android.' },
+      { q: '¿Qué es easy order y cómo funciona?', a: 'easy order es un ecosistema de gestión para restaurantes que centraliza pedidos, pagos, inventario, personal y reportes. Los comensales ordenan mediante código QR o WhatsApp y el restaurante controla todo desde un panel único.' },
+      { q: '¿Qué ventajas tiene frente a otros sistemas POS?', a: 'A diferencia de otros POS, easy order conecta todas las áreas: cocina, meseros, cajas y administración. Ofrece reportes en tiempo real, permisos granulares y experiencia directa para el comensal sin intermediarios.' },
+      { q: '¿Necesito instalar algo?', a: 'No. easy order funciona 100 % en la nube. Puedes acceder desde cualquier navegador, tableta o teléfono. Las apps móviles para meseros y cocina están disponibles en Android.' },
       { q: '¿Puedo usarlo en más de un dispositivo?', a: 'Sí. Cada usuario puede iniciar sesión desde múltiples dispositivos según sus permisos. Las acciones se sincronizan en tiempo real entre todos los puntos.' },
       { q: '¿Cuánto tarda la implementación?', a: 'El alta básica se completa en menos de 24 horas. Configuramos tu menú, usuarios y sucursales y realizamos capacitación remota o presencial según tu plan.' },
       { q: '¿Qué requisitos técnicos necesito?', a: 'Solo conexión estable a Internet y un navegador moderno. Para la app de cocina o meseros se recomienda Android 10 o superior.' },
@@ -107,7 +107,7 @@ const faqs = [
   {
     category: 'Roles y permisos avanzados',
     questions: [
-      { q: '¿Qué es un permiso en easyorder?', a: 'Es una clave que habilita o restringe una acción específica, como “menus:crear” o “pedidos:actualizar_estado”.' },
+      { q: '¿Qué es un permiso en easy order?', a: 'Es una clave que habilita o restringe una acción específica, como “menus:crear” o “pedidos:actualizar_estado”.' },
       { q: '¿Cómo asigno permisos a un rol?', a: 'Solo el AdminSistema puede hacerlo desde /admin/permisos. Selecciona el rol, alcance (global, restaurante o sucursal) y los permisos deseados.' },
       { q: '¿Qué significa alcance global, restaurante o sucursal?', a: 'Global aplica a todo el sistema, restaurante a un negocio específico y sucursal a una unidad concreta. Los permisos se combinan sumando todos los alcances.' },
       { q: '¿Qué pasa si un usuario cambia de rol?', a: 'Debe cerrar sesión y volver a entrar para que se recalculen sus permisos efectivos.' },
@@ -129,7 +129,7 @@ const faqs = [
   {
     category: 'Seguridad y privacidad',
     questions: [
-      { q: '¿Cómo protege easyorder mis datos?', a: 'Utiliza cifrado AES y TLS, tokens JWT seguros y cookies HttpOnly. Todos los accesos quedan auditados.' },
+      { q: '¿Cómo protege easy order mis datos?', a: 'Utiliza cifrado AES y TLS, tokens JWT seguros y cookies HttpOnly. Todos los accesos quedan auditados.' },
       { q: '¿Quién tiene acceso a mi información?', a: 'Solo los usuarios con los permisos correspondientes y el equipo de soporte autorizado bajo acuerdo de confidencialidad.' },
       { q: '¿Realizan respaldos automáticos?', a: 'Sí, los datos se respaldan diariamente en servidores redundantes.' },
       { q: '¿Cumple con la Ley de Protección de Datos?', a: 'Sí, seguimos los lineamientos de la LFPDPPP y el RGPD europeo en materia de privacidad.' },
@@ -218,8 +218,8 @@ const faqs = [
 const roadmap = [
   { title: 'Control de Inventarios', desc: 'Control de inventario precisos y predicción con IA.', status: 'En desarrollo', icon: Rocket },
   { title: 'Reportes avanzados', desc: 'Cohortes, RFM y métricas de recurrencia por segmento.', status: 'En desarrollo', icon: BarChart3 },
-  { title: 'Integración con apps', desc: 'Obtén los pedidos de tus plataformas preferidas mediante easyorder.', status: 'En desarrollo', icon: Shield },
-  { title: 'API', desc: 'Obtén acceso a nuestra API para integrar easyorder con tus sistemas.', status: 'En desarrollo', icon: Wrench },
+  { title: 'Integración con apps', desc: 'Obtén los pedidos de tus plataformas preferidas mediante easy order.', status: 'En desarrollo', icon: Shield },
+  { title: 'API', desc: 'Obtén acceso a nuestra API para integrar easy order con tus sistemas.', status: 'En desarrollo', icon: Wrench },
   { title: 'Asistente con IA', desc: 'Respuestas a preguntas sobre tus ventas y recomendaciones.', status: 'En desarrollo', icon: Bot },
   { title: 'Nueva app de meseros', desc: 'Interfaz más rápida, modo offline y mejoras de UX.', status: 'En desarrollo', icon: Smartphone },
 ]

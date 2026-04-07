@@ -362,14 +362,14 @@ function ResetPasswordContent() {
             <span
               style={{
                 background:
-                  "linear-gradient(135deg, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
+                  "linear-gradient(to bottom, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 color: "transparent",
               }}
             >
               {" "}
-              EasyOrder.
+              easy order.
             </span>
           </h1>
 
