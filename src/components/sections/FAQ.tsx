@@ -12,12 +12,12 @@ const faqs = [
     category: 'General',
     questions: [
       {
-        q: '¿Qué es EasyOrder y cómo funciona?',
-        a: 'EasyOrder es un sistema POS completo para restaurantes que digitaliza toda tu operación. Funciona en la nube, permitiéndote gestionar pedidos, inventario, pagos y reportes desde cualquier dispositivo. Los clientes pueden ordenar mediante código QR, tu sitio web o WhatsApp, y tú recibes todo centralizado en un solo dashboard.',
+        q: '¿Qué es easyorder y cómo funciona?',
+        a: 'easyorder es un sistema POS completo para restaurantes que digitaliza toda tu operación. Funciona en la nube, permitiéndote gestionar pedidos, inventario, pagos y reportes desde cualquier dispositivo. Los clientes pueden ordenar mediante código QR, tu sitio web o WhatsApp, y tú recibes todo centralizado en un solo dashboard.',
       },
       {
-        q: '¿Necesito conocimientos técnicos para usar EasyOrder?',
-        a: 'No, EasyOrder está diseñado para ser extremadamente fácil de usar. Nuestro equipo te ayuda con la configuración inicial y ofrecemos capacitación gratuita para ti y tu equipo. La mayoría de los usuarios aprenden a usar el sistema en menos de una hora.',
+        q: '¿Necesito conocimientos técnicos para usar easyorder?',
+        a: 'No, easyorder está diseñado para ser extremadamente fácil de usar. Nuestro equipo te ayuda con la configuración inicial y ofrecemos capacitación gratuita para ti y tu equipo. La mayoría de los usuarios aprenden a usar el sistema en menos de una hora.',
       },
       {
         q: '¿Cuánto tiempo toma la implementación?',
@@ -46,12 +46,12 @@ const faqs = [
     category: 'Características',
     questions: [
       {
-        q: '¿Puedo integrar EasyOrder con apps de delivery?',
+        q: '¿Puedo integrar easyorder con apps de delivery?',
         a: 'Sí, los planes Pro y Enterprise incluyen integraciones con las principales apps de delivery como Uber Eats, Rappi, y DiDi Food. Recibes todos los pedidos centralizados en un solo lugar, sin importar de dónde vengan.',
       },
       {
         q: '¿Cómo funciona el WhatsApp Bot?',
-        a: 'El WhatsApp Bot (disponible en Plan Plus y superiores) automatiza la recepción de pedidos por WhatsApp. Tus clientes envían un mensaje, el bot les muestra el menú, toman su pedido y lo envía directamente a tu sistema. Todo sin intervención manual.',
+        a: 'El WhatsApp Bot (disponible en Plan Plus y superiores) automatiza la recepción de pedidos por WhatsApp. Tus clientes envían un mensaje, el bot les muestra el menú, toman su pedido y lo envía directamente a tu sistema. Todo sin intervención manual,',
       },
       {
         q: '¿Puedo gestionar múltiples sucursales?',

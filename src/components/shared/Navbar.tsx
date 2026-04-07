@@ -177,7 +177,7 @@ export default function Navbar() {
             <div className="relative w-12 h-12">
               <Image
                 src="/EasyOrder.png"
-                alt="EasyOrder Logo"
+                alt="easyorder Logo"
                 fill
                 className="object-contain"
                 priority
@@ -193,7 +193,7 @@ export default function Navbar() {
                 color: "transparent",
               }}
             >
-              EasyOrder
+              easyorder
             </span>
           </Link>
 

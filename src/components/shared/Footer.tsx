@@ -85,13 +85,13 @@ export default function Footer() {
               <div className="relative w-12 h-12">
                 <Image
                   src="/EasyOrder.png"
-                  alt="EasyOrder Logo"
+                  alt="easyorder Logo"
                   fill
                   className="object-contain brightness-0 invert"
                   priority
                 />
               </div>
-              <span className="font-bold text-xl">EasyOrder</span>
+              <span className="font-bold text-xl">easyorder</span>
             </div>
             <p className="text-neutral-100/80 mb-6 max-w-sm">
               Digitaliza tu restaurante con el sistema POS más moderno de México.
@@ -174,7 +174,7 @@ export default function Footer() {
         <div className="border-t border-white/10 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-neutral-100/60 text-sm text-center md:text-left">
-              © {new Date().getFullYear()} EasyOrder. Todos los derechos reservados.
+              © {new Date().getFullYear()} easyorder. Todos los derechos reservados.
             </p>
             <div className="flex gap-6">
               <Link
