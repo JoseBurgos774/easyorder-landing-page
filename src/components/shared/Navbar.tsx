@@ -121,7 +121,7 @@ export default function Navbar() {
       const active = await getCentralizedActiveSession();
       const currentPath = sanitizeNextPath(
         `${window.location.pathname}${window.location.search}${window.location.hash}` ||
-          "/",
+        "/",
       );
 
       if (active?.authenticated && active.usuario) {
@@ -184,16 +184,17 @@ export default function Navbar() {
               />
             </div>
             <span
-              className="font-bold text-2xl"
+              className="text-2xl"
               style={{
                 background:
-                  "linear-gradient(135deg, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
+                  "linear-gradient(to bottom, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 color: "transparent",
+                fontFamily: "'vag-rounded-bold', sans-serif",
               }}
             >
-              easyorder
+              easy order
             </span>
           </Link>
 
@@ -210,9 +211,9 @@ export default function Navbar() {
                     item.label === "Descarga"
                       ? "text-[#F7A42C] after:w-full after:bg-[#F7A42C]"
                       : cn(
-                          "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
-                          isScrolled ? "text-neutral-800" : "text-neutral-800",
-                        ),
+                        "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
+                        isScrolled ? "text-neutral-800" : "text-neutral-800",
+                      ),
                   )}
                 >
                   {item.label}
@@ -227,9 +228,9 @@ export default function Navbar() {
                     item.label === "Descarga"
                       ? "text-[#F7A42C] after:w-full after:bg-[#F7A42C]"
                       : cn(
-                          "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
-                          isScrolled ? "text-neutral-800" : "text-neutral-800",
-                        ),
+                        "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
+                        isScrolled ? "text-neutral-800" : "text-neutral-800",
+                      ),
                   )}
                 >
                   {item.label}

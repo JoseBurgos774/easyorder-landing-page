@@ -40,7 +40,7 @@ const valueProps = [
   {
     title: "Control de tu restaurante",
     description:
-      "Pedidos, mesas y cierre del día en un solo flujo dentro de EasyOrder.",
+      "Pedidos, mesas y cierre del día en un solo flujo dentro de easy order.",
     icon: ChefHat,
   },
   {
@@ -49,7 +49,7 @@ const valueProps = [
     icon: Sparkles,
   },
   {
-    title: "Experiencia EasyOrder",
+    title: "Experiencia easy order",
     description:
       "Misma experiencia visual para administración, cocina y meseros.",
     icon: UtensilsCrossed,
@@ -637,12 +637,12 @@ export default function LoginPage() {
               className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-orange-600 shadow-sm"
             >
               <ChefHat className="h-3.5 w-3.5" />
-              EasyOrder
+              easy order
             </Link>
           </div>
 
           <h1 className="text-4xl font-black leading-tight text-neutral-900 md:text-5xl">
-            EasyOrder para
+            easy order para
             <span
               style={{
                 background:
@@ -700,7 +700,7 @@ export default function LoginPage() {
             <div className="relative rounded-[27px] border border-white/60 bg-white/95 p-6 backdrop-blur md:p-8">
               <div className="mb-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-orange">
-                  Bienvenido a EasyOrder
+                  Bienvenido a easy order
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-neutral-900">
                   Iniciar sesión

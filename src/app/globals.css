@@ -1,6 +1,21 @@
 /* Import Google Fonts - debe estar antes que Tailwind */
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap");
 
+@font-face {
+  font-family: 'vag-rounded-Thin';
+  src: url('../font/VAG-Rounded-Thin.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'vag-rounded-bold';
+  src: url('../font/VAG-Rounded-Bold.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+
 @import "tailwindcss";
 
 /* Configurar dark mode para Tailwind v4 */
