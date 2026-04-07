@@ -268,12 +268,14 @@ export default function ProblemSolution() {
             Deja de apagar fuegos. Empieza a controlar tu negocio.
           </p>
           <Button
+            asChild
             size="lg"
-            onClick={() => openModal()}
             className="group"
           >
-            Comprúébalo tú mismo
-            <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <a href="/auth" onClick={(e) => { e.preventDefault(); openModal(); }}>
+              Comprúébalo tú mismo
+              <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </a>
           </Button>
         </motion.div>
       </div>

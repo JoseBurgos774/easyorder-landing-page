@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { trackCBQCTAClick, trackCBQCustomEvent, trackCBQLead } from '@/lib/signals-gateway'
-import { trackSignupStarted, trackLandingSectionViewed, trackFeatureUsed } from '@/lib/rybbit-tracking'
+import { trackSignupStarted, trackLandingSectionViewed, trackFeatureUsed, trackEmailSubmitted, trackSignupCompleted, trackRegistrationPendingVerification } from '@/lib/rybbit-tracking'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -17,10 +17,12 @@ import {
   Package,
   BarChart3,
   HelpCircle,
+  Loader2,
 } from 'lucide-react'
 import Image from 'next/image'
 import { useAuthModal } from '@/contexts/AuthModalContext'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { registerOwnerEmail } from '@/lib/api/auth'
 
 const trustBadges = [
   { icon: CreditCard, text: 'Sin tarjeta de crédito' },
@@ -48,6 +50,12 @@ export default function HeroPLG() {
   const hasTrackedVideoRef = useRef(false)
   const sectionRef = useRef<HTMLElement | null>(null)
   const hasTrackedSectionRef = useRef(false)
+  
+  // Inline email form state
+  const [email, setEmail] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [submitSuccess, setSubmitSuccess] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   useEffect(() => {
     // Track PLG Landing View
@@ -132,6 +140,58 @@ export default function HeroPLG() {
     })
   }
 
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email || isSubmitting) return
+
+    setIsSubmitting(true)
+    setSubmitError('')
+    setSubmitSuccess(false)
+
+    // Track email submission attempt
+    const emailDomain = email.split('@')[1]
+    trackEmailSubmitted({ email_domain: emailDomain })
+    trackCBQLead({
+      contentName: 'Hero Inline Email Form',
+      contentCategory: 'Lead Capture',
+      value: 40,
+    })
+
+    try {
+      const result = await registerOwnerEmail(email, {
+        source: 'landing_hero_inline',
+        metadata: { form_type: 'inline_hero' }
+      })
+
+      if (result.success) {
+        setSubmitSuccess(true)
+        setEmail('')
+        
+        if (result.pendingVerification) {
+          trackRegistrationPendingVerification({ auth_method: 'email', email_domain: emailDomain })
+        } else {
+          trackSignupCompleted({ auth_method: 'email' })
+        }
+
+        trackCBQCustomEvent('InlineEmailFormSuccess', {
+          location: 'hero',
+          pending_verification: result.pendingVerification || false
+        })
+      } else {
+        setSubmitError(result.message || 'Error al registrar el correo')
+      }
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : 'Error al procesar la solicitud'
+      setSubmitError(errorMsg)
+      trackCBQCustomEvent('InlineEmailFormError', {
+        location: 'hero',
+        error: errorMsg
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <section ref={sectionRef} className="relative min-h-screen flex items-center overflow-hidden bg-gradient-soft">
       {/* Background decorations */}
@@ -210,29 +270,85 @@ export default function HeroPLG() {
               })}
             </motion.div>
 
-            {/* CTA Principal - PLG: Solo un CTA claro */}
+            {/* Inline Email Form */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7 }}
-              className="flex flex-col sm:flex-row gap-4 mb-6"
+              className="mb-6"
             >
-              <Button size="xl" onClick={handleTrialCTA} className="group whitespace-nowrap flex-1">
-                <Play className="mr-2 w-5 h-5" />
-                Comenzar Gratis
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-              {/* Final Hook */}
-              <Button
-                size="xl"
-                variant="secondary"
-                onClick={() => window.location.href = '/precios'}
-                className="border-2 border-primary-orange hover:bg-primary-orange/5 hover:shadow-lg hover:scale-105 transition-all duration-200 group whitespace-nowrap flex-1"
-              >
-                Encuentra tu plan
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
+              {submitSuccess ? (
+                <div className="bg-[#eaf6ee] border-2 border-[#4d9863] rounded-2xl p-6 text-center">
+                  <CheckCircle className="w-12 h-12 text-[#4d9863] mx-auto mb-3" />
+                  <h3 className="text-xl font-bold text-neutral-900 mb-2">¡Registro exitoso!</h3>
+                  <p className="text-neutral-700">
+                    Revisa tu correo para verificar tu cuenta y comenzar a usar EasyOrder.
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleEmailSubmit} className="space-y-3">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="tucorreo@ejemplo.com"
+                      required
+                      disabled={isSubmitting}
+                      className="flex-1 px-6 py-4 text-base rounded-xl border-2 border-neutral-200 focus:border-primary-orange focus:outline-none focus:ring-2 focus:ring-primary-orange/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    />
+                    <Button
+                      type="submit"
+                      size="xl"
+                      disabled={isSubmitting || !email}
+                      className="group whitespace-nowrap min-w-[200px]"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 w-5 h-5 animate-spin" />
+                          Procesando...
+                        </>
+                      ) : (
+                        <>
+                          Comenzar Gratis
+                          <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                  {submitError && (
+                    <p className="text-sm text-red-600 flex items-center gap-2">
+                      <HelpCircle className="w-4 h-4" />
+                      {submitError}
+                    </p>
+                  )}
+                </form>
+              )}
             </motion.div>
+
+            {/* Secondary CTA - Modal fallback */}
+            {!submitSuccess && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.75 }}
+                className="flex flex-col sm:flex-row gap-3 mb-6"
+              >
+                <button
+                  onClick={handleTrialCTA}
+                  className="text-sm text-neutral-600 hover:text-primary-orange transition-colors underline"
+                >
+                  O usa el registro completo
+                </button>
+                <span className="hidden sm:inline text-neutral-300">|</span>
+                <a
+                  href="/precios"
+                  className="text-sm text-neutral-600 hover:text-primary-orange transition-colors underline"
+                >
+                  Ver planes y precios
+                </a>
+              </motion.div>
+            )}
 
 
       {/* Trust Badges */}

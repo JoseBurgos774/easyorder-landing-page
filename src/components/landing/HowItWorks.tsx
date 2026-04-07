@@ -310,9 +310,11 @@ export default function HowItWorks() {
           transition={{ delay: 0.6 }}
           className="mt-12 text-center"
         >
-          <Button size="xl" onClick={handleCTAClick} className="group">
-            Comenzar Gratis
-            <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+          <Button asChild size="xl" className="group">
+            <a href="/auth" onClick={(e) => { e.preventDefault(); handleCTAClick(); }}>
+              Comenzar Gratis
+              <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </a>
           </Button>
         </motion.div>
       </div>

@@ -168,8 +168,10 @@ export default function FAQPLG() {
               Prueba easy order gratis y descubre lo fácil que es cerrar el día tranquilo.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" onClick={() => openModal()}>
-                Comenzar Gratis Ahora
+              <Button asChild size="lg">
+                <a href="/auth" onClick={(e) => { e.preventDefault(); openModal(); }}>
+                  Comenzar Gratis Ahora
+                </a>
               </Button>
             </div>
           </div>
