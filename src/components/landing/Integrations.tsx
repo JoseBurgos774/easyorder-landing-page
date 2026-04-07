@@ -294,7 +294,7 @@ export default function Integrations() {
                 className="flex items-center gap-2 bg-white rounded-full px-5 py-2.5 min-h-[44px] shadow-sm"
               >
                 <Icon className="w-5 h-5 text-neutral-600 flex-shrink-0" />
-                <span className="font-medium text-neutral-700">{category.name}:</span>
+                <span className="text-sm font-medium text-neutral-700">{category.name}:</span>
                 <div className="flex items-center gap-2">
                   {category.brands.map((brand, idx) => (
                     <div key={idx} className="flex items-center gap-1.5">
@@ -306,9 +306,9 @@ export default function Integrations() {
                           className="object-contain"
                         />
                       </div>
-                      <span className="text-sm text-neutral-500">{brand.name}</span>
+                      <span className="text-xs text-neutral-500">{brand.name}</span>
                       {idx < category.brands.length - 1 && (
-                        <span className="text-neutral-300 mx-1">·</span>
+                        <span className="text-xs text-neutral-300 mx-1">·</span>
                       )}
                     </div>
                   ))}

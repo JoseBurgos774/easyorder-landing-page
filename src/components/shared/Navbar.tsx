@@ -259,7 +259,7 @@ export default function Navbar() {
 
             <a
               href="/auth"
-              // onClick={handleStartClick}
+              onClick={handleStartClick}
               className="inline-flex items-center justify-center min-h-[44px] px-6 text-sm font-bold text-white bg-gradient-primary rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
             >
               Comenzar Gratis
