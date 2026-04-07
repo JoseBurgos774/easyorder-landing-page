@@ -12,6 +12,8 @@ import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
 import './globals.css'
 import FloatingDemoButton from '@/components/shared/FloatingDemoButton'
+import SvgSprite from '@/components/shared/SvgSprite'
+import WhatsAppWidget from '@/components/whatsapp/whatsappWidget'
 import Script from "next/script";
 
 const poppins = Poppins({
@@ -225,6 +227,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </noscript>
         {/* End Google Tag Manager (noscript) */}
 
+        {/* SVG Sprite inline – define todos los íconos una sola vez sin HTTP requests */}
+        <SvgSprite />
+
         {/* Google Analytics con Suspense para evitar bloqueo de renderizado */}
         <Suspense fallback={null}>
           <GoogleAnalytics />
@@ -259,6 +264,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           
           {/* Floating Demo Button */}
           <FloatingDemoButton />
+
+          {/* WhatsApp Contact Widget */}
+          <WhatsAppWidget />
         </AuthModalProvider>
         
         {/* ElevenLabs ConvAI Agent */}

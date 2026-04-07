@@ -108,7 +108,7 @@ export default function Footer() {
                 <Phone size={18} className="text-primary-yellow" />
                 <a
                   href="tel:+526671303311"
-                  className="text-neutral-100/80 hover:text-white transition-colors"
+                  className="py-2 -my-2 text-neutral-100/80 hover:text-white transition-colors inline-block"
                   onClick={() => handleContactClick('Phone')}
                 >
                   +52 667 130 3311
@@ -120,7 +120,7 @@ export default function Footer() {
                   href="https://wa.me/526672729302"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-neutral-100/80 hover:text-white transition-colors"
+                  className="py-2 -my-2 text-neutral-100/80 hover:text-white transition-colors inline-block"
                   onClick={() => handleContactClick('WhatsApp')}
                 >
                   admin@easyorder.mx
@@ -140,7 +140,7 @@ export default function Footer() {
                     rel="noopener noreferrer"
                     aria-label={social.label}
                     onClick={() => handleSocialClick(social.label)}
-                    className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-gradient-primary transition-all duration-200 group"
+                    className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center hover:bg-gradient-primary transition-all duration-200 group"
                   >
                     <Icon size={18} className="group-hover:scale-110 transition-transform" />
                   </a>
@@ -159,7 +159,7 @@ export default function Footer() {
                     <Link
                       href={link.href}
                       onClick={() => handleFooterLinkClick(section.title, link.label, link.href)}
-                      className="text-neutral-100/70 hover:text-white transition-colors text-sm"
+                      className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
                     >
                       {link.label}
                     </Link>

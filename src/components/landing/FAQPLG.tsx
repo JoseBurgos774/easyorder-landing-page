@@ -103,8 +103,9 @@ export default function FAQPLG() {
             >
               <button
                 onClick={() => toggleQuestion(index)}
+                style={{ touchAction: 'manipulation' }}
                 className={cn(
-                  'w-full text-left bg-white rounded-xl shadow-soft hover:shadow-md transition-all duration-200 p-5',
+                  'w-full text-left bg-white rounded-xl shadow-soft hover:shadow-md transition-all duration-200 p-5 min-h-[56px]',
                   openIndex === index && 'ring-2 ring-primary-orange/20'
                 )}
               >
