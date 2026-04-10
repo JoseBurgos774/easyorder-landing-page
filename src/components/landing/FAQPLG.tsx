@@ -103,8 +103,9 @@ export default function FAQPLG() {
             >
               <button
                 onClick={() => toggleQuestion(index)}
+                style={{ touchAction: 'manipulation' }}
                 className={cn(
-                  'w-full text-left bg-white rounded-xl shadow-soft hover:shadow-md transition-all duration-200 p-5',
+                  'w-full text-left bg-white rounded-xl shadow-soft hover:shadow-md transition-all duration-200 p-5 min-h-[56px]',
                   openIndex === index && 'ring-2 ring-primary-orange/20'
                 )}
               >
@@ -168,8 +169,10 @@ export default function FAQPLG() {
               Prueba easy order gratis y descubre lo fácil que es cerrar el día tranquilo.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button size="lg" onClick={() => openModal()}>
-                Comenzar Gratis Ahora
+              <Button asChild size="lg">
+                <a href="/auth" onClick={(e) => { e.preventDefault(); openModal(); }}>
+                  Comenzar Gratis Ahora
+                </a>
               </Button>
             </div>
           </div>

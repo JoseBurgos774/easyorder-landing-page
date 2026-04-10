@@ -47,7 +47,7 @@ export default function FloatingDemoButton({
     }
   }, [])
 
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Rybbit: signup_started desde floating button
     trackSignupStarted({ cta_location: 'floating_button' })
     
@@ -67,12 +67,13 @@ export default function FloatingDemoButton({
   if (!isMobile || !isVisible || pathname === '/login' || pathname?.startsWith('/auth')) return null
 
   return (
-    <button
+    <a
+      href="/auth"
       onClick={handleClick}
       className={`fixed bottom-20 right-6 z-50 flex items-center gap-2 px-6 py-4 bg-gradient-primary text-white font-semibold rounded-full shadow-2xl hover:shadow-primary-yellow/50 transition-all duration-300 hover:scale-105 active:scale-95 ${className}`}
       aria-label="Comenzar gratis"
     >
       <span>Comenzar</span>
-    </button>
+    </a>
   )
 }

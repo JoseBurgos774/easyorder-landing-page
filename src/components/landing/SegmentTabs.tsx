@@ -17,6 +17,7 @@ import {
 import Image from 'next/image'
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useState } from 'react'
+import SvgIcon, { type SvgIconId } from '@/components/shared/SvgIcon'
 
 const segments = [
   {
@@ -24,12 +25,10 @@ const segments = [
     name: 'Pedidos con QR',
     title: 'Tus clientes ordenan desde su celular',
     icon: Flame,
-    customIcon: '/svg/iconos/Íconos Landing Page-13.svg',
-    color: 'from-orange-500 to-red-500',
-    iconColor: 'white',
+    customIcon: 'icon-qr' as SvgIconId,
     iconBg: '#e95730',
-    tagline: 'Alto volumen, máxima velocidad',
     badge: 'Perfecto para tus clientes',
+    tagline: 'Alto volumen, máxima velocidad',
     description:
       'Procesa decenas de pedidos por hora sin perder ninguno. Ideal para negocios con flujo constante y menú rápido.',
     benefits: [
@@ -43,15 +42,13 @@ const segments = [
   },
   {
     id: 'fonda',
-    name: 'Menú siempre actualizado',
+    name: 'Menú actualizado',
     title: 'Menú siempre actualizado',
     icon: Utensils,
-    customIcon: '/svg/iconos/Íconos Landing Page-14.svg',
-    color: 'from-amber-500 to-orange-500',
-    iconColor: 'white',
+    customIcon: 'icon-menu' as SvgIconId,
     iconBg: '#e97a1d',
-    tagline: 'Menú diario, control total',
     badge: 'Menú siempre al día',
+    tagline: 'Menú diario, control total',
     description:
       'Cambia tu menú diario en segundos, controla costos por platillo y lleva el registro de comidas vendidas.',
     benefits: [
@@ -65,15 +62,13 @@ const segments = [
   },
   {
     id: 'mariscos',
-    name: 'Monitorea tu inventario',
+    name: 'Inventario',
     title: 'Inventario bajo tu control',
     icon: Fish,
-    customIcon: '/svg/iconos/Íconos Landing Page-15.svg',
-    color: 'from-yellow-400 to-amber-500',
-    iconColor: 'white',
+    customIcon: 'icon-inventory' as SvgIconId,
     iconBg: '#ffc107',
-    tagline: 'Inventario perecedero bajo control',
     badge: 'Inventario claro',
+    tagline: 'Inventario perecedero bajo control',
     description:
       'Monitorea tu inventario en tiempo real, con alertas de stock bajo y registro de merma.',
     benefits: [
@@ -87,15 +82,13 @@ const segments = [
   },
   {
     id: 'cafeteria',
-    name: 'Gestiona tus mesas',
+    name: 'Mesas',
     title: 'Mesas bajo tu control',
     icon: Coffee,
-    customIcon: '/svg/iconos/Íconos Landing Page-16.svg',
-    color: 'from-green-500 to-emerald-500',
-    iconColor: 'white',
+    customIcon: 'icon-tables' as SvgIconId,
     iconBg: '#4d9863',
-    tagline: 'Mesas, propinas y turnos',
     badge: 'Mesas ordenadas',
+    tagline: 'Mesas, propinas y turnos',
     description:
       'Gestiona mesas, divide cuentas, registra propinas y controla turnos de baristas sin complicaciones.',
     benefits: [
@@ -116,29 +109,25 @@ export default function SegmentTabs() {
 
   const handleTabClick = (segmentId: string) => {
     setActiveSegment(segmentId)
-    trackCBQCustomEvent('PLGSegmentViewed', {
-      segment_type: segmentId,
-    })
+    trackCBQCustomEvent('PLGSegmentViewed', { segment_type: segmentId })
   }
 
   const handleCTAClick = () => {
-    trackCBQCTAClick({
-      ctaName: `Ver Demo - ${currentSegment.name}`,
-      ctaLocation: 'segment_tabs',
-    })
+    trackCBQCTAClick({ ctaName: `Ver Demo - ${currentSegment.name}`, ctaLocation: 'segment_tabs' })
     openModal()
   }
 
   return (
     <section className="section-padding bg-white">
       <div className="container-custom">
-        {/* Section Header */}
+
+        {/* ── Section Header ── */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          className="text-center mb-8 md:mb-12"
         >
           <span className="inline-block px-4 py-2 bg-primary-yellow/10 text-primary-orange rounded-full text-sm font-semibold mb-4">
             FUNCIONES IDEALES PARA TU NEGOCIO
@@ -152,43 +141,50 @@ export default function SegmentTabs() {
           </p>
         </motion.div>
 
-        {/* Tabs */}
+        {/* ── Tabs ── */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="flex flex-wrap justify-center gap-3 mb-12"
+          className="mb-8 md:mb-12"
         >
-          {segments.map((segment) => {
-            const isActive = segment.id === activeSegment
-            return (
-              <button
-                key={segment.id}
-                onClick={() => handleTabClick(segment.id)}
-                className={cn(
-                  'flex items-center gap-2 px-5 py-3 rounded-full font-medium transition-all duration-300',
-                  isActive
-                    ? 'bg-gradient-primary text-white shadow-lg scale-105'
-                    : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                )}
-              >
-                <div className="w-5 h-5 relative">
-                  <Image
-                    src={segment.customIcon}
-                    alt={segment.name}
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-                <span className="hidden sm:inline">{segment.name}</span>
-                <span className="sm:hidden">{segment.name.split('/')[0].trim()}</span>
-              </button>
-            )
-          })}
+          {/*
+           * MOBILE  → grid 2×2. Sin overflow-x-auto → sin conflicto de touch en iOS.
+           *           Cada botón ocupa 50 % del ancho y tiene min-h-[56px] (>44 px).
+           * DESKTOP → fila centrada con flex-wrap normal (igual que antes).
+           */}
+          <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:justify-center md:gap-3">
+            {segments.map((segment) => {
+              const isActive = segment.id === activeSegment
+              return (
+                <button
+                  key={segment.id}
+                  onClick={() => handleTabClick(segment.id)}
+                  // touchAction:manipulation elimina el retraso de 300ms en iOS
+                  // y evita que el browser espere por un double-tap
+                  style={{ touchAction: 'manipulation' }}
+                  className={cn(
+                    'flex items-center justify-center gap-2 rounded-2xl font-medium',
+                    'px-4 py-3 min-h-[56px] w-full',          // mobile: full width, 56 px alto
+                    'md:w-auto md:rounded-full md:px-5 md:min-h-[44px]', // desktop: pill normal
+                    'transition-all duration-200 active:scale-95 select-none',
+                    isActive
+                      ? 'bg-gradient-primary text-white shadow-lg'
+                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200',
+                  )}
+                >
+                  <div className="w-5 h-5 flex-shrink-0">
+                    <SvgIcon id={segment.customIcon} className="w-5 h-5" />
+                  </div>
+                  <span className="text-sm leading-tight">{segment.name}</span>
+                </button>
+              )
+            })}
+          </div>
         </motion.div>
 
-        {/* Content */}
+        {/* ── Content ── */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeSegment}
@@ -198,88 +194,29 @@ export default function SegmentTabs() {
             transition={{ duration: 0.3 }}
             className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center"
           >
-            {/* Left: Content */}
-            <div>
-              {/* Segment header */}
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 relative">
-                  <Image
-                    src={currentSegment.customIcon}
-                    alt={currentSegment.name}
-                    fill
-                    className="object-contain"
-                  />
-                </div>
-                <div>
-                  <h3 className="text-2xl font-bold text-neutral-900">{currentSegment.title}</h3>
-                  <p className="text-sm text-primary-orange font-medium">
-                    {currentSegment.tagline}
-                  </p>
-                </div>
-              </div>
-
-              {/* Description */}
-              <p className="text-neutral-600 mb-6 text-lg">{currentSegment.description}</p>
-
-              {/* Benefits */}
-              <div className="space-y-3 mb-8">
-                {currentSegment.benefits.map((benefit, index) => {
-                  const Icon = benefit.icon
-                  return (
-                    <div key={index} className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#eaf6ee] flex items-center justify-center">
-                        <Icon className="w-4 h-4 text-[#4d9863]" />
-                      </div>
-                      <span className="text-neutral-700 font-medium">{benefit.text}</span>
-                    </div>
-                  )
-                })}
-              </div>
-
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-4 mb-8">
-                <div className="bg-neutral-50 rounded-xl p-4 text-center">
-                  <p className="text-2xl font-bold gradient-text">{currentSegment.stats.orders}</p>
-                  <p className="text-xs text-neutral-500">pedidos/día</p>
-                </div>
-                <div className="bg-neutral-50 rounded-xl p-4 text-center">
-                  <p className="text-2xl font-bold gradient-text">{currentSegment.stats.time}</p>
-                  <p className="text-xs text-neutral-500">cierre promedio</p>
-                </div>
-                <div className="bg-neutral-50 rounded-xl p-4 text-center">
-                  <p className="text-2xl font-bold gradient-text">{currentSegment.stats.happy}</p>
-                  <p className="text-xs text-neutral-500">satisfacción</p>
-                </div>
-              </div>
-
-              {/* Testimonial */}
-              <blockquote className="border-l-4 border-primary-orange pl-4 mb-8">
-                <p className="text-neutral-600 italic">{currentSegment.testimonial}</p>
-              </blockquote>
-
-              {/* CTA */}
-              <Button size="lg" onClick={handleCTAClick} className="group">
-                Probar con menú de ejemplo
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </div>
+            {/*
+             * Móvil: Visual (video) primero → más impactante above-the-fold   order-1
+             * Desktop: texto izquierda, video derecha                          order-2
+             */}
 
             {/* Right: Visual */}
-            <div className={cn("relative", currentSegment.id === 'taqueria' ? "max-w-[280px] sm:max-w-[320px] mx-auto" : "")}>
+            <div
+              className={cn(
+                'order-1 lg:order-2 relative',
+                currentSegment.id === 'taqueria'
+                  ? 'max-w-[240px] sm:max-w-[280px] mx-auto'
+                  : '',
+              )}
+            >
               {currentSegment.id === 'taqueria' ? (
                 <div className="relative rounded-[2.5rem] border-[10px] border-neutral-900 overflow-hidden shadow-2xl bg-black aspect-[9/19.5]">
-                  {/* Mobile Notch */}
                   <div className="absolute top-0 inset-x-0 h-6 z-10 flex justify-center">
-                    <div className="w-1/3 h-5 bg-neutral-900 rounded-b-2xl"></div>
+                    <div className="w-1/3 h-5 bg-neutral-900 rounded-b-2xl" />
                   </div>
-                  {/* Mobile Video */}
                   <video
                     src={currentSegment.video}
                     className="w-full h-full object-contain"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
+                    autoPlay muted loop playsInline
                   />
                 </div>
               ) : (
@@ -297,17 +234,12 @@ export default function SegmentTabs() {
                       </div>
                     </div>
                   </div>
-
-                  {/* Screenshot or Video */}
                   <div className="relative bg-neutral-100">
                     {currentSegment.video ? (
                       <video
                         src={currentSegment.video}
                         className="w-full h-full object-cover"
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
+                        autoPlay muted loop playsInline
                       />
                     ) : (
                       <Image
@@ -321,27 +253,78 @@ export default function SegmentTabs() {
                 </div>
               )}
 
-              {/* Floating badge */}
+              {/* Floating badge — oculto en xs para evitar overflow */}
               <motion.div
                 animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute -top-4 -right-4 z-50 bg-white rounded-xl shadow-xl p-3"
+                className="hidden sm:flex absolute -top-4 -right-4 z-50 bg-white rounded-xl shadow-xl p-3 items-center gap-2"
               >
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-8 h-8 rounded-lg flex items-center justify-center"
-                    style={{ backgroundColor: currentSegment.iconBg }}
-                  >
-                    <CheckCircle className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-neutral-500">Perfecto para</p>
-                    <p className="text-sm font-bold text-neutral-900">
-                      {currentSegment.badge}
-                    </p>
-                  </div>
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center"
+                  style={{ backgroundColor: currentSegment.iconBg }}
+                >
+                  <CheckCircle className="w-4 h-4 text-white" />
+                </div>
+                <div>
+                  <p className="text-xs text-neutral-500">Perfecto para</p>
+                  <p className="text-sm font-bold text-neutral-900">{currentSegment.badge}</p>
                 </div>
               </motion.div>
+            </div>
+
+            {/* Left: Content */}
+            <div className="order-2 lg:order-1">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 flex-shrink-0">
+                  <SvgIcon id={currentSegment.customIcon} className="w-12 h-12" title={currentSegment.name} />
+                </div>
+                <div>
+                  <h3 className="text-xl md:text-2xl font-bold text-neutral-900">{currentSegment.title}</h3>
+                  <p className="text-sm text-primary-orange font-medium">{currentSegment.tagline}</p>
+                </div>
+              </div>
+
+              <p className="text-neutral-600 mb-6 text-base md:text-lg">{currentSegment.description}</p>
+
+              <div className="space-y-3 mb-6 md:mb-8">
+                {currentSegment.benefits.map((benefit, index) => {
+                  const Icon = benefit.icon
+                  return (
+                    <div key={index} className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-[#eaf6ee] flex items-center justify-center flex-shrink-0">
+                        <Icon className="w-4 h-4 text-[#4d9863]" />
+                      </div>
+                      <span className="text-neutral-700 font-medium">{benefit.text}</span>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="grid grid-cols-3 gap-3 md:gap-4 mb-6 md:mb-8">
+                <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
+                  <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.orders}</p>
+                  <p className="text-xs text-neutral-500">pedidos/día</p>
+                </div>
+                <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
+                  <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.time}</p>
+                  <p className="text-xs text-neutral-500">cierre promedio</p>
+                </div>
+                <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
+                  <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.happy}</p>
+                  <p className="text-xs text-neutral-500">satisfacción</p>
+                </div>
+              </div>
+
+              <blockquote className="border-l-4 border-primary-orange pl-4 mb-6 md:mb-8">
+                <p className="text-neutral-600 italic text-sm md:text-base">{currentSegment.testimonial}</p>
+              </blockquote>
+
+              <Button asChild size="lg" className="group w-full sm:w-auto">
+                <a href="/auth" onClick={(e) => { e.preventDefault(); handleCTAClick() }}>
+                  Probar con menú de ejemplo
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </a>
+              </Button>
             </div>
           </motion.div>
         </AnimatePresence>
@@ -349,4 +332,3 @@ export default function SegmentTabs() {
     </section>
   )
 }
-

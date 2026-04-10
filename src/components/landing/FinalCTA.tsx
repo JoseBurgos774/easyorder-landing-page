@@ -154,13 +154,15 @@ export default function FinalCTA() {
             className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
           >
             <Button
+              asChild
               size="xl"
-              onClick={handleMainCTA}
               className="bg-white hover:bg-neutral-100 group !text-neutral-900"
             >
-              <Play className="mr-2 w-5 h-5 text-neutral-900" />
-              Probar easy order ahora
-              <ArrowRight className="ml-2 w-5 h-5 text-neutral-900 group-hover:translate-x-1 transition-transform" />
+              <a href="/auth" onClick={(e) => { e.preventDefault(); handleMainCTA(); }}>
+                <Play className="mr-2 w-5 h-5 text-neutral-900" />
+                Probar easy order ahora
+                <ArrowRight className="ml-2 w-5 h-5 text-neutral-900 group-hover:translate-x-1 transition-transform" />
+              </a>
             </Button>
           </motion.div>
 

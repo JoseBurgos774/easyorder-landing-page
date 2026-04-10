@@ -200,6 +200,12 @@ export default function PricingPLG() {
     }
   }
 
+  const getPlanHref = (planId: string) => {
+    if (planId === 'free') return '/auth'
+    if (planId === 'enterprise') return 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+    return '/precios'
+  }
+
   const handlePlanClick = async (planId: string) => {
     const plan = plans.find((p) => p.id === planId)
     if (!plan) return
@@ -299,15 +305,15 @@ export default function PricingPLG() {
             <button
               onClick={handleBillingToggle}
               className={cn(
-                "relative w-16 h-8 rounded-full transition-colors",
+                "relative w-[52px] h-[44px] rounded-full transition-colors",
                 billingCycle === 'monthly' ? 'bg-[#fff6da]' : 'bg-[#eaf6ee]'
               )}
               data-checked={billingCycle === 'annual'}
             >
               <motion.div
-                animate={{ x: billingCycle === 'annual' ? 32 : 0 }}
+                animate={{ x: billingCycle === 'annual' ? 20 : 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                className="absolute top-1 left-1 w-6 h-6 bg-white rounded-full shadow-md"
+                className="absolute top-1.5 left-1.5 w-[32px] h-[32px] bg-white rounded-full shadow-md"
               />
             </button>
             <span
@@ -403,22 +409,32 @@ export default function PricingPLG() {
                   </ul>
 
                   {/* CTA */}
-                  <Button
-                    variant={plan.popular ? 'primary' : 'outline'}
-                    className="w-full"
-                    size="lg"
-                    onClick={() => handlePlanClick(plan.id)}
-                    disabled={loadingPlan === plan.id}
-                  >
-                    {loadingPlan === plan.id ? (
-                      'Procesando...'
-                    ) : (
-                      <>
+                  {loadingPlan === plan.id ? (
+                    <Button
+                      variant={plan.popular ? 'primary' : 'outline'}
+                      className="w-full"
+                      size="lg"
+                      disabled
+                    >
+                      Procesando...
+                    </Button>
+                  ) : (
+                    <Button
+                      asChild
+                      variant={plan.popular ? 'primary' : 'outline'}
+                      className="w-full"
+                      size="lg"
+                    >
+                      <a
+                        href={getPlanHref(plan.id)}
+                        onClick={(e) => { e.preventDefault(); handlePlanClick(plan.id); }}
+                        {...(plan.id === 'enterprise' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                      >
                         {plan.cta}
                         <ArrowRight className="ml-2 w-4 h-4" />
-                      </>
-                    )}
-                  </Button>
+                      </a>
+                    </Button>
+                  )}
 
                   {/* Note */}
                   {plan.note && (

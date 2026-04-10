@@ -118,7 +118,7 @@ export default function CustomElevenLabsWidget() {
               <Phone className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h3 className="font-semibold text-neutral-900">Agente de EasyOrder</h3>
+              <h3 className="font-semibold text-neutral-900">Agente de easy order</h3>
               <p className="text-xs text-neutral-700">
                 {isConnecting && conversation.status === 'connected' ? 'Conectado' : 
                  isConnecting ? 'Conectando...' : 'Listo para ayudarte'}
@@ -148,7 +148,7 @@ export default function CustomElevenLabsWidget() {
                   ¿Necesitas ayuda?
                 </h3>
                 <p className="text-sm text-neutral-700 mb-6">
-                  Habla con nuestro agente virtual para resolver tus dudas sobre EasyOrder
+                  Habla con nuestro agente virtual para resolver tus dudas sobre easy order
                 </p>
                 <button
                   onClick={handleStartCall}

@@ -202,10 +202,42 @@ const integrations = [
 ]
 
 const categories = [
-  { id: 'delivery', name: 'Delivery', icon: Package, count: 3 },
-  { id: 'pagos', name: 'Pagos', icon: CreditCard, count: 2 },
-  { id: 'reservaciones', name: 'Reservaciones', icon: Utensils, count: 1 },
-  { id: 'comunicacion', name: 'Comunicación', icon: Smartphone, count: 2 },
+  { 
+    id: 'delivery', 
+    name: 'Delivery', 
+    icon: Package, 
+    brands: [
+      { name: 'Uber Eats', logo: UberEatsLogo },
+      { name: 'Rappi', logo: RappiLogo },
+      { name: 'DiDi Food', logo: DiDiLogo }
+    ] 
+  },
+  { 
+    id: 'pagos', 
+    name: 'Pagos', 
+    icon: CreditCard, 
+    brands: [
+      { name: 'Mercado Pago', logo: MercadoPagoLogo },
+      { name: 'Clip', logo: ClipLogo }
+    ] 
+  },
+  { 
+    id: 'reservaciones', 
+    name: 'Reservaciones', 
+    icon: Utensils, 
+    brands: [
+      { name: 'OpenTable', logo: OpenTableLogo }
+    ] 
+  },
+  { 
+    id: 'comunicacion', 
+    name: 'Comunicación', 
+    icon: Smartphone, 
+    brands: [
+      { name: 'WhatsApp', logo: WhatsAppLogo },
+      { name: 'Facturama', logo: FacturamaLogo }
+    ] 
+  },
 ]
 
 const containerVariants = {
@@ -259,13 +291,28 @@ export default function Integrations() {
             return (
               <div
                 key={category.id}
-                className="flex items-center gap-2 bg-white rounded-full px-5 py-2.5 shadow-sm"
+                className="flex items-center gap-2 bg-white rounded-full px-5 py-2.5 min-h-[44px] shadow-sm"
               >
-                <Icon className="w-5 h-5 text-neutral-600" />
-                <span className="font-medium text-neutral-700">{category.name}</span>
-                <span className="bg-neutral-100 text-neutral-500 text-xs font-bold px-2 py-0.5 rounded-full">
-                  {category.count}
-                </span>
+                <Icon className="w-5 h-5 text-neutral-600 flex-shrink-0" />
+                <span className="text-sm font-medium text-neutral-700">{category.name}:</span>
+                <div className="flex items-center gap-2">
+                  {category.brands.map((brand, idx) => (
+                    <div key={idx} className="flex items-center gap-1.5">
+                      <div className="relative w-5 h-5 flex-shrink-0">
+                        <Image 
+                          src={brand.logo} 
+                          alt={brand.name} 
+                          fill 
+                          className="object-contain"
+                        />
+                      </div>
+                      <span className="text-xs text-neutral-500">{brand.name}</span>
+                      {idx < category.brands.length - 1 && (
+                        <span className="text-xs text-neutral-300 mx-1">·</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )
           })}

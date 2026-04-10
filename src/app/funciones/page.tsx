@@ -267,7 +267,7 @@ export default function FuncionesPage() {
                 <span className="gradient-text">en un solo sistema</span>
               </h1>
               <p className="text-xl text-neutral-700 mb-8">
-                Desde el punto de venta hasta reportes avanzados, EasyOrder tiene
+                Desde el punto de venta hasta reportes avanzados, easyorder tiene
                 todas las herramientas para operar y hacer crecer tu restaurante
               </p>
 

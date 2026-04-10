@@ -121,7 +121,7 @@ export default function Navbar() {
       const active = await getCentralizedActiveSession();
       const currentPath = sanitizeNextPath(
         `${window.location.pathname}${window.location.search}${window.location.hash}` ||
-          "/",
+        "/",
       );
 
       if (active?.authenticated && active.usuario) {
@@ -177,23 +177,24 @@ export default function Navbar() {
             <div className="relative w-12 h-12">
               <Image
                 src="/EasyOrder.png"
-                alt="EasyOrder Logo"
+                alt="easyorder Logo"
                 fill
                 className="object-contain"
                 priority
               />
             </div>
             <span
-              className="font-bold text-2xl"
+              className="text-2xl"
               style={{
                 background:
-                  "linear-gradient(135deg, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
+                  "linear-gradient(to bottom, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 color: "transparent",
+                fontFamily: "'vag-rounded-bold', sans-serif",
               }}
             >
-              EasyOrder
+              easy order
             </span>
           </Link>
 
@@ -206,13 +207,13 @@ export default function Navbar() {
                   href={item.href}
                   onClick={(e) => handleNavClick(e, item.href, item.label)}
                   className={cn(
-                    "text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300",
+                    "text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300 min-h-[44px] inline-flex items-center",
                     item.label === "Descarga"
                       ? "text-[#F7A42C] after:w-full after:bg-[#F7A42C]"
                       : cn(
-                          "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
-                          isScrolled ? "text-neutral-800" : "text-neutral-800",
-                        ),
+                        "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
+                        isScrolled ? "text-neutral-800" : "text-neutral-800",
+                      ),
                   )}
                 >
                   {item.label}
@@ -223,13 +224,13 @@ export default function Navbar() {
                   href={item.href}
                   onClick={() => handleLinkClick(item.label, item.href)}
                   className={cn(
-                    "text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300",
+                    "text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300 min-h-[44px] inline-flex items-center",
                     item.label === "Descarga"
                       ? "text-[#F7A42C] after:w-full after:bg-[#F7A42C]"
                       : cn(
-                          "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
-                          isScrolled ? "text-neutral-800" : "text-neutral-800",
-                        ),
+                        "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
+                        isScrolled ? "text-neutral-800" : "text-neutral-800",
+                      ),
                   )}
                 >
                   {item.label}
@@ -243,7 +244,7 @@ export default function Navbar() {
             <Link
               href="/descarga"
               onClick={() => handleLinkClick("Descargar", "/descarga")}
-              className="inline-flex items-center justify-center h-10 px-5 text-sm font-semibold text-primary-orange bg-orange-50/50 border border-primary-orange/30 rounded-full hover:bg-primary-orange hover:text-white hover:border-primary-orange hover:shadow-md transition-all duration-300"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 text-sm font-semibold text-primary-orange bg-orange-50/50 border border-primary-orange/30 rounded-full hover:bg-primary-orange hover:text-white hover:border-primary-orange hover:shadow-md transition-all duration-300"
             >
               Descargar
             </Link>
@@ -251,24 +252,25 @@ export default function Navbar() {
             <Link
               href="/login"
               onClick={handleLoginClick}
-              className="inline-flex items-center justify-center h-10 px-5 text-sm font-semibold text-black-700 bg-white border border-neutral-200 shadow-sm rounded-full hover:text-primary-orange hover:border-primary-orange/30 hover:bg-orange-50/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+              className="inline-flex items-center justify-center min-h-[44px] px-5 text-sm font-semibold text-black-700 bg-white border border-neutral-200 shadow-sm rounded-full hover:text-primary-orange hover:border-primary-orange/30 hover:bg-orange-50/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
             >
               {isResolvingLogin ? "Ingresando..." : "Ingresar"}
             </Link>
 
-            <button
+            <a
+              href="/auth"
               onClick={handleStartClick}
-              className="inline-flex items-center justify-center h-10 px-6 text-sm font-bold text-white bg-gradient-primary rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
+              className="inline-flex items-center justify-center min-h-[44px] px-6 text-sm font-bold text-white bg-gradient-primary rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
             >
               Comenzar Gratis
-            </button>
+            </a>
           </div>
 
           {/* Mobile Menu Button */}
           <button
             onClick={handleMenuToggle}
             className={cn(
-              "lg:hidden p-2 rounded-lg transition-colors text-orange-500",
+              "lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-colors text-orange-500",
             )}
           >
             {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -293,7 +295,7 @@ export default function Navbar() {
                     href={item.href}
                     onClick={(e) => handleNavClick(e, item.href, item.label)}
                     className={cn(
-                      "block py-2 font-medium transition-colors",
+                      "block min-h-[44px] flex items-center font-medium transition-colors",
                       item.label === "Descarga"
                         ? "text-[#F7A42C]"
                         : "text-neutral-800 hover:text-primary-orange",
@@ -307,7 +309,7 @@ export default function Navbar() {
                     href={item.href}
                     onClick={() => handleLinkClick(item.label, item.href)}
                     className={cn(
-                      "block py-2 font-medium transition-colors",
+                      "block min-h-[44px] flex items-center font-medium transition-colors",
                       item.label === "Descarga"
                         ? "text-[#F7A42C]"
                         : "text-neutral-800 hover:text-primary-orange",
@@ -334,12 +336,13 @@ export default function Navbar() {
                   {isResolvingLogin ? "Ingresando..." : "Iniciar Sesión"}
                 </Link>
 
-                <button
+                <a
+                  href="/auth"
                   onClick={handleStartClick}
                   className="w-full inline-flex items-center justify-center h-12 px-6 text-base font-bold text-white bg-gradient-primary rounded-xl shadow-md active:shadow-inner transition-all"
                 >
                   Comenzar Gratis
-                </button>
+                </a>
               </div>
             </div>
           </div>
