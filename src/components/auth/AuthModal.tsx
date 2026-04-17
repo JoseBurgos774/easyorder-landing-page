@@ -1,40 +1,45 @@
-'use client'
+"use client";
 
-import { cn } from '@/lib/utils'
-import { motion, AnimatePresence } from 'framer-motion'
-import { X } from 'lucide-react'
-import { useEffect } from 'react'
-import AuthLogin from './AuthLogin'
+import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
+import { useEffect } from "react";
+import AuthLogin from "./AuthLogin";
 
 interface WhatsAppOTPResponse {
-  magic_token?: string
-  expira_en_segundos?: number
+  magic_token?: string;
+  expira_en_segundos?: number;
 }
 
+const ADMIN_URL =
+  process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.easyorder.mx";
+
 interface AuthModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onWhatsAppSubmit?: (phone: string) => Promise<WhatsAppOTPResponse | void> | void
-  onWhatsAppVerify?: (phone: string, code: string) => void
-  onMagicLinkSuccess?: (claimToken: string) => void
-  onEmailSubmit?: (email: string) => void
-  onGoogleClick?: () => void
-  onFacebookClick?: () => void
-  isGoogleLoading?: boolean
-  isFacebookLoading?: boolean
-  isEmailLoading?: boolean
-  isWhatsAppLoading?: boolean
-  errorMessage?: string | null
-  successMessage?: string | null
-  pendingVerificationEmail?: string | null
-  resendCooldown?: number
-  isResendLoading?: boolean
-  onResendClick?: () => void
-  otpStep?: 'phone' | 'code'
-  otpExpireSeconds?: number
-  onRequestNewCode?: () => void
-  onBackToPhone?: () => void
-  apiUrl?: string
+  isOpen: boolean;
+  onClose: () => void;
+  onWhatsAppSubmit?: (
+    phone: string,
+  ) => Promise<WhatsAppOTPResponse | void> | void;
+  onWhatsAppVerify?: (phone: string, code: string) => void;
+  onMagicLinkSuccess?: (claimToken: string) => void;
+  onEmailSubmit?: (email: string) => void;
+  onGoogleClick?: () => void;
+  onFacebookClick?: () => void;
+  isGoogleLoading?: boolean;
+  isFacebookLoading?: boolean;
+  isEmailLoading?: boolean;
+  isWhatsAppLoading?: boolean;
+  errorMessage?: string | null;
+  successMessage?: string | null;
+  pendingVerificationEmail?: string | null;
+  resendCooldown?: number;
+  isResendLoading?: boolean;
+  onResendClick?: () => void;
+  otpStep?: "phone" | "code";
+  otpExpireSeconds?: number;
+  onRequestNewCode?: () => void;
+  onBackToPhone?: () => void;
+  apiUrl?: string;
 }
 
 export default function AuthModal({
@@ -56,7 +61,7 @@ export default function AuthModal({
   resendCooldown = 0,
   isResendLoading = false,
   onResendClick,
-  otpStep = 'phone',
+  otpStep = "phone",
   otpExpireSeconds = 300,
   onRequestNewCode,
   onBackToPhone,
@@ -65,44 +70,44 @@ export default function AuthModal({
   // Cerrar con Escape
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
+      if (e.key === "Escape") onClose();
+    };
 
     if (isOpen) {
-      document.addEventListener('keydown', handleEscape)
-      document.body.style.overflow = 'hidden'
+      document.addEventListener("keydown", handleEscape);
+      document.body.style.overflow = "hidden";
     }
 
     return () => {
-      document.removeEventListener('keydown', handleEscape)
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen, onClose])
+      document.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "unset";
+    };
+  }, [isOpen, onClose]);
 
   const handleWhatsAppSubmit = async (phone: string) => {
     if (onWhatsAppSubmit) {
-      return await onWhatsAppSubmit(phone)
+      return await onWhatsAppSubmit(phone);
     } else {
       // Default: redirigir a admin
-      window.location.href = `https://admin.easyorder.mx/auth/whatsapp?phone=${encodeURIComponent(phone)}`
+      window.location.href = `${ADMIN_URL}/auth/whatsapp?phone=${encodeURIComponent(phone)}`;
     }
-  }
+  };
 
   const handleGoogleClick = () => {
     if (onGoogleClick) {
-      onGoogleClick()
+      onGoogleClick();
     } else {
-      window.location.href = 'https://admin.easyorder.mx/auth/google'
+      window.location.href = `${ADMIN_URL}/auth/google`;
     }
-  }
+  };
 
   const handleFacebookClick = () => {
     if (onFacebookClick) {
-      onFacebookClick()
+      onFacebookClick();
     } else {
-      window.location.href = 'https://admin.easyorder.mx/auth/facebook'
+      window.location.href = `${ADMIN_URL}/auth/facebook`;
     }
-  }
+  };
 
   return (
     <AnimatePresence>
@@ -123,7 +128,7 @@ export default function AuthModal({
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
             className="fixed inset-0 z-[101] flex items-center justify-center p-4 pointer-events-none"
           >
             <div
@@ -170,5 +175,5 @@ export default function AuthModal({
         </>
       )}
     </AnimatePresence>
-  )
+  );
 }
