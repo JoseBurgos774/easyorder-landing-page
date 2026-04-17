@@ -1,49 +1,66 @@
-'use client'
+"use client";
 
-import { getFacebookAuthUrl, loginWithFacebookCentralized, loginWithGoogle, registerOwnerEmail } from '@/lib/api/auth'
-import AuthLogin from '@/components/auth/AuthLogin'
-import { trackSignupStarted, trackSignupCompleted, trackLoginCompleted, trackOAuthError } from '@/lib/rybbit-tracking'
-import { useCallback, useMemo, useState } from 'react'
+import {
+  getFacebookAuthUrl,
+  loginWithFacebookCentralized,
+  loginWithGoogle,
+  registerOwnerEmail,
+} from "@/lib/api/auth";
+import AuthLogin from "@/components/auth/AuthLogin";
+import {
+  trackSignupStarted,
+  trackSignupCompleted,
+  trackLoginCompleted,
+  trackOAuthError,
+} from "@/lib/rybbit-tracking";
+import { useCallback, useMemo, useState } from "react";
 
 export default function AuthPage() {
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false)
-  const [isFacebookLoading, setIsFacebookLoading] = useState(false)
-  const [isEmailLoading, setIsEmailLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isFacebookLoading, setIsFacebookLoading] = useState(false);
+  const [isEmailLoading, setIsEmailLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const authServiceUrl = useMemo(
     () => process.env.NEXT_PUBLIC_AUTH_SERVICE_URL,
-    []
-  )
+    [],
+  );
+
+  const adminUrl = useMemo(
+    () => process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.easyorder.mx",
+    [],
+  );
 
   const handleWhatsAppSubmit = (phone: string) => {
     // Rybbit: signup_started cuando se envía el formulario de WhatsApp
-    trackSignupStarted({ cta_location: 'header' })
-    window.location.href = `https://admin.easyorder.mx/auth/whatsapp?phone=${encodeURIComponent(phone)}`
-  }
+    trackSignupStarted({ cta_location: "header" });
+    window.location.href = `${adminUrl}/auth/whatsapp?phone=${encodeURIComponent(phone)}`;
+  };
 
   const handleGoogleClick = useCallback(async () => {
-    setErrorMessage(null)
-    setIsGoogleLoading(true)
-    trackSignupStarted({ cta_location: 'header' })
+    setErrorMessage(null);
+    setIsGoogleLoading(true);
+    trackSignupStarted({ cta_location: "header" });
 
     // Abrir popup INMEDIATAMENTE para evitar bloqueo en móviles
-    const width = 500
-    const height = 650
-    const left = window.screen.width / 2 - width / 2
-    const top = window.screen.height / 2 - height / 2
+    const width = 500;
+    const height = 650;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
 
     const popup = window.open(
-      'about:blank',
-      'GoogleOAuth',
-      `width=${width},height=${height},left=${left},top=${top}`
-    )
+      "about:blank",
+      "GoogleOAuth",
+      `width=${width},height=${height},left=${left},top=${top}`,
+    );
 
     if (!popup) {
-      setErrorMessage('El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.')
-      setIsGoogleLoading(false)
-      return
+      setErrorMessage(
+        "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.",
+      );
+      setIsGoogleLoading(false);
+      return;
     }
 
     // Mostrar loading en el popup
@@ -58,127 +75,135 @@ export default function AuthPage() {
           <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
         </body>
       </html>
-    `)
+    `);
 
     try {
       if (!authServiceUrl) {
-        popup.close()
-        throw new Error('URL del servicio de autenticación no configurada.')
+        popup.close();
+        throw new Error("URL del servicio de autenticación no configurada.");
       }
 
-      const callbackUrl = `${window.location.origin}/auth/google/callback`
+      const callbackUrl = `${window.location.origin}/auth/google/callback`;
       const res = await fetch(
-        `${authServiceUrl.replace(/\/$/, '')}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`
-      )
-      const data = await res.json()
+        `${authServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`,
+      );
+      const data = await res.json();
 
       if (!res.ok || !data.url) {
-        popup.close()
-        throw new Error(data?.mensaje || 'No se pudo obtener la URL de Google.')
+        popup.close();
+        throw new Error(
+          data?.mensaje || "No se pudo obtener la URL de Google.",
+        );
       }
 
       // Redirigir el popup a la URL de Google
-      popup.location.href = data.url
+      popup.location.href = data.url;
 
       const handleMessage = async (event: MessageEvent) => {
-        if (event.origin !== window.location.origin) return
+        if (event.origin !== window.location.origin) return;
 
-        if (event.data?.type === 'GOOGLE_AUTH_SUCCESS') {
-          window.removeEventListener('message', handleMessage)
-          popup.close()
+        if (event.data?.type === "GOOGLE_AUTH_SUCCESS") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
 
-          const token = event.data?.idToken
+          const token = event.data?.idToken;
           if (!token) {
-            setErrorMessage('No se recibió el token de Google.')
-            setIsGoogleLoading(false)
-            return
+            setErrorMessage("No se recibió el token de Google.");
+            setIsGoogleLoading(false);
+            return;
           }
 
           try {
-            const response = await loginWithGoogle(token)
+            const response = await loginWithGoogle(token);
 
             if (response.requiereCompletarPerfil) {
               trackSignupCompleted({
-                auth_method: 'google',
-                plan_key: 'trial',
-              })
+                auth_method: "google",
+                plan_key: "trial",
+              });
             } else {
               trackLoginCompleted({
-                auth_method: 'google',
-              })
+                auth_method: "google",
+              });
             }
 
-            window.location.href = 'https://admin.easyorder.mx'
+            window.location.href = adminUrl;
           } catch (err) {
-            const message = err instanceof Error ? err.message : 'No se pudo autenticar con Google.'
-            setErrorMessage(message)
+            const message =
+              err instanceof Error
+                ? err.message
+                : "No se pudo autenticar con Google.";
+            setErrorMessage(message);
             trackOAuthError({
-              auth_method: 'google',
+              auth_method: "google",
               error_message: message,
-              step: 'backend_call',
-            })
+              step: "backend_call",
+            });
           } finally {
-            setIsGoogleLoading(false)
+            setIsGoogleLoading(false);
           }
         }
 
-        if (event.data?.type === 'GOOGLE_AUTH_ERROR') {
-          window.removeEventListener('message', handleMessage)
-          popup.close()
-          setErrorMessage(event.data?.error || 'Error en Google Sign-In.')
-          setIsGoogleLoading(false)
+        if (event.data?.type === "GOOGLE_AUTH_ERROR") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+          setErrorMessage(event.data?.error || "Error en Google Sign-In.");
+          setIsGoogleLoading(false);
 
           trackOAuthError({
-            auth_method: 'google',
-            error_message: event.data?.error || 'OAuth popup error',
-            step: 'oauth_popup',
-          })
+            auth_method: "google",
+            error_message: event.data?.error || "OAuth popup error",
+            step: "oauth_popup",
+          });
         }
-      }
+      };
 
-      window.addEventListener('message', handleMessage)
+      window.addEventListener("message", handleMessage);
 
       const popupChecker = setInterval(() => {
         if (popup.closed) {
-          clearInterval(popupChecker)
-          window.removeEventListener('message', handleMessage)
-          setIsGoogleLoading(false)
+          clearInterval(popupChecker);
+          window.removeEventListener("message", handleMessage);
+          setIsGoogleLoading(false);
         }
-      }, 1000)
+      }, 1000);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Error al conectar con Google.'
-      setErrorMessage(message)
-      setIsGoogleLoading(false)
+      const message =
+        err instanceof Error ? err.message : "Error al conectar con Google.";
+      setErrorMessage(message);
+      setIsGoogleLoading(false);
 
       trackOAuthError({
-        auth_method: 'google',
+        auth_method: "google",
         error_message: message,
-        step: 'oauth_popup_init',
-      })
+        step: "oauth_popup_init",
+      });
     }
-  }, [authServiceUrl])
+  }, [authServiceUrl]);
 
   const handleFacebookClick = useCallback(async () => {
-    setErrorMessage(null)
-    setIsFacebookLoading(true)
-    trackSignupStarted({ cta_location: 'header' })
+    setErrorMessage(null);
+    setIsFacebookLoading(true);
+    trackSignupStarted({ cta_location: "header" });
 
     // Abrir popup INMEDIATAMENTE para evitar bloqueo en móviles
-    const width = 520
-    const height = 700
-    const left = window.screen.width / 2 - width / 2
-    const top = window.screen.height / 2 - height / 2
+    const width = 520;
+    const height = 700;
+    const left = window.screen.width / 2 - width / 2;
+    const top = window.screen.height / 2 - height / 2;
 
     const popup = window.open(
-      'about:blank',
-      'FacebookOAuth',
-      `width=${width},height=${height},left=${left},top=${top}`
-    )
+      "about:blank",
+      "FacebookOAuth",
+      `width=${width},height=${height},left=${left},top=${top}`,
+    );
 
     if (!popup) {
-      setErrorMessage('El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.')
-      setIsFacebookLoading(false)
-      return
+      setErrorMessage(
+        "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.",
+      );
+      setIsFacebookLoading(false);
+      return;
     }
 
     // Mostrar loading en el popup
@@ -193,130 +218,139 @@ export default function AuthPage() {
           <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
         </body>
       </html>
-    `)
+    `);
 
     try {
-      const callbackUrl = `${window.location.origin}/auth/facebook/callback`
-      const authData = await getFacebookAuthUrl(callbackUrl)
+      const callbackUrl = `${window.location.origin}/auth/facebook/callback`;
+      const authData = await getFacebookAuthUrl(callbackUrl);
 
       if (!authData.authUrl) {
-        popup.close()
-        throw new Error('No se pudo obtener la URL de Facebook.')
+        popup.close();
+        throw new Error("No se pudo obtener la URL de Facebook.");
       }
 
       // Redirigir el popup a la URL de Facebook
-      popup.location.href = authData.authUrl
+      popup.location.href = authData.authUrl;
 
       const handleMessage = async (event: MessageEvent) => {
-        if (event.origin !== window.location.origin) return
+        if (event.origin !== window.location.origin) return;
 
-        if (event.data?.type === 'FACEBOOK_AUTH_SUCCESS') {
-          window.removeEventListener('message', handleMessage)
-          popup.close()
+        if (event.data?.type === "FACEBOOK_AUTH_SUCCESS") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
 
-          const token = event.data?.token
+          const token = event.data?.token;
           if (!token) {
-            setErrorMessage('No se recibió el token de Facebook.')
-            setIsFacebookLoading(false)
-            return
+            setErrorMessage("No se recibió el token de Facebook.");
+            setIsFacebookLoading(false);
+            return;
           }
 
           try {
             await loginWithFacebookCentralized({
               tempToken: token,
               recordarme: true,
-            })
+            });
 
             trackLoginCompleted({
-              auth_method: 'facebook',
-            })
+              auth_method: "facebook",
+            });
 
-            window.location.href = 'https://admin.easyorder.mx'
+            window.location.href = adminUrl;
           } catch (err) {
-            const message = err instanceof Error ? err.message : 'No se pudo autenticar con Facebook.'
-            setErrorMessage(message)
+            const message =
+              err instanceof Error
+                ? err.message
+                : "No se pudo autenticar con Facebook.";
+            setErrorMessage(message);
             trackOAuthError({
-              auth_method: 'facebook',
+              auth_method: "facebook",
               error_message: message,
-              step: 'backend_call',
-            })
+              step: "backend_call",
+            });
           } finally {
-            setIsFacebookLoading(false)
+            setIsFacebookLoading(false);
           }
         }
 
-        if (event.data?.type === 'FACEBOOK_AUTH_CANCELLED') {
-          window.removeEventListener('message', handleMessage)
-          popup.close()
-          setIsFacebookLoading(false)
+        if (event.data?.type === "FACEBOOK_AUTH_CANCELLED") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+          setIsFacebookLoading(false);
         }
 
-        if (event.data?.type === 'FACEBOOK_AUTH_ERROR') {
-          window.removeEventListener('message', handleMessage)
-          popup.close()
-          setErrorMessage(event.data?.message || event.data?.error || 'Error en Facebook Sign-In.')
-          setIsFacebookLoading(false)
+        if (event.data?.type === "FACEBOOK_AUTH_ERROR") {
+          window.removeEventListener("message", handleMessage);
+          popup.close();
+          setErrorMessage(
+            event.data?.message ||
+              event.data?.error ||
+              "Error en Facebook Sign-In.",
+          );
+          setIsFacebookLoading(false);
 
           trackOAuthError({
-            auth_method: 'facebook',
-            error_message: event.data?.error || 'OAuth popup error',
-            step: 'oauth_popup',
-          })
+            auth_method: "facebook",
+            error_message: event.data?.error || "OAuth popup error",
+            step: "oauth_popup",
+          });
         }
-      }
+      };
 
-      window.addEventListener('message', handleMessage)
+      window.addEventListener("message", handleMessage);
 
       const popupChecker = setInterval(() => {
         if (popup.closed) {
-          clearInterval(popupChecker)
-          window.removeEventListener('message', handleMessage)
-          setIsFacebookLoading(false)
+          clearInterval(popupChecker);
+          window.removeEventListener("message", handleMessage);
+          setIsFacebookLoading(false);
         }
-      }, 1000)
+      }, 1000);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Error al conectar con Facebook.'
-      setErrorMessage(message)
-      setIsFacebookLoading(false)
+      const message =
+        err instanceof Error ? err.message : "Error al conectar con Facebook.";
+      setErrorMessage(message);
+      setIsFacebookLoading(false);
 
       trackOAuthError({
-        auth_method: 'facebook',
+        auth_method: "facebook",
         error_message: message,
-        step: 'oauth_popup_init',
-      })
+        step: "oauth_popup_init",
+      });
     }
-  }, [])
+  }, []);
 
   const handleEmailSubmit = useCallback(async (email: string) => {
-    setErrorMessage(null)
-    setSuccessMessage(null)
-    setIsEmailLoading(true)
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    setIsEmailLoading(true);
 
     try {
-      await registerOwnerEmail(email, { source: 'landing' })
-      
+      await registerOwnerEmail(email, { source: "landing" });
+
       // Rybbit: signup completado con email
       trackSignupCompleted({
-        auth_method: 'email',
-        plan_key: 'free',
-      })
+        auth_method: "email",
+        plan_key: "free",
+      });
 
       setSuccessMessage(
-        '¡Registro exitoso! Revisa tu correo electrónico para verificar tu cuenta y establecer tu contraseña.'
-      )
+        "¡Registro exitoso! Revisa tu correo electrónico para verificar tu cuenta y establecer tu contraseña.",
+      );
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'No se pudo registrar el correo.'
-      setErrorMessage(message)
-      
+      const message =
+        err instanceof Error ? err.message : "No se pudo registrar el correo.";
+      setErrorMessage(message);
+
       trackOAuthError({
-        auth_method: 'email',
+        auth_method: "email",
         error_message: message,
-        step: 'register_email',
-      })
+        step: "register_email",
+      });
     } finally {
-      setIsEmailLoading(false)
+      setIsEmailLoading(false);
     }
-  }, [])
+  }, []);
 
   return (
     <main className="min-h-screen bg-gradient-soft flex items-center justify-center py-12">
@@ -332,5 +366,5 @@ export default function AuthPage() {
         successMessage={successMessage}
       />
     </main>
-  )
+  );
 }

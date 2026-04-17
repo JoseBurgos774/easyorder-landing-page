@@ -31,9 +31,13 @@ export const getSafeNextPath = (nextParam: string | null): string => {
     const nextUrl = new URL(nextParam);
     const allowedHosts = new Set([
       "easyorder.mx",
+      "dev.easyorder.mx",
       "admin.easyorder.mx",
+      "dev-admin.easyorder.mx",
       "cocina.easyorder.mx",
+      "dev-cocina.easyorder.mx",
       "mesero.easyorder.mx",
+      "dev-mesero.easyorder.mx",
       "localhost",
       "127.0.0.1",
     ]);
