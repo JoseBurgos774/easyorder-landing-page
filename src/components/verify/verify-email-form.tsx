@@ -4,11 +4,20 @@ import type React from "react";
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Clock, RotateCcw, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  RotateCcw,
+  ShieldCheck,
+} from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
+const ADMIN_URL =
+  process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.easyorder.mx";
 const CODE_LENGTH = 6;
 
 export default function VerifyEmailForm() {
@@ -23,6 +32,7 @@ export default function VerifyEmailForm() {
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [verified, setVerified] = useState(false);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -183,7 +193,7 @@ export default function VerifyEmailForm() {
           data?.mensaje || "El código ingresado es incorrecto o expiró.",
         );
       }
-      window.location.href = "/verify-email-success";
+      setVerified(true);
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Ocurrió un error al verificar.";
@@ -342,118 +352,162 @@ export default function VerifyEmailForm() {
         >
           <div className="rounded-[28px] bg-gradient-primary p-px shadow-2xl shadow-orange-200/50">
             <div className="relative rounded-[27px] border border-white/60 bg-white/95 p-6 backdrop-blur md:p-8">
-              <div className="mb-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-orange">
-                  Verificación de Cuenta
-                </p>
-                <h2 className="mt-2 text-3xl font-bold text-neutral-900">
-                  Ingresa el código
-                </h2>
-                <p className="mt-1 text-sm text-neutral-600">
-                  {maskedEmail ? (
-                    <>
-                      Enviamos un código de 6 dígitos a{" "}
-                      <span className="font-semibold text-primary-orange">
-                        {maskedEmail}
-                      </span>
-                    </>
-                  ) : (
-                    "Revisa tu correo e ingresa el código de verificación."
-                  )}
-                </p>
-              </div>
-
-              {/* Info */}
-              {info && (
-                <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 text-center">
-                  {info}
-                </div>
-              )}
-
-              {/* Error */}
-              {error && (
-                <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                  {error}
-                </div>
-              )}
-
-              <form onSubmit={handleVerify} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                    Código de verificación
-                  </label>
-                  <div className="flex justify-center gap-2.5">
-                    {digits.map((digit, i) => (
-                      <input
-                        key={i}
-                        ref={(el) => {
-                          inputRefs.current[i] = el;
-                        }}
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={1}
-                        value={digit}
-                        onChange={(e) => handleDigitChange(i, e.target.value)}
-                        onKeyDown={(e) => handleKeyDown(i, e)}
-                        onPaste={i === 0 ? handlePaste : undefined}
-                        disabled={isLoading}
-                        className={`h-12 w-12 text-center text-2xl font-bold rounded-xl border outline-none transition
-                          ${digit ? "border-primary-orange bg-orange-50" : "border-neutral-300 bg-white"}
-                          focus:border-primary-orange focus:ring-2 focus:ring-orange-100
-                          disabled:opacity-50 disabled:cursor-not-allowed
-                          text-neutral-900`}
-                        aria-label={`Dígito ${i + 1}`}
-                      />
-                    ))}
+              {verified ? (
+                <div className="text-center">
+                  <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                    <CheckCircle2 className="h-7 w-7" />
                   </div>
-                </div>
+                  <h2 className="text-3xl font-bold text-neutral-900">
+                    Correo verificado
+                  </h2>
+                  <p className="mt-3 text-sm text-neutral-600">
+                    Tu correo fue confirmado correctamente. Tu cuenta está lista
+                    para comenzar.
+                  </p>
 
-                {/* Timer */}
-                <div className="flex items-center justify-center gap-2 text-sm text-neutral-500">
-                  <Clock className="h-4 w-4" />
-                  <span>
-                    Expira en{" "}
-                    <span
-                      className={`font-semibold ${timeLeft <= 60 ? "text-red-500" : "text-neutral-700"}`}
+                  <div className="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3">
+                    <p className="text-sm font-medium text-green-700">
+                      Activación completada
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() =>
+                      (window.location.href = `${ADMIN_URL}/login`)
+                    }
+                    className="mt-6 h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 inline-flex items-center justify-center gap-2"
+                  >
+                    Ir al dashboard
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+
+                  <Link
+                    href="/"
+                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700"
+                  >
+                    Volver al inicio
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <div className="mb-6">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-orange">
+                      Verificación de Cuenta
+                    </p>
+                    <h2 className="mt-2 text-3xl font-bold text-neutral-900">
+                      Ingresa el código
+                    </h2>
+                    <p className="mt-1 text-sm text-neutral-600">
+                      {maskedEmail ? (
+                        <>
+                          Enviamos un código de 6 dígitos a{" "}
+                          <span className="font-semibold text-primary-orange">
+                            {maskedEmail}
+                          </span>
+                        </>
+                      ) : (
+                        "Revisa tu correo e ingresa el código de verificación."
+                      )}
+                    </p>
+                  </div>
+
+                  {/* Info */}
+                  {info && (
+                    <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 text-center">
+                      {info}
+                    </div>
+                  )}
+
+                  {/* Error */}
+                  {error && (
+                    <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                      {error}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleVerify} className="space-y-4">
+                    <div className="space-y-2">
+                      <label className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                        Código de verificación
+                      </label>
+                      <div className="flex justify-center gap-2.5">
+                        {digits.map((digit, i) => (
+                          <input
+                            key={i}
+                            ref={(el) => {
+                              inputRefs.current[i] = el;
+                            }}
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            maxLength={1}
+                            value={digit}
+                            onChange={(e) =>
+                              handleDigitChange(i, e.target.value)
+                            }
+                            onKeyDown={(e) => handleKeyDown(i, e)}
+                            onPaste={i === 0 ? handlePaste : undefined}
+                            disabled={isLoading}
+                            className={`h-12 w-12 text-center text-2xl font-bold rounded-xl border outline-none transition
+                              ${digit ? "border-primary-orange bg-orange-50" : "border-neutral-300 bg-white"}
+                              focus:border-primary-orange focus:ring-2 focus:ring-orange-100
+                              disabled:opacity-50 disabled:cursor-not-allowed
+                              text-neutral-900`}
+                            aria-label={`Dígito ${i + 1}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Timer */}
+                    <div className="flex items-center justify-center gap-2 text-sm text-neutral-500">
+                      <Clock className="h-4 w-4" />
+                      <span>
+                        Expira en{" "}
+                        <span
+                          className={`font-semibold ${timeLeft <= 60 ? "text-red-500" : "text-neutral-700"}`}
+                        >
+                          {formatTime(timeLeft)}
+                        </span>
+                      </span>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={
+                        isLoading || code.length !== CODE_LENGTH || !email
+                      }
+                      className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                     >
-                      {formatTime(timeLeft)}
-                    </span>
-                  </span>
-                </div>
+                      {isLoading ? "Verificando..." : "Verificar cuenta"}
+                    </button>
+                  </form>
 
-                <button
-                  type="submit"
-                  disabled={isLoading || code.length !== CODE_LENGTH || !email}
-                  className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {isLoading ? "Verificando..." : "Verificar cuenta"}
-                </button>
-              </form>
+                  {/* Resend */}
+                  <div className="mt-5 flex items-center justify-center gap-2">
+                    <span className="text-sm text-neutral-500">¿No llegó?</span>
+                    <button
+                      type="button"
+                      onClick={handleResend}
+                      disabled={resendCooldown > 0 || isLoading}
+                      className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-orange hover:text-orange-600 disabled:text-neutral-400 disabled:cursor-not-allowed transition-colors"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      {resendCooldown > 0
+                        ? `Reenviar en ${resendCooldown}s`
+                        : "Reenviar código"}
+                    </button>
+                  </div>
 
-              {/* Resend */}
-              <div className="mt-5 flex items-center justify-center gap-2">
-                <span className="text-sm text-neutral-500">¿No llegó?</span>
-                <button
-                  type="button"
-                  onClick={handleResend}
-                  disabled={resendCooldown > 0 || isLoading}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-orange hover:text-orange-600 disabled:text-neutral-400 disabled:cursor-not-allowed transition-colors"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  {resendCooldown > 0
-                    ? `Reenviar en ${resendCooldown}s`
-                    : "Reenviar código"}
-                </button>
-              </div>
-
-              <Link
-                href="/login"
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Volver al inicio de sesión
-              </Link>
+                  <Link
+                    href="/login"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Volver al inicio de sesión
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </motion.section>
