@@ -1,286 +1,379 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState, useEffect } from "react"
-import { useSearchParams } from "next/navigation"
-import { Mail, Clock, RotateCcw } from "lucide-react"
+import { useState, useEffect, useRef, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
+import { Clock, RotateCcw, ShieldCheck } from "lucide-react";
 
-const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL
+const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
+const CODE_LENGTH = 6;
 
 export default function VerifyEmailForm() {
-  const params = useSearchParams()
-  const token = params.get("token")
-  const resendParam = params.get("resend")
+  const params = useSearchParams();
+  const emailParam = params.get("email");
+  const tokenParam = params.get("token");
 
-  const [email, setEmail] = useState("")
-  const [code, setCode] = useState("")
-  const [timeLeft, setTimeLeft] = useState<number | null>(null) // tiempo real en segundos
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState("")
-  const [info, setInfo] = useState("")
+  const [email, setEmail] = useState(emailParam || "");
+  const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
+  const [timeLeft, setTimeLeft] = useState<number>(900); // 15 min default
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+  const [resendCooldown, setResendCooldown] = useState(0);
 
-  // Disminuye contador real cada segundo
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // Focus first digit on mount
   useEffect(() => {
-    if (timeLeft === null) return
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => (prev !== null && prev > 0 ? prev - 1 : 0))
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [timeLeft])
+    const timer = setTimeout(() => inputRefs.current[0]?.focus(), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
-  // Consulta estado del token para obtener tiempo restante real
+  // If we arrived with a token (from old email link), fetch the email from it
   useEffect(() => {
-    const fetchStatus = async () => {
-      if (!token || !AUTH_URL) return
+    const fetchEmailFromToken = async () => {
+      if (!tokenParam || !AUTH_URL || email) return;
       try {
-        const resp = await fetch(`${AUTH_URL}/api/auth/verify/status?token=${encodeURIComponent(token)}`)
-        const data = await resp.json().catch(() => ({}))
-        if (resp.ok && typeof data.restante === "number") {
-          setTimeLeft(data.restante)
-          if (data.correo_electronico && !email) setEmail(data.correo_electronico)
+        const resp = await fetch(
+          `${AUTH_URL}/api/auth/verify/status?token=${encodeURIComponent(tokenParam)}`,
+        );
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.correo_electronico) {
+          setEmail(data.correo_electronico);
         }
-      } catch (e) {
+        if (resp.ok && typeof data.restante === "number") {
+          setTimeLeft(data.restante);
+        }
+      } catch {
         // silencioso
       }
-    }
-    fetchStatus()
-  }, [token])
+    };
+    fetchEmailFromToken();
+  }, [tokenParam]);
 
-  // Auto-verificación por token en URL
+  // Countdown timer
   useEffect(() => {
-    const autoVerify = async () => {
-      if (!token || !AUTH_URL) return
-      setIsLoading(true)
-      setError("")
-      setInfo("Verificando tu cuenta…")
-      try {
-        const resp = await fetch(`${AUTH_URL}/api/auth/verify`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token }),
-        })
-        const data = await resp.json().catch(() => ({}))
-        if (!resp.ok) {
-          throw new Error(data?.mensaje || "No fue posible verificar el token.")
-        }
-        // Éxito → redirigir
-        window.location.href = "/verify-email-success"
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "Ocurrió un error. Inténtalo de nuevo."
-        setError(msg)
-        setInfo("")
-      } finally {
-        setIsLoading(false)
-      }
-    }
-    autoVerify()
-  }, [token])
+    if (timeLeft <= 0) return;
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [timeLeft]);
+
+  // Resend cooldown
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, "0")}`
-  }
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  };
 
-  const handleVerify = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError("")
-    setInfo("")
+  const code = digits.join("");
+
+  const handleDigitChange = useCallback(
+    (index: number, value: string) => {
+      if (isLoading) return;
+
+      // Only allow digits
+      const digit = value.replace(/\D/g, "").slice(-1);
+      const newDigits = [...digits];
+      newDigits[index] = digit;
+      setDigits(newDigits);
+
+      // Auto-advance to next input
+      if (digit && index < CODE_LENGTH - 1) {
+        inputRefs.current[index + 1]?.focus();
+      }
+    },
+    [digits, isLoading],
+  );
+
+  const handleKeyDown = useCallback(
+    (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Backspace" && !digits[index] && index > 0) {
+        inputRefs.current[index - 1]?.focus();
+      }
+      if (e.key === "ArrowLeft" && index > 0) {
+        inputRefs.current[index - 1]?.focus();
+      }
+      if (e.key === "ArrowRight" && index < CODE_LENGTH - 1) {
+        inputRefs.current[index + 1]?.focus();
+      }
+    },
+    [digits],
+  );
+
+  const handlePaste = useCallback(
+    (e: React.ClipboardEvent) => {
+      e.preventDefault();
+      const pasted = e.clipboardData
+        .getData("text")
+        .replace(/\D/g, "")
+        .slice(0, CODE_LENGTH);
+      if (!pasted) return;
+
+      const newDigits = [...digits];
+      for (let i = 0; i < CODE_LENGTH; i++) {
+        newDigits[i] = pasted[i] || "";
+      }
+      setDigits(newDigits);
+
+      // Focus last filled or next empty
+      const nextEmpty = newDigits.findIndex((d) => !d);
+      const focusIndex =
+        nextEmpty === -1
+          ? CODE_LENGTH - 1
+          : Math.min(nextEmpty, CODE_LENGTH - 1);
+      inputRefs.current[focusIndex]?.focus();
+    },
+    [digits],
+  );
+
+  // Auto-submit when 6 digits are filled
+  useEffect(() => {
+    if (digits.every((d) => d) && email) {
+      handleVerify();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [digits]);
+
+  const handleVerify = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    setError("");
+    setInfo("");
+
+    const fullCode = digits.join("");
 
     if (!AUTH_URL) {
-      setError("No está configurada la URL del servicio de autenticación.")
-      return
+      setError("No está configurada la URL del servicio de autenticación.");
+      return;
     }
     if (!email) {
-      setError("Ingresa el correo con el que te registraste.")
-      return
+      setError("No se encontró el correo electrónico.");
+      return;
     }
-    if (code.length !== 6) {
-      setError("Ingresa el código de 6 dígitos.")
-      return
+    if (fullCode.length !== CODE_LENGTH) {
+      setError("Ingresa el código completo de 6 dígitos.");
+      return;
     }
 
-    setIsLoading(true)
+    setIsLoading(true);
     try {
       const resp = await fetch(`${AUTH_URL}/api/auth/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ correo_electronico: email, codigo_verificacion: code }),
-      })
-      const data = await resp.json().catch(() => ({}))
+        body: JSON.stringify({
+          correo_electronico: email,
+          codigo_verificacion: fullCode,
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        throw new Error(data?.mensaje || "El código ingresado es incorrecto o expiró.")
+        throw new Error(
+          data?.mensaje || "El código ingresado es incorrecto o expiró.",
+        );
       }
-      window.location.href = "/verify-email-success"
+      window.location.href = "/verify-email-success";
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Ocurrió un error al verificar."
-      setError(msg)
+      const msg =
+        err instanceof Error ? err.message : "Ocurrió un error al verificar.";
+      setError(msg);
+      // Clear digits on error so user can retry
+      setDigits(Array(CODE_LENGTH).fill(""));
+      inputRefs.current[0]?.focus();
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const handleResend = async () => {
-    if (!AUTH_URL) return
-    setError("")
-    setInfo("Reenviando código…")
+    if (!AUTH_URL || resendCooldown > 0) return;
+    setError("");
+    setInfo("Reenviando código…");
     try {
-      const body: Record<string, string> = {}
-      if (token) {
-        body.token = token
-      } else if (email) {
-        body.correo_electronico = email
+      const body: Record<string, string> = {};
+      if (email) {
+        body.correo_electronico = email;
+      } else if (tokenParam) {
+        body.token = tokenParam;
       } else {
-        setError("Ingresa tu correo para reenviar el código.")
-        setInfo("")
-        return
+        setError("No se encontró el correo para reenviar.");
+        setInfo("");
+        return;
       }
       const resp = await fetch(`${AUTH_URL}/api/auth/resend`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
-      })
-      const data = await resp.json().catch(() => ({}))
+      });
+      const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        throw new Error(data?.mensaje || "No fue posible reenviar el código.")
+        throw new Error(data?.mensaje || "No fue posible reenviar el código.");
       }
-      // Después de reenviar volvemos a consultar para obtener nuevo tiempo real
-      if (token) {
-        const statusResp = await fetch(`${AUTH_URL}/api/auth/verify/status?token=${encodeURIComponent(token)}`)
-        const statusData = await statusResp.json().catch(() => ({}))
-        if (statusResp.ok && typeof statusData.restante === "number") {
-          setTimeLeft(statusData.restante)
-        } else {
-          setTimeLeft(900) // fallback 15 min
-        }
-      } else {
-        setTimeLeft(900) // fallback si no hay token
-      }
-      setCode("")
-      setInfo("Se envió un nuevo código a tu correo.")
+      setTimeLeft(900);
+      setDigits(Array(CODE_LENGTH).fill(""));
+      setResendCooldown(60);
+      setInfo("¡Nuevo código enviado! Revisa tu correo.");
+      inputRefs.current[0]?.focus();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Error reenviando código."
-      setError(msg)
-      setInfo("")
+      const msg =
+        err instanceof Error ? err.message : "Error reenviando código.";
+      setError(msg);
+      setInfo("");
     }
-  }
+  };
 
-  // Si el usuario hizo clic en "Reenviar" desde el correo, autodisparar el reenvío
-  useEffect(() => {
-    if (resendParam === "1" && token) {
-      // Evita multiples disparos en hot reload: solo si timeLeft es null o 0
-      if (timeLeft === null || timeLeft === 0) {
-        handleResend()
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resendParam, token])
+  const maskedEmail = email
+    ? email.replace(
+        /(.{2})(.*)(@.*)/,
+        (_, start: string, middle: string, end: string) => {
+          return `${start}${"•".repeat(Math.min(middle.length, 6))}${end}`;
+        },
+      )
+    : "";
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-white to-gray-50 flex items-center justify-center p-4 font-sans">
-      <div className="w-full max-w-lg">
+    <div className="min-h-screen bg-linear-to-b from-[#FFF8F0] to-white flex items-center justify-center p-4 font-sans">
+      <div className="w-full max-w-md">
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-sm ring-1 ring-gray-100 p-8">
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 text-orange-500 rounded-full mb-4">
-              <Mail className="w-8 h-8" />
+        <div className="bg-white rounded-2xl shadow-lg ring-1 ring-gray-100 overflow-hidden">
+          {/* Orange header band */}
+          <div className="bg-linear-to-r from-[#FF8C00] to-[#FFA940] px-8 py-6 text-center">
+            <div className="inline-flex items-center justify-center w-14 h-14 bg-white/20 backdrop-blur-sm rounded-full mb-3">
+              <ShieldCheck className="w-7 h-7 text-white" />
             </div>
-            <h1 className="text-3xl leading-tight font-bold text-gray-900 mb-2">Verifica tu correo</h1>
-            <p className="text-gray-600 text-base">
-              {token
-                ? "Procesando verificación automática…"
-                : "Ingresa tu correo y el código de verificación que te enviamos"}
+            <h1 className="text-2xl font-bold text-white mb-1">
+              Verifica tu cuenta
+            </h1>
+            <p className="text-white/90 text-sm">
+              {maskedEmail ? (
+                <>
+                  Enviamos un código de 6 dígitos a{" "}
+                  <span className="font-semibold text-white">
+                    {maskedEmail}
+                  </span>
+                </>
+              ) : (
+                "Ingresa el código de verificación que enviamos a tu correo"
+              )}
             </p>
           </div>
 
-          {/* Info */}
-          {info && (
-            <div className="p-3 mb-6 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-700">{info}</div>
-          )}
+          {/* Body */}
+          <div className="px-8 py-6">
+            {/* Info */}
+            {info && (
+              <div className="p-3 mb-5 bg-green-50 border border-green-200 rounded-xl text-sm text-green-700 text-center">
+                {info}
+              </div>
+            )}
 
-          {/* Error Message */}
-          {error && (
-            <div className="p-3 mb-6 bg-red-50 border border-red-200 rounded-xl">
-              <p className="text-sm text-red-600">{error}</p>
-            </div>
-          )}
+            {/* Error Message */}
+            {error && (
+              <div className="p-3 mb-5 bg-red-50 border border-red-200 rounded-xl text-center">
+                <p className="text-sm text-red-600">{error}</p>
+              </div>
+            )}
 
-          {/* Form - visible si no hay token o si falló la auto verificación */}
-          <form onSubmit={handleVerify} className="space-y-6">
-            {/* Email */}
-            <div className="space-y-2">
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-900">
-                Correo electrónico
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="tu@correo.com"
-                className="w-full h-12 px-4 border border-gray-200 rounded-xl text-base placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
-                disabled={isLoading}
-                autoComplete="email"
-              />
-            </div>
+            {/* 6-digit code inputs */}
+            <form onSubmit={handleVerify}>
+              <div className="mb-5">
+                <label className="block text-sm font-semibold text-gray-700 mb-3 text-center">
+                  Código de verificación
+                </label>
+                <div className="flex justify-center gap-2.5">
+                  {digits.map((digit, i) => (
+                    <input
+                      key={i}
+                      ref={(el) => {
+                        inputRefs.current[i] = el;
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={1}
+                      value={digit}
+                      onChange={(e) => handleDigitChange(i, e.target.value)}
+                      onKeyDown={(e) => handleKeyDown(i, e)}
+                      onPaste={i === 0 ? handlePaste : undefined}
+                      disabled={isLoading}
+                      className={`w-12 h-14 text-center text-xl font-bold border-2 rounded-xl transition-all duration-200 outline-none
+                        ${digit ? "border-[#FF8C00] bg-orange-50" : "border-gray-200 bg-white"}
+                        focus:border-[#FF8C00] focus:ring-2 focus:ring-[#FF8C00]/20 focus:bg-orange-50
+                        disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed
+                        text-gray-900 placeholder:text-gray-300`}
+                      aria-label={`Dígito ${i + 1}`}
+                    />
+                  ))}
+                </div>
+              </div>
 
-            {/* Code */}
-            <div className="space-y-2">
-              <label htmlFor="code" className="block text-sm font-semibold text-gray-900">
-                Código de verificación
-              </label>
-              <input
-                id="code"
-                type="text"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                placeholder="000000"
-                className="w-full h-12 px-4 text-center text-2xl tracking-[0.5em] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
-                disabled={isLoading}
-                inputMode="numeric"
-              />
-            </div>
-
-            {/* Timer + Resend */}
-            <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
-              <div className="flex items-center gap-2 text-gray-700">
-                <Clock className="w-5 h-5" />
-                <span className="text-sm font-medium">
-                  Código vence en:{" "}
-                  <span className="text-orange-600 font-semibold">{formatTime(timeLeft ?? 0)}</span>
+              {/* Timer */}
+              <div className="flex items-center justify-center gap-2 mb-5">
+                <Clock className="w-4 h-4 text-gray-400" />
+                <span className="text-sm text-gray-500">
+                  El código expira en{" "}
+                  <span
+                    className={`font-semibold ${timeLeft <= 60 ? "text-red-500" : "text-[#FF8C00]"}`}
+                  >
+                    {formatTime(timeLeft)}
+                  </span>
                 </span>
               </div>
+
+              {/* Verify Button */}
+              <button
+                type="submit"
+                disabled={isLoading || code.length !== CODE_LENGTH || !email}
+                className="w-full h-12 bg-linear-to-r from-[#FF8C00] to-[#FFA940] hover:from-[#E67E00] hover:to-[#FF8C00] disabled:from-gray-300 disabled:to-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-200 shadow-sm"
+              >
+                {isLoading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Verificando…
+                  </span>
+                ) : (
+                  "Verificar cuenta"
+                )}
+              </button>
+            </form>
+
+            {/* Divider */}
+            <div className="my-5 border-t border-gray-100" />
+
+            {/* Resend section */}
+            <div className="text-center">
+              <p className="text-sm text-gray-500 mb-2">
+                ¿No recibiste el código?
+              </p>
               <button
                 type="button"
                 onClick={handleResend}
-                disabled={(timeLeft ?? 0) > 0 && (token ? true : false) || isLoading}
-                className="flex items-center gap-1 px-3 py-1 text-sm font-medium text-orange-600 hover:text-orange-700 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+                disabled={resendCooldown > 0 || isLoading}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF8C00] hover:text-[#E67E00] disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
-                Reenviar
+                {resendCooldown > 0
+                  ? `Reenviar en ${resendCooldown}s`
+                  : "Reenviar código"}
               </button>
             </div>
-
-            {/* Verify Button */}
-            <button
-              type="submit"
-              disabled={isLoading || code.length !== 6 || !email}
-              className="w-full h-12 px-4 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
-            >
-              {isLoading ? "Verificando..." : "Verificar código"}
-            </button>
-          </form>
+          </div>
         </div>
 
-        {/* Footer */}
-        <p className="text-center text-sm text-gray-600 mt-6">
-          ¿No recibiste el código?{" "}
-          <button className="text-orange-600 hover:text-orange-700 font-semibold">Contacta soporte</button>
+        {/* Footer hint */}
+        <p className="text-center text-xs text-gray-400 mt-4">
+          Revisa tu bandeja de entrada y la carpeta de spam
         </p>
       </div>
     </div>
-  )
+  );
 }

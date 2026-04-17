@@ -326,7 +326,13 @@ export default function AuthPage() {
     setIsEmailLoading(true);
 
     try {
-      await registerOwnerEmail(email, { source: "landing" });
+      const result = await registerOwnerEmail(email, { source: "landing" });
+
+      if (result.pendingVerification) {
+        // Ya existe pero no verificado → redirigir a verificación
+        window.location.href = `/verify-email?email=${encodeURIComponent(result.correo || email)}`;
+        return;
+      }
 
       // Rybbit: signup completado con email
       trackSignupCompleted({
@@ -334,9 +340,8 @@ export default function AuthPage() {
         plan_key: "free",
       });
 
-      setSuccessMessage(
-        "¡Registro exitoso! Revisa tu correo electrónico para verificar tu cuenta y establecer tu contraseña.",
-      );
+      // Redirigir directamente a la pantalla de verificación con el correo
+      window.location.href = `/verify-email?email=${encodeURIComponent(email)}`;
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "No se pudo registrar el correo.";
