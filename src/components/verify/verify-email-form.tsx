@@ -5,6 +5,7 @@ import type React from "react";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { Clock, RotateCcw, ShieldCheck } from "lucide-react";
+import Image from "next/image";
 
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
 const CODE_LENGTH = 6;
@@ -242,22 +243,48 @@ export default function VerifyEmailForm() {
 
   return (
     <div className="min-h-screen bg-linear-to-b from-[#FFF8F0] to-white flex items-center justify-center p-4 font-sans">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md mx-auto">
+        {/* Logo — identical to AuthLogin */}
+        <div className="flex items-center justify-center gap-3 mb-8">
+          <div className="relative w-12 h-12">
+            <Image
+              src="/EasyOrder.png"
+              alt="EasyOrder Logo"
+              fill
+              className="object-contain"
+              priority
+            />
+          </div>
+          <span
+            className="text-3xl"
+            style={{
+              background:
+                "linear-gradient(to bottom, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+              color: "transparent",
+              fontFamily: "'vag-rounded-Thin', sans-serif",
+            }}
+          >
+            easy order
+          </span>
+        </div>
+
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-lg ring-1 ring-gray-100 overflow-hidden">
-          {/* Orange header band */}
-          <div className="bg-linear-to-r from-[#FF8C00] to-[#FFA940] px-8 py-6 text-center">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-white/20 backdrop-blur-sm rounded-full mb-3">
+        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
+          {/* Header */}
+          <div className="text-center px-8 pt-8 pb-6">
+            <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-primary rounded-full mb-4">
               <ShieldCheck className="w-7 h-7 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-white mb-1">
+            <h1 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
               Verifica tu cuenta
             </h1>
-            <p className="text-white/90 text-sm">
+            <p className="text-neutral-600">
               {maskedEmail ? (
                 <>
                   Enviamos un código de 6 dígitos a{" "}
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-neutral-900">
                     {maskedEmail}
                   </span>
                 </>
@@ -268,25 +295,25 @@ export default function VerifyEmailForm() {
           </div>
 
           {/* Body */}
-          <div className="px-8 py-6">
+          <div className="px-8 pb-8">
             {/* Info */}
             {info && (
-              <div className="p-3 mb-5 bg-green-50 border border-green-200 rounded-xl text-sm text-green-700 text-center">
-                {info}
+              <div className="p-4 mb-6 bg-green-50 border border-green-200 rounded-xl">
+                <p className="text-sm text-green-700 text-center">{info}</p>
               </div>
             )}
 
             {/* Error Message */}
             {error && (
-              <div className="p-3 mb-5 bg-red-50 border border-red-200 rounded-xl text-center">
-                <p className="text-sm text-red-600">{error}</p>
+              <div className="p-4 mb-6 bg-red-50 border border-red-200 rounded-xl">
+                <p className="text-sm text-red-600 text-center">{error}</p>
               </div>
             )}
 
             {/* 6-digit code inputs */}
             <form onSubmit={handleVerify}>
-              <div className="mb-5">
-                <label className="block text-sm font-semibold text-gray-700 mb-3 text-center">
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-neutral-700 mb-3 text-center">
                   Código de verificación
                 </label>
                 <div className="flex justify-center gap-2.5">
@@ -305,11 +332,11 @@ export default function VerifyEmailForm() {
                       onKeyDown={(e) => handleKeyDown(i, e)}
                       onPaste={i === 0 ? handlePaste : undefined}
                       disabled={isLoading}
-                      className={`w-12 h-14 text-center text-xl font-bold border-2 rounded-xl transition-all duration-200 outline-none
-                        ${digit ? "border-[#FF8C00] bg-orange-50" : "border-gray-200 bg-white"}
-                        focus:border-[#FF8C00] focus:ring-2 focus:ring-[#FF8C00]/20 focus:bg-orange-50
-                        disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed
-                        text-gray-900 placeholder:text-gray-300`}
+                      className={`w-12 h-14 text-center text-2xl font-bold border-2 rounded-xl transition-all duration-200 outline-none
+                        ${digit ? "border-primary-orange bg-orange-50" : "border-neutral-200 bg-white"}
+                        focus:border-primary-orange focus:ring-2 focus:ring-primary-orange/20 focus:bg-orange-50
+                        disabled:bg-neutral-100 disabled:text-neutral-400 disabled:cursor-not-allowed
+                        text-neutral-900 placeholder:text-neutral-300`}
                       aria-label={`Dígito ${i + 1}`}
                     />
                   ))}
@@ -317,12 +344,12 @@ export default function VerifyEmailForm() {
               </div>
 
               {/* Timer */}
-              <div className="flex items-center justify-center gap-2 mb-5">
-                <Clock className="w-4 h-4 text-gray-400" />
-                <span className="text-sm text-gray-500">
+              <div className="flex items-center justify-center gap-2 mb-6">
+                <Clock className="w-4 h-4 text-neutral-400" />
+                <span className="text-sm text-neutral-500">
                   El código expira en{" "}
                   <span
-                    className={`font-semibold ${timeLeft <= 60 ? "text-red-500" : "text-[#FF8C00]"}`}
+                    className={`font-semibold ${timeLeft <= 60 ? "text-error" : "text-primary-orange"}`}
                   >
                     {formatTime(timeLeft)}
                   </span>
@@ -333,32 +360,54 @@ export default function VerifyEmailForm() {
               <button
                 type="submit"
                 disabled={isLoading || code.length !== CODE_LENGTH || !email}
-                className="w-full h-12 bg-linear-to-r from-[#FF8C00] to-[#FFA940] hover:from-[#E67E00] hover:to-[#FF8C00] disabled:from-gray-300 disabled:to-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-200 shadow-sm"
+                className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-primary-orange hover:bg-orange-600 text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <>
+                    <svg
+                      className="animate-spin w-5 h-5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                    >
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                      />
+                    </svg>
                     Verificando…
-                  </span>
+                  </>
                 ) : (
                   "Verificar cuenta"
                 )}
               </button>
             </form>
 
-            {/* Divider */}
-            <div className="my-5 border-t border-gray-100" />
+            {/* Divider — same style as AuthLogin */}
+            <div className="flex items-center gap-4 my-6">
+              <div className="flex-1 h-px bg-neutral-200" />
+              <span className="text-sm text-neutral-500">¿problemas?</span>
+              <div className="flex-1 h-px bg-neutral-200" />
+            </div>
 
             {/* Resend section */}
             <div className="text-center">
-              <p className="text-sm text-gray-500 mb-2">
+              <p className="text-sm text-neutral-500 mb-3">
                 ¿No recibiste el código?
               </p>
               <button
                 type="button"
                 onClick={handleResend}
                 disabled={resendCooldown > 0 || isLoading}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF8C00] hover:text-[#E67E00] disabled:text-gray-400 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-orange hover:text-orange-600 disabled:text-neutral-400 disabled:cursor-not-allowed transition-colors"
               >
                 <RotateCcw className="w-4 h-4" />
                 {resendCooldown > 0
@@ -370,7 +419,7 @@ export default function VerifyEmailForm() {
         </div>
 
         {/* Footer hint */}
-        <p className="text-center text-xs text-gray-400 mt-4">
+        <p className="text-center text-sm text-neutral-500 mt-6">
           Revisa tu bandeja de entrada y la carpeta de spam
         </p>
       </div>
