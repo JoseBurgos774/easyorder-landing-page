@@ -176,19 +176,27 @@ export default function HeroPLG() {
         metadata: { form_type: "inline_hero" },
       });
 
-      if (result.success) {
-        if (result.pendingVerification) {
-          trackRegistrationPendingVerification({
-            auth_method: "email",
-            email_domain: emailDomain,
-          });
-        } else {
-          trackSignupCompleted({ auth_method: "email" });
-        }
+      if (result.pendingVerification) {
+        trackRegistrationPendingVerification({
+          auth_method: "email",
+          email_domain: emailDomain,
+        });
 
         trackCBQCustomEvent("InlineEmailFormSuccess", {
           location: "hero",
-          pending_verification: result.pendingVerification || false,
+          pending_verification: true,
+        });
+
+        window.location.href = `/verify-email?email=${encodeURIComponent(result.correo || email)}`;
+        return;
+      }
+
+      if (result.success) {
+        trackSignupCompleted({ auth_method: "email" });
+
+        trackCBQCustomEvent("InlineEmailFormSuccess", {
+          location: "hero",
+          pending_verification: false,
         });
 
         // Redirigir a verificación de correo
