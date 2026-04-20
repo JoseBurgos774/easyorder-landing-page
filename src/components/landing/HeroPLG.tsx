@@ -1,9 +1,20 @@
-'use client'
+"use client";
 
-import { Button } from '@/components/ui/button'
-import { trackCBQCTAClick, trackCBQCustomEvent, trackCBQLead } from '@/lib/signals-gateway'
-import { trackSignupStarted, trackLandingSectionViewed, trackFeatureUsed, trackEmailSubmitted, trackSignupCompleted, trackRegistrationPendingVerification } from '@/lib/rybbit-tracking'
-import { motion } from 'framer-motion'
+import { Button } from "@/components/ui/button";
+import {
+  trackCBQCTAClick,
+  trackCBQCustomEvent,
+  trackCBQLead,
+} from "@/lib/signals-gateway";
+import {
+  trackSignupStarted,
+  trackLandingSectionViewed,
+  trackFeatureUsed,
+  trackEmailSubmitted,
+  trackSignupCompleted,
+  trackRegistrationPendingVerification,
+} from "@/lib/rybbit-tracking";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   Calendar,
@@ -18,197 +29,209 @@ import {
   BarChart3,
   HelpCircle,
   Loader2,
-} from 'lucide-react'
-import Image from 'next/image'
-import { useAuthModal } from '@/contexts/AuthModalContext'
-import { useEffect, useRef, useState } from 'react'
-import { registerOwnerEmail } from '@/lib/api/auth'
+} from "lucide-react";
+import Image from "next/image";
+import { useAuthModal } from "@/contexts/AuthModalContext";
+import { useEffect, useRef, useState } from "react";
+import { registerOwnerEmail } from "@/lib/api/auth";
 
 const trustBadges = [
-  { icon: CreditCard, text: 'Sin tarjeta de crédito' },
-  { icon: Clock, text: 'Configuración en 5 min' },
-  { icon: Calendar, text: 'Cancela cuando quieras' },
-]
+  { icon: CreditCard, text: "Sin tarjeta de crédito" },
+  { icon: Clock, text: "Configuración en 5 min" },
+  { icon: Calendar, text: "Cancela cuando quieras" },
+];
 
 const benefits = [
-  { icon: QrCode, text: 'QR para menú digital' },
-  { icon: Wallet, text: 'Control de pagos' },
-  { icon: Package, text: 'Gestión de stock' },
-  { icon: BarChart3, text: 'Reportes en tiempo real' },
-]
+  { icon: QrCode, text: "QR para menú digital" },
+  { icon: Wallet, text: "Control de pagos" },
+  { icon: Package, text: "Gestión de stock" },
+  { icon: BarChart3, text: "Reportes en tiempo real" },
+];
 
 const stats = [
-  { value: '500+', label: 'Restaurantes activos' },
-  { value: '10 min', label: 'Cierre promedio' },
-  { value: '0%', label: 'Comisiones ocultas' },
-  { value: '14 días', label: 'Trial gratis' },
-]
+  { value: "500+", label: "Restaurantes activos" },
+  { value: "10 min", label: "Cierre promedio" },
+  { value: "0%", label: "Comisiones ocultas" },
+  { value: "14 días", label: "Trial gratis" },
+];
 
 export default function HeroPLG() {
-  const { openModal } = useAuthModal()
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const hasTrackedVideoRef = useRef(false)
-  const sectionRef = useRef<HTMLElement | null>(null)
-  const hasTrackedSectionRef = useRef(false)
-  
+  const { openModal } = useAuthModal();
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const hasTrackedVideoRef = useRef(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const hasTrackedSectionRef = useRef(false);
+
   // Inline email form state
-  const [email, setEmail] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitSuccess, setSubmitSuccess] = useState(false)
-  const [submitError, setSubmitError] = useState('')
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     // Track PLG Landing View
-    trackCBQCustomEvent('PLGLandingView', {
-      page: 'home',
-      section: 'hero',
-    })
-  }, [])
+    trackCBQCustomEvent("PLGLandingView", {
+      page: "home",
+      section: "hero",
+    });
+  }, []);
 
   // Track section viewed con IntersectionObserver
   useEffect(() => {
-    if (!sectionRef.current || hasTrackedSectionRef.current) return
+    if (!sectionRef.current || hasTrackedSectionRef.current) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
-            trackLandingSectionViewed({ section_key: 'hero' })
-            hasTrackedSectionRef.current = true
-            observer.disconnect()
+            trackLandingSectionViewed({ section_key: "hero" });
+            hasTrackedSectionRef.current = true;
+            observer.disconnect();
           }
-        })
+        });
       },
-      { threshold: 0.4 }
-    )
+      { threshold: 0.4 },
+    );
 
-    observer.observe(sectionRef.current)
-    return () => observer.disconnect()
-  }, [])
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
+    const video = videoRef.current;
+    if (!video) return;
 
-    const playAttempt = video.play()
-    if (playAttempt && typeof playAttempt.catch === 'function') {
+    const playAttempt = video.play();
+    if (playAttempt && typeof playAttempt.catch === "function") {
       playAttempt.catch(() => {
         // Browser blocked autoplay, no action needed
-      })
+      });
     }
-  }, [])
+  }, []);
 
   const handleTrialCTA = () => {
     // Rybbit: signup_started
-    trackSignupStarted({ cta_location: 'hero' })
+    trackSignupStarted({ cta_location: "hero" });
 
     trackCBQLead({
-      contentName: 'PLG Hero Trial CTA',
-      contentCategory: 'CTA',
+      contentName: "PLG Hero Trial CTA",
+      contentCategory: "CTA",
       value: 30,
-    })
+    });
     trackCBQCTAClick({
-      ctaName: 'Prueba Gratis 14 Días',
-      ctaLocation: 'hero_plg_main',
-    })
-    trackCBQCustomEvent('PLGTrialCTAClicked', {
-      plan_type: 'trial',
-      location: 'hero',
-    })
-    openModal()
-  }
+      ctaName: "Prueba Gratis 14 Días",
+      ctaLocation: "hero_plg_main",
+    });
+    trackCBQCustomEvent("PLGTrialCTAClicked", {
+      plan_type: "trial",
+      location: "hero",
+    });
+    openModal();
+  };
 
   const handleSecondaryClick = () => {
     trackCBQCTAClick({
-      ctaName: 'Ver Cómo Funciona',
-      ctaLocation: 'hero_plg_secondary',
-    })
+      ctaName: "Ver Cómo Funciona",
+      ctaLocation: "hero_plg_secondary",
+    });
     // Smooth scroll to HowItWorks section
-    document.getElementById('como-funciona')?.scrollIntoView({ behavior: 'smooth' })
-  }
+    document
+      .getElementById("como-funciona")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const handleVideoPlay = () => {
-    if (hasTrackedVideoRef.current) return
-    hasTrackedVideoRef.current = true
+    if (hasTrackedVideoRef.current) return;
+    hasTrackedVideoRef.current = true;
 
     // Rybbit: feature_used
-    trackFeatureUsed({ feature_key: 'video_played', context: 'hero' })
+    trackFeatureUsed({ feature_key: "video_played", context: "hero" });
 
-    trackCBQCustomEvent('PLGVideoPlayed', {
-      video_id: 'hero_demo',
-      location: 'hero_plg',
-    })
-  }
+    trackCBQCustomEvent("PLGVideoPlayed", {
+      video_id: "hero_demo",
+      location: "hero_plg",
+    });
+  };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!email || isSubmitting) return
+    e.preventDefault();
+    if (!email || isSubmitting) return;
 
-    setIsSubmitting(true)
-    setSubmitError('')
-    setSubmitSuccess(false)
+    setIsSubmitting(true);
+    setSubmitError("");
+    setSubmitSuccess(false);
 
     // Track email submission attempt
-    const emailDomain = email.split('@')[1]
-    trackEmailSubmitted({ email_domain: emailDomain })
+    const emailDomain = email.split("@")[1];
+    trackEmailSubmitted({ email_domain: emailDomain });
     trackCBQLead({
-      contentName: 'Hero Inline Email Form',
-      contentCategory: 'Lead Capture',
+      contentName: "Hero Inline Email Form",
+      contentCategory: "Lead Capture",
       value: 40,
-    })
+    });
 
     try {
       const result = await registerOwnerEmail(email, {
-        source: 'landing_hero_inline',
-        metadata: { form_type: 'inline_hero' }
-      })
+        source: "landing_hero_inline",
+        metadata: { form_type: "inline_hero" },
+      });
 
       if (result.success) {
-        setSubmitSuccess(true)
-        setEmail('')
-        
         if (result.pendingVerification) {
-          trackRegistrationPendingVerification({ auth_method: 'email', email_domain: emailDomain })
+          trackRegistrationPendingVerification({
+            auth_method: "email",
+            email_domain: emailDomain,
+          });
         } else {
-          trackSignupCompleted({ auth_method: 'email' })
+          trackSignupCompleted({ auth_method: "email" });
         }
 
-        trackCBQCustomEvent('InlineEmailFormSuccess', {
-          location: 'hero',
-          pending_verification: result.pendingVerification || false
-        })
+        trackCBQCustomEvent("InlineEmailFormSuccess", {
+          location: "hero",
+          pending_verification: result.pendingVerification || false,
+        });
+
+        // Redirigir a verificación de correo
+        window.location.href = `/verify-email?email=${encodeURIComponent(result.correo || email)}`;
+        return;
       } else {
-        setSubmitError(result.message || 'Error al registrar el correo')
+        setSubmitError(result.message || "Error al registrar el correo");
       }
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : 'Error al procesar la solicitud'
-      setSubmitError(errorMsg)
-      trackCBQCustomEvent('InlineEmailFormError', {
-        location: 'hero',
-        error: errorMsg
-      })
+      const errorMsg =
+        error instanceof Error
+          ? error.message
+          : "Error al procesar la solicitud";
+      setSubmitError(errorMsg);
+      trackCBQCustomEvent("InlineEmailFormError", {
+        location: "hero",
+        error: errorMsg,
+      });
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   return (
-    <section ref={sectionRef} className="relative min-h-screen flex items-center overflow-hidden bg-gradient-soft">
+    <section
+      ref={sectionRef}
+      className="relative min-h-screen flex items-center overflow-hidden bg-gradient-soft"
+    >
       {/* Background decorations */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
           animate={{ y: [0, -20, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
           className="absolute top-20 right-10 w-72 h-72 bg-primary-yellow/20 rounded-full blur-3xl"
         />
         <motion.div
           animate={{ y: [0, 20, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
           className="absolute bottom-20 left-10 w-96 h-96 bg-primary-orange/15 rounded-full blur-3xl"
         />
         <motion.div
           animate={{ x: [0, 15, 0] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
           className="absolute top-1/2 left-1/3 w-64 h-64 bg-success/10 rounded-full blur-3xl"
         />
       </div>
@@ -228,8 +251,7 @@ export default function HeroPLG() {
               transition={{ delay: 0.3 }}
               className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
             >
-              Tu restaurante{' '}
-              <span className="gradient-text">funcionando</span>
+              Tu restaurante <span className="gradient-text">funcionando</span>
               <br />
               en 10 minutos
             </motion.h1>
@@ -260,13 +282,16 @@ export default function HeroPLG() {
               className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8 p-4 rounded-lg"
             >
               {benefits.map((benefit, index) => {
-                const Icon = benefit.icon
+                const Icon = benefit.icon;
                 return (
-                  <div key={index} className="flex items-center gap-2 text-neutral-700">
+                  <div
+                    key={index}
+                    className="flex items-center gap-2 text-neutral-700"
+                  >
                     <Icon className="w-5 h-5 text-[#4d9863]" />
                     <span className="text-sm font-medium">{benefit.text}</span>
                   </div>
-                )
+                );
               })}
             </motion.div>
 
@@ -280,9 +305,12 @@ export default function HeroPLG() {
               {submitSuccess ? (
                 <div className="bg-[#eaf6ee] border-2 border-[#4d9863] rounded-2xl p-6 text-center">
                   <CheckCircle className="w-12 h-12 text-[#4d9863] mx-auto mb-3" />
-                  <h3 className="text-xl font-bold text-neutral-900 mb-2">¡Registro exitoso!</h3>
+                  <h3 className="text-xl font-bold text-neutral-900 mb-2">
+                    ¡Registro exitoso!
+                  </h3>
                   <p className="text-neutral-700">
-                    Revisa tu correo para verificar tu cuenta y comenzar a usar EasyOrder.
+                    Revisa tu correo para verificar tu cuenta y comenzar a usar
+                    EasyOrder.
                   </p>
                 </div>
               ) : (
@@ -350,8 +378,7 @@ export default function HeroPLG() {
               </motion.div>
             )}
 
-
-      {/* Trust Badges */}
+            {/* Trust Badges */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -359,13 +386,16 @@ export default function HeroPLG() {
               className="flex flex-wrap gap-x-6 gap-y-3 mb-6"
             >
               {trustBadges.map((badge, index) => {
-                const Icon = badge.icon
+                const Icon = badge.icon;
                 return (
-                  <div key={index} className="flex items-center gap-2 text-neutral-600">
+                  <div
+                    key={index}
+                    className="flex items-center gap-2 text-neutral-600"
+                  >
                     <Icon className="w-5 h-5 text-[#4d9863]" />
                     <span className="text-sm font-medium">{badge.text}</span>
                   </div>
-                )
+                );
               })}
             </motion.div>
             {/* Social Proof */}
@@ -377,10 +407,13 @@ export default function HeroPLG() {
             >
               <div className="flex -space-x-2">
                 {[
-                  { name: 'Lilou', src: '/restaurantes/Lilou.png' },
-                  { name: 'San Lucero', src: '/restaurantes/San Lucero.jpg' },
-                  { name: 'Taberna del León', src: '/restaurantes/Taberna del Leon.png' },
-                  { name: 'Trastevere', src: '/restaurantes/Trastevere.png' },
+                  { name: "Lilou", src: "/restaurantes/Lilou.png" },
+                  { name: "San Lucero", src: "/restaurantes/San Lucero.jpg" },
+                  {
+                    name: "Taberna del León",
+                    src: "/restaurantes/Taberna del Leon.png",
+                  },
+                  { name: "Trastevere", src: "/restaurantes/Trastevere.png" },
                 ].map((restaurant, i) => (
                   <div
                     key={i}
@@ -399,12 +432,15 @@ export default function HeroPLG() {
               <div>
                 <div className="flex items-center gap-1 mb-1">
                   {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="w-4 h-4 fill-primary-yellow text-primary-yellow" />
+                    <Star
+                      key={i}
+                      className="w-4 h-4 fill-primary-yellow text-primary-yellow"
+                    />
                   ))}
                 </div>
                 <p className="text-sm text-neutral-600">
-                  <span className="font-semibold">500+ restaurantes</span> cierran el día con
-                  easy order
+                  <span className="font-semibold">500+ restaurantes</span>{" "}
+                  cierran el día con easy order
                 </p>
               </div>
             </motion.div>
@@ -451,7 +487,7 @@ export default function HeroPLG() {
                     preload="auto"
                     onPlay={handleVideoPlay}
                   />
-                  
+
                   {/* Overlay gradient at bottom */}
                   <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white/80 to-transparent" />
                 </div>
@@ -474,9 +510,13 @@ export default function HeroPLG() {
               {/* Help Bubble */}
               <motion.div
                 animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="absolute -top-4 -right-4 bg-white rounded-xl shadow-xl p-3 flex items-center gap-2"
-                style={{ cursor: 'pointer', opacity: 0.95 }}
+                style={{ cursor: "pointer", opacity: 0.95 }}
               >
                 <div className="w-10 h-10 bg-[#4d9863]/10 rounded-lg flex items-center justify-center">
                   <CheckCircle className="w-6 h-6 text-[#4d9863]" />
@@ -489,7 +529,12 @@ export default function HeroPLG() {
 
               <motion.div
                 animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: 1.5,
+                }}
                 className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-xl p-3 flex items-center gap-2"
               >
                 <div className="w-10 h-10 bg-[#4d9863]/10 rounded-lg flex items-center justify-center">
@@ -513,13 +558,14 @@ export default function HeroPLG() {
         >
           {stats.map((stat, index) => (
             <div key={index} className="text-center">
-              <p className="text-3xl md:text-4xl font-bold gradient-text mb-2">{stat.value}</p>
+              <p className="text-3xl md:text-4xl font-bold gradient-text mb-2">
+                {stat.value}
+              </p>
               <p className="text-sm text-neutral-600">{stat.label}</p>
             </div>
           ))}
         </motion.div>
       </div>
     </section>
-  )
+  );
 }
-
