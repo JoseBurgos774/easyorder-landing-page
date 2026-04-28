@@ -17,10 +17,9 @@ export const resolvePortalBaseUrls = () => {
 };
 
 export const getRoleDestinations = (rolId: number): RoleOption[] => {
-  if ([1, 3, 10].includes(rolId)) return ["admin"];
+  if ([1, 3, 4, 10].includes(rolId)) return ["admin"];
   if (rolId === 6) return [];
   if ([7, 9].includes(rolId)) return ["mesero"];
-  if (rolId === 4) return ["admin", "mesero"];
   return [];
 };
 
@@ -111,7 +110,7 @@ export const getDestinationByRole = (
     return buildDestinationUrl(targets[preferredRole], nextPath);
   }
 
-  if ([1, 3, 10].includes(usuario.rol_id)) {
+  if ([1, 3, 4, 10].includes(usuario.rol_id)) {
     return buildDestinationUrl(targets.admin, nextPath);
   }
 

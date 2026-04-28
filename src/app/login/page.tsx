@@ -98,23 +98,7 @@ export default function LoginPage() {
     async (usuario: CoreAuthenticatedUser, preferredRole?: RoleOption) => {
       const nextPath = getCurrentNextPath();
 
-      if (usuario.rol_id === 4 && !preferredRole) {
-        setResolviendoPortal(false);
-        setUsuarioPendiente(usuario);
-        return;
-      }
-
       setResolviendoPortal(true);
-
-      if (usuario.rol_id === 4 && preferredRole) {
-        const selectedApp =
-          preferredRole === "admin" ? "administracion" : "meseros";
-        try {
-          await selectCentralizedStrictApp(selectedApp);
-        } catch {
-          // Si falla la persistencia, continuamos redirección para no bloquear al usuario.
-        }
-      }
 
       const target = getDestinationByRole(usuario, nextPath, preferredRole);
       if (target) {
@@ -152,9 +136,9 @@ export default function LoginPage() {
         if (cancelled) return;
 
         if (active?.authenticated && active.usuario) {
-          if (active.usuario.rol_id === 4) {
-            // Si ya existe sesión activa y se recarga /login, por defecto enviamos a Gestión.
-            void doRedirectByRole(active.usuario, "admin");
+          // Dueño y Gerente siempre van a gestión directamente
+          if ([3, 4].includes(active.usuario.rol_id)) {
+            void doRedirectByRole(active.usuario);
             return;
           }
 
