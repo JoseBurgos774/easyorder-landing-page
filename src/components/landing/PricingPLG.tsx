@@ -293,10 +293,10 @@ export default function PricingPLG() {
           </p>
 
           {/* Billing Toggle */}
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex items-center justify-center gap-3">
             <span
               className={cn(
-                'font-medium transition-colors',
+                'font-medium transition-colors whitespace-nowrap',
                 billingCycle === 'monthly' ? 'text-neutral-900' : 'text-neutral-400'
               )}
             >
@@ -305,20 +305,22 @@ export default function PricingPLG() {
             <button
               onClick={handleBillingToggle}
               className={cn(
-                "relative w-[52px] h-[44px] rounded-full transition-colors",
-                billingCycle === 'monthly' ? 'bg-[#fff6da]' : 'bg-[#eaf6ee]'
+                "relative inline-flex items-center w-14 h-8 rounded-full transition-colors flex-shrink-0",
+                billingCycle === 'monthly' ? 'bg-neutral-200' : 'bg-[#4d9863]'
               )}
               data-checked={billingCycle === 'annual'}
+              aria-label={`Cambiar a facturación ${billingCycle === 'monthly' ? 'anual' : 'mensual'}`}
             >
               <motion.div
-                animate={{ x: billingCycle === 'annual' ? 20 : 0 }}
+                animate={{ x: billingCycle === 'annual' ? 24 : 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                className="absolute top-1.5 left-1.5 w-[32px] h-[32px] bg-white rounded-full shadow-md"
+                className="absolute w-6 h-6 bg-white rounded-full shadow-md"
+                style={{ left: '4px' }}
               />
             </button>
             <span
               className={cn(
-                'font-medium transition-colors',
+                'font-medium transition-colors whitespace-nowrap',
                 billingCycle === 'annual' ? 'text-neutral-900' : 'text-neutral-400'
               )}
             >
