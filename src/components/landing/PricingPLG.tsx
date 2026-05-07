@@ -133,7 +133,7 @@ const trustElements = [
 
 export default function PricingPLG() {
   const { openModal } = useAuthModal()
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual')
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const sectionRef = useRef<HTMLElement | null>(null)
   const hasTrackedSectionRef = useRef(false)
