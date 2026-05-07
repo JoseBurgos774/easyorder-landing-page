@@ -292,7 +292,7 @@ const faqs = [
 export default function PlanesPage() {
   const { openModal } = useAuthModal()
   const router = useRouter()
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual')
   const [expandedCategory, setExpandedCategory] = useState<string | null>('General')
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
