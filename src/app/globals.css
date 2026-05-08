@@ -2,6 +2,17 @@
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap");
 
 @font-face {
+  font-family: 'chilllax-Semibold';
+  src: url('../web/fonts/Chillax-Semibold.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.font-chillax-semibold {
+  font-family: 'chilllax-Semibold', sans-serif;
+}
+
+@font-face {
   font-family: 'vag-rounded-Thin';
   src: url('../font/VAG-Rounded-Thin.ttf') format('truetype');
   font-weight: normal;

@@ -184,14 +184,14 @@ export default function Navbar() {
               />
             </div>
             <span
-              className="text-2xl"
+              className="text-2xl font-chillax-semibold"
               style={{
                 background:
                   "linear-gradient(to bottom, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 color: "transparent",
-                fontFamily: "'vag-rounded-bold', sans-serif",
+                fontFamily: "'chilllax-Semibold', sans-serif",
               }}
             >
               easy order
