@@ -9,12 +9,13 @@ import {
     CheckCircle2,
     Copy,
     Gift,
+    Loader2,
+    Mail,
     ShieldCheck,
     Sparkles,
     Ticket,
 } from 'lucide-react'
-import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 
 const steps = [
@@ -38,21 +39,27 @@ const steps = [
 export default function ActivatePage() {
     const searchParams = useSearchParams()
     const initialCode = searchParams.get('code')?.trim() ?? ''
+    const [email, setEmail] = useState('')
     const [couponCode, setCouponCode] = useState(initialCode)
     const [copyState, setCopyState] = useState<'idle' | 'copied'>('idle')
+    const [validatingEmail, setValidatingEmail] = useState(false)
 
     useEffect(() => {
         setCouponCode(initialCode)
     }, [initialCode])
 
     const normalizedCode = couponCode.trim().toUpperCase()
-    const continueHref = useMemo(() => {
-        if (!normalizedCode) {
-            return '/auth'
-        }
 
-        return `/auth?couponCode=${encodeURIComponent(normalizedCode)}`
-    }, [normalizedCode])
+    const handleContinueWithValidation = async () => {
+        try{
+        alert('Función de validación de correo no implementada. Continuando sin validación.');
+        } catch (error) {
+            alert('Error al validar. Intenta de nuevo.')
+            console.error('Email validation error:', error)
+        } finally {
+            setValidatingEmail(false)
+        }
+    }
 
     const handleCopyCode = async () => {
         if (!normalizedCode) return
@@ -65,8 +72,6 @@ export default function ActivatePage() {
             setCopyState('idle')
         }
     }
-
-    const hasCode = normalizedCode.length > 0
 
     return (
         <>
@@ -117,74 +122,111 @@ export default function ActivatePage() {
                             <div className="relative">
                                 <div className="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary-yellow/20 via-white to-primary-orange/10 blur-2xl" />
                                 <div className="rounded-[2rem] border border-white/70 bg-white/90 p-6 shadow-[0_30px_80px_rgba(15,23,42,0.12)] backdrop-blur-sm md:p-8">
-                                    <div className="flex items-center justify-between gap-3">
+                                    <form className="space-y-6" onSubmit={(event) => event.preventDefault()}>
+                                        {/* Email Section */}
                                         <div>
-                                            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-orange">
-                                                Tu cupón
-                                            </p>
-                                            <h2 className="mt-2 text-2xl font-bold text-neutral-950">
-                                                {hasCode ? 'Código detectado' : 'Ingresa tu código'}
-                                            </h2>
+                                            <div className="mb-4 flex items-center justify-between">
+                                                <div>
+                                                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-orange">
+                                                        Tu correo
+                                                    </p>
+                                                    <h3 className="mt-1 text-lg font-bold text-neutral-950">
+                                                        Correo electrónico
+                                                    </h3>
+                                                </div>
+                                                <div className="rounded-full bg-primary-yellow/10 p-2 text-primary-orange">
+                                                    <Mail className="h-5 w-5" />
+                                                </div>
+                                            </div>
+
+                                            <label className="block">
+                                                <input
+                                                    type="email"
+                                                    value={email}
+                                                    onChange={(event) => setEmail(event.target.value)}
+                                                    placeholder="tu@correo.com"
+                                                    className="h-12 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-sm text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:border-primary-orange focus:bg-white"
+                                                    disabled={validatingEmail}
+                                                />
+                                            </label>
                                         </div>
-                                        <div className="rounded-full bg-primary-yellow/10 p-3 text-primary-orange">
-                                            <Gift className="h-6 w-6" />
-                                        </div>
-                                    </div>
 
-                                    <form className="mt-6 space-y-4" onSubmit={(event) => event.preventDefault()}>
-                                        <label className="block">
-                                            <span className="mb-2 block text-sm font-semibold text-neutral-700">
-                                                Código de cupón
-                                            </span>
-                                            <input
-                                                value={couponCode}
-                                                onChange={(event) => setCouponCode(event.target.value)}
-                                                placeholder="TU CUPÓN AQUÍ"
-                                                className="h-14 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base font-medium uppercase tracking-[0.16em] text-neutral-900 outline-none transition placeholder:tracking-normal placeholder:text-neutral-400 focus:border-primary-orange focus:bg-white"
-                                                autoComplete="off"
-                                                spellCheck={false}
-                                            />
-                                        </label>
+                                        {/* Coupon Code Section */}
+                                        <div>
+                                            <div className="mb-4 flex items-center justify-between">
+                                                <div>
+                                                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-orange">
+                                                        Tu cupón
+                                                    </p>
+                                                    <h2 className="mt-1 text-lg font-bold text-neutral-950">
+                                                        {initialCode ? 'Código detectado' : 'Ingresa tu cupón'}
+                                                    </h2>
+                                                </div>
+                                                <div className="rounded-full bg-primary-yellow/10 p-2 text-primary-orange">
+                                                    <Gift className="h-5 w-5" />
+                                                </div>
+                                            </div>
 
-                                        <div className="flex flex-col gap-3 sm:flex-row">
-                                            <Button
-                                                type="button"
-                                                size="xl"
-                                                className="flex-1"
-                                                onClick={handleCopyCode}
-                                                variant="secondary"
-                                                disabled={!hasCode}
-                                            >
-                                                <Copy className="mr-2 h-4 w-4" />
-                                                {copyState === 'copied' ? 'Copiado' : 'Copiar código'}
-                                            </Button>
+                                            <label className="block">
+                                                <span className="mb-2 block text-sm font-semibold text-neutral-700">
+                                                    Código de cupón
+                                                </span>
+                                                <input
+                                                    value={couponCode}
+                                                    onChange={(event) => setCouponCode(event.target.value)}
+                                                    placeholder="EJEMPLO123"
+                                                    className="h-14 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-4 text-base font-medium uppercase tracking-[0.16em] text-neutral-900 outline-none transition placeholder:tracking-normal placeholder:text-neutral-400 focus:border-primary-orange focus:bg-white"
+                                                    autoComplete="off"
+                                                    spellCheck={false}
+                                                />
+                                            </label>
 
-                                            <Button asChild size="xl" className="flex-1">
-                                                <Link href={continueHref}>
-                                                    Continuar al canje
-                                                    <ArrowRight className="ml-2 h-5 w-5" />
-                                                </Link>
-                                            </Button>
+                                            <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                                                <Button
+                                                    type="button"
+                                                    size="lg"
+                                                    className="flex-1"
+                                                    onClick={handleCopyCode}
+                                                    variant="secondary"
+                                                    disabled={!normalizedCode}
+                                                >
+                                                    <Copy className="mr-2 h-4 w-4" />
+                                                    {copyState === 'copied' ? 'Copiado' : 'Copiar código'}
+                                                </Button>
+
+                                                <Button
+                                                    type="button"
+                                                    size="lg"
+                                                    className="flex-1"
+                                                    onClick={handleContinueWithValidation}
+                                                    disabled={!email.trim() || validatingEmail}
+                                                >
+                                                    {validatingEmail ? (
+                                                        <>
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                            Validando...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            Continuar al canje
+                                                            <ArrowRight className="ml-2 h-5 w-5" />
+                                                        </>
+                                                    )}
+                                                </Button>
+                                            </div>
+
+                                            {normalizedCode && (
+                                                <div className="mt-3 rounded-lg bg-emerald-50 p-3 ring-1 ring-emerald-100">
+                                                    <div className="flex items-start gap-3">
+                                                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-600" />
+                                                        <p className="text-sm text-emerald-700">
+                                                            El código se mantiene en el siguiente paso
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     </form>
-
-                                    {/* <div className={cn('mt-6 rounded-2xl p-5', hasCode ? 'bg-emerald-50 ring-1 ring-emerald-100' : 'bg-neutral-50 ring-1 ring-neutral-100')}>
-                                        <div className="flex items-start gap-3">
-                                            <div className={cn('mt-0.5 rounded-full p-2', hasCode ? 'bg-emerald-100 text-emerald-600' : 'bg-neutral-200 text-neutral-500')}>
-                                                <CheckCircle2 className="h-4 w-4" />
-                                            </div>
-                                            <div>
-                                                <p className="font-semibold text-neutral-900">
-                                                    {hasCode ? 'Cupón listo para usar' : 'Pega tu cupón para continuar'}
-                                                </p>
-                                                <p className="mt-1 text-sm leading-6 text-neutral-600">
-                                                    {hasCode
-                                                        ? `El código ${normalizedCode} ya quedó cargado y se mantiene en el siguiente paso.`
-                                                        : 'Cuando cargues /activate?code=TU_CODIGO, el valor se prellena automáticamente.'}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div> */}
                                 </div>
                             </div>
                         </div>
