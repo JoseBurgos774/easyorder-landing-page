@@ -11,6 +11,13 @@
 .font-chillax-semibold {
   font-family: 'chilllax-Semibold', sans-serif;
 }
+.font-vag-rounded-thin {
+  font-family: 'vag-rounded-Thin', sans-serif;
+}
+.font-vag-rounded-bold {
+  font-family: 'vag-rounded-bold', sans-serif, 24px;
+}
+
 
 @font-face {
   font-family: 'vag-rounded-Thin';
