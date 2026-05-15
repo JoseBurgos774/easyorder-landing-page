@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import AuthLogin from "./AuthLogin";
+import { trackAdsConversion } from "@/lib/gtag";
 
 interface WhatsAppOTPResponse {
   magic_token?: string;
@@ -85,6 +86,7 @@ export default function AuthModal({
   }, [isOpen, onClose]);
 
   const handleWhatsAppSubmit = async (phone: string) => {
+    trackAdsConversion();
     if (onWhatsAppSubmit) {
       return await onWhatsAppSubmit(phone);
     } else {
@@ -94,6 +96,7 @@ export default function AuthModal({
   };
 
   const handleGoogleClick = () => {
+    trackAdsConversion();
     if (onGoogleClick) {
       onGoogleClick();
     } else {
@@ -102,6 +105,7 @@ export default function AuthModal({
   };
 
   const handleFacebookClick = () => {
+    trackAdsConversion();
     if (onFacebookClick) {
       onFacebookClick();
     } else {
