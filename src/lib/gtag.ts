@@ -60,6 +60,16 @@ export const trackDemoFormSubmit = (data: any) => {
   }
 };
 
+export const trackAdsConversion = () => {
+  if (typeof window !== "undefined" && window.gtag) {
+    window.gtag("event", "conversion", {
+      send_to: "AW-16665796631/_tJTCPusy60cEJfA74o-",
+      value: 1.0,
+      currency: "MXN",
+    });
+  }
+};
+
 export const trackPricingClick = (plan: string) => {
   event({
     action: "select_content",
