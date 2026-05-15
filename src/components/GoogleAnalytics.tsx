@@ -37,6 +37,7 @@ export default function GoogleAnalytics() {
             gtag('config', '${gtag.GA_TRACKING_ID}', {
               page_path: window.location.pathname,
             });
+            gtag('config', 'AW-16665796631');
           `,
         }}
       />
