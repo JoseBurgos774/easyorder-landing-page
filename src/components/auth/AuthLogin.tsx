@@ -1,5 +1,6 @@
 'use client'
 
+import { trackAdsConversion } from '@/lib/gtag'
 import { cn } from '@/lib/utils'
 import { getCoreApiBaseUrl } from '@/lib/api/auth'
 import Image from 'next/image'
@@ -228,6 +229,7 @@ export default function AuthLogin({
   const handleEmailSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!email) return
+    trackAdsConversion()
     onEmailSubmit?.(email)
   }
 

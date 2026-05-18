@@ -24,8 +24,8 @@ import { useEffect, useState } from "react";
 const navItems = [
   { label: "Funciones", href: "/funciones", isAnchor: false },
   { label: "Planes", href: "/precios", isAnchor: false },
-  { label: "Documentación", href: "/docs", isAnchor: false },
-  { label: "Capacitación", href: "/capacitacion", isAnchor: false },
+  // { label: "Documentación", href: "/docs", isAnchor: false },
+  // { label: "Capacitación", href: "/capacitacion", isAnchor: false },
   { label: "Ayuda", href: "/centro-de-ayuda", isAnchor: false },
 ];
 
@@ -170,11 +170,11 @@ export default function Navbar() {
           : "bg-transparent",
       )}
     >
-      <div className="container-custom">
-        <div className="flex items-center justify-between h-20">
+      <div className="container-custom ">
+        <div className="flex h-20 ">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
-            <div className="relative w-12 h-12">
+          <Link href="/" className="flex items-center">
+            <div className="relative w-16 h-16">
               <Image
                 src="/EasyOrder.png"
                 alt="easyorder Logo"
@@ -183,23 +183,21 @@ export default function Navbar() {
                 priority
               />
             </div>
-            <span
-              className="text-2xl font-chillax-semibold"
-              style={{
-                background:
-                  "linear-gradient(to bottom, rgb(255, 193, 7) 0%, rgb(255, 140, 0) 50%, rgb(231, 76, 60) 100%)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                color: "transparent",
-                fontFamily: "'chilllax-Semibold', sans-serif",
-              }}
-            >
-              easy order
-            </span>
+            <div className="relative w-38 h-38 ml-2">
+              <Image
+                src="/easy-order-text.png"
+                alt="easyorder Logo"
+                fill
+                className="object-contain"
+                priority
+                >
+              </Image>
+            </div>
+            
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-8 ml-12">
+          <div className="hidden lg:flex items-center gap-8 flex-1 justify-center">
             {navItems.map((item) =>
               item.isAnchor ? (
                 <a
@@ -224,7 +222,7 @@ export default function Navbar() {
                   href={item.href}
                   onClick={() => handleLinkClick(item.label, item.href)}
                   className={cn(
-                    "text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300 min-h-[44px] inline-flex items-center",
+                    "text-sm font-semibold transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300 min-h-[44px] inline-flex items-center px-6",
                     item.label === "Descarga"
                       ? "text-[#F7A42C] after:w-full after:bg-[#F7A42C]"
                       : cn(
@@ -244,7 +242,7 @@ export default function Navbar() {
             <Link
               href="/descarga"
               onClick={() => handleLinkClick("Descargar", "/descarga")}
-              className="inline-flex items-center justify-center min-h-[44px] px-5 text-sm font-semibold text-primary-orange bg-orange-50/50 border border-primary-orange/30 rounded-full hover:bg-primary-orange hover:text-white hover:border-primary-orange hover:shadow-md transition-all duration-300"
+              className="inline-flex items-center justify-center min-h-[44px] px-12 text-sm font-semibold text-primary-orange bg-white border border-primary-orange rounded-full hover:bg-primary-orange hover:text-white hover:border-primary-orange hover:shadow-md transition-all duration-300"
             >
               Descargar
             </Link>
@@ -252,7 +250,7 @@ export default function Navbar() {
             <Link
               href="/login"
               onClick={handleLoginClick}
-              className="inline-flex items-center justify-center min-h-[44px] px-5 text-sm font-semibold text-black-700 bg-white border border-neutral-200 shadow-sm rounded-full hover:text-primary-orange hover:border-primary-orange/30 hover:bg-orange-50/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+              className="inline-flex items-center justify-center min-h-[44px] px-12 text-sm font-semibold text-black-700 bg-white border border-black/30 shadow-sm rounded-full hover:text-primary-orange hover:border-primary-orange/30 hover:bg-orange-50/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
             >
               {isResolvingLogin ? "Ingresando..." : "Ingresar"}
             </Link>

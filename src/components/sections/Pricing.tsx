@@ -106,7 +106,7 @@ const plans = [
 
 export default function Pricing() {
   const { openModal } = useAuthModal()
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual')
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const router = useRouter()
 

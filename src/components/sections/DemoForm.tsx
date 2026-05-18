@@ -114,6 +114,7 @@ export default function DemoForm() {
       label: 'Demo Form Submitted',
       value: 1,
     })
+    gtag.trackAdsConversion()
 
     // Track en Facebook Pixel
     // Los parámetros UTM se capturan automáticamente desde localStorage/sessionStorage
