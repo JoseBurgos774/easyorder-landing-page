@@ -294,7 +294,9 @@ export default function DescargaPage() {
                         >
                             {/* App Store */}
                             <motion.a
-                                href="#"
+                                href="https://apps.apple.com/us/app/easy-order/id6767426566"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 whileHover={{ scale: 1.05, y: -4 }}
                                 whileTap={{ scale: 0.95 }}
                                 className="inline-flex items-center gap-4 bg-neutral-900 text-white px-8 py-4.5 rounded-2xl font-bold shadow-2xl hover:bg-neutral-800 transition-all group"
@@ -311,7 +313,9 @@ export default function DescargaPage() {
 
                             {/* Google Play */}
                             <motion.a
-                                href="#"
+                                href="https://play.google.com/store/apps/details?id=com.easyorder.easyorderv1"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 whileHover={{ scale: 1.05, y: -4 }}
                                 whileTap={{ scale: 0.95 }}
                                 className="inline-flex items-center gap-4 bg-white text-neutral-900 px-8 py-4.5 rounded-2xl font-bold shadow-xl border border-neutral-200 hover:bg-neutral-50 transition-all group"
@@ -773,7 +777,9 @@ export default function DescargaPage() {
                                         className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4"
                                     >
                                         <motion.a
-                                            href="#"
+                                            href="https://apps.apple.com/us/app/easy-order/id6767426566"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             whileHover={{ scale: 1.05, y: -2 }}
                                             whileTap={{ scale: 0.95 }}
                                             className="inline-flex items-center justify-center gap-4 bg-neutral-900 text-white px-10 py-4.5 rounded-2xl font-bold shadow-2xl hover:bg-neutral-800 transition-all group"
@@ -784,7 +790,9 @@ export default function DescargaPage() {
                                             App Store
                                         </motion.a>
                                         <motion.a
-                                            href="#"
+                                            href="https://play.google.com/store/apps/details?id=com.easyorder.easyorderv1"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             whileHover={{ scale: 1.05, y: -2 }}
                                             whileTap={{ scale: 0.95 }}
                                             className="inline-flex items-center justify-center gap-4 bg-white text-neutral-900 px-10 py-4.5 rounded-2xl font-bold border border-neutral-200 shadow-xl hover:bg-neutral-50 transition-all group"
