@@ -1,0 +1,9 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  ci:
+    uses: NexgenSystemsMX/ci-templates/.github/workflows/ci-node.yml@main
+    with:
+      node-version: "20"
