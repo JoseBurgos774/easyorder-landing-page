@@ -36,6 +36,10 @@ yarn-error.log*
 # Vercel
 .vercel
 
+# Claude Code: ignora SOLO los ajustes locales; NO ignores .claude/ completo
+# (ahi viven los skills de spec-kit) ni .specify/ ni specs/ ni tasks.md.
+.claude/settings.local.json
+
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
