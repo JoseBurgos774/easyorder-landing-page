@@ -487,6 +487,18 @@ export const trackWhatsAppClick = (source: string) => {
   });
 };
 
+// Descarga de app - clic en botón Play Store / App Store (evento GetApp)
+// Confirma intención real de descarga, no solo carga de página.
+// Checklist Meta Ads -> CRM (2026-07-07), bloque 01 (Burgos), item 05.
+export const trackGetApp = (store: "android" | "ios", location: string) => {
+  trackFBCustomEvent("GetApp", {
+    store,
+    click_source: location,
+    content_name: "App Download Click",
+    content_category: "App Download",
+  });
+};
+
 // Search - Si se implementa búsqueda
 export const trackSearch = (searchTerm: string) => {
   trackFBEvent("Search", {

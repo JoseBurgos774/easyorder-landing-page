@@ -2,6 +2,30 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Sin versión] - 2026-07-10
+
+### 📊 Trazabilidad Meta Ads → CRM (checklist reunión 2026-07-07, bloques Burgos)
+
+Detalle completo en `Docs/TRAZABILIDAD_META_ADS_CRM_2026-07-10.md`.
+
+#### Pixel de Meta
+- **Fix `PageView`**: eliminada la doble inicialización del pixel en
+  `FacebookPixel.tsx` (competían el `<Script>` inline e `initFacebookPixel()`).
+  Ahora se dispara **un solo `PageView` por vista** (carga + navegación SPA).
+- **Nuevo evento `GetApp`** (`facebook-pixel.ts`) en los botones de descarga de
+  `/descarga` (App Store / Google Play), para medir intención real de descarga.
+- **Evento `Contact`** garantizado en los clics de WhatsApp cableados.
+
+#### Llave de JavaScript (WhatsApp)
+- **Nueva utilidad `src/lib/whatsapp.ts`**: arma el mensaje de WhatsApp
+  prellenado embebiendo **fuente** (`utm_source`) e **intención** (`utm_content`)
+  como línea `Ref EO: <fuente>/<intención>[/<campaña>]` para atribución en el CRM.
+- Cableada en widget flotante, Características, FAQ, Contacto y Pricing Enterprise.
+
+#### Pendiente
+- Verificación manual con Meta Pixel Helper y prueba end-to-end con UTM.
+- Contrato con CRM (parser de `Ref EO:`) a cargo de Esteban.
+
 ## [1.2.1] - 2026-02-11
 
 ### 📞 Actualización de Contacto

@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, HelpCircle, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import Link from 'next/link'
+import { openWhatsApp } from '@/lib/whatsapp'
 
 const faqs = [
   {
@@ -225,6 +226,14 @@ export default function FAQ() {
                 href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20pregunta%20sobre%20EasyOrder"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  openWhatsApp({
+                    intent: 'pregunta_faq',
+                    text: 'Hola, tengo una pregunta sobre EasyOrder',
+                    source: 'faq_asesor',
+                  })
+                }}
               >
                 <Button size="lg">
                   Hablar con un Asesor
