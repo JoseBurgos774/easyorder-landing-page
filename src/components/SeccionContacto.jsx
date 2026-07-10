@@ -17,6 +17,7 @@ import {
 import useOnScreen from "../hooks/useOnScreen.js";
 import { trackContactFormSubmit as trackFBContact, trackWhatsAppClick as trackFBWhatsApp } from "../lib/facebook-pixel";
 import { trackCBQContact, trackCBQContactFormInteraction } from "../lib/signals-gateway";
+import { buildWhatsAppUrl } from "../lib/whatsapp";
 
 export default function SeccionContacto() {
   const [formulario, setFormulario] = useState({
@@ -269,7 +270,8 @@ export default function SeccionContacto() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
                     trackFBWhatsApp('contact_form');
                     trackCBQContact({
                       contentName: 'WhatsApp Contact',
@@ -277,6 +279,15 @@ export default function SeccionContacto() {
                       value: 75,
                       source: 'contact_form'
                     });
+                    // Mensaje dinamico con fuente + intencion desde los UTM.
+                    window.open(
+                      buildWhatsAppUrl({
+                        intent: 'modernizar_restaurante',
+                        text: 'Hola, me interesa modernizar mi restaurante',
+                      }),
+                      '_blank',
+                      'noopener,noreferrer'
+                    );
                   }}
                   style={{
                     backgroundColor: "#25D366",
