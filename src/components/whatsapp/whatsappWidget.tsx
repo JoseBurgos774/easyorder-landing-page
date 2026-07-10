@@ -4,10 +4,7 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import * as gtag from '@/lib/gtag'
-
-const WHATSAPP_NUMBER = '526672729302'
-const WHATSAPP_MESSAGE = 'Hola,%20me%20interesa%20saber%20más%20sobre%20EasyOrder'
-const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`
+import { openWhatsApp } from '@/lib/whatsapp'
 
 const HIDDEN_PATHS = ['/login', '/auth', '/forgot-password', '/reset-password', '/verify-email']
 
@@ -33,7 +30,12 @@ export default function WhatsAppWidget() {
       category: 'Contact',
       label: 'Floating WhatsApp Button',
     })
-    window.open(WHATSAPP_URL, '_blank', 'noopener,noreferrer')
+    // La llave arma el mensaje con fuente + intencion desde los UTM y dispara Contact.
+    openWhatsApp({
+      intent: 'contacto_ventas',
+      text: 'Hola, me interesa saber más sobre EasyOrder',
+      source: 'floating_widget',
+    })
   }
 
   return (

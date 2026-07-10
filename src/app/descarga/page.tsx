@@ -23,6 +23,7 @@ import {
     Settings,
     Receipt
 } from 'lucide-react'
+import { trackGetApp } from '@/lib/facebook-pixel'
 
 const fadeUp = {
     initial: { opacity: 0, y: 30 },
@@ -297,6 +298,7 @@ export default function DescargaPage() {
                                 href="https://apps.apple.com/us/app/easy-order/id6767426566"
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={() => trackGetApp('ios', 'descarga_page_hero')}
                                 whileHover={{ scale: 1.05, y: -4 }}
                                 whileTap={{ scale: 0.95 }}
                                 className="inline-flex items-center gap-4 bg-neutral-900 text-white px-8 py-4.5 rounded-2xl font-bold shadow-2xl hover:bg-neutral-800 transition-all group"
@@ -316,6 +318,7 @@ export default function DescargaPage() {
                                 href="https://play.google.com/store/apps/details?id=com.easyorder.easyorderv1"
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={() => trackGetApp('android', 'descarga_page_hero')}
                                 whileHover={{ scale: 1.05, y: -4 }}
                                 whileTap={{ scale: 0.95 }}
                                 className="inline-flex items-center gap-4 bg-white text-neutral-900 px-8 py-4.5 rounded-2xl font-bold shadow-xl border border-neutral-200 hover:bg-neutral-50 transition-all group"

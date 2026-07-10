@@ -1,21 +1,23 @@
 'use client'
 
-import { FB_PIXEL_ID, initFacebookPixel } from '@/lib/facebook-pixel'
+import { FB_PIXEL_ID } from '@/lib/facebook-pixel'
 import { usePathname, useSearchParams } from 'next/navigation'
 import Script from 'next/script'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 export default function FacebookPixel() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const isFirstRender = useRef(true)
 
   useEffect(() => {
-    // Inicializar el pixel cuando el componente se monte
-    initFacebookPixel()
-  }, [])
-
-  useEffect(() => {
-    // Track page view cuando cambie la ruta
+    // El <Script> inline es el UNICO inicializador del pixel (incluye Signals
+    // Gateway) y ya dispara el PageView inicial. Aqui solo emitimos PageView en
+    // las navegaciones SPA posteriores, evitando duplicar el de la carga inicial.
+    if (isFirstRender.current) {
+      isFirstRender.current = false
+      return
+    }
     if (typeof window !== 'undefined' && window.fbq) {
       window.fbq('track', 'PageView')
     }

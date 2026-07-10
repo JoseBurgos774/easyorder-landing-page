@@ -13,6 +13,7 @@ import {
 import { trackSignupStarted, trackLandingSectionViewed, trackFeatureUsed } from '@/lib/rybbit-tracking'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
+import { openWhatsApp } from '@/lib/whatsapp'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -235,7 +236,12 @@ export default function PricingPLG() {
         value: 200,
         source: 'pricing_plg',
       })
-      window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+      // Mensaje dinamico (fuente + intencion) y evento Contact del pixel.
+      openWhatsApp({
+        intent: 'plan_enterprise',
+        text: 'Hola, me interesa el plan Enterprise',
+        source: 'pricing_enterprise',
+      })
       return
     }
 
