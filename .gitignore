@@ -26,12 +26,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Local env files
-.env*.local
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Env files (todos menos el ejemplo)
+.env
+.env.*
+!.env.example
 
 # Vercel
 .vercel
