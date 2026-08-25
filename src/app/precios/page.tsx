@@ -1,5 +1,7 @@
 'use client'
 
+import { openWhatsApp } from '@/lib/whatsapp'
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -348,7 +350,12 @@ export default function PlanesPage() {
     }
 
     if (planId === 'enterprise') {
-      window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+      // Mensaje con Ref EO (fuente/intencion/campana) + evento Contact del pixel.
+      openWhatsApp({
+        intent: 'plan_enterprise',
+        text: 'Hola, me interesa el plan Enterprise',
+        source: 'precios_enterprise',
+      })
       return
     }
 
@@ -1010,10 +1017,10 @@ export default function PlanesPage() {
                 compromiso.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <a
-                  href="https://wa.me/526672729302?text=Hola,%20necesito%20ayuda%20para%20elegir%20un%20plan"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  intent="asesoria_plan"
+                  text="Hola, necesito ayuda para elegir un plan"
+                  source="precios_bottom_cta"
                   className={buttonVariants({
                     size: 'lg',
                     className: "bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer"
@@ -1027,7 +1034,7 @@ export default function PlanesPage() {
                   }}
                 >
                   Hablar con Ventas
-                </a>
+                </WhatsAppLink>
                 <Link href="/terminos-condiciones">
                   <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10 w-full sm:w-auto">
                     Ver Términos y Condiciones

@@ -3,6 +3,7 @@
 import RecursosAdicionales from '@/components/capacitacion/RecursosAdicionales'
 import VistaHerramientas from '@/components/capacitacion/VistaHerramientas'
 import VistaRoles from '@/components/capacitacion/VistaRoles'
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button } from '@/components/ui/button'
@@ -203,15 +204,15 @@ export default function CapacitacionPage() {
                 <Button size="xl" onClick={openModal}>
                   Comenzar Gratis
                 </Button>
-                <a
-                  href="https://wa.me/526672729302?text=Hola,%20necesito%20ayuda%20con%20EasyOrder"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  intent="soporte"
+                  text="Hola, necesito ayuda con EasyOrder"
+                  source="capacitacion_cta_soporte"
                 >
                   <Button variant="outline" size="xl">
                     Hablar con Soporte
                   </Button>
-                </a>
+                </WhatsAppLink>
               </div>
             </motion.div>
           </div>
