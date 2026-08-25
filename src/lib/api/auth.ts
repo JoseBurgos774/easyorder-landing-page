@@ -9,6 +9,8 @@
  * The function appends "/register" to this base.
  */
 
+import { getCleanUTMParams } from "@/hooks/useUTMTracking";
+
 export interface RegisterOwnerExtras {
   /** source of signup, e.g. 'landing', 'stripe', etc */
   source?: string;
@@ -123,9 +125,13 @@ export async function registerOwnerEmail(
   ensureConfigured();
 
   const url = `${AUTH_BASE_URL}/register`;
+  // Los UTM viajan planos (utm_source, utm_medium, ...) igual que en el cliente
+  // de analytics, para que el CRM use el mismo parser en los dos canales.
+  // Sin esto todo registro por correo llega al CRM como "directo / general".
   const payload: Record<string, unknown> = {
     correo_electronico: email,
     correo: email,
+    ...getCleanUTMParams(),
   };
 
   if (extras && typeof extras === "object") {

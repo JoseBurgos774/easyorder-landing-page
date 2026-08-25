@@ -1,5 +1,6 @@
 'use client'
 
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import { Button } from '@/components/ui/button'
 import { motion } from 'framer-motion'
 import {
@@ -164,15 +165,15 @@ export default function RecursosAdicionales() {
           </div>
 
           <div className="mt-10 text-center">
-            <a
-              href="https://wa.me/526672729302?text=Hola,%20necesito%20ayuda%20con%20EasyOrder"
-              target="_blank"
-              rel="noopener noreferrer"
+            <WhatsAppLink
+              intent="soporte"
+              text="Hola, necesito ayuda con EasyOrder"
+              source="recursos_soporte"
             >
               <Button variant="secondary" size="lg">
                 Contactar Soporte
               </Button>
-            </a>
+            </WhatsAppLink>
           </div>
         </motion.div>
 

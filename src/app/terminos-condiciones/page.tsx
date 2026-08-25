@@ -1,3 +1,4 @@
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import type { Metadata } from 'next'
@@ -428,14 +429,14 @@ export default function TerminosCondiciones() {
                 <p className="text-neutral-700 mb-6">
                   Nuestro equipo legal está disponible para aclarar cualquier duda que tengas.
                 </p>
-                <a
-                  href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20consulta%20legal"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  intent="consulta_legal"
+                  text="Hola, tengo una consulta legal"
+                  source="terminos_contacto"
                   className="inline-block bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
                 >
                   Contactar Área Legal
-                </a>
+                </WhatsAppLink>
               </div>
             </div>
           </div>

@@ -13,7 +13,8 @@
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
     "type-check": "tsc --noEmit",
     "verify-stripe": "node scripts/verify-stripe-config.js",
-    "verify-fb-pixel": "node scripts/verify-facebook-pixel.cjs"
+    "verify-fb-pixel": "node scripts/verify-facebook-pixel.cjs",
+    "verify-utm-whatsapp": "node scripts/verify-utm-whatsapp.cjs"
   },
   "dependencies": {
     "@elevenlabs/react": "^0.15.0",
