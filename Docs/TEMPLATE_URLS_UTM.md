@@ -1,5 +1,27 @@
 # 📊 Template de Google Sheet para Gestión de URLs con UTM
 
+> ## ⚠️ PARCIALMENTE DESACTUALIZADO — leer antes de usar
+>
+> Las **convenciones de nomenclatura** de este documento ya no aplican. La
+> especificación vigente está en **[ATRIBUCION_UTM.md](./ATRIBUCION_UTM.md)**.
+>
+> Lo que cambió:
+>
+> | | Este documento (viejo) | Vigente |
+> |---|---|---|
+> | `utm_content` | Variante creativa (`video_demo`, `imagen_hero`) | **Intención** (`demo_presencial`, `prueba_gratuita`, `descarga`) |
+> | `utm_source` | `facebook`, `instagram`, `email`, `whatsapp` | `meta`, `tiktok`, `google` |
+> | `utm_medium` | `cpc`, `social`, `influencer`, `referral` | `paid`, `cpc`, `social` |
+> | URL destino | Siempre `https://easyorder.mx` | Landing según la intención (`/landing/demo-presencial`, `/landing/prueba-gratuita`, `/descarga`) |
+>
+> **Por qué importa:** `utm_content` es el campo que llena "Intención" en el CRM.
+> Si se etiqueta con la variante creativa, ese campo se llena con basura. Para
+> distinguir creativos entre sí se usa `utm_campaign`, único por anuncio.
+>
+> Lo que **sí sigue sirviendo** de este documento: la estructura del Google
+> Sheet, la fórmula para generar URLs, y los acortadores. Solo hay que sustituir
+> los valores de las columnas por los de la especificación vigente.
+
 Esta guía te ayuda a crear y gestionar URLs con parámetros UTM de forma organizada para todas tus campañas de marketing.
 
 ---
