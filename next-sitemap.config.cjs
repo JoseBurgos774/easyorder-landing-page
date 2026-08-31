@@ -6,7 +6,17 @@ module.exports = {
   sitemapSize: 5000,
   changefreq: "weekly",
   priority: 0.7,
-  exclude: ["/admin/*", "/api/*", "/_next/*", "/404", "/500", "/Legacy/*"],
+  // /landing/* son paginas de trafico pagado (noindex): fuera del sitemap para
+  // que no compitan con / y /precios en organico.
+  exclude: [
+    "/admin/*",
+    "/api/*",
+    "/_next/*",
+    "/404",
+    "/500",
+    "/Legacy/*",
+    "/landing/*",
+  ],
   alternateRefs: [
     {
       href: "https://easyorder.mx",
