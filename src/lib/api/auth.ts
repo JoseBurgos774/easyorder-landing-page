@@ -98,7 +98,7 @@ export async function loginWithGoogle(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -165,7 +165,7 @@ export async function registerOwnerEmail(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -220,7 +220,7 @@ export async function resendVerificationEmail(email: string): Promise<string> {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -395,7 +395,7 @@ export async function getCentralizedActiveSession(): Promise<CoreActiveSessionRe
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -436,7 +436,7 @@ export async function selectCentralizedStrictApp(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -483,7 +483,7 @@ export async function loginWithEmailPasswordCentralized(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -528,7 +528,7 @@ export async function loginWithGoogleCentralized(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -573,7 +573,7 @@ export async function loginWithFacebookCentralized(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -612,7 +612,7 @@ export async function getFacebookAuthUrl(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -634,6 +634,8 @@ export interface RequestOTPResponse {
   expira_en_segundos?: number;
   codigo?: string;
   magic_token?: string;
+  canal?: "whatsapp" | "email" | string;
+  es_nuevo?: boolean;
 }
 
 export async function requestWhatsAppOTP(
@@ -666,7 +668,7 @@ export async function requestWhatsAppOTP(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -717,7 +719,7 @@ export async function loginWithWhatsAppCentralized(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -767,7 +769,7 @@ export async function verifyWhatsAppMagicLink(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -813,7 +815,7 @@ export async function claimWhatsAppSession(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error)) as string | undefined;
+        (data.error || data.mensaje || data.message)) as string | undefined;
       if (maybeMsg) message = maybeMsg;
     } catch {}
     throw new Error(message);

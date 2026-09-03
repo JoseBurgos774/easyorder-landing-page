@@ -75,6 +75,7 @@ export default function LoginPage() {
   const [otpExpireTimer, setOtpExpireTimer] = useState(300);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [whatsappAviso, setWhatsappAviso] = useState<string | null>(null);
   const [usuarioPendiente, setUsuarioPendiente] =
     useState<CoreAuthenticatedUser | null>(null);
 
@@ -430,6 +431,7 @@ export default function LoginPage() {
 
   const handleWhatsappClick = useCallback(() => {
     setError(null);
+    setWhatsappAviso(null);
     setUsuarioPendiente(null);
     setWhatsappStep("phone");
   }, []);
@@ -439,6 +441,7 @@ export default function LoginPage() {
   const handleWhatsappRequestOTP = useCallback(async () => {
     if (!whatsappPhone || !isValidPhoneNumber(whatsappPhone)) return;
     setError(null);
+    setWhatsappAviso(null);
     setCargandoWhatsapp(true);
     setWhatsappResendCooldown(60);
     try {
@@ -448,6 +451,11 @@ export default function LoginPage() {
       setOtpExpireTimer(result.expira_en_segundos || 300);
       setOtpDigits(["", "", "", "", "", ""]);
       setWhatsappStep("code");
+      setWhatsappAviso(
+        result.canal && result.canal !== "whatsapp"
+          ? `No pudimos enviar el código por WhatsApp, te lo enviamos por ${result.canal === "email" ? "correo electrónico" : result.canal}.`
+          : null,
+      );
       setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
 
       // --- SSE Cross-Device: Listen for magic link click ---
@@ -486,6 +494,7 @@ export default function LoginPage() {
     } catch (err) {
       const message = err instanceof Error ? err.message : "No se pudo enviar el código.";
       setError(message);
+      setWhatsappAviso(null);
     } finally {
       setCargandoWhatsapp(false);
     }
@@ -951,6 +960,9 @@ export default function LoginPage() {
                           <p className="mt-1 text-sm text-neutral-600">Enviamos un código de 6 dígitos a</p>
                           <p className="text-sm font-semibold text-neutral-800">{whatsappPhone}</p>
                         </div>
+                        {whatsappAviso && (
+                          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{whatsappAviso}</div>
+                        )}
                         <div className="flex justify-center gap-2" onPaste={handleOtpPaste}>
                           {otpDigits.map((digit, i) => (
                             <input
@@ -990,7 +1002,7 @@ export default function LoginPage() {
                         <div className="flex items-center justify-between">
                           <button
                             type="button"
-                            onClick={() => { setWhatsappStep("phone"); setError(null); setWhatsappResendCooldown(0); }}
+                            onClick={() => { setWhatsappStep("phone"); setError(null); setWhatsappAviso(null); setWhatsappResendCooldown(0); }}
                             className="text-sm text-neutral-500 hover:text-neutral-700 transition"
                           >
                             ← Cambiar número
