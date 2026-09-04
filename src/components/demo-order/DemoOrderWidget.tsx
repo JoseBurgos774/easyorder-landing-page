@@ -1,7 +1,7 @@
 'use client'
 
 import { useConversation } from '@elevenlabs/react'
-import { Mic, MicOff, Phone, X } from 'lucide-react'
+import { Mic, MicOff, Phone, Send, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 // Agente "Demo Pedido en Vivo" (CRM-1587/1588), distinto del agente de
@@ -15,6 +15,11 @@ interface DemoOrderWidgetProps {
   onClose: () => void
 }
 
+interface ChatMessage {
+  source: 'user' | 'ai'
+  message: string
+}
+
 export default function DemoOrderWidget({
   businessName,
   businessType,
@@ -22,10 +27,16 @@ export default function DemoOrderWidget({
   onClose,
 }: DemoOrderWidgetProps) {
   const [isConnecting, setIsConnecting] = useState(false)
+  const [textOnly, setTextOnly] = useState(false)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [textInput, setTextInput] = useState('')
   const startedRef = useRef(false)
 
   const conversation = useConversation({
     agentId: DEMO_AGENT_ID,
+    onMessage: ({ message, source }) => {
+      setMessages((prev) => [...prev, { message, source }])
+    },
   })
 
   const handleEnd = async () => {
@@ -38,26 +49,48 @@ export default function DemoOrderWidget({
     onClose()
   }
 
+  const handleSendText = () => {
+    const text = textInput.trim()
+    if (!text) return
+    conversation.sendUserMessage(text)
+    setTextInput('')
+  }
+
   useEffect(() => {
     if (startedRef.current) return
     startedRef.current = true
 
     const start = async () => {
       setIsConnecting(true)
+      const dynamicVariables = {
+        businessName,
+        businessType,
+        establishment_id: establishmentId,
+      }
+
       try {
+        // Primero intenta con voz (requiere microfono).
         await conversation.startSession({
           agentId: DEMO_AGENT_ID,
           connectionType: 'webrtc',
-          dynamicVariables: {
-            businessName,
-            businessType,
-            establishment_id: establishmentId,
-          },
+          dynamicVariables,
         })
-      } catch (error) {
-        console.error('Error starting demo conversation:', error)
-        setIsConnecting(false)
-        onClose()
+      } catch (voiceError) {
+        console.warn('No se pudo iniciar por voz, cae a modo texto:', voiceError)
+        try {
+          // Sin microfono (bloqueado o no disponible): modo texto, sin audio.
+          await conversation.startSession({
+            agentId: DEMO_AGENT_ID,
+            connectionType: 'webrtc',
+            textOnly: true,
+            dynamicVariables,
+          })
+          setTextOnly(true)
+        } catch (textError) {
+          console.error('Error starting demo conversation (texto):', textError)
+          setIsConnecting(false)
+          onClose()
+        }
       }
     }
 
@@ -90,43 +123,85 @@ export default function DemoOrderWidget({
           </button>
         </div>
 
-        <div className="flex-1 flex items-center justify-center p-6">
-          <div className="text-center">
-            {conversation.status === 'connected' ? (
-              <>
-                <div className="mb-4">
+        {textOnly ? (
+          <>
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {messages.length === 0 && (
+                <p className="text-sm text-neutral-500 text-center mt-4">
+                  Sin microfono disponible, escribe tu pedido como si le hablaras a {businessName}.
+                </p>
+              )}
+              {messages.map((m, i) => (
+                <div key={i} className={`flex ${m.source === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div
-                    className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${
-                      conversation.isSpeaking ? 'animate-pulse' : ''
+                    className={`max-w-[80%] px-3 py-2 rounded-lg text-sm ${
+                      m.source === 'user'
+                        ? 'bg-gradient-primary text-white'
+                        : 'bg-neutral-100 text-neutral-900'
                     }`}
                   >
-                    {conversation.isSpeaking ? (
-                      <Mic className="w-12 h-12 text-white" />
-                    ) : (
-                      <MicOff className="w-12 h-12 text-white" />
-                    )}
+                    {m.message}
                   </div>
                 </div>
-                <p className="text-lg font-medium text-neutral-900 mb-2">
-                  {conversation.isSpeaking ? 'Escuchando...' : 'Habla ahora'}
-                </p>
-                <p className="text-sm text-neutral-700">Ordena como si llamaras a {businessName}</p>
-              </>
-            ) : (
-              <>
-                <div className="mb-4">
-                  <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center animate-pulse">
-                    <Phone className="w-12 h-12 text-neutral-700" />
+              ))}
+            </div>
+            <div className="p-4 border-t border-neutral-100 flex gap-2">
+              <input
+                type="text"
+                value={textInput}
+                onChange={(e) => setTextInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSendText()}
+                placeholder="Escribe tu mensaje..."
+                className="flex-1 px-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary-yellow"
+              />
+              <button
+                onClick={handleSendText}
+                className="w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center flex-shrink-0"
+                aria-label="Enviar"
+              >
+                <Send className="w-4 h-4 text-white" />
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="text-center">
+              {conversation.status === 'connected' ? (
+                <>
+                  <div className="mb-4">
+                    <div
+                      className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${
+                        conversation.isSpeaking ? 'animate-pulse' : ''
+                      }`}
+                    >
+                      {conversation.isSpeaking ? (
+                        <Mic className="w-12 h-12 text-white" />
+                      ) : (
+                        <MicOff className="w-12 h-12 text-white" />
+                      )}
+                    </div>
                   </div>
-                </div>
-                <p className="text-lg font-medium text-neutral-900 mb-2">Conectando...</p>
-                <p className="text-sm text-neutral-700">Preparando tu demo</p>
-              </>
-            )}
+                  <p className="text-lg font-medium text-neutral-900 mb-2">
+                    {conversation.isSpeaking ? 'Escuchando...' : 'Habla ahora'}
+                  </p>
+                  <p className="text-sm text-neutral-700">Ordena como si llamaras a {businessName}</p>
+                </>
+              ) : (
+                <>
+                  <div className="mb-4">
+                    <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center animate-pulse">
+                      <Phone className="w-12 h-12 text-neutral-700" />
+                    </div>
+                  </div>
+                  <p className="text-lg font-medium text-neutral-900 mb-2">Conectando...</p>
+                  <p className="text-sm text-neutral-700">Preparando tu demo</p>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
-        {isConnecting && (
+        {isConnecting && !textOnly && (
           <div className="p-4 border-t border-neutral-100">
             <button
               onClick={handleEnd}
