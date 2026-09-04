@@ -79,9 +79,11 @@ export default function DemoOrderWidget({
         console.warn('No se pudo iniciar por voz, cae a modo texto:', voiceError)
         try {
           // Sin microfono (bloqueado o no disponible): modo texto, sin audio.
+          // websocket (no webrtc/LiveKit): el modo texto no necesita sala ni
+          // participante, y por eso sendUserMessage fallaba con webrtc.
           await conversation.startSession({
             agentId: DEMO_AGENT_ID,
-            connectionType: 'webrtc',
+            connectionType: 'websocket',
             textOnly: true,
             dynamicVariables,
           })
