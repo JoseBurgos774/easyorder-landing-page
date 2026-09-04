@@ -8,13 +8,14 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const DEMO_FORM_SERVICE_URL =
-  process.env.DEMO_FORM_SERVICE_URL || "https://demo-form.easyorder.mx";
+  process.env.DEMO_FORM_SERVICE_URL || "https://demo-form-agentbuilder-dev.up.railway.app";
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const response = await fetch(`${DEMO_FORM_SERVICE_URL}/order-demo-requests`, {
+    // Todas las rutas de easyorder-demo-form-service van bajo /api (ver src/app.js).
+    const response = await fetch(`${DEMO_FORM_SERVICE_URL}/api/order-demo-requests`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
