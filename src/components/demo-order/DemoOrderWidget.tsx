@@ -44,6 +44,7 @@ export default function DemoOrderWidget({
   const [textInput, setTextInput] = useState('')
   const [callbackError, setCallbackError] = useState('')
   const [callTimedOut, setCallTimedOut] = useState(false)
+  const [scheduledFor, setScheduledFor] = useState<string | null>(null)
   const startedRef = useRef(false)
   const callbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -103,13 +104,19 @@ export default function DemoOrderWidget({
       const response = await fetch(`/api/demo-order/${establishmentId}/request-callback`, {
         method: 'POST',
       })
+      const result = await response.json().catch(() => ({}))
       if (!response.ok) {
-        const result = await response.json().catch(() => ({}))
         setCallbackError(result.message || 'No se pudo iniciar la llamada, intenta de nuevo.')
         return
       }
       setStage('calling')
-      callbackTimerRef.current = setTimeout(() => setCallTimedOut(true), CALLBACK_TIMEOUT_MS)
+      // Si partners-api programo la llamada (fuera de la ventana horaria),
+      // el timer de "no llego la llamada" no aplica - ahi si va a tardar.
+      if (result.scheduledFor) {
+        setScheduledFor(result.scheduledFor)
+      } else {
+        callbackTimerRef.current = setTimeout(() => setCallTimedOut(true), CALLBACK_TIMEOUT_MS)
+      }
     } catch {
       setCallbackError('No se pudo conectar con el servidor, intenta de nuevo.')
     }
@@ -223,20 +230,43 @@ export default function DemoOrderWidget({
                   <PhoneCall className="w-12 h-12 text-white" />
                 </div>
               </div>
-              <p className="text-lg font-medium text-neutral-900 mb-2">Te llamamos en un momento</p>
-              <p className="text-sm text-neutral-700 mb-6">
-                Marcaremos a {phone}, contesta cuando veas la llamada entrar.
-              </p>
-              {callTimedOut && (
-                <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-4">
-                  <p className="text-sm text-neutral-700 mb-3">¿No te llegó la llamada?</p>
+              {scheduledFor ? (
+                <>
+                  <p className="text-lg font-medium text-neutral-900 mb-2">Te llamaremos más tarde</p>
+                  <p className="text-sm text-neutral-700 mb-6">
+                    Fuera de horario ahora mismo. Marcaremos a {phone} el{' '}
+                    {new Date(scheduledFor).toLocaleString('es-MX', {
+                      weekday: 'long',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    })}
+                    .
+                  </p>
                   <button
                     onClick={startTextChat}
-                    className="w-full py-2 px-4 bg-gradient-primary hover:opacity-90 text-white font-medium rounded-lg transition-all"
+                    className="w-full py-2 px-4 border border-neutral-200 hover:bg-neutral-50 text-neutral-900 font-medium rounded-lg transition-colors"
                   >
-                    Sigamos por aquí
+                    Mejor escribo ahora
                   </button>
-                </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-lg font-medium text-neutral-900 mb-2">Te llamamos en un momento</p>
+                  <p className="text-sm text-neutral-700 mb-6">
+                    Marcaremos a {phone}, contesta cuando veas la llamada entrar.
+                  </p>
+                  {callTimedOut && (
+                    <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-4">
+                      <p className="text-sm text-neutral-700 mb-3">¿No te llegó la llamada?</p>
+                      <button
+                        onClick={startTextChat}
+                        className="w-full py-2 px-4 bg-gradient-primary hover:opacity-90 text-white font-medium rounded-lg transition-all"
+                      >
+                        Sigamos por aquí
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </div>
