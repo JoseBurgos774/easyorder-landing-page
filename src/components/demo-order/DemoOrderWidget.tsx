@@ -27,6 +27,7 @@ export default function DemoOrderWidget({
   onClose,
 }: DemoOrderWidgetProps) {
   const [isConnecting, setIsConnecting] = useState(false)
+  const [connected, setConnected] = useState(false)
   const [textOnly, setTextOnly] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [textInput, setTextInput] = useState('')
@@ -52,6 +53,8 @@ export default function DemoOrderWidget({
   const handleSendText = () => {
     const text = textInput.trim()
     if (!text) return
+    // El SDK no hace eco del mensaje propio via onMessage, se agrega local.
+    setMessages((prev) => [...prev, { source: 'user', message: text }])
     conversation.sendUserMessage(text)
     setTextInput('')
   }
@@ -75,6 +78,7 @@ export default function DemoOrderWidget({
           connectionType: 'webrtc',
           dynamicVariables,
         })
+        setConnected(true)
       } catch (voiceError) {
         console.warn('No se pudo iniciar por voz, cae a modo texto:', voiceError)
         try {
@@ -88,6 +92,7 @@ export default function DemoOrderWidget({
             dynamicVariables,
           })
           setTextOnly(true)
+          setConnected(true)
         } catch (textError) {
           console.error('Error starting demo conversation (texto):', textError)
           setIsConnecting(false)
@@ -101,10 +106,14 @@ export default function DemoOrderWidget({
   }, [])
 
   return (
-    <>
-      <div className="fixed inset-0 bg-black/50 z-[9998]" onClick={handleEnd} />
-
-      <div className="fixed bottom-4 left-4 right-4 max-h-[500px] md:inset-auto md:bottom-6 md:right-6 md:w-96 md:h-[600px] bg-white rounded-2xl shadow-soft z-[9999] flex flex-col">
+    <div
+      className="fixed inset-0 bg-black/50 z-[9998] flex items-center justify-center p-4"
+      onClick={handleEnd}
+    >
+      <div
+        className="w-full max-w-sm h-[600px] max-h-[85vh] bg-white rounded-2xl shadow-soft flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center rounded-lg justify-between p-4 border-b border-neutral-100 bg-gradient-soft">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
@@ -113,7 +122,7 @@ export default function DemoOrderWidget({
             <div>
               <h3 className="font-semibold text-neutral-900">{businessName}</h3>
               <p className="text-xs text-neutral-700">
-                {conversation.status === 'connected' ? 'Conectado' : 'Conectando...'}
+                {connected || conversation.status === 'connected' ? 'Conectado' : 'Conectando...'}
               </p>
             </div>
           </div>
@@ -214,6 +223,6 @@ export default function DemoOrderWidget({
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }
