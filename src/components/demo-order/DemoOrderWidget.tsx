@@ -1,17 +1,22 @@
 'use client'
 
 import { useConversation } from '@elevenlabs/react'
-import { Mic, MicOff, Phone, Send, X } from 'lucide-react'
+import { Mic, MicOff, Phone, PhoneCall, Send, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 // Agente "Demo Pedido en Vivo" (CRM-1587/1588), distinto del agente de
 // soporte general que ya vive en ElevenLabsAgent/CustomElevenLabsWidget.
 const DEMO_AGENT_ID = 'agent_0001m1mbzkgffwpbndhgat0bqc8x'
 
+// CRM-1590: si a los 5 min de pedir la llamada no ha pasado nada, se ofrece
+// (sin forzar) seguir por texto - cubre el caso donde tampoco contestan el telefono.
+const CALLBACK_TIMEOUT_MS = 5 * 60 * 1000
+
 interface DemoOrderWidgetProps {
   businessName: string
   businessType: string
   establishmentId: string
+  phone: string
   onClose: () => void
 }
 
@@ -20,18 +25,27 @@ interface ChatMessage {
   message: string
 }
 
+// 'voice': llamada por microfono (flujo normal).
+// 'mic_error': fallo el microfono, se le ofrece elegir texto o que le llamen.
+// 'calling': ya se pidio la llamada, esperando.
+// 'text': chat de texto (elegido directo o tras el timeout de 'calling').
+type Stage = 'voice' | 'mic_error' | 'calling' | 'text'
+
 export default function DemoOrderWidget({
   businessName,
   businessType,
   establishmentId,
+  phone,
   onClose,
 }: DemoOrderWidgetProps) {
-  const [isConnecting, setIsConnecting] = useState(false)
+  const [stage, setStage] = useState<Stage>('voice')
   const [connected, setConnected] = useState(false)
-  const [textOnly, setTextOnly] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [textInput, setTextInput] = useState('')
+  const [callbackError, setCallbackError] = useState('')
+  const [callTimedOut, setCallTimedOut] = useState(false)
   const startedRef = useRef(false)
+  const callbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const conversation = useConversation({
     agentId: DEMO_AGENT_ID,
@@ -40,13 +54,19 @@ export default function DemoOrderWidget({
     },
   })
 
+  const dynamicVariables = {
+    businessName,
+    businessType,
+    establishment_id: establishmentId,
+  }
+
   const handleEnd = async () => {
+    if (callbackTimerRef.current) clearTimeout(callbackTimerRef.current)
     try {
       await conversation.endSession()
     } catch (error) {
       console.error('Error ending conversation:', error)
     }
-    setIsConnecting(false)
     onClose()
   }
 
@@ -59,18 +79,47 @@ export default function DemoOrderWidget({
     setTextInput('')
   }
 
+  const startTextChat = async () => {
+    setStage('text')
+    try {
+      // websocket (no webrtc/LiveKit): el modo texto no necesita sala ni
+      // participante, y por eso sendUserMessage fallaba con webrtc.
+      await conversation.startSession({
+        agentId: DEMO_AGENT_ID,
+        connectionType: 'websocket',
+        textOnly: true,
+        dynamicVariables,
+      })
+      setConnected(true)
+    } catch (textError) {
+      console.error('Error starting demo conversation (texto):', textError)
+      onClose()
+    }
+  }
+
+  const requestPhoneCallback = async () => {
+    setCallbackError('')
+    try {
+      const response = await fetch(`/api/demo-order/${establishmentId}/request-callback`, {
+        method: 'POST',
+      })
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}))
+        setCallbackError(result.message || 'No se pudo iniciar la llamada, intenta de nuevo.')
+        return
+      }
+      setStage('calling')
+      callbackTimerRef.current = setTimeout(() => setCallTimedOut(true), CALLBACK_TIMEOUT_MS)
+    } catch {
+      setCallbackError('No se pudo conectar con el servidor, intenta de nuevo.')
+    }
+  }
+
   useEffect(() => {
     if (startedRef.current) return
     startedRef.current = true
 
     const start = async () => {
-      setIsConnecting(true)
-      const dynamicVariables = {
-        businessName,
-        businessType,
-        establishment_id: establishmentId,
-      }
-
       try {
         // Primero intenta con voz (requiere microfono).
         await conversation.startSession({
@@ -80,30 +129,29 @@ export default function DemoOrderWidget({
         })
         setConnected(true)
       } catch (voiceError) {
-        console.warn('No se pudo iniciar por voz, cae a modo texto:', voiceError)
-        try {
-          // Sin microfono (bloqueado o no disponible): modo texto, sin audio.
-          // websocket (no webrtc/LiveKit): el modo texto no necesita sala ni
-          // participante, y por eso sendUserMessage fallaba con webrtc.
-          await conversation.startSession({
-            agentId: DEMO_AGENT_ID,
-            connectionType: 'websocket',
-            textOnly: true,
-            dynamicVariables,
-          })
-          setTextOnly(true)
-          setConnected(true)
-        } catch (textError) {
-          console.error('Error starting demo conversation (texto):', textError)
-          setIsConnecting(false)
-          onClose()
-        }
+        console.warn('No se pudo iniciar por voz:', voiceError)
+        setStage('mic_error')
       }
     }
 
     start()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    return () => {
+      if (callbackTimerRef.current) clearTimeout(callbackTimerRef.current)
+    }
+  }, [])
+
+  const statusLabel =
+    stage === 'mic_error'
+      ? 'Sin micrófono'
+      : stage === 'calling'
+        ? 'Te vamos a llamar'
+        : connected || conversation.status === 'connected'
+          ? 'Conectado'
+          : 'Conectando...'
 
   return (
     <div
@@ -121,9 +169,7 @@ export default function DemoOrderWidget({
             </div>
             <div>
               <h3 className="font-semibold text-neutral-900">{businessName}</h3>
-              <p className="text-xs text-neutral-700">
-                {connected || conversation.status === 'connected' ? 'Conectado' : 'Conectando...'}
-              </p>
+              <p className="text-xs text-neutral-700">{statusLabel}</p>
             </div>
           </div>
           <button
@@ -134,12 +180,74 @@ export default function DemoOrderWidget({
           </button>
         </div>
 
-        {textOnly ? (
+        {stage === 'mic_error' && (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="text-center">
+              <div className="mb-4">
+                <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center">
+                  <MicOff className="w-12 h-12 text-neutral-700" />
+                </div>
+              </div>
+              <h4 className="text-lg font-semibold text-neutral-900 mb-2">
+                No pudimos usar tu micrófono
+              </h4>
+              <p className="text-sm text-neutral-700 mb-6">
+                Puede que tu navegador lo haya bloqueado. Puedes escribir tu pedido, o si prefieres
+                te llamamos al {phone}.
+              </p>
+              {callbackError && <p className="text-red-500 text-sm mb-4">{callbackError}</p>}
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={requestPhoneCallback}
+                  className="w-full py-3 px-4 bg-gradient-primary hover:opacity-90 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+                >
+                  <PhoneCall className="w-4 h-4" />
+                  Prefiero que me llamen
+                </button>
+                <button
+                  onClick={startTextChat}
+                  className="w-full py-3 px-4 border border-neutral-200 hover:bg-neutral-50 text-neutral-900 font-medium rounded-lg transition-colors"
+                >
+                  Escribir en su lugar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {stage === 'calling' && (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="text-center">
+              <div className="mb-4">
+                <div className="w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center animate-pulse">
+                  <PhoneCall className="w-12 h-12 text-white" />
+                </div>
+              </div>
+              <p className="text-lg font-medium text-neutral-900 mb-2">Te llamamos en un momento</p>
+              <p className="text-sm text-neutral-700 mb-6">
+                Marcaremos a {phone}, contesta cuando veas la llamada entrar.
+              </p>
+              {callTimedOut && (
+                <div className="bg-neutral-50 border border-neutral-200 rounded-lg p-4">
+                  <p className="text-sm text-neutral-700 mb-3">¿No te llegó la llamada?</p>
+                  <button
+                    onClick={startTextChat}
+                    className="w-full py-2 px-4 bg-gradient-primary hover:opacity-90 text-white font-medium rounded-lg transition-all"
+                  >
+                    Sigamos por aquí
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {stage === 'text' && (
           <>
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {messages.length === 0 && (
                 <p className="text-sm text-neutral-500 text-center mt-4">
-                  Sin microfono disponible, escribe tu pedido como si le hablaras a {businessName}.
+                  Escribe tu pedido como si le hablaras a {businessName}.
                 </p>
               )}
               {messages.map((m, i) => (
@@ -174,53 +282,54 @@ export default function DemoOrderWidget({
               </button>
             </div>
           </>
-        ) : (
-          <div className="flex-1 flex items-center justify-center p-6">
-            <div className="text-center">
-              {conversation.status === 'connected' ? (
-                <>
-                  <div className="mb-4">
-                    <div
-                      className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${
-                        conversation.isSpeaking ? 'animate-pulse' : ''
-                      }`}
-                    >
-                      {conversation.isSpeaking ? (
-                        <Mic className="w-12 h-12 text-white" />
-                      ) : (
-                        <MicOff className="w-12 h-12 text-white" />
-                      )}
-                    </div>
-                  </div>
-                  <p className="text-lg font-medium text-neutral-900 mb-2">
-                    {conversation.isSpeaking ? 'Escuchando...' : 'Habla ahora'}
-                  </p>
-                  <p className="text-sm text-neutral-700">Ordena como si llamaras a {businessName}</p>
-                </>
-              ) : (
-                <>
-                  <div className="mb-4">
-                    <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center animate-pulse">
-                      <Phone className="w-12 h-12 text-neutral-700" />
-                    </div>
-                  </div>
-                  <p className="text-lg font-medium text-neutral-900 mb-2">Conectando...</p>
-                  <p className="text-sm text-neutral-700">Preparando tu demo</p>
-                </>
-              )}
-            </div>
-          </div>
         )}
 
-        {isConnecting && !textOnly && (
-          <div className="p-4 border-t border-neutral-100">
-            <button
-              onClick={handleEnd}
-              className="w-full py-3 px-4 bg-primary-red hover:opacity-90 text-white font-medium rounded-lg transition-colors"
-            >
-              Finalizar conversación
-            </button>
-          </div>
+        {stage === 'voice' && (
+          <>
+            <div className="flex-1 flex items-center justify-center p-6">
+              <div className="text-center">
+                {conversation.status === 'connected' ? (
+                  <>
+                    <div className="mb-4">
+                      <div
+                        className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${
+                          conversation.isSpeaking ? 'animate-pulse' : ''
+                        }`}
+                      >
+                        {conversation.isSpeaking ? (
+                          <Mic className="w-12 h-12 text-white" />
+                        ) : (
+                          <MicOff className="w-12 h-12 text-white" />
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-lg font-medium text-neutral-900 mb-2">
+                      {conversation.isSpeaking ? 'Escuchando...' : 'Habla ahora'}
+                    </p>
+                    <p className="text-sm text-neutral-700">Ordena como si llamaras a {businessName}</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="mb-4">
+                      <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center animate-pulse">
+                        <Phone className="w-12 h-12 text-neutral-700" />
+                      </div>
+                    </div>
+                    <p className="text-lg font-medium text-neutral-900 mb-2">Conectando...</p>
+                    <p className="text-sm text-neutral-700">Preparando tu demo</p>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="p-4 border-t border-neutral-100">
+              <button
+                onClick={handleEnd}
+                className="w-full py-3 px-4 bg-primary-red hover:opacity-90 text-white font-medium rounded-lg transition-colors"
+              >
+                Finalizar conversación
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>
