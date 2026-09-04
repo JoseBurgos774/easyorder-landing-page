@@ -34,6 +34,7 @@ export default function DemoOrderForm() {
     businessName: string
     businessType: string
     establishmentId: string
+    phone: string
   } | null>(null)
 
   const {
@@ -65,6 +66,7 @@ export default function DemoOrderForm() {
         businessName: data.business_name,
         businessType: data.business_type,
         establishmentId: result.establishment_id,
+        phone: data.phone,
       })
     } catch {
       setErrorMessage('No se pudo conectar con el servidor, intenta de nuevo.')
@@ -79,6 +81,7 @@ export default function DemoOrderForm() {
         businessName={session.businessName}
         businessType={session.businessType}
         establishmentId={session.establishmentId}
+        phone={session.phone}
         onClose={() => setSession(null)}
       />
     )
