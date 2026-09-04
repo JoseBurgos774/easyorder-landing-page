@@ -147,13 +147,18 @@ export default function DemoOrderForm() {
                 <Phone className="inline w-4 h-4 mr-2" />
                 Teléfono (mín. 10 dígitos)*
               </label>
-              <input
-                {...register('phone')}
-                type="tel"
-                className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors"
-                placeholder="5512345678"
-                maxLength={10}
-              />
+              <div className="flex">
+                <span className="flex items-center px-3 rounded-l-lg bg-white/10 border border-r-0 border-white/20 text-white/70 text-sm select-none">
+                  +52
+                </span>
+                <input
+                  {...register('phone')}
+                  type="tel"
+                  className="w-full px-4 py-3 bg-white/10 border border-white/20 rounded-r-lg text-white placeholder-white/50 focus:outline-none focus:border-primary-yellow transition-colors"
+                  placeholder="5512345678"
+                  maxLength={10}
+                />
+              </div>
               {errors.phone && <p className="text-red-400 text-sm mt-1">{errors.phone.message}</p>}
             </div>
 
