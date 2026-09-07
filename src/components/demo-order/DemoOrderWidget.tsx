@@ -59,6 +59,7 @@ export default function DemoOrderWidget({
     businessName,
     businessType,
     establishment_id: establishmentId,
+    channel: 'browser',
   }
 
   const handleEnd = async () => {
