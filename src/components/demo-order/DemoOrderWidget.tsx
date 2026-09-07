@@ -152,24 +152,26 @@ export default function DemoOrderWidget({
     }
   }, [])
 
+  // Una vez conectados, si el status regresa a disconnected/disconnecting es
+  // que la sesion termino (la colgo el agente o se corto la conexion) - sin
+  // esto el chat se queda viendose igual que si siguiera activo.
+  const sessionEnded =
+    connected && (conversation.status === 'disconnected' || conversation.status === 'disconnecting')
+
   const statusLabel =
     stage === 'mic_error'
       ? 'Sin micrófono'
       : stage === 'calling'
         ? 'Te vamos a llamar'
-        : connected || conversation.status === 'connected'
-          ? 'Conectado'
-          : 'Conectando...'
+        : sessionEnded
+          ? 'Sesión finalizada'
+          : connected || conversation.status === 'connected'
+            ? 'Conectado'
+            : 'Conectando...'
 
   return (
-    <div
-      className="fixed inset-0 bg-black/50 z-[9998] flex items-center justify-center p-4"
-      onClick={handleEnd}
-    >
-      <div
-        className="w-full max-w-sm h-[600px] max-h-[85vh] bg-white rounded-2xl shadow-soft flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 bg-black/50 z-[9998] flex items-center justify-center p-4">
+      <div className="w-full max-w-sm h-[600px] max-h-[85vh] bg-white rounded-2xl shadow-soft flex flex-col">
         <div className="flex items-center rounded-lg justify-between p-4 border-b border-neutral-100 bg-gradient-soft">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
@@ -294,6 +296,11 @@ export default function DemoOrderWidget({
                   </div>
                 </div>
               ))}
+              {sessionEnded && (
+                <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-center">
+                  ✓ Esta sesión fue completada con éxito
+                </p>
+              )}
             </div>
             <div className="p-4 border-t border-neutral-100 flex gap-2">
               <input
@@ -301,12 +308,14 @@ export default function DemoOrderWidget({
                 value={textInput}
                 onChange={(e) => setTextInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSendText()}
-                placeholder="Escribe tu mensaje..."
-                className="flex-1 px-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary-yellow"
+                placeholder={sessionEnded ? 'La sesión ya terminó' : 'Escribe tu mensaje...'}
+                disabled={sessionEnded}
+                className="flex-1 px-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary-yellow disabled:bg-neutral-50 disabled:text-neutral-400"
               />
               <button
                 onClick={handleSendText}
-                className="w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center flex-shrink-0"
+                disabled={sessionEnded}
+                className="w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center flex-shrink-0 disabled:opacity-40"
                 aria-label="Enviar"
               >
                 <Send className="w-4 h-4 text-white" />
@@ -319,7 +328,19 @@ export default function DemoOrderWidget({
           <>
             <div className="flex-1 flex items-center justify-center p-6">
               <div className="text-center">
-                {conversation.status === 'connected' ? (
+                {sessionEnded ? (
+                  <>
+                    <div className="mb-4">
+                      <div className="w-24 h-24 mx-auto rounded-full bg-green-100 flex items-center justify-center">
+                        <Phone className="w-12 h-12 text-green-700" />
+                      </div>
+                    </div>
+                    <p className="text-lg font-medium text-neutral-900 mb-2">
+                      ✓ Esta sesión fue completada con éxito
+                    </p>
+                    <p className="text-sm text-neutral-700">Ya puedes cerrar esta ventana</p>
+                  </>
+                ) : conversation.status === 'connected' ? (
                   <>
                     <div className="mb-4">
                       <div
@@ -354,10 +375,10 @@ export default function DemoOrderWidget({
             </div>
             <div className="p-4 border-t border-neutral-100">
               <button
-                onClick={handleEnd}
+                onClick={sessionEnded ? onClose : handleEnd}
                 className="w-full py-3 px-4 bg-primary-red hover:opacity-90 text-white font-medium rounded-lg transition-colors"
               >
-                Finalizar conversación
+                {sessionEnded ? 'Cerrar' : 'Finalizar conversación'}
               </button>
             </div>
           </>
