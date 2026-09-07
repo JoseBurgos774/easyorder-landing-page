@@ -1,7 +1,7 @@
 'use client'
 
 import { useConversation } from '@elevenlabs/react'
-import { Mic, MicOff, Phone, PhoneCall, Send, X } from 'lucide-react'
+import { Mic, MicOff, MessageSquare, Phone, PhoneCall, Send, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 // Agente "Demo Pedido en Vivo" (CRM-1587/1588), distinto del agente de
@@ -25,11 +25,12 @@ interface ChatMessage {
   message: string
 }
 
-// 'voice': llamada por microfono (flujo normal).
-// 'mic_error': fallo el microfono, se le ofrece elegir texto o que le llamen.
+// 'choice': pantalla inicial, el usuario elige como probar el demo.
+// 'voice': llamada por microfono (elegida en 'choice').
+// 'mic_error': fallo el microfono tras elegir 'voice', se ofrece texto o llamada.
 // 'calling': ya se pidio la llamada, esperando.
-// 'text': chat de texto (elegido directo o tras el timeout de 'calling').
-type Stage = 'voice' | 'mic_error' | 'calling' | 'text'
+// 'text': chat de texto (elegido directo o como fallback de 'mic_error'/'calling').
+type Stage = 'choice' | 'voice' | 'mic_error' | 'calling' | 'text'
 
 export default function DemoOrderWidget({
   businessName,
@@ -38,15 +39,15 @@ export default function DemoOrderWidget({
   phone,
   onClose,
 }: DemoOrderWidgetProps) {
-  const [stage, setStage] = useState<Stage>('voice')
+  const [stage, setStage] = useState<Stage>('choice')
   const [connected, setConnected] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [textInput, setTextInput] = useState('')
   const [callbackError, setCallbackError] = useState('')
   const [callTimedOut, setCallTimedOut] = useState(false)
   const [scheduledFor, setScheduledFor] = useState<string | null>(null)
-  const startedRef = useRef(false)
   const callbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const conversation = useConversation({
     agentId: DEMO_AGENT_ID,
@@ -123,34 +124,32 @@ export default function DemoOrderWidget({
     }
   }
 
-  useEffect(() => {
-    if (startedRef.current) return
-    startedRef.current = true
-
-    const start = async () => {
-      try {
-        // Primero intenta con voz (requiere microfono).
-        await conversation.startSession({
-          agentId: DEMO_AGENT_ID,
-          connectionType: 'webrtc',
-          dynamicVariables,
-        })
-        setConnected(true)
-      } catch (voiceError) {
-        console.warn('No se pudo iniciar por voz:', voiceError)
-        setStage('mic_error')
-      }
+  const startVoiceChat = async () => {
+    setStage('voice')
+    try {
+      await conversation.startSession({
+        agentId: DEMO_AGENT_ID,
+        connectionType: 'webrtc',
+        dynamicVariables,
+      })
+      setConnected(true)
+    } catch (voiceError) {
+      console.warn('No se pudo iniciar por voz:', voiceError)
+      setStage('mic_error')
     }
-
-    start()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }
 
   useEffect(() => {
     return () => {
       if (callbackTimerRef.current) clearTimeout(callbackTimerRef.current)
     }
   }, [])
+
+  // Auto-scroll: cada mensaje nuevo (o el aviso de sesion finalizada, que
+  // depende de conversation.status) empuja la vista al fondo del chat.
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, conversation.status])
 
   // Una vez conectados, si el status regresa a disconnected/disconnecting es
   // que la sesion termino (la colgo el agente o se corto la conexion) - sin
@@ -159,7 +158,9 @@ export default function DemoOrderWidget({
     connected && (conversation.status === 'disconnected' || conversation.status === 'disconnecting')
 
   const statusLabel =
-    stage === 'mic_error'
+    stage === 'choice'
+      ? 'Elige cómo continuar'
+      : stage === 'mic_error'
       ? 'Sin micrófono'
       : stage === 'calling'
         ? 'Te vamos a llamar'
@@ -189,6 +190,48 @@ export default function DemoOrderWidget({
             <X className="w-5 h-5 text-neutral-700" />
           </button>
         </div>
+
+        {stage === 'choice' && (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="text-center w-full">
+              <div className="mb-4">
+                <div className="w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center">
+                  <Phone className="w-12 h-12 text-white" />
+                </div>
+              </div>
+              <h4 className="text-lg font-semibold text-neutral-900 mb-2">
+                ¿Cómo quieres probar el demo?
+              </h4>
+              <p className="text-sm text-neutral-700 mb-6">
+                Ordena como si le hablaras a {businessName}
+              </p>
+              {callbackError && <p className="text-red-500 text-sm mb-4">{callbackError}</p>}
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={startVoiceChat}
+                  className="w-full py-3 px-4 bg-gradient-primary hover:opacity-90 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+                >
+                  <Mic className="w-4 h-4" />
+                  Hablar por micrófono
+                </button>
+                <button
+                  onClick={requestPhoneCallback}
+                  className="w-full py-3 px-4 border border-neutral-200 hover:bg-neutral-50 text-neutral-900 font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                >
+                  <PhoneCall className="w-4 h-4" />
+                  Que me llamen
+                </button>
+                <button
+                  onClick={startTextChat}
+                  className="w-full py-3 px-4 border border-neutral-200 hover:bg-neutral-50 text-neutral-900 font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Escribir
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {stage === 'mic_error' && (
           <div className="flex-1 flex items-center justify-center p-6">
@@ -301,6 +344,7 @@ export default function DemoOrderWidget({
                   ✓ Esta sesión fue completada con éxito
                 </p>
               )}
+              <div ref={messagesEndRef} />
             </div>
             <div className="p-4 border-t border-neutral-100 flex gap-2">
               <input
