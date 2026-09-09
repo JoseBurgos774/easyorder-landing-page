@@ -1,18 +1,36 @@
 'use client'
 
 import { useConversation } from '@elevenlabs/react'
-import { Phone, X, Mic, MicOff } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { Mic, MicOff, MessageSquare, Phone, Send, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 const AGENT_ID = 'agent_2201km3gyymxf37r585fjnpnfye6'
+
+interface ChatMessage {
+  source: 'user' | 'ai'
+  message: string
+}
+
+// 'choice': pantalla inicial, el usuario elige microfono o texto.
+// 'voice': llamada por microfono (elegida en 'choice').
+// 'mic_error': fallo el microfono tras elegir 'voice', se ofrece texto.
+// 'text': chat de texto (elegido directo o como fallback de 'mic_error').
+type Stage = 'choice' | 'voice' | 'mic_error' | 'text'
 
 export default function CustomElevenLabsWidget() {
   const [isMobile, setIsMobile] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
-  const [isConnecting, setIsConnecting] = useState(false)
+  const [stage, setStage] = useState<Stage>('choice')
+  const [connected, setConnected] = useState(false)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [textInput, setTextInput] = useState('')
+  const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const conversation = useConversation({
     agentId: AGENT_ID,
+    onMessage: ({ message, source }) => {
+      setMessages((prev) => [...prev, { message, source }])
+    },
   })
 
   useEffect(() => {
@@ -24,22 +42,27 @@ export default function CustomElevenLabsWidget() {
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
+  // Auto-scroll: cada mensaje nuevo (o el aviso de sesion finalizada, que
+  // depende de conversation.status) empuja la vista al fondo del chat.
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, conversation.status])
+
+  // Una vez conectados, si el status regresa a disconnected/disconnecting es
+  // que la sesion termino - sin esto el chat se queda viendose igual que si
+  // siguiera activo.
+  const sessionEnded =
+    connected && (conversation.status === 'disconnected' || conversation.status === 'disconnecting')
+
   const handleOpenModal = () => {
     setIsOpen(true)
   }
 
-  const handleStartCall = async () => {
-    setIsConnecting(true)
-    try {
-      await conversation.startSession({
-        agentId: AGENT_ID,
-        connectionType: 'webrtc',
-      })
-    } catch (error) {
-      console.error('Error starting conversation:', error)
-      setIsConnecting(false)
-      setIsOpen(false)
-    }
+  const resetAndClose = () => {
+    setIsOpen(false)
+    setStage('choice')
+    setConnected(false)
+    setMessages([])
   }
 
   const handleEnd = async () => {
@@ -48,17 +71,58 @@ export default function CustomElevenLabsWidget() {
     } catch (error) {
       console.error('Error ending conversation:', error)
     }
-    setIsOpen(false)
-    setIsConnecting(false)
+    resetAndClose()
   }
 
-  const handleCloseModal = () => {
-    if (isConnecting) {
-      handleEnd()
-    } else {
-      setIsOpen(false)
+  const startVoiceChat = async () => {
+    setStage('voice')
+    try {
+      await conversation.startSession({
+        agentId: AGENT_ID,
+        connectionType: 'webrtc',
+      })
+      setConnected(true)
+    } catch (error) {
+      console.warn('No se pudo iniciar por voz:', error)
+      setStage('mic_error')
     }
   }
+
+  const startTextChat = async () => {
+    setStage('text')
+    try {
+      // websocket (no webrtc): el modo texto no necesita sala ni participante.
+      await conversation.startSession({
+        agentId: AGENT_ID,
+        connectionType: 'websocket',
+        textOnly: true,
+      })
+      setConnected(true)
+    } catch (error) {
+      console.error('Error starting conversation (texto):', error)
+      resetAndClose()
+    }
+  }
+
+  const handleSendText = () => {
+    const text = textInput.trim()
+    if (!text) return
+    // El SDK no hace eco del mensaje propio via onMessage, se agrega local.
+    setMessages((prev) => [...prev, { source: 'user', message: text }])
+    conversation.sendUserMessage(text)
+    setTextInput('')
+  }
+
+  const statusLabel =
+    stage === 'choice'
+      ? 'Listo para ayudarte'
+      : stage === 'mic_error'
+        ? 'Sin micrófono'
+        : sessionEnded
+          ? 'Sesión finalizada'
+          : connected || conversation.status === 'connected'
+            ? 'Conectado'
+            : 'Conectando...'
 
   // Botón flotante para móvil (footer)
   if (isMobile && !isOpen) {
@@ -73,7 +137,7 @@ export default function CustomElevenLabsWidget() {
             <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center shadow-lg">
               <Phone className="w-5 h-5 text-white" />
             </div>
-            
+
             <div className="flex flex-col items-start">
               <span className="text-sm font-medium text-neutral-900">¿Necesitas ayuda?</span>
               <span className="text-xs text-neutral-700 flex items-center gap-1">
@@ -103,12 +167,9 @@ export default function CustomElevenLabsWidget() {
   // Modal de conversación
   return (
     <>
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/50 z-[9998]"
-        onClick={handleCloseModal}
-      />
-      
+      {/* Backdrop - sin onClick: no cerrar ni colgar la conversacion por accidente */}
+      <div className="fixed inset-0 bg-black/50 z-[9998]" />
+
       {/* Modal */}
       <div className="fixed bottom-4 left-4 right-4 max-h-[500px] md:inset-auto md:bottom-6 md:right-6 md:w-96 md:h-[600px] bg-white rounded-2xl shadow-soft z-[9999] flex flex-col">
         {/* Header */}
@@ -118,94 +179,180 @@ export default function CustomElevenLabsWidget() {
               <Phone className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h3 className="font-semibold text-neutral-900">Agente de easy order</h3>
-              <p className="text-xs text-neutral-700">
-                {isConnecting && conversation.status === 'connected' ? 'Conectado' : 
-                 isConnecting ? 'Conectando...' : 'Listo para ayudarte'}
-              </p>
+              <h3 className="font-semibold text-neutral-900">Agente de EasyOrder</h3>
+              <p className="text-xs text-neutral-700">{statusLabel}</p>
             </div>
           </div>
           <button
-            onClick={handleCloseModal}
+            onClick={stage === 'voice' || stage === 'text' ? handleEnd : resetAndClose}
             className="w-8 h-8 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5 text-neutral-700" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 flex items-center justify-center p-6">
-          <div className="text-center">
-            {!isConnecting ? (
-              <>
-                {/* Pantalla de confirmación */}
-                <div className="mb-6">
-                  <div className="w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center mb-4">
-                    <Phone className="w-12 h-12 text-white" />
-                  </div>
+        {stage === 'choice' && (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="text-center w-full">
+              <div className="mb-6">
+                <div className="w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center mb-4">
+                  <Phone className="w-12 h-12 text-white" />
                 </div>
-                <h3 className="text-xl font-semibold text-neutral-900 mb-2">
-                  ¿Necesitas ayuda?
-                </h3>
-                <p className="text-sm text-neutral-700 mb-6">
-                  Habla con nuestro agente virtual para resolver tus dudas sobre easy order
-                </p>
+              </div>
+              <h3 className="text-xl font-semibold text-neutral-900 mb-2">¿Necesitas ayuda?</h3>
+              <p className="text-sm text-neutral-700 mb-6">
+                Habla con nuestro agente virtual para resolver tus dudas sobre easy order
+              </p>
+              <div className="flex flex-col gap-3">
                 <button
-                  onClick={handleStartCall}
+                  onClick={startVoiceChat}
                   className="w-full py-3 px-4 bg-gradient-primary hover:opacity-90 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
                 >
-                  <Phone className="w-5 h-5" />
+                  <Mic className="w-5 h-5" />
                   Hablar con un agente
                 </button>
-              </>
-            ) : conversation.status === 'connected' ? (
-              <>
-                {/* Conversación activa */}
-                <div className="mb-4">
-                  <div className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${conversation.isSpeaking ? 'animate-pulse' : ''}`}>
-                    {conversation.isSpeaking ? (
-                      <Mic className="w-12 h-12 text-white" />
-                    ) : (
-                      <MicOff className="w-12 h-12 text-white" />
-                    )}
-                  </div>
-                </div>
-                <p className="text-lg font-medium text-neutral-900 mb-2">
-                  {conversation.isSpeaking ? 'Escuchando...' : 'Habla ahora'}
-                </p>
-                <p className="text-sm text-neutral-700">
-                  El agente está listo para ayudarte
-                </p>
-              </>
-            ) : (
-              <>
-                {/* Conectando */}
-                <div className="mb-4">
-                  <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center animate-pulse">
-                    <Phone className="w-12 h-12 text-neutral-700" />
-                  </div>
-                </div>
-                <p className="text-lg font-medium text-neutral-900 mb-2">
-                  Conectando...
-                </p>
-                <p className="text-sm text-neutral-700">
-                  Preparando la conversación
-                </p>
-              </>
-            )}
+                <button
+                  onClick={startTextChat}
+                  className="w-full py-3 px-4 border border-neutral-200 hover:bg-neutral-50 text-neutral-900 font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Escribir
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Footer */}
-        {isConnecting && (
-          <div className="p-4 border-t border-neutral-100">
-            <button
-              onClick={handleEnd}
-              className="w-full py-3 px-4 bg-primary-red hover:opacity-90 text-white font-medium rounded-lg transition-colors"
-            >
-              Finalizar conversación
-            </button>
+        {stage === 'mic_error' && (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <div className="text-center">
+              <div className="mb-4">
+                <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center">
+                  <MicOff className="w-12 h-12 text-neutral-700" />
+                </div>
+              </div>
+              <h4 className="text-lg font-semibold text-neutral-900 mb-2">
+                No pudimos usar tu micrófono
+              </h4>
+              <p className="text-sm text-neutral-700 mb-6">
+                Puede que tu navegador lo haya bloqueado. Puedes escribir tu duda en su lugar.
+              </p>
+              <button
+                onClick={startTextChat}
+                className="w-full py-3 px-4 bg-gradient-primary hover:opacity-90 text-white font-semibold rounded-lg transition-all"
+              >
+                Escribir en su lugar
+              </button>
+            </div>
           </div>
+        )}
+
+        {stage === 'text' && (
+          <>
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {messages.length === 0 && (
+                <p className="text-sm text-neutral-500 text-center mt-4">
+                  Escribe tu duda sobre easy order.
+                </p>
+              )}
+              {messages.map((m, i) => (
+                <div key={i} className={`flex ${m.source === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-[80%] px-3 py-2 rounded-lg text-sm ${
+                      m.source === 'user'
+                        ? 'bg-gradient-primary text-white'
+                        : 'bg-neutral-100 text-neutral-900'
+                    }`}
+                  >
+                    {m.message}
+                  </div>
+                </div>
+              ))}
+              {sessionEnded && (
+                <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-center">
+                  ✓ Esta sesión fue completada con éxito
+                </p>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+            <div className="p-4 border-t border-neutral-100 flex gap-2">
+              <input
+                type="text"
+                value={textInput}
+                onChange={(e) => setTextInput(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSendText()}
+                placeholder={sessionEnded ? 'La sesión ya terminó' : 'Escribe tu mensaje...'}
+                disabled={sessionEnded}
+                className="flex-1 px-3 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:border-primary-yellow disabled:bg-neutral-50 disabled:text-neutral-400"
+              />
+              <button
+                onClick={handleSendText}
+                disabled={sessionEnded}
+                className="w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center flex-shrink-0 disabled:opacity-40"
+                aria-label="Enviar"
+              >
+                <Send className="w-4 h-4 text-white" />
+              </button>
+            </div>
+          </>
+        )}
+
+        {stage === 'voice' && (
+          <>
+            <div className="flex-1 flex items-center justify-center p-6">
+              <div className="text-center">
+                {sessionEnded ? (
+                  <>
+                    <div className="mb-4">
+                      <div className="w-24 h-24 mx-auto rounded-full bg-green-100 flex items-center justify-center">
+                        <Phone className="w-12 h-12 text-green-700" />
+                      </div>
+                    </div>
+                    <p className="text-lg font-medium text-neutral-900 mb-2">
+                      ✓ Esta sesión fue completada con éxito
+                    </p>
+                    <p className="text-sm text-neutral-700">Ya puedes cerrar esta ventana</p>
+                  </>
+                ) : conversation.status === 'connected' ? (
+                  <>
+                    <div className="mb-4">
+                      <div
+                        className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${conversation.isSpeaking ? 'animate-pulse' : ''}`}
+                      >
+                        {conversation.isSpeaking ? (
+                          <Mic className="w-12 h-12 text-white" />
+                        ) : (
+                          <MicOff className="w-12 h-12 text-white" />
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-lg font-medium text-neutral-900 mb-2">
+                      {conversation.isSpeaking ? 'Escuchando...' : 'Habla ahora'}
+                    </p>
+                    <p className="text-sm text-neutral-700">El agente está listo para ayudarte</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="mb-4">
+                      <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center animate-pulse">
+                        <Phone className="w-12 h-12 text-neutral-700" />
+                      </div>
+                    </div>
+                    <p className="text-lg font-medium text-neutral-900 mb-2">Conectando...</p>
+                    <p className="text-sm text-neutral-700">Preparando la conversación</p>
+                  </>
+                )}
+              </div>
+            </div>
+            <div className="p-4 border-t border-neutral-100">
+              <button
+                onClick={sessionEnded ? resetAndClose : handleEnd}
+                className="w-full py-3 px-4 bg-primary-red hover:opacity-90 text-white font-medium rounded-lg transition-colors"
+              >
+                {sessionEnded ? 'Cerrar' : 'Finalizar conversación'}
+              </button>
+            </div>
+          </>
         )}
       </div>
     </>
