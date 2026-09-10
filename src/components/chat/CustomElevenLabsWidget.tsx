@@ -25,6 +25,7 @@ export default function CustomElevenLabsWidget() {
   const [connected, setConnected] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [textInput, setTextInput] = useState('')
+  const [policyClosed, setPolicyClosed] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const router = useRouter()
@@ -33,6 +34,14 @@ export default function CustomElevenLabsWidget() {
     agentId: AGENT_ID,
     onMessage: ({ message, source }) => {
       setMessages((prev) => [...prev, { message, source }])
+    },
+    // El guardrail de inyeccion cierra el socket con 1008 (policy violation)
+    // en vez de un cierre normal - sin esto se mostraba como "sesion
+    // completada con exito", que es lo opuesto de lo que paso.
+    onDisconnect: (details) => {
+      if ('closeCode' in details && details.closeCode === 1008) {
+        setPolicyClosed(true)
+      }
     },
     clientTools: {
       // El widget vive en el layout raiz (fuera del arbol de cada pagina), asi
@@ -82,6 +91,7 @@ export default function CustomElevenLabsWidget() {
     setStage('choice')
     setConnected(false)
     setMessages([])
+    setPolicyClosed(false)
   }
 
   const handleEnd = async () => {
@@ -287,7 +297,12 @@ export default function CustomElevenLabsWidget() {
                   </div>
                 </div>
               ))}
-              {sessionEnded && (
+              {sessionEnded && policyClosed && (
+                <p className="text-sm text-primary-red bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-center">
+                  La conversación se cerró por seguridad. Si crees que fue un error, escríbenos por WhatsApp al +52 667 272 9302.
+                </p>
+              )}
+              {sessionEnded && !policyClosed && (
                 <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-center">
                   ✓ Esta sesión fue completada con éxito
                 </p>
@@ -320,7 +335,21 @@ export default function CustomElevenLabsWidget() {
           <>
             <div className="flex-1 flex items-center justify-center p-6">
               <div className="text-center">
-                {sessionEnded ? (
+                {sessionEnded && policyClosed ? (
+                  <>
+                    <div className="mb-4">
+                      <div className="w-24 h-24 mx-auto rounded-full bg-red-100 flex items-center justify-center">
+                        <Phone className="w-12 h-12 text-primary-red" />
+                      </div>
+                    </div>
+                    <p className="text-lg font-medium text-neutral-900 mb-2">
+                      La conversación se cerró por seguridad
+                    </p>
+                    <p className="text-sm text-neutral-700">
+                      Si crees que fue un error, escríbenos por WhatsApp al +52 667 272 9302.
+                    </p>
+                  </>
+                ) : sessionEnded ? (
                   <>
                     <div className="mb-4">
                       <div className="w-24 h-24 mx-auto rounded-full bg-green-100 flex items-center justify-center">
