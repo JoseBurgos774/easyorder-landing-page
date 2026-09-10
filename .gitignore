@@ -84,3 +84,6 @@ storybook-static/
 # Temporary files
 tmp/
 temp/
+
+# Hook personal (guardian del gate de CI) - no compartido con el equipo
+.claude/hooks/

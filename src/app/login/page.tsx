@@ -44,7 +44,7 @@ const valueProps = [
     icon: ChefHat,
   },
   {
-    title: "Operacion al momento",
+    title: "Operación al momento",
     description: "Tu equipo entra rapido para seguir atendiendo sin pausas.",
     icon: Sparkles,
   },
@@ -652,7 +652,7 @@ export default function LoginPage() {
 
           <p className="mt-4 max-w-xl text-base text-neutral-700 md:text-lg">
             Gestiona pedidos, controla mesas, coordina cocina y cierra el día
-            con reportes claros, todo desde EasyOrder.
+            con reportes claros, todo desde easy order.
           </p>
 
           <div className="mt-8 space-y-3">
