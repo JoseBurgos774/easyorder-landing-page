@@ -2,6 +2,7 @@
 
 import { useConversation } from '@elevenlabs/react'
 import { Mic, MicOff, MessageSquare, Phone, Send, X } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 const AGENT_ID = 'agent_2201km3gyymxf37r585fjnpnfye6'
@@ -26,10 +27,28 @@ export default function CustomElevenLabsWidget() {
   const [textInput, setTextInput] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
+  const router = useRouter()
+
   const conversation = useConversation({
     agentId: AGENT_ID,
     onMessage: ({ message, source }) => {
       setMessages((prev) => [...prev, { message, source }])
+    },
+    clientTools: {
+      // El widget vive en el layout raiz (fuera del arbol de cada pagina), asi
+      // que router.push no lo desmonta: la conversacion sigue activa despues
+      // de navegar.
+      navigate_page: ({ destination }: { destination: string }) => {
+        if (!destination) return 'Falta el destino'
+        if (destination.startsWith('#')) {
+          const el = document.querySelector(destination)
+          if (!el) return `No encontre la seccion ${destination}`
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          return `Hice scroll a ${destination}`
+        }
+        router.push(destination)
+        return `Navegando a ${destination}`
+      },
     },
   })
 
