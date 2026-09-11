@@ -18,6 +18,24 @@ interface ChatMessage {
 // 'text': chat de texto (elegido directo o como fallback de 'mic_error').
 type Stage = 'choice' | 'voice' | 'mic_error' | 'text'
 
+function MessageBubbles({ messages }: { messages: ChatMessage[] }) {
+  return (
+    <>
+      {messages.map((m, i) => (
+        <div key={i} className={`flex ${m.source === 'user' ? 'justify-end' : 'justify-start'}`}>
+          <div
+            className={`max-w-[80%] px-3 py-2 rounded-lg text-sm ${
+              m.source === 'user' ? 'bg-gradient-primary text-white' : 'bg-neutral-100 text-neutral-900'
+            }`}
+          >
+            {m.message}
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
+
 export default function CustomElevenLabsWidget() {
   const [isMobile, setIsMobile] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
@@ -27,12 +45,14 @@ export default function CustomElevenLabsWidget() {
   const [textInput, setTextInput] = useState('')
   const [policyClosed, setPolicyClosed] = useState(false)
   const [connectionError, setConnectionError] = useState(false)
+  const [micMuted, setMicMuted] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const router = useRouter()
 
   const conversation = useConversation({
     agentId: AGENT_ID,
+    micMuted,
     onMessage: ({ message, source }) => {
       setMessages((prev) => [...prev, { message, source }])
     },
@@ -99,6 +119,7 @@ export default function CustomElevenLabsWidget() {
     setMessages([])
     setPolicyClosed(false)
     setConnectionError(false)
+    setMicMuted(false)
   }
 
   const handleEnd = async () => {
@@ -291,19 +312,7 @@ export default function CustomElevenLabsWidget() {
                   Escribe tu duda sobre easy order.
                 </p>
               )}
-              {messages.map((m, i) => (
-                <div key={i} className={`flex ${m.source === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div
-                    className={`max-w-[80%] px-3 py-2 rounded-lg text-sm ${
-                      m.source === 'user'
-                        ? 'bg-gradient-primary text-white'
-                        : 'bg-neutral-100 text-neutral-900'
-                    }`}
-                  >
-                    {m.message}
-                  </div>
-                </div>
-              ))}
+              <MessageBubbles messages={messages} />
               {sessionEnded && policyClosed && (
                 <p className="text-sm text-primary-red bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-center">
                   La conversación se cerró por seguridad. Si crees que fue un error, escríbenos por WhatsApp al +52 667 272 9302.
@@ -345,85 +354,64 @@ export default function CustomElevenLabsWidget() {
 
         {stage === 'voice' && (
           <>
-            <div className="flex-1 flex items-center justify-center p-6">
-              <div className="text-center">
-                {sessionEnded && policyClosed ? (
-                  <>
-                    <div className="mb-4">
-                      <div className="w-24 h-24 mx-auto rounded-full bg-red-100 flex items-center justify-center">
-                        <Phone className="w-12 h-12 text-primary-red" />
-                      </div>
+            {conversation.status !== 'connected' && !sessionEnded ? (
+              <div className="flex-1 flex items-center justify-center p-6">
+                <div className="text-center">
+                  <div className="mb-4">
+                    <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center animate-pulse">
+                      <Phone className="w-12 h-12 text-neutral-700" />
                     </div>
-                    <p className="text-lg font-medium text-neutral-900 mb-2">
-                      La conversación se cerró por seguridad
-                    </p>
-                    <p className="text-sm text-neutral-700">
-                      Si crees que fue un error, escríbenos por WhatsApp al +52 667 272 9302.
-                    </p>
-                  </>
-                ) : sessionEnded && connectionError ? (
-                  <>
-                    <div className="mb-4">
-                      <div className="w-24 h-24 mx-auto rounded-full bg-amber-100 flex items-center justify-center">
-                        <Phone className="w-12 h-12 text-amber-700" />
-                      </div>
-                    </div>
-                    <p className="text-lg font-medium text-neutral-900 mb-2">
-                      La llamada se interrumpió
-                    </p>
-                    <p className="text-sm text-neutral-700">
-                      Hubo un problema de conexión. Intenta de nuevo o escríbenos por WhatsApp al +52 667 272 9302.
-                    </p>
-                  </>
-                ) : sessionEnded ? (
-                  <>
-                    <div className="mb-4">
-                      <div className="w-24 h-24 mx-auto rounded-full bg-green-100 flex items-center justify-center">
-                        <Phone className="w-12 h-12 text-green-700" />
-                      </div>
-                    </div>
-                    <p className="text-lg font-medium text-neutral-900 mb-2">
-                      ✓ Esta sesión fue completada con éxito
-                    </p>
-                    <p className="text-sm text-neutral-700">Ya puedes cerrar esta ventana</p>
-                  </>
-                ) : conversation.status === 'connected' ? (
-                  <>
-                    <div className="mb-4">
-                      {/* El microfono nunca se apaga durante la llamada (WebRTC
-                          capta audio de forma continua); isSpeaking indica si
-                          el AGENTE esta hablando, no el estado del mic. El
-                          icono se queda fijo en Mic para no dar la impresion
-                          de que se prende y apaga solo - solo cambia la
-                          animacion/texto segun de quien es el turno. */}
-                      <div
-                        className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${!conversation.isSpeaking ? 'animate-pulse' : ''}`}
-                      >
-                        <Mic className="w-12 h-12 text-white" />
-                      </div>
-                    </div>
-                    <p className="text-lg font-medium text-neutral-900 mb-2">
-                      {conversation.isSpeaking ? 'Hablando...' : 'Escuchando...'}
-                    </p>
-                    <p className="text-sm text-neutral-700">El agente está listo para ayudarte</p>
-                  </>
-                ) : (
-                  <>
-                    <div className="mb-4">
-                      <div className="w-24 h-24 mx-auto rounded-full bg-neutral-100 flex items-center justify-center animate-pulse">
-                        <Phone className="w-12 h-12 text-neutral-700" />
-                      </div>
-                    </div>
-                    <p className="text-lg font-medium text-neutral-900 mb-2">Conectando...</p>
-                    <p className="text-sm text-neutral-700">Preparando la conversación</p>
-                  </>
-                )}
+                  </div>
+                  <p className="text-lg font-medium text-neutral-900 mb-2">Conectando...</p>
+                  <p className="text-sm text-neutral-700">Preparando la conversación</p>
+                </div>
               </div>
-            </div>
-            <div className="p-4 border-t border-neutral-100">
+            ) : (
+              // Se transcribe la llamada como un chat normal - lo que el
+              // agente y el visitante dicen llega por el mismo onMessage que
+              // usa el modo texto, solo faltaba mostrarlo aqui.
+              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                {messages.length === 0 && !sessionEnded && (
+                  <p className="text-sm text-neutral-500 text-center mt-4">
+                    {conversation.isSpeaking ? 'Sofía está hablando...' : 'Habla cuando quieras, te estamos escuchando.'}
+                  </p>
+                )}
+                <MessageBubbles messages={messages} />
+                {sessionEnded && policyClosed && (
+                  <p className="text-sm text-primary-red bg-red-50 border border-red-200 rounded-lg px-3 py-2 text-center">
+                    La conversación se cerró por seguridad. Si crees que fue un error, escríbenos por WhatsApp al +52 667 272 9302.
+                  </p>
+                )}
+                {sessionEnded && connectionError && !policyClosed && (
+                  <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
+                    La llamada se interrumpió por un problema de conexión. Intenta de nuevo o escríbenos por WhatsApp al +52 667 272 9302.
+                  </p>
+                )}
+                {sessionEnded && !policyClosed && !connectionError && (
+                  <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 text-center">
+                    ✓ Esta sesión fue completada con éxito
+                  </p>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+            )}
+            <div className="p-4 border-t border-neutral-100 flex items-center gap-2">
+              {!sessionEnded && (
+                <button
+                  onClick={() => setMicMuted((m) => !m)}
+                  className="w-10 h-10 rounded-lg border border-neutral-200 hover:bg-neutral-50 flex items-center justify-center flex-shrink-0"
+                  aria-label={micMuted ? 'Activar micrófono' : 'Silenciar micrófono'}
+                >
+                  {micMuted ? (
+                    <MicOff className="w-4 h-4 text-neutral-700" />
+                  ) : (
+                    <Mic className="w-4 h-4 text-neutral-700" />
+                  )}
+                </button>
+              )}
               <button
                 onClick={sessionEnded ? resetAndClose : handleEnd}
-                className="w-full py-3 px-4 bg-primary-red hover:opacity-90 text-white font-medium rounded-lg transition-colors"
+                className="flex-1 py-3 px-4 bg-primary-red hover:opacity-90 text-white font-medium rounded-lg transition-colors"
               >
                 {sessionEnded ? 'Cerrar' : 'Finalizar conversación'}
               </button>
