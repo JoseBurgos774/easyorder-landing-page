@@ -364,18 +364,20 @@ export default function CustomElevenLabsWidget() {
                 ) : conversation.status === 'connected' ? (
                   <>
                     <div className="mb-4">
+                      {/* El microfono nunca se apaga durante la llamada (WebRTC
+                          capta audio de forma continua); isSpeaking indica si
+                          el AGENTE esta hablando, no el estado del mic. El
+                          icono se queda fijo en Mic para no dar la impresion
+                          de que se prende y apaga solo - solo cambia la
+                          animacion/texto segun de quien es el turno. */}
                       <div
-                        className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${conversation.isSpeaking ? 'animate-pulse' : ''}`}
+                        className={`w-24 h-24 mx-auto rounded-full bg-gradient-primary flex items-center justify-center ${!conversation.isSpeaking ? 'animate-pulse' : ''}`}
                       >
-                        {conversation.isSpeaking ? (
-                          <Mic className="w-12 h-12 text-white" />
-                        ) : (
-                          <MicOff className="w-12 h-12 text-white" />
-                        )}
+                        <Mic className="w-12 h-12 text-white" />
                       </div>
                     </div>
                     <p className="text-lg font-medium text-neutral-900 mb-2">
-                      {conversation.isSpeaking ? 'Escuchando...' : 'Habla ahora'}
+                      {conversation.isSpeaking ? 'Hablando...' : 'Escuchando...'}
                     </p>
                     <p className="text-sm text-neutral-700">El agente está listo para ayudarte</p>
                   </>
