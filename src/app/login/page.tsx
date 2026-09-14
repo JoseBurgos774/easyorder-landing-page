@@ -62,8 +62,13 @@ const valueProps = [
 ];
 
 export default function LoginPage() {
-  const [correo, setCorreo] = useState("");
+  const [correo, setCorreo] = useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : new URLSearchParams(window.location.search).get("email") || "",
+  );
   const [contrasenia, setContrasenia] = useState("");
+  const contraseniaRef = useRef<HTMLInputElement | null>(null);
   const [recordarme, setRecordarme] = useState(true);
   const [mostrarContrasenia, setMostrarContrasenia] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -132,6 +137,11 @@ export default function LoginPage() {
     },
     [getCurrentNextPath],
   );
+
+  useEffect(() => {
+    if (correo) contraseniaRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -740,6 +750,7 @@ export default function LoginPage() {
                   <div className="relative">
                     <input
                       id="contrasenia"
+                      ref={contraseniaRef}
                       type={mostrarContrasenia ? "text" : "password"}
                       suppressHydrationWarning
                       value={contrasenia}
