@@ -1,5 +1,7 @@
 'use client'
 
+import { openWhatsApp } from '@/lib/whatsapp'
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import * as gtag from '@/lib/gtag'
@@ -154,8 +156,12 @@ export default function Pricing() {
         source: 'pricing_section'
       })
 
-      // Redirigir a WhatsApp
-window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+      // Mensaje con Ref EO (fuente/intencion/campana) + evento Contact del pixel.
+      openWhatsApp({
+        intent: 'plan_enterprise',
+        text: 'Hola, me interesa el plan Enterprise',
+        source: 'pricing_section_enterprise',
+      })
       return
     }
 
@@ -385,14 +391,14 @@ window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20
               el plan perfecto para tu restaurante. Sin compromiso.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise"
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                intent="plan_enterprise"
+                text="Hola, me interesa el plan Enterprise"
+                source="pricing_section_bottom_cta"
                 className={buttonVariants({ size: 'lg', className: "whitespace-nowrap cursor-pointer" })}
               >
                 Hablar con Ventas
-              </a>
+              </WhatsAppLink>
               <Button variant="secondary" size="lg" className="h-auto py-3" onClick={() => router.push('/precios')}>
                 <span className="hidden md:inline">Comparar Planes en Detalle</span>
                 <span className="md:hidden">Comparar Planes</span>

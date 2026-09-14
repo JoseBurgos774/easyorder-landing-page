@@ -3,9 +3,7 @@
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import SectionTracker from '@/components/SectionTracker'
-import UTMTracker from '@/components/UTMTracker'
 import { useScrollTracking } from '@/hooks/useScrollTracking'
-import { Suspense } from 'react'
 
 // PLG Landing Components
 import FAQPLG from '@/components/landing/FAQPLG'
@@ -23,10 +21,7 @@ export default function HomePage() {
 
   return (
     <>
-      <Suspense fallback={null}>
-        <UTMTracker />
-      </Suspense>
-
+      {/* UTMTracker vive en el layout raiz: cubre todas las paginas, no solo esta. */}
       <Navbar />
 
       <main>

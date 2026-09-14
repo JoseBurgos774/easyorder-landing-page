@@ -1,3 +1,4 @@
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import type { Metadata } from 'next'
@@ -806,14 +807,14 @@ export default function PoliticaPrivacidad() {
                   Nuestro equipo de privacidad está disponible para responder tus preguntas y atender tus solicitudes.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <a
-                    href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20consulta%20sobre%20privacidad"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <WhatsAppLink
+                    intent="consulta_privacidad"
+                    text="Hola, tengo una consulta sobre privacidad"
+                    source="privacidad_contacto"
                     className="inline-block bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
                   >
                     Contactar Departamento de Privacidad
-                  </a>
+                  </WhatsAppLink>
                   <Link
                     href="/terminos-condiciones"
                     className="inline-block border-2 border-primary-orange text-primary-orange px-8 py-3 rounded-lg font-semibold hover:bg-primary-orange hover:text-white transition-colors"

@@ -1,6 +1,7 @@
 'use client'
 
 
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button } from '@/components/ui/button'
@@ -542,15 +543,15 @@ export default function CentroAyuda() {
               y ayudarte a digitalizar tu restaurante.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20pregunta%20sobre%20EasyOrder"
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                intent="pregunta_ayuda"
+                text="Hola, tengo una pregunta sobre EasyOrder"
+                source="centro_ayuda_asesor"
               >
                 <Button size="lg">
                   Hablar con un Asesor
                 </Button>
-              </a>
+              </WhatsAppLink>
             </div>
           </div>
         </motion.div>

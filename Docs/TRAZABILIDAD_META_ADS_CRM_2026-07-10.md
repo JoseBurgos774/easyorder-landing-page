@@ -1,5 +1,14 @@
 # Trazabilidad Meta Ads → CRM — Cambios en la Landing
 
+> **Bitácora histórica de 2026-07-10.** Sigue siendo válida como registro de lo
+> que se hizo ese día, pero la referencia vigente de cómo funciona la atribución
+> es **[ATRIBUCION_UTM.md](./ATRIBUCION_UTM.md)**.
+>
+> Quedó corto en tres puntos: la tabla de la sección 3.3 lista 5 puntos de
+> WhatsApp (hoy son 19 y todos pasan por `WhatsAppLink`), no cubre la
+> persistencia en base de datos (core + auth-service), y la verificación manual
+> que quedó pendiente en la sección 4 ya se hizo el 2026-08-31.
+
 **Fecha:** 2026-07-10
 **Origen:** Checklist "Configuración de Campañas · Meta Ads → Landing → CRM" (reunión Roman / Fernando, 2026-07-07)
 **Responsable de estos cambios:** Burgos

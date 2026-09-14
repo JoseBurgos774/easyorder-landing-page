@@ -7,6 +7,7 @@ import PWAInstallBanner from '@/components/shared/PWAInstallBanner'
 import PWARegister from '@/components/shared/PWARegister'
 import RybbitInit from '@/components/RybbitInit'
 import TimeOnPageTracker from '@/components/TimeOnPageTracker'
+import UTMTracker from '@/components/UTMTracker'
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
@@ -229,6 +230,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
         {/* SVG Sprite inline – define todos los íconos una sola vez sin HTTP requests */}
         <SvgSprite />
+
+        {/* Captura de UTM. Va en el layout raiz a proposito: un anuncio puede
+            apuntar a cualquier pagina (/precios, /descarga, /funciones), no solo
+            a la home. Si solo corriera en "/" toda esa campana se perderia y el
+            contacto entraria al CRM como "directo / general". */}
+        <Suspense fallback={null}>
+          <UTMTracker />
+        </Suspense>
 
         {/* Google Analytics con Suspense para evitar bloqueo de renderizado */}
         <Suspense fallback={null}>
