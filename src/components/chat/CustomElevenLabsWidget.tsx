@@ -18,6 +18,15 @@ interface ChatMessage {
 // 'text': chat de texto (elegido directo o como fallback de 'mic_error').
 type Stage = 'choice' | 'voice' | 'mic_error' | 'text'
 
+// Los audio tags ([happy], [slow], etc.) son instrucciones para el motor de
+// texto-a-voz, no texto para el usuario - sin esto se veian literales en la
+// transcripcion.
+const stripAudioTags = (text: string) =>
+  text
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+
 function MessageBubbles({ messages }: { messages: ChatMessage[] }) {
   return (
     <>
@@ -54,7 +63,7 @@ export default function CustomElevenLabsWidget() {
     agentId: AGENT_ID,
     micMuted,
     onMessage: ({ message, source }) => {
-      setMessages((prev) => [...prev, { message, source }])
+      setMessages((prev) => [...prev, { message: stripAudioTags(message), source }])
     },
     // El guardrail de inyeccion cierra el socket con 1008 (policy violation)
     // en vez de un cierre normal - sin esto se mostraba como "sesion
