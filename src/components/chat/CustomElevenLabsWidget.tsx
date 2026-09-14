@@ -1,7 +1,7 @@
 'use client'
 
 import { useConversation } from '@elevenlabs/react'
-import { Mic, MicOff, MessageSquare, Phone, Send, X } from 'lucide-react'
+import { Mic, MicOff, MessageSquare, Phone, Send, X, Minus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
@@ -48,6 +48,7 @@ function MessageBubbles({ messages }: { messages: ChatMessage[] }) {
 export default function CustomElevenLabsWidget() {
   const [isMobile, setIsMobile] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
+  const [minimized, setMinimized] = useState(false)
   const [stage, setStage] = useState<Stage>('choice')
   const [connected, setConnected] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -123,6 +124,7 @@ export default function CustomElevenLabsWidget() {
 
   const resetAndClose = () => {
     setIsOpen(false)
+    setMinimized(false)
     setStage('choice')
     setConnected(false)
     setMessages([])
@@ -190,12 +192,13 @@ export default function CustomElevenLabsWidget() {
             ? 'Conectado'
             : 'Conectando...'
 
-  // Botón flotante para móvil (footer)
-  if (isMobile && !isOpen) {
+  // Botón flotante para móvil (footer) - se reusa para minimizado (cambia
+  // a donde lleva el click: abrir de cero vs restaurar la conversacion).
+  if (isMobile && (!isOpen || minimized)) {
     return (
       <div className="fixed bottom-0 left-0 right-0 w-full z-[9999] bg-gradient-soft shadow-soft">
         <button
-          onClick={handleOpenModal}
+          onClick={() => (isOpen ? setMinimized(false) : handleOpenModal())}
           className="w-full py-3 px-4 flex items-center justify-center gap-3 hover:bg-white/50 transition-colors"
           aria-label="Hablar con un agente"
         >
@@ -217,11 +220,11 @@ export default function CustomElevenLabsWidget() {
     )
   }
 
-  // Botón flotante para desktop
-  if (!isMobile && !isOpen) {
+  // Botón flotante para desktop - mismo patron: reusado para minimizado.
+  if (!isMobile && (!isOpen || minimized)) {
     return (
       <button
-        onClick={handleOpenModal}
+        onClick={() => (isOpen ? setMinimized(false) : handleOpenModal())}
         className="fixed bottom-6 right-6 z-[9999] w-14 h-14 rounded-full bg-gradient-primary flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
         aria-label="Hablar con un agente"
       >
@@ -230,32 +233,38 @@ export default function CustomElevenLabsWidget() {
     )
   }
 
-  // Modal de conversación
+  // Modal de conversación - sin backdrop: el visitante puede seguir
+  // navegando la pagina mientras habla con el agente.
   return (
-    <>
-      {/* Backdrop - sin onClick: no cerrar ni colgar la conversacion por accidente */}
-      <div className="fixed inset-0 bg-black/50 z-[9998]" />
-
-      {/* Modal */}
-      <div className="fixed bottom-4 left-4 right-4 max-h-[500px] md:inset-auto md:bottom-6 md:right-6 md:w-96 md:h-[600px] bg-white rounded-2xl shadow-soft z-[9999] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center rounded-lg justify-between p-4 border-b border-neutral-100 bg-gradient-soft">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
-              <Phone className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-neutral-900">Agente de EasyOrder</h3>
-              <p className="text-xs text-neutral-700">{statusLabel}</p>
-            </div>
+    <div className="fixed bottom-4 left-4 right-4 max-h-[500px] md:inset-auto md:bottom-6 md:right-6 md:w-96 md:h-[600px] bg-white rounded-2xl shadow-soft z-[9999] flex flex-col">
+      {/* Header */}
+      <div className="flex items-center rounded-lg justify-between p-4 border-b border-neutral-100 bg-gradient-soft">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-gradient-primary flex items-center justify-center">
+            <Phone className="w-5 h-5 text-white" />
           </div>
+          <div>
+            <h3 className="font-semibold text-neutral-900">Agente de EasyOrder</h3>
+            <p className="text-xs text-neutral-700">{statusLabel}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => setMinimized(true)}
+            className="w-8 h-8 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
+            aria-label="Minimizar"
+          >
+            <Minus className="w-5 h-5 text-neutral-700" />
+          </button>
           <button
             onClick={stage === 'voice' || stage === 'text' ? handleEnd : resetAndClose}
             className="w-8 h-8 rounded-full hover:bg-neutral-100 flex items-center justify-center transition-colors"
+            aria-label="Cerrar"
           >
             <X className="w-5 h-5 text-neutral-700" />
           </button>
         </div>
+      </div>
 
         {stage === 'choice' && (
           <div className="flex-1 flex items-center justify-center p-6">
@@ -428,6 +437,5 @@ export default function CustomElevenLabsWidget() {
           </>
         )}
       </div>
-    </>
   )
 }
