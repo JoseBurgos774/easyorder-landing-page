@@ -11,6 +11,7 @@ import {
   requestWhatsAppOTP,
   selectCentralizedStrictApp,
   claimWhatsAppSession,
+  buildGoogleAuthUrl,
 } from "@/lib/api/auth";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
@@ -248,9 +249,7 @@ export default function LoginPage() {
       }
 
       const callbackUrl = `${window.location.origin}/auth/google/callback`;
-      const res = await fetch(
-        `${authServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`,
-      );
+      const res = await fetch(buildGoogleAuthUrl(authServiceUrl, callbackUrl));
       const data = await res.json();
 
       if (!res.ok || !data.url) {
