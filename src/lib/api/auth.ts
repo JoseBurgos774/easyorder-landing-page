@@ -510,9 +510,12 @@ export async function loginWithGoogleCentralized(input: {
       headers: {
         "Content-Type": "application/json",
       },
+      // La atribucion viaja hasta auth-service, que es quien crea la cuenta.
+      // Solo se usa si este login termina en alta; si ya existia, se ignora.
       body: JSON.stringify({
         idToken: input.idToken,
         recordarme: Boolean(input.recordarme),
+        ...getCleanUTMParams(),
       }),
     });
   } catch (networkErr) {
@@ -555,9 +558,11 @@ export async function loginWithFacebookCentralized(input: {
       headers: {
         "Content-Type": "application/json",
       },
+      // Ver la nota en loginWithGoogleCentralized.
       body: JSON.stringify({
         tempToken: input.tempToken,
         recordarme: Boolean(input.recordarme),
+        ...getCleanUTMParams(),
       }),
     });
   } catch (networkErr) {
@@ -586,10 +591,40 @@ export async function loginWithFacebookCentralized(input: {
   return (await res.json()) as CoreLoginResponse;
 }
 
+/**
+ * Arma la URL del auth-url de Google con la atribucion de campana.
+ *
+ * Existe porque esta URL se construia inline en cuatro archivos distintos. Con
+ * una quinta copia la atribucion se olvida en una sola, y ese camino queda sin
+ * campana sin que nadie se entere: la cuenta se crea igual.
+ *
+ * Los UTM van aqui y no mas adelante porque la cuenta se crea en el callback,
+ * al que llama Google y no el navegador; ahi ya no hay storage que leer.
+ * auth-service los guarda en el parametro `state` para recuperarlos alla.
+ */
+export function buildGoogleAuthUrl(
+  authServiceUrl: string,
+  callbackUrl: string,
+): string {
+  const params = new URLSearchParams({
+    redirect_uri: callbackUrl,
+    ...getCleanUTMParams(),
+  });
+  return `${authServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?${params.toString()}`;
+}
+
 export async function getFacebookAuthUrl(
   redirectUri: string,
 ): Promise<{ success: boolean; authUrl: string; state: string }> {
-  const url = `${getAuthApiBaseUrl()}/facebook/auth-url?redirect_uri=${encodeURIComponent(redirectUri)}`;
+  // La cuenta de Facebook se crea en el callback, al que llama Facebook y no
+  // el navegador: ahi ya no hay acceso al storage donde viven los UTM. Este
+  // GET es el ultimo punto del flujo que si lo hace el navegador, asi que la
+  // atribucion se manda aqui y auth-service la guarda en el state token.
+  const params = new URLSearchParams({
+    redirect_uri: redirectUri,
+    ...getCleanUTMParams(),
+  });
+  const url = `${getAuthApiBaseUrl()}/facebook/auth-url?${params.toString()}`;
 
   let res: Response;
   try {
@@ -653,7 +688,10 @@ export async function requestWhatsAppOTP(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ telefono, source }),
+      // El usuario de WhatsApp se pre-crea en este endpoint (no al verificar el
+      // codigo), asi que la atribucion tiene que viajar AQUI. Ademas se manda
+      // directo a auth-service, sin pasar por core.
+      body: JSON.stringify({ telefono, source, ...getCleanUTMParams() }),
     });
   } catch (networkErr) {
     const msg =

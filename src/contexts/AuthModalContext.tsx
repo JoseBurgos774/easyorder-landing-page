@@ -11,6 +11,7 @@ import {
   registerOwnerEmail,
   resendVerificationEmail,
   selectCentralizedStrictApp,
+  buildGoogleAuthUrl,
 } from "@/lib/api/auth";
 import { getDestinationByRole } from "@/lib/auth/portal-routing";
 import {
@@ -179,9 +180,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
       }
 
       const callbackUrl = `${window.location.origin}/auth/google/callback`;
-      const res = await fetch(
-        `${authServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`,
-      );
+      const res = await fetch(buildGoogleAuthUrl(authServiceUrl, callbackUrl));
       const data = await res.json();
 
       if (!res.ok || !data.url) {

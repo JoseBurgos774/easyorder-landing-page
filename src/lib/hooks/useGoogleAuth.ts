@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { buildGoogleAuthUrl } from "@/lib/api/auth";
 
 type GoogleAuthConfig = {
   authServiceUrl?: string;
@@ -95,7 +96,7 @@ export function useGoogleAuth({
 
       const callbackUrl = `${window.location.origin}/auth/google/callback`;
       const res = await fetch(
-        `${resolvedAuthServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`
+        buildGoogleAuthUrl(resolvedAuthServiceUrl, callbackUrl)
       );
       const data = await res.json();
 
