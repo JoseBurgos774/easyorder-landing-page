@@ -16,8 +16,6 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
-const ADMIN_URL =
-  process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.easyorder.mx";
 const CODE_LENGTH = 6;
 
 export default function VerifyEmailForm() {
@@ -371,13 +369,18 @@ export default function VerifyEmailForm() {
                     </p>
                   </div>
 
+                  <p className="mt-4 text-xs text-neutral-500">
+                    Usa la contraseña temporal que te enviamos por correo para
+                    iniciar sesión.
+                  </p>
+
                   <button
                     onClick={() =>
-                      (window.location.href = `${ADMIN_URL}/login`)
+                      (window.location.href = `/login?email=${encodeURIComponent(email)}`)
                     }
-                    className="mt-6 h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 inline-flex items-center justify-center gap-2"
+                    className="mt-3 h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 inline-flex items-center justify-center gap-2"
                   >
-                    Ir al dashboard
+                    Continuar a Iniciar sesión
                     <ArrowRight className="h-4 w-4" />
                   </button>
 
