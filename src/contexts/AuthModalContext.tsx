@@ -303,7 +303,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         /Mobi|Android/i.test(navigator.userAgent);
       const source = isMobile ? "mobile" : "desktop";
       const result = await requestWhatsAppOTP(phone, source);
-      setOtpExpireSeconds(result.expira_en_segundos || 300);
+      setOtpExpireSeconds(result.expira_en_segundos || 600);
       setOtpStep("code");
 
       // Return magic_token for SSE listener in AuthLogin component
