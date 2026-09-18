@@ -37,10 +37,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 
-// EASY-2465: registro por WhatsApp deshabilitado temporalmente (servicio
-// externo de envio intermitente, ver auth-service WHATSAPP_REGISTRO_HABILITADO).
-// Cambiar a true para reactivar. Este botón es independiente del de AuthLogin.tsx.
-const WHATSAPP_REGISTRO_HABILITADO = false
+// EASY-2465 resuelto: el flujo vuelve a estar disponible. Se habia ocultado
+// porque el OTP salia por Baileys (WhatsApp no oficial) y los numeros se
+// cayeron. Ahora el codigo lo entrega la cascada del auth-service, que tiene
+// SMS via AWS End User Messaging como canal activo.
+//
+// OJO: requiere WHATSAPP_REGISTRO_HABILITADO=true en el auth-service. Si esa
+// variable no esta puesta, /whatsapp/request-otp responde 503 y el boton falla.
+// Este boton es independiente del de AuthLogin.tsx.
+const WHATSAPP_REGISTRO_HABILITADO = true
 
 const valueProps = [
   {
@@ -462,12 +467,20 @@ export default function LoginPage() {
       const isMobile = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);
       const source = isMobile ? 'mobile' : 'desktop';
       const result = await requestWhatsAppOTP(whatsappPhone, source);
-      setOtpExpireTimer(result.expira_en_segundos || 300);
+      setOtpExpireTimer(result.expira_en_segundos || 600);
       setOtpDigits(["", "", "", "", "", ""]);
       setWhatsappStep("code");
+      // Se nombra UNICAMENTE el canal por el que salio el codigo, nunca por el
+      // que no salio: el orden de la cascada es configurable en el auth-service
+      // (OTP_CANALES), asi que dar por hecho que se intento WhatsApp primero
+      // dejo de ser cierto cuando el SMS paso al frente.
+      const NOMBRE_CANAL: Record<string, string> = {
+        sms: "SMS",
+        email: "correo electrónico",
+      };
       setWhatsappAviso(
         result.canal && result.canal !== "whatsapp"
-          ? `No pudimos enviar el código por WhatsApp, te lo enviamos por ${result.canal === "email" ? "correo electrónico" : result.canal}.`
+          ? `Te enviamos el código por ${NOMBRE_CANAL[result.canal] ?? result.canal}.`
           : null,
       );
       setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
