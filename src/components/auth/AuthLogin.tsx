@@ -12,10 +12,14 @@ import PhoneCountrySelect from './PhoneCountrySelect'
 
 type OTPStep = 'phone' | 'code'
 
-// EASY-2465: registro por WhatsApp deshabilitado temporalmente (servicio
-// externo de envio intermitente, ver auth-service WHATSAPP_REGISTRO_HABILITADO).
-// Cambiar a true para reactivar.
-const WHATSAPP_REGISTRO_HABILITADO = false
+// EASY-2465 resuelto: el flujo vuelve a estar disponible. Se habia ocultado
+// porque el OTP salia por Baileys (WhatsApp no oficial) y los numeros se
+// cayeron. Ahora el codigo lo entrega la cascada del auth-service, que tiene
+// SMS via AWS End User Messaging como canal activo.
+//
+// OJO: requiere WHATSAPP_REGISTRO_HABILITADO=true en el auth-service. Si esa
+// variable no esta puesta, /whatsapp/request-otp responde 503 y el boton falla.
+const WHATSAPP_REGISTRO_HABILITADO = true
 
 interface WhatsAppOTPResponse {
   magic_token?: string

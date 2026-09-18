@@ -11,6 +11,7 @@ import {
   requestWhatsAppOTP,
   selectCentralizedStrictApp,
   claimWhatsAppSession,
+  buildGoogleAuthUrl,
 } from "@/lib/api/auth";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
@@ -36,10 +37,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 
-// EASY-2465: registro por WhatsApp deshabilitado temporalmente (servicio
-// externo de envio intermitente, ver auth-service WHATSAPP_REGISTRO_HABILITADO).
-// Cambiar a true para reactivar. Este botón es independiente del de AuthLogin.tsx.
-const WHATSAPP_REGISTRO_HABILITADO = false
+// EASY-2465 resuelto: el flujo vuelve a estar disponible. Se habia ocultado
+// porque el OTP salia por Baileys (WhatsApp no oficial) y los numeros se
+// cayeron. Ahora el codigo lo entrega la cascada del auth-service, que tiene
+// SMS via AWS End User Messaging como canal activo.
+//
+// OJO: requiere WHATSAPP_REGISTRO_HABILITADO=true en el auth-service. Si esa
+// variable no esta puesta, /whatsapp/request-otp responde 503 y el boton falla.
+// Este boton es independiente del de AuthLogin.tsx.
+const WHATSAPP_REGISTRO_HABILITADO = true
 
 const valueProps = [
   {
@@ -62,8 +68,13 @@ const valueProps = [
 ];
 
 export default function LoginPage() {
-  const [correo, setCorreo] = useState("");
+  const [correo, setCorreo] = useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : new URLSearchParams(window.location.search).get("email") || "",
+  );
   const [contrasenia, setContrasenia] = useState("");
+  const contraseniaRef = useRef<HTMLInputElement | null>(null);
   const [recordarme, setRecordarme] = useState(true);
   const [mostrarContrasenia, setMostrarContrasenia] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -132,6 +143,11 @@ export default function LoginPage() {
     },
     [getCurrentNextPath],
   );
+
+  useEffect(() => {
+    if (correo) contraseniaRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -238,9 +254,7 @@ export default function LoginPage() {
       }
 
       const callbackUrl = `${window.location.origin}/auth/google/callback`;
-      const res = await fetch(
-        `${authServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`,
-      );
+      const res = await fetch(buildGoogleAuthUrl(authServiceUrl, callbackUrl));
       const data = await res.json();
 
       if (!res.ok || !data.url) {
@@ -453,12 +467,20 @@ export default function LoginPage() {
       const isMobile = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);
       const source = isMobile ? 'mobile' : 'desktop';
       const result = await requestWhatsAppOTP(whatsappPhone, source);
-      setOtpExpireTimer(result.expira_en_segundos || 300);
+      setOtpExpireTimer(result.expira_en_segundos || 600);
       setOtpDigits(["", "", "", "", "", ""]);
       setWhatsappStep("code");
+      // Se nombra UNICAMENTE el canal por el que salio el codigo, nunca por el
+      // que no salio: el orden de la cascada es configurable en el auth-service
+      // (OTP_CANALES), asi que dar por hecho que se intento WhatsApp primero
+      // dejo de ser cierto cuando el SMS paso al frente.
+      const NOMBRE_CANAL: Record<string, string> = {
+        sms: "SMS",
+        email: "correo electrónico",
+      };
       setWhatsappAviso(
         result.canal && result.canal !== "whatsapp"
-          ? `No pudimos enviar el código por WhatsApp, te lo enviamos por ${result.canal === "email" ? "correo electrónico" : result.canal}.`
+          ? `Te enviamos el código por ${NOMBRE_CANAL[result.canal] ?? result.canal}.`
           : null,
       );
       setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
@@ -740,6 +762,7 @@ export default function LoginPage() {
                   <div className="relative">
                     <input
                       id="contrasenia"
+                      ref={contraseniaRef}
                       type={mostrarContrasenia ? "text" : "password"}
                       suppressHydrationWarning
                       value={contrasenia}
