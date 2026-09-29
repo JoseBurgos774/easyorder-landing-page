@@ -91,13 +91,19 @@ export default function VideoModal({ tutorial, onClose }: VideoModalProps) {
           <div className="flex-1 overflow-y-auto">
             {/* Video Player */}
             <div className="relative w-full bg-black" style={{ paddingTop: '56.25%' }}>
-              <iframe
+              {/* <iframe
                 className="absolute inset-0 w-full h-full"
                 src={tutorial.videoUrl}
                 title={tutorial.titulo}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-              />
+              /> */}
+
+              <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
+                <p className="text-lg font-medium text-white md:text-xl">
+                  Los tutoriales aún no están disponibles
+                </p>
+              </div>
             </div>
 
             {/* Tutorial Info */}
