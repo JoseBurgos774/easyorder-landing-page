@@ -106,18 +106,23 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  // Verificacion de Google Search Console. Se inyecta solo si existe el token:
+  // configurar NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION en Amplify con el valor
+  // content="..." que entrega Search Console (metodo "Etiqueta HTML").
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    },
+  }),
   alternates: {
     canonical: "https://easyorder.mx",
     languages: {
       "es-MX": "https://easyorder.mx",
-      "en-US": "https://easyorder.mx/en",
     },
   },
   category: 'technology',
   classification: 'Business Software',
-  other: {
-    'google-site-verification': 'pending',
-  },
+  other: {},
 }
 
 export default function RootLayout({

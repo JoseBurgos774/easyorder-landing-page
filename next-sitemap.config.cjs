@@ -11,20 +11,23 @@ module.exports = {
   exclude: [
     "/admin/*",
     "/api/*",
+    "/auth/*",
+    "/login",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
     "/_next/*",
     "/404",
     "/500",
     "/Legacy/*",
     "/landing/*",
   ],
+  // hreflang en-US removido: no existe ruta /en; declararlo generaba
+  // alternates rotos en cada URL del sitemap (penalizacion de hreflang).
   alternateRefs: [
     {
       href: "https://easyorder.mx",
       hreflang: "es-MX",
-    },
-    {
-      href: "https://easyorder.mx/en",
-      hreflang: "en-US",
     },
     {
       href: "https://easyorder.mx",
