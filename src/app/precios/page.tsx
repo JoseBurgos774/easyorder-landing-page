@@ -55,7 +55,7 @@ const plans = [
       sucursales: '1',
       empleados: '3',
       pos: 'Básico',
-      ordenes: '30/día',
+      ordenes: '1,000/mes',
       inventario: 'Básico',
       reportes: 'Básicos',
       whatsapp: false,
