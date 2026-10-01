@@ -106,18 +106,23 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  // Verificacion de Google Search Console. El token es publico por diseño
+  // (asi lo entrega Search Console en la meta tag), por lo que se hardcodea
+  // con fallback a variable de entorno si se rotara el token.
+  verification: {
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      "ja1gGj8ZMgo5bP75AJNpo9hjAjb1cT0xsXxIOCAy4U4",
+  },
   alternates: {
     canonical: "https://easyorder.mx",
     languages: {
       "es-MX": "https://easyorder.mx",
-      "en-US": "https://easyorder.mx/en",
     },
   },
   category: 'technology',
   classification: 'Business Software',
-  other: {
-    'google-site-verification': 'pending',
-  },
+  other: {},
 }
 
 export default function RootLayout({
