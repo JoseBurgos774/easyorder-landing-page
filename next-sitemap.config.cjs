@@ -11,6 +11,7 @@ module.exports = {
   exclude: [
     "/admin/*",
     "/api/*",
+    "/auth",
     "/auth/*",
     "/login",
     "/forgot-password",
