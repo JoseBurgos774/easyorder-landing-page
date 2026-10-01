@@ -106,14 +106,14 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  // Verificacion de Google Search Console. Se inyecta solo si existe el token:
-  // configurar NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION en Amplify con el valor
-  // content="..." que entrega Search Console (metodo "Etiqueta HTML").
-  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {
-    verification: {
-      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    },
-  }),
+  // Verificacion de Google Search Console. El token es publico por diseño
+  // (asi lo entrega Search Console en la meta tag), por lo que se hardcodea
+  // con fallback a variable de entorno si se rotara el token.
+  verification: {
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+      "ja1gGj8ZMgo5bP75AJNpo9hjAjb1cT0xsXxIOCAy4U4",
+  },
   alternates: {
     canonical: "https://easyorder.mx",
     languages: {
