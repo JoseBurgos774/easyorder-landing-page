@@ -276,9 +276,9 @@ export default function FuncionesPage() {
                   Comenzar Gratis
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
-                <Button variant="secondary" size="xl" asChild>
+                {/* <Button variant="secondary" size="xl" asChild>
                   <a href="/capacitacion">Ver Tutoriales</a>
-                </Button>
+                </Button> */}
               </div>
             </motion.div>
 
