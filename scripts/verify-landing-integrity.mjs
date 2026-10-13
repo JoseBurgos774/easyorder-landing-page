@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+/**
+ * EASY-2754 — Guard de contenido de la landing.
+ *
+ * Como la landing anuncia integraciones que todavia no existen, este guard
+ * falla si vuelve a aparecer en las superficies comerciales publicas:
+ *   (a) la seccion "Conecta con las apps que ya usas", y
+ *   (b) los nombres de las plataformas no integradas.
+ *
+ * Es un analisis estatico (determinista, sin dependencias) del arbol de
+ * codigo que renderiza la landing publica. Cubre los criterios de aceptacion
+ * a) y b) de EASY-2754 a nivel de codigo fuente. La revision visual
+ * (espaciado/responsive) es manual y queda para QA.
+ *
+ * Uso: node scripts/verify-landing-integrity.mjs
+ */
+
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+// Superficies comerciales publicas que no deben mencionar plataformas no
+// integradas. Se incluyen las paginas de marketing y las comparativas de
+// planes (contenido comercial de /docs).
+const SCAN_TARGETS = [
+  'src/app/page.tsx',
+  'src/components/landing',
+  'src/components/shared',
+  'src/app/funciones',
+  'src/app/centro-de-ayuda',
+  'src/app/precios',
+  'src/content/docs/producto',
+]
+
+const SCAN_EXT = new Set(['.ts', '.tsx', '.js', '.jsx', '.mdx'])
+
+// Plataformas de terceros que NO estan integradas. La historia EASY-2754 pide
+// que ninguna aparezca anunciada en la landing.
+const FORBIDDEN_PLATFORMS = [
+  { label: 'Uber Eats', re: /\bUber\s*Eats\b/i },
+  { label: 'Rappi', re: /\bRappi\b/i },
+  { label: 'DiDi Food', re: /\bDiDi\s*Food\b/i },
+  { label: 'Mercado Pago', re: /\bMercado\s*Pago\b/i },
+  { label: 'OpenTable', re: /\bOpenTable\b/i },
+  { label: 'Facturama', re: /\bFacturama\b/i },
+  // "Clip" como terminal de pago (no confundir con clipboard/backgroundClip/clip-path).
+  { label: 'Clip', re: /\bClip\b/, ignoreIf: /clipboard|backgroundclip|clip-path|cliprule|\bclip\b/i },
+  // WhatsApp solo como integracion de terceros; el canal de contacto propio del
+  // sitio (wa.me) se conserva y por eso no se prohibe el token generico.
+  { label: 'WhatsApp Business', re: /\bWhatsApp\s*Business\b/i },
+]
+
+// Texto exacto de la seccion retirada (normalizado sin espacios).
+const FORBIDDEN_SECTION_TEXT = 'Conecta con las apps que ya usas'
+
+// Rutas de assets que quedaron sin uso al retirar la seccion.
+const FORBIDDEN_PATHS = [
+  'src/components/landing/Integrations.tsx',
+  'public/integraciones',
+]
+
+const FORBIDDEN_ASSET_REFS = /@\/assets\/logos\/(Clip_logo|didi_food|facturama|mercado_pago|open_table|rappi|uber_eats|whatsapp)|\/integraciones\//i
+
+const walk = (abs, out = []) => {
+  if (!existsSync(abs)) return out
+  const st = statSync(abs)
+  if (st.isFile()) {
+    if (SCAN_EXT.has(abs.slice(abs.lastIndexOf('.')))) out.push(abs)
+    return out
+  }
+  for (const entry of readdirSync(abs)) walk(join(abs, entry), out)
+  return out
+}
+
+const files = []
+for (const target of SCAN_TARGETS) {
+  const abs = join(ROOT, target)
+  if (!existsSync(abs)) continue
+  walk(abs, files)
+}
+
+const problems = []
+
+for (const forbidden of FORBIDDEN_PATHS) {
+  const abs = join(ROOT, forbidden)
+  if (existsSync(abs)) {
+    problems.push(`[archivo] sigue existiendo y debe retirarse: ${forbidden}`)
+  }
+}
+
+for (const file of files) {
+  const rel = relative(ROOT, file).replace(/\\/g, '/')
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/)
+
+  lines.forEach((line, idx) => {
+    const normalized = line.replace(/\s+/g, ' ')
+    if (normalized.includes(FORBIDDEN_SECTION_TEXT)) {
+      problems.push(`[seccion] ${rel}:${idx + 1} — texto retirado "${FORBIDDEN_SECTION_TEXT}"`)
+    }
+    for (const p of FORBIDDEN_PLATFORMS) {
+      if (p.ignoreIf && p.ignoreIf.test(line)) continue
+      if (p.re.test(line)) {
+        problems.push(`[plataforma] ${rel}:${idx + 1} — "${p.label}" en superficie comercial`)
+      }
+    }
+    if (FORBIDDEN_ASSET_REFS.test(line)) {
+      problems.push(`[asset] ${rel}:${idx + 1} — referencia a asset de integracion retirado`)
+    }
+  })
+}
+
+if (files.length === 0) {
+  console.error('verify-landing-integrity: no se encontraron archivos a escanear (ruta equivocada?)')
+  process.exit(2)
+}
+
+if (problems.length > 0) {
+  console.error('verify-landing-integrity: FALLO — la landing anuncia integraciones no disponibles:\n')
+  for (const p of problems) console.error('  - ' + p)
+  console.error(`\n${problems.length} problema(s) en ${files.length} archivo(s) escaneado(s).`)
+  process.exit(1)
+}
+
+console.log(
+  `verify-landing-integrity: OK — ${files.length} archivo(s) sin plataformas no integradas ` +
+    `ni la seccion "Conecta con las apps que ya usas".`
+)

@@ -20,7 +20,6 @@ import {
   Smartphone,
   Store,
   Table,
-  Truck,
   Users,
   Zap,
 } from 'lucide-react'
@@ -215,20 +214,6 @@ const categorias = [
           'Personalización de diseño',
           'Tracking de escaneos',
           'Descarga en alta resolución',
-        ],
-      },
-      {
-        id: 'integraciones-delivery',
-        nombre: 'Integraciones Delivery',
-        descripcion: 'Conecta con las principales apps de delivery',
-        icon: Truck,
-        color: 'from-blue-600 to-indigo-600',
-        caracteristicas: [
-          'Uber Eats, Rappi, DiDi Food',
-          'Sincronización de menús',
-          'Pedidos en un solo lugar',
-          'Gestión de drivers',
-          'Reportes unificados',
         ],
       },
     ],
