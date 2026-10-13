@@ -237,7 +237,7 @@ export default function NotificationForm() {
 
                 <p className="text-xs text-neutral-500 mt-4 text-center">
                   Al registrarte, aceptas recibir correos sobre nuevas
-                  funcionalidades y actualizaciones de EasyOrder.
+                  funcionalidades y actualizaciones de easy order.
                 </p>
               </form>
             </motion.div>

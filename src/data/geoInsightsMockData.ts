@@ -55,7 +55,7 @@ export const horizontes = [
 export const sucursalesMock: Sucursal[] = [
   {
     id: "suc-1",
-    nombre: "EasyOrder Tres Ríos",
+    nombre: "Easy order Tres Ríos",
     lat: 24.825,
     lon: -107.41,
     ventas: 285000,
@@ -67,7 +67,7 @@ export const sucursalesMock: Sucursal[] = [
   },
   {
     id: "suc-2",
-    nombre: "EasyOrder Forum Culiacán",
+    nombre: "Easy order Forum Culiacán",
     lat: 24.815,
     lon: -107.395,
     ventas: 420000,
@@ -79,7 +79,7 @@ export const sucursalesMock: Sucursal[] = [
   },
   {
     id: "suc-3",
-    nombre: "EasyOrder Centro Histórico",
+    nombre: "Easy order Centro Histórico",
     lat: 24.809,
     lon: -107.394,
     ventas: 310000,
@@ -91,7 +91,7 @@ export const sucursalesMock: Sucursal[] = [
   },
   {
     id: "suc-4",
-    nombre: "EasyOrder Chapultepec",
+    nombre: "Easy order Chapultepec",
     lat: 24.81,
     lon: -107.425,
     ventas: 380000,
@@ -103,7 +103,7 @@ export const sucursalesMock: Sucursal[] = [
   },
   {
     id: "suc-5",
-    nombre: "EasyOrder Desarrollo Urbano",
+    nombre: "Easy order Desarrollo Urbano",
     lat: 24.79,
     lon: -107.39,
     ventas: 245000,
@@ -115,7 +115,7 @@ export const sucursalesMock: Sucursal[] = [
   },
   {
     id: "suc-6",
-    nombre: "EasyOrder Las Quintas",
+    nombre: "Easy order Las Quintas",
     lat: 24.83,
     lon: -107.38,
     ventas: 298000,
@@ -127,7 +127,7 @@ export const sucursalesMock: Sucursal[] = [
   },
   {
     id: "suc-7",
-    nombre: "EasyOrder Insurgentes",
+    nombre: "Easy order Insurgentes",
     lat: 24.805,
     lon: -107.388,
     ventas: 335000,
@@ -139,7 +139,7 @@ export const sucursalesMock: Sucursal[] = [
   },
   {
     id: "suc-8",
-    nombre: "EasyOrder Zona Dorada",
+    nombre: "Easy order Zona Dorada",
     lat: 24.795,
     lon: -107.41,
     ventas: 395000,

@@ -79,7 +79,7 @@ export default function PWAInstallBanner() {
                   <div className="flex-shrink-0 w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-md border border-neutral-200">
                     <Image
                       src="/favicon.png"
-                      alt="EasyOrder"
+                      alt="Easy order"
                       width={48}
                       height={48}
                       className="w-12 h-12"
@@ -89,7 +89,7 @@ export default function PWAInstallBanner() {
                   {/* Content */}
                   <div className="flex-1 min-w-0">
                     <h3 className="font-bold text-neutral-900 text-base mb-0.5">
-                      Instalar EasyOrder
+                      Instalar easy order
                     </h3>
                     <p className="text-xs text-neutral-600 mb-0">
                       {isIOS
@@ -136,7 +136,7 @@ export default function PWAInstallBanner() {
                 <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-md border border-neutral-200">
                   <Image
                     src="/favicon.png"
-                    alt="EasyOrder"
+                    alt="Easy order"
                     width={48}
                     height={48}
                     className="w-12 h-12"
@@ -144,7 +144,7 @@ export default function PWAInstallBanner() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-bold text-neutral-900 text-base">
-                    Instalar EasyOrder
+                    Instalar easy order
                   </h3>
                   <p className="text-neutral-600 text-sm">
                     Acceso rápido desde tu escritorio

@@ -3,15 +3,15 @@ import Navbar from '@/components/shared/Navbar'
 import Footer from '@/components/shared/Footer'
 
 export const metadata: Metadata = {
-  title: 'Estado del Sistema - EasyOrder',
+  title: 'Estado del Sistema - easy order',
   description:
-    'Monitoreo en tiempo real de los servicios de EasyOrder: API, paneles, base de datos y más. Consulta disponibilidad y rendimiento actualizado.',
+    'Monitoreo en tiempo real de los servicios de easy order: API, paneles, base de datos y más. Consulta disponibilidad y rendimiento actualizado.',
   openGraph: {
-    title: 'Estado del Sistema - EasyOrder',
+    title: 'Estado del Sistema - easy order',
     description:
-      'Consulta el estado actual de los servicios de EasyOrder y la disponibilidad de nuestros sistemas.',
+      'Consulta el estado actual de los servicios de easy order y la disponibilidad de nuestros sistemas.',
     url: 'https://easyorder.mx/status',
-    siteName: 'EasyOrder',
+    siteName: 'easy order',
     type: 'website',
   },
   alternates: {

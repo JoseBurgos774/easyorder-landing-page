@@ -293,7 +293,7 @@ export default function VerifyEmailForm() {
               className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-orange-600 shadow-sm"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
-              EasyOrder
+              easy order
             </Link>
           </div>
 
@@ -315,7 +315,7 @@ export default function VerifyEmailForm() {
 
           <p className="mt-4 max-w-xl text-base text-neutral-700 md:text-lg">
             Ingresa el código de 6 dígitos que enviamos a tu correo para
-            verificar tu cuenta y comenzar a operar con EasyOrder.
+            verificar tu cuenta y comenzar a operar con easy order.
           </p>
 
           <div className="mt-8 space-y-3">

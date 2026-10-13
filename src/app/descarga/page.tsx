@@ -284,7 +284,7 @@ export default function DescargaPage() {
                             className="text-base sm:text-lg text-neutral-600 text-center mb-10 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-6"
                         >
                             Gestiona mesas, analiza ventas y supervisa cortes de caja en tiempo real.
-                            Descarga EasyOrder hoy y transforma la operación de tu restaurante.
+                            Descarga easy order hoy y transforma la operación de tu restaurante.
                         </motion.p>
 
                         {/* Botones de descarga */}
@@ -422,7 +422,7 @@ export default function DescargaPage() {
                                 <div className="absolute -inset-16 bg-primary-orange/10 blur-[100px] rounded-full pointer-events-none" />
                                 <div className="relative group">
                                     <div className="absolute -inset-2 bg-gradient-to-br from-primary-yellow to-primary-orange blur opacity-20 rounded-[3rem]" />
-                                    <PortraitPhone src="/CapturasApp/7.png" alt="EasyOrder App" size="xl" priority />
+                                    <PortraitPhone src="/CapturasApp/7.png" alt="Easy order App" size="xl" priority />
                                 </div>
                             </motion.div>
 
@@ -545,7 +545,7 @@ export default function DescargaPage() {
                                 VENTAJAS
                             </span>
                             <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
-                                ¿Por qué descargar <span className="gradient-text">EasyOrder</span>?
+                                ¿Por qué descargar <span className="gradient-text">easy order</span>?
                             </h2>
                             <p className="text-neutral-500 text-lg max-w-xl mx-auto">
                                 La herramienta más completa para administrar tu restaurante desde cualquier lugar.
@@ -629,7 +629,7 @@ export default function DescargaPage() {
                             </h2>
                             <p className="text-neutral-600 text-lg max-w-2xl mx-auto">
                                 Cada funcionalidad diseñada para hacer tu operación más eficiente.
-                                Explora todas las vistas que EasyOrder tiene para ti.
+                                Explora todas las vistas que easy order tiene para ti.
                             </p>
                         </motion.div>
 
@@ -769,7 +769,7 @@ export default function DescargaPage() {
                                         transition={{ delay: 0.4 }}
                                         className="text-neutral-500 text-base sm:text-lg mb-8 sm:mb-10 max-w-lg mx-auto lg:mx-0 leading-relaxed px-4"
                                     >
-                                        Únete a los más de 50 restaurantes que ya están transformando su operación con EasyOrder. Descarga gratis hoy mismo.
+                                        Únete a los más de 50 restaurantes que ya están transformando su operación con easy order. Descarga gratis hoy mismo.
                                     </motion.p>
 
                                     <motion.div

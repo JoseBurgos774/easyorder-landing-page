@@ -4,6 +4,42 @@ Todos los cambios notables en este proyecto serán documentados en este archivo.
 
 ## [Sin versión] - 2026-10-13
 
+### Nombre de marca consistente "easy order" (EASY-2755)
+
+La marca se escribía de varias formas en el copy visible (EasyOrder, Easy Order,
+EASYORDER...). Se unificó a **"easy order"** (dos palabras, minúsculas; con
+mayúscula inicial solo donde la gramática lo pide: inicio de oración, título o
+encabezado) en todo el texto que ve el usuario:
+
+- **Metadatos de Next** (`metadata`/`generateMetadata`): `title`, `description`,
+  `openGraph`, `twitter`, `applicationName`, `authors`, `creator`, `publisher`,
+  `siteName`, `keywords`, `appleWebApp` y el sitio `siteName` global.
+- **JSON-LD y HTML servido** en `src/app/layout.tsx` (structured data,
+  `apple-mobile-web-app-title`).
+- **Páginas y componentes** con copy (home, /funciones, /precios, /descarga,
+  /centro-de-ayuda, /capacitacion, /docs, /status, textos legales, avisos PWA,
+  formularios, toasts y errores).
+- **Mensajes prellenados de WhatsApp** (incluido el `%20` codificado del href).
+- **Documentación pública** `src/content/docs/**/*.mdx` (cuerpo y frontmatter).
+- **PWA**: `public/manifest.json` (`name`, `short_name`) y las notificaciones
+  push de `public/sw.js`.
+
+#### Qué se mantiene
+- Identificadores de código (`EasyOrderApp`, `EasyOrderRoutes`,
+  `EasyOrderCarousel`), nombres de archivo, rutas, dominios (`easyorder.mx`),
+  correos, variables de entorno y la cabecera `X-EasyOrder-App` no se tocan.
+- Los archivos legacy de Vite (raíz `index.html`, `src/App.jsx`,
+  `src/components/*.jsx` y demás componentes no alcanzables desde `src/app`) no
+  se editan; el scanner los excluye explícitamente.
+- Los assets de imagen del logo (`/EasyOrder.png`, `og-image.png`) no se
+  regeneran: son imágenes, no copy.
+
+#### Verificación
+- Nuevo scanner `scripts/verify-brand-consistency.mjs` (sin dependencias) que
+  recorre el copy visible y falla si encuentra `EasyOrder`, `Easy Order`,
+  `EASYORDER`, `EASY ORDER`, `Easyorder` o `easyOrder`. Se agregó al script
+  `npm test`.
+
 ### 🧹 Retiro de menciones de integraciones no disponibles (EASY-2754)
 
 Se retiró de la landing pública (easyorder.mx) el contenido que anunciaba

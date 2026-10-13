@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: DocPageProps) {
   }
 
   return {
-    title: `${doc.title} | EasyOrder Docs`,
+    title: `${doc.title} | easy order Docs`,
     description: doc.description,
     keywords: doc.tags.join(", "),
     authors: [{ name: doc.author }],
