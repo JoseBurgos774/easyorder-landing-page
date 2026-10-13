@@ -11,7 +11,9 @@
     "lint": "next lint",
     "analyze": "cross-env ANALYZE=true next build",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
+    "test": "node scripts/verify-landing-integrity.mjs",
     "type-check": "tsc --noEmit",
+    "verify-landing": "node scripts/verify-landing-integrity.mjs",
     "verify-stripe": "node scripts/verify-stripe-config.js",
     "verify-fb-pixel": "node scripts/verify-facebook-pixel.cjs",
     "verify-utm-whatsapp": "node scripts/verify-utm-whatsapp.cjs"
