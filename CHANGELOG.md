@@ -2,6 +2,43 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Sin versión] - 2026-10-13
+
+### 🧹 Retiro de menciones de integraciones no disponibles (EASY-2754)
+
+Se retiró de la landing pública (easyorder.mx) el contenido que anunciaba
+integraciones de terceros que todavía no tienen disponibilidad general:
+
+- **Sección completa "Conecta con las apps que ya usas"**
+  (`src/components/landing/Integrations.tsx`) eliminada del home junto con su
+  `SectionTracker`. Se retiraron también sus assets (`src/assets/logos/*` de
+  Uber Eats, Rappi, DiDi Food, Mercado Pago, Clip, OpenTable, WhatsApp y
+  Facturama, y `public/integraciones/*`) y sus imports.
+- **FAQ del home** (`FAQPLG.tsx`): se quitó la pregunta que prometía integrar
+  Uber Eats, Rappi y DiDi Food con el plan Pro.
+- **/funciones**: se quitó el bloque "Integraciones Delivery" que listaba Uber
+  Eats, Rappi y DiDi Food.
+- **/centro-de-ayuda**: se retiraron las menciones a Mercado Pago (se mantiene
+  Stripe).
+- **/docs (producto)**: se quitaron las filas de comparativa y de planes que
+  anunciaban integraciones de delivery.
+
+#### Qué se mantiene
+- La estructura y las secciones con funcionalidades reales del producto (hero,
+  features, pricing, FAQ, final CTA, etc.) no se alteran.
+- El canal de contacto propio del sitio por WhatsApp (`wa.me` / `WhatsAppLink`)
+  y las menciones al WhatsApp Bot del producto se conservan: no son una
+  integración de terceros anunciada.
+
+#### Verificación
+- Nuevo guard `scripts/verify-landing-integrity.mjs` (cero dependencias),
+  expuesto como `npm test` / `npm run verify-landing`: falla si reaparece el
+  texto de la sección o cualquiera de las plataformas retiradas en las
+  superficies comerciales públicas.
+
+#### Pendiente de revisión (no automatizable)
+- Espaciado/responsive tras retirar la sección (criterio d) — revisión visual QA.
+
 ## [Sin versión] - 2026-07-10
 
 ### 📊 Trazabilidad Meta Ads → CRM (checklist reunión 2026-07-07, bloques Burgos)
