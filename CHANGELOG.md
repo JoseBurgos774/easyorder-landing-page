@@ -39,6 +39,26 @@ integraciones de terceros que todavía no tienen disponibilidad general:
 #### Pendiente de revisión (no automatizable)
 - Espaciado/responsive tras retirar la sección (criterio d) — revisión visual QA.
 
+### 🧹 Seguimiento EASY-2754: retiro de menciones de integraciones de delivery
+
+Se retiró el contenido visual restante que anunciaba integraciones de delivery
+como disponibles:
+
+- **`/precios`**: fila "Integraciones delivery" del comparador (y los valores
+  `delivery` por plan), y la tarjeta "Integraciones" del detalle de funciones por
+  plan ("Marketplaces y delivery listos para usar").
+- **Plan Pro (home)**: bullet "Integraciones delivery" (`PricingPLG.tsx`).
+- **Plan Enterprise (home)**: bullet "Integraciones a medida".
+- **Sección "Así funciona" (home)**: indicador "Guías: Tutoriales interactivos".
+
+El guard `scripts/verify-landing-integrity.mjs` ahora también bloquea las frases
+genéricas "Integraciones delivery", "Marketplaces y delivery" y "Tutoriales
+interactivos".
+
+Nota: queda el enlace genérico "Integraciones" del footer (apunta a
+`/proximamente`) y menciones en `/centro-de-ayuda` (roadmap "En desarrollo") y en
+la política de privacidad (listado legal de terceros, sin cambios).
+
 ## [Sin versión] - 2026-07-10
 
 ### 📊 Trazabilidad Meta Ads → CRM (checklist reunión 2026-07-07, bloques Burgos)

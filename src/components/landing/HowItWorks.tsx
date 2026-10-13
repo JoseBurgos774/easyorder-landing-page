@@ -293,13 +293,6 @@ export default function HowItWorks() {
               <span className="font-semibold text-neutral-900">Primer cierre:</span> Hoy mismo
             </span>
           </div>
-          <div className="hidden md:block w-1 h-1 rounded-full bg-neutral-300" />
-          <div className="flex items-center gap-2 text-neutral-600">
-            <CheckCircle className="w-5 h-5 text-success" style={{ color: '#4d9863' }} />
-            <span>
-              <span className="font-semibold text-neutral-900">Guías:</span> Tutoriales interactivos
-            </span>
-          </div>
         </motion.div>
 
         {/* CTA */}
