@@ -18,12 +18,12 @@ const nextConfig = {
   // Configuración para MDX
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   // /capacitacion queda oculto (accesos comentados en Navbar/Footer): el acceso
-  // directo por URL redirige al home. El archivo se mantiene intacto.
+  // directo por URL redirige al centro de ayuda. El archivo se mantiene intacto.
   async redirects() {
     return [
       {
         source: "/capacitacion",
-        destination: "/",
+        destination: "/centro-de-ayuda",
         permanent: false,
       },
     ];
