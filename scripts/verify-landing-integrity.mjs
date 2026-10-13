@@ -55,6 +55,13 @@ const FORBIDDEN_PLATFORMS = [
 // Texto exacto de la seccion retirada (normalizado sin espacios).
 const FORBIDDEN_SECTION_TEXT = 'Conecta con las apps que ya usas'
 
+// Frases genericas que anuncian integraciones/entregables inexistentes.
+const FORBIDDEN_CLAIMS = [
+  /Integraciones?\s+delivery/i,
+  /Marketplaces y delivery/i,
+  /Tutoriales interactivos/i,
+]
+
 // Rutas de assets que quedaron sin uso al retirar la seccion.
 const FORBIDDEN_PATHS = [
   'src/components/landing/Integrations.tsx',
@@ -107,6 +114,11 @@ for (const file of files) {
     }
     if (FORBIDDEN_ASSET_REFS.test(line)) {
       problems.push(`[asset] ${rel}:${idx + 1} — referencia a asset de integracion retirado`)
+    }
+    for (const claim of FORBIDDEN_CLAIMS) {
+      if (claim.test(line)) {
+        problems.push(`[claim] ${rel}:${idx + 1} — anuncia integraciones/entregables inexistentes`)
+      }
     }
   })
 }
