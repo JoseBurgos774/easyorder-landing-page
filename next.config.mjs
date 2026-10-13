@@ -17,6 +17,17 @@ const nextConfig = {
   output: "standalone",
   // Configuración para MDX
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  // /capacitacion queda oculto (accesos comentados en Navbar/Footer): el acceso
+  // directo por URL redirige al home. El archivo se mantiene intacto.
+  async redirects() {
+    return [
+      {
+        source: "/capacitacion",
+        destination: "/",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 const withMDX = createMDX({
