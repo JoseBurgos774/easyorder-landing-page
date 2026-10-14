@@ -5,8 +5,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Política de Privacidad - EasyOrder',
-  description: 'Política de privacidad de EasyOrder. Conoce cómo protegemos y tratamos tus datos personales conforme a la legislación mexicana.',
+  title: 'Política de Privacidad - easy order',
+  description: 'Política de privacidad de easy order. Conoce cómo protegemos y tratamos tus datos personales conforme a la legislación mexicana.',
 }
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export default function PoliticaPrivacidad() {
             <div className="prose prose-lg max-w-none">
               <div className="bg-neutral-100 rounded-lg p-6 mb-8">
                 <p className="text-neutral-800 leading-relaxed">
-                  <strong>Nexgen Systems SAS de CV</strong> (en adelante, "Nexgen", "nosotros", "nuestro" o el "Responsable") es el responsable del tratamiento de tus datos personales en relación con el uso de la plataforma <strong>Easy Order</strong> y sus servicios relacionados.
+                  <strong>Nexgen Systems SAS de CV</strong> (en adelante, "Nexgen", "nosotros", "nuestro" o el "Responsable") es el responsable del tratamiento de tus datos personales en relación con el uso de la plataforma <strong>easy order</strong> y sus servicios relacionados.
                 </p>
                 <p className="text-neutral-800 leading-relaxed mt-4">
                   Esta Política de Privacidad describe cómo recopilamos, usamos, compartimos, almacenamos y protegemos la información personal conforme a la <strong>Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP)</strong> y su Reglamento, así como otras disposiciones aplicables en México.
@@ -60,7 +60,7 @@ export default function PoliticaPrivacidad() {
                     </a>
                   </p>
                   <p>
-                    <strong>Marca comercial:</strong> Easy Order (en trámite de registro ante el IMPI bajo el expediente 3349535)
+                    <strong>Marca comercial:</strong> easy order (en trámite de registro ante el IMPI bajo el expediente 3349535)
                   </p>
                 </div>
               </section>
@@ -75,7 +75,7 @@ export default function PoliticaPrivacidad() {
                     Esta Política se aplica a todos los datos personales que recopilamos a través de:
                   </p>
                   <ul className="list-disc pl-5 space-y-2">
-                    <li>La <strong>Plataforma Easy Order</strong> (aplicaciones web y móviles, panel administrativo, APIs)</li>
+                    <li>La <strong>Plataforma easy order</strong> (aplicaciones web y móviles, panel administrativo, APIs)</li>
                     <li>Nuestro <strong>sitio web corporativo y landing pages</strong></li>
                     <li>Comunicaciones por correo electrónico, WhatsApp, teléfono, formularios de contacto</li>
                     <li>Integraciones con terceros (procesadores de pago, servicios de mensajería, plataformas de delivery)</li>

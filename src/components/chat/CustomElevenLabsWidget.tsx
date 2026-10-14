@@ -244,7 +244,7 @@ export default function CustomElevenLabsWidget() {
             <Phone className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="font-semibold text-neutral-900">Agente de EasyOrder</h3>
+            <h3 className="font-semibold text-neutral-900">Agente de easy order</h3>
             <p className="text-xs text-neutral-700">{statusLabel}</p>
           </div>
         </div>

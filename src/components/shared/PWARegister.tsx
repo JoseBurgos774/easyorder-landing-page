@@ -35,7 +35,7 @@ export default function PWARegister() {
                   console.log('[PWA] New version available')
 
                   // Mostrar notificación al usuario
-                  if (window.confirm('Hay una nueva versión de EasyOrder disponible. ¿Deseas actualizar?')) {
+                  if (window.confirm('Hay una nueva versión de easy order disponible. ¿Deseas actualizar?')) {
                     newWorker.postMessage({ type: 'SKIP_WAITING' })
                     window.location.reload()
                   }

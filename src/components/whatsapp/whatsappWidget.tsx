@@ -33,7 +33,7 @@ export default function WhatsAppWidget() {
     // La llave arma el mensaje con fuente + intencion desde los UTM y dispara Contact.
     openWhatsApp({
       intent: 'contacto_ventas',
-      text: 'Hola, me interesa saber más sobre EasyOrder',
+      text: 'Hola, me interesa saber más sobre easy order',
       source: 'floating_widget',
     })
   }

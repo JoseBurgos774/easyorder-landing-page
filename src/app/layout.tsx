@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: "%s | easy order",
   },
   description: 'Todo bajo control para que cierres tranquilo: pedidos, cocina, caja e inventario con reporte claro. Empieza ahora: crea tu cuenta.',
-  applicationName: 'EasyOrder',
+  applicationName: 'easy order',
   keywords: [
     'pos restaurante',
     'sistema restaurante',
@@ -46,9 +46,9 @@ export const metadata: Metadata = {
     'gestion mesas restaurante',
     'inventario restaurante'
   ],
-  authors: [{ name: 'EasyOrder', url: 'https://easyorder.mx' }],
-  creator: 'EasyOrder',
-  publisher: 'EasyOrder',
+  authors: [{ name: 'easy order', url: 'https://easyorder.mx' }],
+  creator: 'easy order',
+  publisher: 'easy order',
   formatDetection: {
     email: false,
     address: false,
@@ -66,17 +66,17 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.json',
   openGraph: {
-    title: "EasyOrder - Digitaliza tu Restaurante en Minutos",
+    title: "easy order - Digitaliza tu Restaurante en Minutos",
     description:
       "Sistema POS moderno con IA para restaurantes. Menú QR, pedidos automáticos, gestión completa. Sin comisiones ocultas.",
     url: "https://easyorder.mx",
-    siteName: "EasyOrder",
+    siteName: "easy order",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: 'EasyOrder - Sistema POS para Restaurantes',
+        alt: 'easy order - Sistema POS para Restaurantes',
         type: 'image/png',
       },
     ],
@@ -86,9 +86,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "EasyOrder - Sistema POS para Restaurantes",
+    title: "easy order - Sistema POS para Restaurantes",
     description:
-      "Digitaliza tu restaurante con EasyOrder. 0% comisiones, setup en 24h.",
+      "Digitaliza tu restaurante con easy order. 0% comisiones, setup en 24h.",
     images: ["/og-image.png"],
     creator: "@easyordermx",
     site: "@easyordermx",
@@ -149,7 +149,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="EasyOrder" />
+        <meta name="apple-mobile-web-app-title" content="easy order" />
 
         {/* Preconnect to external domains */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -168,7 +168,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
-              name: "EasyOrder",
+              name: "easy order",
               description: "Sistema POS y gestión integral para restaurantes",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web, iOS, Android",
@@ -189,7 +189,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               },
               publisher: {
                 '@type': 'Organization',
-                name: 'EasyOrder',
+                name: 'easy order',
                 url: 'https://easyorder.mx',
                 logo: {
                   '@type': 'ImageObject',

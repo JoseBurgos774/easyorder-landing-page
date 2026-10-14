@@ -259,7 +259,7 @@ export default function AuthLogin({
         <div className="relative w-12 h-12">
           <Image
             src="/EasyOrder.png"
-            alt="EasyOrder Logo"
+            alt="easy order Logo"
             fill
             className="object-contain"
             priority

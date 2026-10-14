@@ -5,8 +5,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Términos y Condiciones - EasyOrder',
-  description: 'Términos y condiciones de uso del servicio EasyOrder. Conoce tus derechos y obligaciones al utilizar nuestra plataforma.',
+  title: 'Términos y Condiciones - easy order',
+  description: 'Términos y condiciones de uso del servicio easy order. Conoce tus derechos y obligaciones al utilizar nuestra plataforma.',
 }
 
 export default function TerminosCondiciones() {
@@ -44,7 +44,7 @@ export default function TerminosCondiciones() {
                     <strong>Proveedor de Servicios:</strong> Nexgen Systems SAS de CV, sociedad mercantil debidamente constituida conforme a las leyes de los Estados Unidos Mexicanos, con RFC NSY240729KJA (en adelante, el "Proveedor de Servicios").
                   </p>
                   <p>
-                    <strong>Marca:</strong> "Easy Order" es una marca comercial propiedad del Proveedor de Servicios, actualmente en trámite de registro ante el IMPI bajo el expediente 3349535.
+                    <strong>Marca:</strong> "easy order" es una marca comercial propiedad del Proveedor de Servicios, actualmente en trámite de registro ante el IMPI bajo el expediente 3349535.
                   </p>
                   <p>
                     El presente contrato de servicios se celebra entre el Proveedor de Servicios y usted, ya sea como persona física o en representación de una entidad legal (en adelante, el "Establecimiento").
@@ -59,7 +59,7 @@ export default function TerminosCondiciones() {
                 </h2>
                 <div className="pl-11 space-y-4 text-neutral-700 leading-relaxed">
                   <p>
-                    <strong>"Plataforma":</strong> Conjunto de aplicaciones y servicios de Easy Order para gestión de restaurantes/negocios de alimentos (menús digitales, pedidos en línea, POS, inventario, reportes, integraciones y herramientas administrativas).
+                    <strong>"Plataforma":</strong> Conjunto de aplicaciones y servicios de easy order para gestión de restaurantes/negocios de alimentos (menús digitales, pedidos en línea, POS, inventario, reportes, integraciones y herramientas administrativas).
                   </p>
                   <p>
                     <strong>"Cuenta":</strong> Credenciales y configuraciones asociadas a un Establecimiento para acceder a la Plataforma.

@@ -12,7 +12,7 @@ export default function StatusPage() {
     process.env.NEXT_PUBLIC_STATUS_SERVICE_URL || 'http://localhost:3006'
 
   const descriptions: Record<string, string> = {
-    'API Principal': 'Servicios backend principales y API de EasyOrder.',
+    'API Principal': 'Servicios backend principales y API de easy order.',
     'Autenticación': 'Servicio de inicio de sesión y gestión de usuarios.',
     'Panel Admin': 'Panel de control para administradores y gerentes.',
     'Panel Meseros': 'Módulo operativo para toma de pedidos y gestión en mesas.',
@@ -44,7 +44,7 @@ export default function StatusPage() {
             ...service,
             uptime: service.uptime30d,
             description:
-              descriptions[service.name] || 'Servicio del ecosistema EasyOrder',
+              descriptions[service.name] || 'Servicio del ecosistema easy order',
             lastIncident: service.lastIncident
               ? new Date(service.lastIncident).toLocaleString('es-MX')
               : 'Ninguno reciente',

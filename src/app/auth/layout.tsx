@@ -1,8 +1,8 @@
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Iniciar Sesión - EasyOrder',
-  description: 'Inicia sesión en tu cuenta de EasyOrder. Accede con WhatsApp, Google o Facebook.',
+  title: 'Iniciar Sesión - easy order',
+  description: 'Inicia sesión en tu cuenta de easy order. Accede con WhatsApp, Google o Facebook.',
   robots: {
     index: false,
     follow: false,

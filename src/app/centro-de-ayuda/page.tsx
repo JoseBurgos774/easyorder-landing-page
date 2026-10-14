@@ -545,7 +545,7 @@ export default function CentroAyuda() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <WhatsAppLink
                 intent="pregunta_ayuda"
-                text="Hola, tengo una pregunta sobre EasyOrder"
+                text="Hola, tengo una pregunta sobre easy order"
                 source="centro_ayuda_asesor"
               >
                 <Button size="lg">

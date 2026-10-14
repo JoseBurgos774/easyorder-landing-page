@@ -167,7 +167,7 @@ export default function RecursosAdicionales() {
           <div className="mt-10 text-center">
             <WhatsAppLink
               intent="soporte"
-              text="Hola, necesito ayuda con EasyOrder"
+              text="Hola, necesito ayuda con easy order"
               source="recursos_soporte"
             >
               <Button variant="secondary" size="lg">

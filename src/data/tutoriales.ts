@@ -730,7 +730,7 @@ export const tutoriales: Tutorial[] = [
     titulo: "Gestión Centralizada de Delivery",
     descripcion: "Administra todos tus pedidos en un solo lugar",
     descripcionCompleta:
-      "Visualiza y gestiona pedidos de todas las plataformas desde tu dashboard de EasyOrder.",
+      "Visualiza y gestiona pedidos de todas las plataformas desde tu dashboard de easy order.",
     duracion: 18,
     roles: ["administrador", "personal"],
     nivel: "intermedio",
