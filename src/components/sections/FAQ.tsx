@@ -60,7 +60,7 @@ const faqs = [
       },
       {
         q: '¿El sistema funciona sin internet?',
-        a: 'Easy order requiere conexión a internet para sincronizar datos en tiempo real. Sin embargo, incluimos un modo offline que permite seguir tomando pedidos cuando no hay conexión, y se sincronizan automáticamente cuando vuelve el internet.',
+        a: 'easy order requiere conexión a internet para sincronizar datos en tiempo real. Sin embargo, incluimos un modo offline que permite seguir tomando pedidos cuando no hay conexión, y se sincronizan automáticamente cuando vuelve el internet.',
       },
     ],
   },

@@ -66,17 +66,17 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.json',
   openGraph: {
-    title: "Easy order - Digitaliza tu Restaurante en Minutos",
+    title: "easy order - Digitaliza tu Restaurante en Minutos",
     description:
       "Sistema POS moderno con IA para restaurantes. Menú QR, pedidos automáticos, gestión completa. Sin comisiones ocultas.",
     url: "https://easyorder.mx",
-    siteName: "Easy order",
+    siteName: "easy order",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: 'Easy order - Sistema POS para Restaurantes',
+        alt: 'easy order - Sistema POS para Restaurantes',
         type: 'image/png',
       },
     ],
@@ -86,7 +86,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Easy order - Sistema POS para Restaurantes",
+    title: "easy order - Sistema POS para Restaurantes",
     description:
       "Digitaliza tu restaurante con easy order. 0% comisiones, setup en 24h.",
     images: ["/og-image.png"],

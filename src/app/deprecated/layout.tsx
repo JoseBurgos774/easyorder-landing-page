@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Easy order - Landing Anterior (Deprecated)',
+  title: 'easy order - Landing Anterior (Deprecated)',
   description: 'Esta página ha sido reemplazada. Visita easyorder.mx para la versión actual.',
   robots: {
     index: false,

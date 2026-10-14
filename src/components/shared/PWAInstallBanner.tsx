@@ -79,7 +79,7 @@ export default function PWAInstallBanner() {
                   <div className="flex-shrink-0 w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-md border border-neutral-200">
                     <Image
                       src="/favicon.png"
-                      alt="Easy order"
+                      alt="easy order"
                       width={48}
                       height={48}
                       className="w-12 h-12"
@@ -136,7 +136,7 @@ export default function PWAInstallBanner() {
                 <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-md border border-neutral-200">
                   <Image
                     src="/favicon.png"
-                    alt="Easy order"
+                    alt="easy order"
                     width={48}
                     height={48}
                     className="w-12 h-12"

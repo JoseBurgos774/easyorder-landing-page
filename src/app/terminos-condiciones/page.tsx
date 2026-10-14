@@ -44,7 +44,7 @@ export default function TerminosCondiciones() {
                     <strong>Proveedor de Servicios:</strong> Nexgen Systems SAS de CV, sociedad mercantil debidamente constituida conforme a las leyes de los Estados Unidos Mexicanos, con RFC NSY240729KJA (en adelante, el "Proveedor de Servicios").
                   </p>
                   <p>
-                    <strong>Marca:</strong> "Easy order" es una marca comercial propiedad del Proveedor de Servicios, actualmente en trámite de registro ante el IMPI bajo el expediente 3349535.
+                    <strong>Marca:</strong> "easy order" es una marca comercial propiedad del Proveedor de Servicios, actualmente en trámite de registro ante el IMPI bajo el expediente 3349535.
                   </p>
                   <p>
                     El presente contrato de servicios se celebra entre el Proveedor de Servicios y usted, ya sea como persona física o en representación de una entidad legal (en adelante, el "Establecimiento").

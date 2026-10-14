@@ -422,7 +422,7 @@ export default function DescargaPage() {
                                 <div className="absolute -inset-16 bg-primary-orange/10 blur-[100px] rounded-full pointer-events-none" />
                                 <div className="relative group">
                                     <div className="absolute -inset-2 bg-gradient-to-br from-primary-yellow to-primary-orange blur opacity-20 rounded-[3rem]" />
-                                    <PortraitPhone src="/CapturasApp/7.png" alt="Easy order App" size="xl" priority />
+                                    <PortraitPhone src="/CapturasApp/7.png" alt="easy order App" size="xl" priority />
                                 </div>
                             </motion.div>
 

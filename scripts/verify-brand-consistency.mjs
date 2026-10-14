@@ -78,8 +78,8 @@ const EXCLUDE = new Set([
   'src/lib/hooks/useGoogleAuth.ts',
 ])
 
-// Variantes prohibidas (case-sensitive, con limite de palabra). "easy order" y
-// "Easy order" (capital inicial por gramatica) son validas.
+// Variantes prohibidas (case-sensitive, con limite de palabra). La marca es
+// siempre "easy order" en minusculas, incluso al inicio de frase o en titulos.
 const FORBIDDEN = [
   { label: 'EasyOrder', re: /\bEasyOrder\b/g },
   { label: 'Easy Order', re: /\bEasy Order\b/g },
@@ -87,6 +87,7 @@ const FORBIDDEN = [
   { label: 'EASY ORDER', re: /\bEASY ORDER\b/g },
   { label: 'Easyorder', re: /\bEasyorder\b/g },
   { label: 'easyOrder', re: /\beasyOrder\b/g },
+  { label: 'Easy order', re: /\bEasy order\b/g },
 ]
 
 // Nombres tecnicos que no son copy visible y no deben marcarse.
