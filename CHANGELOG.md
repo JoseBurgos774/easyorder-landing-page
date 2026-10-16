@@ -2,6 +2,48 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Sin versión] - 2026-10-16
+
+### Actualización de seguridad de Next.js 16.0.1 → 16.4.2
+
+Railway bloqueaba el build del servicio `easyorder-landing-page-dev` (proyecto
+Core): su escáner encontró `next@16.0.1` (severity CRITICAL) en
+`package-lock.json` y no dejaba continuar el deploy.
+
+- `next` y `@next/mdx` suben a **16.4.2** (última estable de la línea 16). Hay que
+  moverlos juntos: `@next/mdx` se publica en lockstep con Next y el lock tenía
+  `@next/mdx` 16.1.6 con `next` 16.0.1.
+- Con esto desaparecen los 4 avisos reportados (CVE-2025-55183, CVE-2025-55184,
+  CVE-2025-66478 CRITICAL, CVE-2025-67779) y el paquete `next` deja de aparecer
+  por completo en `npm audit`.
+- React se queda en **18.3.1**: Next 16 acepta `react ^18.2.0 || ^19.0.0`, así que
+  este parche no obliga a migrar a React 19.
+- No se toca nada más del árbol de dependencias. `npm audit fix` habría movido
+  102 paquetes transitivos (incluidos `maplibre-gl`, `axios` y `rollup` en
+  runtime): queda fuera de este cambio y se propone aparte.
+
+#### Verificación
+- `npm ci` (el mismo comando que corre el deploy) instala sin desincronización
+  entre `package.json` y el lock.
+- `npm run type-check` sin errores; `npm test` (scanners de integridad de la
+  landing y de marca) OK; `npm run build` completo, incluido el `postbuild`
+  (`next-sitemap`).
+- Prueba en runtime con `next start`: home y 40 de las 45 URLs del sitemap
+  responden 200, el redirect `/capacitacion → /centro-de-ayuda` responde 307 con
+  el destino correcto y las imágenes del optimizador (`/_next/image`) devuelven
+  200 `image/png`.
+
+#### Pendientes detectados (no se corrigen aquí)
+- `npm run lint` (`next lint`) está roto: Next 16 retiró el comando `next lint`
+  (tampoco existía ya en 16.0.1, así que no es una regresión de este cambio). El
+  reemplazo es `"lint": "eslint ."` en `package.json`. En CI el lint es
+  informativo (`continue-on-error`), por lo que no bloquea el gate.
+- `next-sitemap.config.cjs` publica `/plan/{free,plus,pro,enterprise}` como
+  `additionalPaths`, pero no existe ninguna ruta que los sirva: devuelven 404.
+- Quedan 27 avisos en `npm audit` (antes 31): el bump ya dejó fuera a `next`,
+  `sharp` y `postcss`; el único critical que queda es `maplibre-gl`, corregible
+  solo con el major 6. Requieren un cambio aparte con QA visual de los mapas.
+
 ## [Sin versión] - 2026-10-13
 
 ### Nombre de marca consistente "easy order" (EASY-2755)
