@@ -82,6 +82,7 @@ const CHANNEL_SCAN_TARGETS = [
   'src/app/login',
   'src/components/auth',
   'src/app/auth',
+  'src/lib/api/auth.ts',
 ]
 
 // Frases EXACTAS (case-sensitive) prohibidas dentro del canal de verificacion.
@@ -92,6 +93,7 @@ const FORBIDDEN_CHANNEL_COPY = [
   /a tu WhatsApp/,
   /enlace de WhatsApp/,
   /Accede con WhatsApp/,
+  /iniciar sesión con WhatsApp/,
 ]
 
 const walk = (abs, out = []) => {
