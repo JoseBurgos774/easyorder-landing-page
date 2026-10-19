@@ -35,11 +35,12 @@ whatsappWidget, SeccionContacto, `wa.me`).
 
 #### Verificación
 - Nuevo guard en `scripts/verify-landing-integrity.mjs` (ya dentro de `npm test`):
-  escaneo acotado a `src/app/login`, `src/components/auth` y `src/app/auth` que
-  prohíbe las frases exactas del copy viejo y las reporta con etiqueta `[canal]`.
-  Los checks de EASY-2754 siguen activos.
-- `npm test` OK; `npm run build`, `npm run lint` y `npm run type-check` sin
-  regresiones.
+  escaneo acotado a `src/app/login`, `src/components/auth`, `src/app/auth` y
+  `src/lib/api/auth.ts` que prohíbe las frases exactas del copy viejo y las
+  reporta con etiqueta `[canal]`. Los checks de EASY-2754 siguen activos.
+- `npm test` OK; `npm run build` y `npm run type-check` en verde. `npm run lint`
+  no es ejecutable en este repo con Next 16 (`next lint` fue retirado) — fallo
+  preexistente, ajeno a este cambio.
 
 ## [Sin versión] - 2026-10-16
 
