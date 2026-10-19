@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { getCoreApiBaseUrl } from '@/lib/api/auth'
 import Image from 'next/image'
 import Link from 'next/link'
+import { MessageSquare } from 'lucide-react'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input'
 import 'react-phone-number-input/style.css'
@@ -286,8 +287,10 @@ export default function AuthLogin({
           {otpStep === 'code' ? 'Ingresa el código' : 'Bienvenido'}
         </h1>
         <p className="text-neutral-600">
+          {/* El canal de verificacion es SMS: el copy del paso OTP describe el
+              telefono, no WhatsApp. */}
           {otpStep === 'code'
-            ? `Enviamos un código de 6 dígitos a tu WhatsApp`
+            ? `Enviamos un código de 6 dígitos a tu teléfono`
             : 'Crea una cuenta para comenzar a tomar el control.'}
         </p>
         {otpStep === 'code' && phoneNumber && (
@@ -379,12 +382,12 @@ export default function AuthLogin({
               className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-orange focus:border-transparent"
             />
 
-            {/* WhatsApp Button */}
+            {/* SMS Button */}
             {WHATSAPP_REGISTRO_HABILITADO && (
               <button
                 type="submit"
                 disabled={isWhatsAppLoading || !phoneNumber || !isValidPhoneNumber(phoneNumber)}
-                className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#25D366] hover:bg-[#128C7E] text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#059669] hover:bg-[#047857] text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isWhatsAppLoading ? (
                   <>
@@ -396,10 +399,10 @@ export default function AuthLogin({
                   </>
                 ) : (
                   <>
-                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                    </svg>
-                    Continuar con WhatsApp
+                    {/* El codigo viaja por SMS: icono de mensajeria generico, no
+                        el logo de WhatsApp. */}
+                    <MessageSquare className="w-5 h-5" aria-hidden />
+                    Continuar con SMS
                   </>
                 )}
               </button>
@@ -491,7 +494,7 @@ export default function AuthLogin({
                 value={digit}
                 onChange={(e) => handleDigitChange(i, e.target.value)}
                 onKeyDown={(e) => handleDigitKeyDown(i, e)}
-                className="w-12 h-14 text-center text-2xl font-bold border-2 border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:border-[#25D366] transition-all"
+                className="w-12 h-14 text-center text-2xl font-bold border-2 border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#059669] focus:border-[#059669] transition-all"
                 autoComplete="one-time-code"
               />
             ))}
@@ -519,7 +522,7 @@ export default function AuthLogin({
           <button
             type="submit"
             disabled={!isOtpComplete || isWhatsAppLoading || expireTimer === 0}
-            className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#25D366] hover:bg-[#128C7E] text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#059669] hover:bg-[#047857] text-white font-semibold rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isWhatsAppLoading ? (
               <>
@@ -553,7 +556,7 @@ export default function AuthLogin({
                 onRequestNewCode?.()
               }}
               disabled={isWhatsAppLoading || whatsappResendCooldown > 0}
-              className="text-sm text-[#25D366] hover:text-[#128C7E] font-medium transition-colors disabled:opacity-50"
+              className="text-sm text-[#059669] hover:text-[#047857] font-medium transition-colors disabled:opacity-50"
             >
               {whatsappResendCooldown > 0 ? `Reenviar en ${whatsappResendCooldown}s` : 'Reenviar código'}
             </button>

@@ -2,6 +2,45 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Sin versión] - EASY-2776
+
+### Canal de verificación/acceso: el copy atribuye el código a SMS
+
+La verificación de acceso (login, registro modal, landing del magic link y
+metadatos de auth) decía WhatsApp, pero el OTP lo entrega la cascada del
+auth-service con SMS como canal activo. Se corrigió **solo el plano de
+presentación** para que el código se atribuya a SMS:
+
+- `src/app/login/page.tsx`: "Continuar con SMS" / "Conectando con SMS",
+  "Te enviaremos un código de 6 dígitos por SMS", el eyebrow del paso OTP pasa de
+  `WhatsApp` a `SMS` y el logo de WhatsApp del botón se sustituye por el icono
+  genérico `MessageSquare` de `lucide-react`. Los verdes de marca de WhatsApp
+  (`#25D366`/`#128C7E`) usados en la decoración de este canal pasan a
+  `#059669`/`#047857`.
+- `src/components/auth/AuthLogin.tsx`: "Enviamos un código de 6 dígitos a tu
+  teléfono", "Continuar con SMS", icono `MessageSquare` y el mismo cambio de
+  verdes.
+- `src/app/auth/wa/page.tsx`: "Verificando tu enlace de acceso" y recolor de los
+  verdes.
+- `src/app/auth/layout.tsx`: la meta description pasa a "Accede con SMS, Google o
+  Facebook.".
+
+**No cambia nada técnico**: identificadores, handlers y estado se conservan
+(`WhatsAppMagicLinkPage`, `verifyWhatsAppMagicLink`, `loginWithWhatsAppCentralized`,
+`requestWhatsAppOTP`, `claimWhatsAppSession`...), la bandera
+`WHATSAPP_REGISTRO_HABILITADO` sigue igual y el redirect
+`${ADMIN_URL}/auth/whatsapp?phone=` no se toca. Tampoco se toca el WhatsApp de
+marketing, compartir ni contacto (precios, funciones, FAQ, Footer,
+whatsappWidget, SeccionContacto, `wa.me`).
+
+#### Verificación
+- Nuevo guard en `scripts/verify-landing-integrity.mjs` (ya dentro de `npm test`):
+  escaneo acotado a `src/app/login`, `src/components/auth` y `src/app/auth` que
+  prohíbe las frases exactas del copy viejo y las reporta con etiqueta `[canal]`.
+  Los checks de EASY-2754 siguen activos.
+- `npm test` OK; `npm run build`, `npm run lint` y `npm run type-check` sin
+  regresiones.
+
 ## [Sin versión] - 2026-10-16
 
 ### Actualización de seguridad de Next.js 16.0.1 → 16.4.2

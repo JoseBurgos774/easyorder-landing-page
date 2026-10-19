@@ -70,6 +70,30 @@ const FORBIDDEN_PATHS = [
 
 const FORBIDDEN_ASSET_REFS = /@\/assets\/logos\/(Clip_logo|didi_food|facturama|mercado_pago|open_table|rappi|uber_eats|whatsapp)|\/integraciones\//i
 
+// EASY-2776 — El canal de verificacion/acceso es SMS: el codigo de 6 digitos
+// viaja por SMS, no por WhatsApp. Este guard evita que el copy viejo (que
+// atribuia la verificacion a WhatsApp) reaparezca en las superficies de
+// login/registro/auth.
+//
+// El escaneo es ACOTADO a estos directorios a proposito: fuera de ellos
+// WhatsApp sigue siendo el canal legitimo de marketing, compartir y contacto
+// (wa.me, Footer, whatsappWidget, SeccionContacto, precios, funciones, FAQ).
+const CHANNEL_SCAN_TARGETS = [
+  'src/app/login',
+  'src/components/auth',
+  'src/app/auth',
+]
+
+// Frases EXACTAS (case-sensitive) prohibidas dentro del canal de verificacion.
+const FORBIDDEN_CHANNEL_COPY = [
+  /Continuar con WhatsApp/,
+  /Conectando con WhatsApp/,
+  /por WhatsApp/,
+  /a tu WhatsApp/,
+  /enlace de WhatsApp/,
+  /Accede con WhatsApp/,
+]
+
 const walk = (abs, out = []) => {
   if (!existsSync(abs)) return out
   const st = statSync(abs)
@@ -79,6 +103,34 @@ const walk = (abs, out = []) => {
   }
   for (const entry of readdirSync(abs)) walk(join(abs, entry), out)
   return out
+}
+
+// Quita comentarios de linea (// ...) y de bloque (/* ... */) para no marcar el
+// copy prohibido cuando solo aparece citado en un comentario. El "//" de un
+// esquema de URL (https://) no abre comentario.
+const stripComments = (text, state) => {
+  let out = text
+  if (state.inBlock) {
+    const end = out.indexOf('*/')
+    if (end === -1) return ''
+    out = out.slice(end + 2)
+    state.inBlock = false
+  }
+  const open = out.lastIndexOf('/*')
+  if (open !== -1 && out.indexOf('*/', open + 2) === -1) {
+    state.inBlock = true
+    out = out.slice(0, open)
+  }
+  return out
+    .replace(/\/\*.*?\*\//g, ' ')
+    .replace(/(^|[^:])\/\/.*$/, '$1')
+}
+
+const channelFiles = []
+for (const target of CHANNEL_SCAN_TARGETS) {
+  const abs = join(ROOT, target)
+  if (!existsSync(abs)) continue
+  walk(abs, channelFiles)
 }
 
 const files = []
@@ -123,7 +175,24 @@ for (const file of files) {
   })
 }
 
-if (files.length === 0) {
+// EASY-2776 — canal de verificacion/acceso: el copy no debe atribuir el codigo
+// a WhatsApp. Se escanea solo CHANNEL_SCAN_TARGETS.
+for (const file of channelFiles) {
+  const rel = relative(ROOT, file).replace(/\\/g, '/')
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/)
+  const state = { inBlock: false }
+
+  lines.forEach((rawLine, idx) => {
+    const line = stripComments(rawLine, state)
+    for (const re of FORBIDDEN_CHANNEL_COPY) {
+      if (re.test(line)) {
+        problems.push(`[canal] ${rel}:${idx + 1} — el canal de verificacion es SMS, no WhatsApp (${re.source})`)
+      }
+    }
+  })
+}
+
+if (files.length === 0 || channelFiles.length === 0) {
   console.error('verify-landing-integrity: no se encontraron archivos a escanear (ruta equivocada?)')
   process.exit(2)
 }
@@ -131,11 +200,15 @@ if (files.length === 0) {
 if (problems.length > 0) {
   console.error('verify-landing-integrity: FALLO — la landing anuncia integraciones no disponibles:\n')
   for (const p of problems) console.error('  - ' + p)
-  console.error(`\n${problems.length} problema(s) en ${files.length} archivo(s) escaneado(s).`)
+  console.error(
+    `\n${problems.length} problema(s) en ${files.length + channelFiles.length} archivo(s) escaneado(s).`,
+  )
   process.exit(1)
 }
 
 console.log(
   `verify-landing-integrity: OK — ${files.length} archivo(s) sin plataformas no integradas ` +
-    `ni la seccion "Conecta con las apps que ya usas".`
+    `ni la seccion "Conecta con las apps que ya usas"; ${channelFiles.length} archivo(s) de ` +
+    `login/auth sin copy de verificacion por WhatsApp.`,
 )
+
