@@ -2,6 +2,40 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Sin versión] - RETIRO-WHATSAPP-BOT
+
+### 🧹 Retiro de la función "WhatsApp Bot" / "Bot + IA"
+
+Se retiró la función de bot de WhatsApp de todas las superficies públicas por no
+estar implementada en el producto: el sitio prometía un bot que recibía y
+procesaba pedidos por WhatsApp, y ningún plan lo entrega hoy.
+
+- **Superficies vivas** (`src/app/**`, `src/components/**`, `src/data/**`,
+  `src/content/docs/**`): la promesa sale de Inicio, Funciones, Precios, Docs,
+  Capacitación, Roadmap, Prueba Gratuita y Política de Privacidad.
+- **Documentación interna** (`Docs/**`): se quitaron de planes y precios,
+  comparativa de planes, overview de producto, política de privacidad, guía de
+  configuración avanzada, FAQ por plan (Free/Plus/Pro), material de los agentes
+  de llamada y de chat web, y frases de CTA. No se agregó contenido nuevo: solo
+  se borraron los ítems y filas de la función de bot, y se renumeraron los
+  encabezados y preguntas que quedaban con hueco.
+- **Verificación**: nuevo bloque `FORBIDDEN_BOT_CLAIMS` en
+  `scripts/verify-landing-integrity.mjs` (ya dentro de `npm test` /
+  `npm run verify-landing`) que falla si reaparece la promesa (`WhatsApp Bot`,
+  `Bot + IA`, `Bot con IA`, `bot conversacional`, `bot de pedidos`,
+  `bot de WhatsApp`, `bot automatizado`, `pedidos automatizados por WhatsApp`,
+  `asistente por WhatsApp`, `whatsapp-bot`) en marketing, planes, capacitación,
+  tutoriales, roadmaps y los docs MDX.
+
+#### Qué se mantiene
+- El canal de WhatsApp de contacto, compartir y soporte no se modifica: teléfono
+  de soporte, enlaces `wa.me`, mensajes prellenados y avisos de privacidad sobre
+  comunicaciones por WhatsApp siguen igual.
+- `IA conversacional` del roadmap no se toca: es la analítica/asistente del panel,
+  no la promesa de pedidos por WhatsApp.
+- Las entradas históricas de este archivo se conservan tal cual, incluidas las que
+  mencionan el WhatsApp Bot.
+
 ## [Sin versión] - EASY-2776
 
 ### Canal de verificación/acceso: el copy atribuye el código a SMS

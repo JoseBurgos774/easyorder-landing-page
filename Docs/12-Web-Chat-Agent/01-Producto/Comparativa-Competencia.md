@@ -56,9 +56,6 @@
 **Si dicen "uso Excel"**:
 > "Excel es un buen inicio, pero no te avisa cuando algo se acaba ni te da un cierre automatico. Con EasyOrder eso pasa solo."
 
-**Si dicen "usamos WhatsApp para pedidos"**:
-> "EasyOrder incluye un bot de WhatsApp que procesa pedidos automaticamente. Todo queda registrado sin que se pierda nada."
-
 ---
 
 **Volver a:** [Indice Principal](../README.md)

@@ -16,7 +16,6 @@
 - ✅ Órdenes ilimitadas
 - ✅ Inventario con predicción de IA
 - ✅ Analytics avanzado
-- ✅ WhatsApp Bot + IA conversacional
 - ✅ Integraciones de delivery (Uber Eats, Rappi, etc.)
 - ✅ API REST completa
 - ✅ Soporte prioritario (12h)
@@ -104,34 +103,6 @@ Ver guía: [Sistema KDS](../../03-Guias-Usuario/Cocina/Sistema-KDS.md)
 5. Actualizaciones de estatus automáticas
 
 **Beneficio:** Un solo sistema para dine-in y delivery.
-
----
-
-## 🤖 WhatsApp Bot con IA
-
-### Diferencia vs Plan Plus
-
-**Plus (Bot Básico):**
-- Respuestas pre-programadas
-- Menú estático
-- Pedidos básicos
-- Confirmaciones automáticas
-
-**Pro (Bot con IA):**
-- Respuestas inteligentes (GPT)
-- Entiende lenguaje natural
-- Recomendaciones personalizadas
-- Maneja quejas y consultas
-- Aprende de interacciones
-- Upselling automático
-
-**Ejemplo:**
-
-Cliente: "Quiero algo rico para comer"
-
-*Bot Plus:* "Aquí está nuestro menú: [link]"
-
-*Bot Pro IA:* "¡Claro! ¿Prefieres algo ligero o un plato fuerte? Hoy te recomiendo nuestros Tacos al Pastor, son el favorito de nuestros clientes 😋"
 
 ---
 

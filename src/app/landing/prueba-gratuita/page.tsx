@@ -52,7 +52,7 @@ export default function PruebaGratuitaPage() {
         {
           icon: LayoutGrid,
           title: 'El plan Plus completo',
-          desc: 'POS completo, ordenes ilimitadas, reportes diarios y WhatsApp Bot incluido. Nada bloqueado.',
+          desc: 'POS completo, ordenes ilimitadas y reportes diarios. Nada bloqueado.',
         },
         {
           icon: UtensilsCrossed,

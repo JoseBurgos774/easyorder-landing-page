@@ -232,7 +232,7 @@ export default function PoliticaPrivacidad() {
                       <li>Desarrollar nuevas funcionalidades basadas en patrones de uso</li>
                       <li>Crear estadísticas agregadas y anonimizadas para benchmarking del sector</li>
                       <li>Realizar análisis de tendencias y elaborar insights de la industria</li>
-                      <li>Entrenar modelos de inteligencia artificial (ej., bot de WhatsApp, recomendaciones)</li>
+                      <li>Entrenar modelos de inteligencia artificial (ej., recomendaciones y predicción de inventario)</li>
                     </ul>
                     <p className="text-sm text-neutral-600 italic mt-3">
                       <strong>Base legal:</strong> Consentimiento del titular. Puedes oponerte en cualquier momento contactándonos en{' '}
@@ -555,7 +555,6 @@ export default function PoliticaPrivacidad() {
                     Utilizamos datos agregados, anonimizados y, en algunos casos, seudónimizados para entrenar y mejorar modelos de inteligencia artificial, incluyendo:
                   </p>
                   <ul className="list-disc pl-5 space-y-2">
-                    <li><strong>WhatsApp Bot con IA:</strong> Procesamiento de lenguaje natural para responder consultas de comensales, sugerencias de menú, promociones</li>
                     <li><strong>Predicción de inventario:</strong> Modelos que predicen demanda de productos para optimizar stock</li>
                     <li><strong>Recomendaciones personalizadas:</strong> Sugerencias de platillos basadas en preferencias y patrones de pedido</li>
                     <li><strong>Análisis de tendencias:</strong> Identificación de patrones de consumo en el sector restaurantero</li>

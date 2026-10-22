@@ -87,7 +87,6 @@ Estos son los CTAs reales que existen en la landing page:
 | Cierre de caja | "Cierras el dia en 3 clics, no en 2 horas" |
 | Delivery | "Pedidos de Uber Eats y Rappi llegan al mismo sistema" |
 | Facturacion | "Factura automatica CFDI 4.0" |
-| WhatsApp Bot | "Tus clientes piden por WhatsApp y se procesa solo" |
 
 Consulta `01-Producto/Modulos-y-Beneficios.md` para detalle.
 
@@ -96,7 +95,7 @@ Consulta `01-Producto/Modulos-y-Beneficios.md` para detalle.
 | Plan | Precio | Lo esencial |
 |------|--------|------------|
 | Free | $0/mes | 1 sucursal, 3 empleados, 30 ordenes/dia. Gratis para siempre |
-| Plus | $349/mes ($279 anual) | 2 sucursales, ordenes ilimitadas, WhatsApp Bot. Trial 14 dias sin tarjeta |
+| Plus | $349/mes ($279 anual) | 2 sucursales, ordenes ilimitadas. Trial 14 dias sin tarjeta |
 | Pro | $899/mes ($719 anual) | 3 sucursales, delivery, analytics, KDS. Trial 7 dias |
 | Enterprise | Cotizacion | Ilimitado, SLA 99.9%, soporte 24/7, custom |
 

@@ -195,13 +195,10 @@ Cliente solo escanea, no descarga nada.
 ### 2. Pedidos en Tiempo Real
 De celular del cliente → Cocina en < 1 segundo
 
-### 3. WhatsApp Bot (Plus+)
-Clientes piden por WhatsApp, bot procesa automáticamente
-
-### 4. Analytics con IA (Pro+)
+### 3. Analytics con IA (Pro+)
 Predicciones, tendencias, recomendaciones inteligentes
 
-### 5. Multi-Sucursal (Enterprise)
+### 4. Multi-Sucursal (Enterprise)
 Gestión centralizada de múltiples ubicaciones
 
 ---

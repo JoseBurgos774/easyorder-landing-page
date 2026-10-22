@@ -19,7 +19,6 @@ import {
     ChevronRight,
     Crown,
     HelpCircle,
-    MessageCircle,
     Package,
     Rocket,
     Server,
@@ -57,7 +56,6 @@ const plans = [
       ordenes: '1,000/mes',
       inventario: 'Básico',
       reportes: 'Básicos',
-      whatsapp: false,
       api: false,
       soporte: 'Email',
       sla: false,
@@ -84,7 +82,6 @@ const plans = [
       ordenes: 'Ilimitadas',
       inventario: 'Avanzado',
       reportes: 'Diarios',
-      whatsapp: 'Incluido',
       api: false,
       soporte: 'Prioritario',
       sla: false,
@@ -111,7 +108,6 @@ const plans = [
       ordenes: 'Ilimitadas',
       inventario: 'Predicción',
       reportes: 'Analytics avanzado',
-      whatsapp: 'Bot + IA',
       api: 'Incluida',
       soporte: 'Prioritario',
       sla: false,
@@ -138,7 +134,6 @@ const plans = [
       ordenes: 'Ilimitadas',
       inventario: 'Predicción + Custom',
       reportes: 'Analytics + BI',
-      whatsapp: 'Personalizado',
       api: 'Prioritaria',
       soporte: 'Dedicado 24/7',
       sla: '99.9% garantizado',
@@ -171,7 +166,6 @@ const comparisonFeatures = [
     category: 'Automatización',
     icon: Zap,
     features: [
-      { name: 'WhatsApp Bot', key: 'whatsapp', tooltip: 'Bot automatizado para pedidos por WhatsApp' },
       { name: 'API externa', key: 'api', tooltip: 'Acceso programático a la plataforma' },
     ],
   },
@@ -841,32 +835,6 @@ export default function PlanesPage() {
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
                     <span>BI y tableros personalizados</span>
-                  </li>
-                </ul>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="bg-white rounded-xl shadow-soft p-6"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <MessageCircle className="w-6 h-6 text-primary-orange" />
-                  <h3 className="text-xl font-bold">Mensajería & Automatización</h3>
-                </div>
-                <ul className="space-y-3 text-neutral-700">
-                  <li className="flex items-start gap-2">
-                    <span className="font-semibold text-primary-orange min-w-[80px]">Plus:</span>
-                    <span>WhatsApp Bot para pedidos/seguimiento</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-semibold text-purple-600 min-w-[80px]">Pro:</span>
-                    <span>WhatsApp Bot + IA (respuestas automáticas, promociones)</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
-                    <span>Flujos custom y plantillas aprobadas</span>
                   </li>
                 </ul>
               </motion.div>
