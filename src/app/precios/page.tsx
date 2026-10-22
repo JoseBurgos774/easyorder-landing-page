@@ -21,7 +21,6 @@ import {
     HelpCircle,
     MessageCircle,
     Package,
-    Plug,
     Rocket,
     Server,
     Shield,
@@ -59,7 +58,6 @@ const plans = [
       inventario: 'Básico',
       reportes: 'Básicos',
       whatsapp: false,
-      delivery: false,
       api: false,
       soporte: 'Email',
       sla: false,
@@ -87,7 +85,6 @@ const plans = [
       inventario: 'Avanzado',
       reportes: 'Diarios',
       whatsapp: 'Incluido',
-      delivery: false,
       api: false,
       soporte: 'Prioritario',
       sla: false,
@@ -115,7 +112,6 @@ const plans = [
       inventario: 'Predicción',
       reportes: 'Analytics avanzado',
       whatsapp: 'Bot + IA',
-      delivery: 'Incluidas',
       api: 'Incluida',
       soporte: 'Prioritario',
       sla: false,
@@ -143,7 +139,6 @@ const plans = [
       inventario: 'Predicción + Custom',
       reportes: 'Analytics + BI',
       whatsapp: 'Personalizado',
-      delivery: 'Custom',
       api: 'Prioritaria',
       soporte: 'Dedicado 24/7',
       sla: '99.9% garantizado',
@@ -177,7 +172,6 @@ const comparisonFeatures = [
     icon: Zap,
     features: [
       { name: 'WhatsApp Bot', key: 'whatsapp', tooltip: 'Bot automatizado para pedidos por WhatsApp' },
-      { name: 'Integraciones delivery', key: 'delivery', tooltip: 'Conexión con apps de delivery' },
       { name: 'API externa', key: 'api', tooltip: 'Acceso programático a la plataforma' },
     ],
   },
@@ -873,28 +867,6 @@ export default function PlanesPage() {
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
                     <span>Flujos custom y plantillas aprobadas</span>
-                  </li>
-                </ul>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="bg-white rounded-xl shadow-soft p-6"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <Plug className="w-6 h-6 text-primary-orange" />
-                  <h3 className="text-xl font-bold">Integraciones</h3>
-                </div>
-                <ul className="space-y-3 text-neutral-700">
-                  <li className="flex items-start gap-2">
-                    <span className="font-semibold text-purple-600 min-w-[80px]">Pro:</span>
-                    <span>Marketplaces y delivery listos para usar + API</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
-                    <span>Integraciones a medida, prioridades y webhooks dedicados</span>
                   </li>
                 </ul>
               </motion.div>

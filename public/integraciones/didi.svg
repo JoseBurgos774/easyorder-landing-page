@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <rect width="120" height="120" rx="20" fill="white"/>
-  <g transform="translate(25, 30)">
-    <!-- DiDi stylized D -->
-    <circle cx="35" cy="30" r="28" fill="#FF7A00"/>
-    <circle cx="35" cy="30" r="15" fill="white"/>
-    <rect x="35" y="2" width="20" height="56" fill="white"/>
-  </g>
-</svg>

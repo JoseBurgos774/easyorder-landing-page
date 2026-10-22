@@ -60,7 +60,7 @@ const faqs = [
       },
       {
         q: '¿El sistema funciona sin internet?',
-        a: 'EasyOrder requiere conexión a internet para sincronizar datos en tiempo real. Sin embargo, incluimos un modo offline que permite seguir tomando pedidos cuando no hay conexión, y se sincronizan automáticamente cuando vuelve el internet.',
+        a: 'easy order requiere conexión a internet para sincronizar datos en tiempo real. Sin embargo, incluimos un modo offline que permite seguir tomando pedidos cuando no hay conexión, y se sincronizan automáticamente cuando vuelve el internet.',
       },
     ],
   },
@@ -72,7 +72,7 @@ const faqs = [
         a: 'Ofrecemos diferentes niveles de soporte según tu plan: email para Plan Free, soporte prioritario para Plan Plus, y soporte 24/7 dedicado para planes Pro y Enterprise. Además, todos los planes incluyen acceso a tutoriales, documentación y webinars gratuitos.',
       },
       {
-        q: '¿Mis datos están seguros con EasyOrder?',
+        q: '¿Mis datos están seguros con easy order?',
         a: 'Absolutamente. Usamos encriptación de grado bancario para proteger todos tus datos y transacciones. Cumplimos con todas las normativas de protección de datos, realizamos respaldos automáticos diarios y nunca compartimos tu información con terceros.',
       },
       {
@@ -115,7 +115,7 @@ export default function FAQ() {
             <span className="gradient-text">tus dudas</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-            Encuentra respuestas a las preguntas más comunes sobre EasyOrder.
+            Encuentra respuestas a las preguntas más comunes sobre easy order.
             Si no encuentras lo que buscas, contáctanos.
           </p>
         </motion.div>
@@ -223,14 +223,14 @@ export default function FAQ() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20pregunta%20sobre%20EasyOrder"
+                href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20pregunta%20sobre%20easy%20order"
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => {
                   e.preventDefault()
                   openWhatsApp({
                     intent: 'pregunta_faq',
-                    text: 'Hola, tengo una pregunta sobre EasyOrder',
+                    text: 'Hola, tengo una pregunta sobre easy order',
                     source: 'faq_asesor',
                   })
                 }}

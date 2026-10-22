@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Funciones - EasyOrder | Todo lo que necesitas para tu restaurante',
+  title: 'Funciones - easy order | Todo lo que necesitas para tu restaurante',
   description:
-    'Descubre todas las funciones de EasyOrder: POS, gestión de mesas, inventario, reportes, WhatsApp Bot, integraciones y más. Sistema completo para restaurantes.',
+    'Descubre todas las funciones de easy order: POS, gestión de mesas, inventario, reportes, WhatsApp Bot, integraciones y más. Sistema completo para restaurantes.',
   keywords: [
     'funciones pos restaurante',
     'sistema restaurante funciones',
@@ -15,11 +15,11 @@ export const metadata: Metadata = {
     'corte de caja',
   ],
   openGraph: {
-    title: 'Funciones de EasyOrder - Sistema Completo para Restaurantes',
+    title: 'Funciones de easy order - Sistema Completo para Restaurantes',
     description:
       'POS, mesas, inventario, reportes, WhatsApp Bot y más. Todo lo que tu restaurante necesita en un solo sistema.',
     url: 'https://easyorder.mx/funciones',
-    siteName: 'EasyOrder',
+    siteName: 'easy order',
     type: 'website',
   },
   alternates: {

@@ -318,7 +318,7 @@ export default function HeroPLG() {
                   </h3>
                   <p className="text-neutral-700">
                     Revisa tu correo para verificar tu cuenta y comenzar a usar
-                    EasyOrder.
+                    easy order.
                   </p>
                 </div>
               ) : (

@@ -10,7 +10,6 @@ import FAQPLG from '@/components/landing/FAQPLG'
 import FinalCTA from '@/components/landing/FinalCTA'
 import HeroPLG from '@/components/landing/HeroPLG'
 import HowItWorks from '@/components/landing/HowItWorks'
-import Integrations from '@/components/landing/Integrations'
 import PricingPLG from '@/components/landing/PricingPLG'
 import ProblemSolution from '@/components/landing/ProblemSolution'
 import SegmentTabs from '@/components/landing/SegmentTabs'
@@ -39,9 +38,6 @@ export default function HomePage() {
         </SectionTracker>
         <SectionTracker sectionKey="success_stories" order={5}>
           <SuccessStories />
-        </SectionTracker>
-        <SectionTracker sectionKey="integrations" order={6}>
-          <Integrations />
         </SectionTracker>
         <SectionTracker sectionKey="pricing" order={7}>
           <PricingPLG />

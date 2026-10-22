@@ -88,9 +88,9 @@ function MagicLinkContent() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-soft p-4">
         <div className="w-full max-w-md rounded-2xl border border-green-100 bg-white p-8 text-center shadow-lg">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#25D366]/10">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#059669]/10">
             <svg
-              className="h-10 w-10 text-[#25D366]"
+              className="h-10 w-10 text-[#059669]"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -103,7 +103,7 @@ function MagicLinkContent() {
               />
             </svg>
           </div>
-          <h2 className="mb-2 text-2xl font-bold text-[#25D366]">¡Listo!</h2>
+          <h2 className="mb-2 text-2xl font-bold text-[#059669]">¡Listo!</h2>
           <p className="text-sm text-neutral-600">
             Hemos iniciado sesión en tu otro dispositivo.
             <br />
@@ -141,7 +141,7 @@ function MagicLinkContent() {
           <p className="mb-6 text-sm text-neutral-600">{errorMsg}</p>
           <button
             onClick={() => router.push("/login")}
-            className="h-12 w-full rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#128C7E]"
+            className="h-12 w-full rounded-xl bg-[#059669] text-sm font-bold text-white transition hover:bg-[#047857]"
           >
             Ingresar con código manualmente
           </button>
@@ -154,9 +154,9 @@ function MagicLinkContent() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-soft">
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366]/10">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#059669]/10">
           <svg
-            className="h-8 w-8 animate-spin text-[#25D366]"
+            className="h-8 w-8 animate-spin text-[#059669]"
             fill="none"
             viewBox="0 0 24 24"
           >
@@ -179,7 +179,9 @@ function MagicLinkContent() {
           Iniciando sesión...
         </p>
         <p className="mt-1 text-sm text-neutral-500">
-          Verificando tu enlace de WhatsApp
+          {/* El enlace magico es el canal de acceso (el codigo va por SMS): el
+              copy habla del enlace de acceso, no de WhatsApp. */}
+          Verificando tu enlace de acceso
         </p>
       </div>
     </div>
@@ -191,7 +193,7 @@ export default function WhatsAppMagicLinkPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-gradient-soft">
-          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-[#25D366]" />
+          <div className="h-12 w-12 animate-spin rounded-full border-b-2 border-[#059669]" />
         </div>
       }
     >

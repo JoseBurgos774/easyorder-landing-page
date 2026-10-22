@@ -206,7 +206,7 @@ export default function CapacitacionPage() {
                 </Button>
                 <WhatsAppLink
                   intent="soporte"
-                  text="Hola, necesito ayuda con EasyOrder"
+                  text="Hola, necesito ayuda con easy order"
                   source="capacitacion_cta_soporte"
                 >
                   <Button variant="outline" size="xl">

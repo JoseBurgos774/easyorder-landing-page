@@ -753,7 +753,7 @@ export async function loginWithWhatsAppCentralized(input: {
   }
 
   if (!res.ok) {
-    let message = "No se pudo iniciar sesión con WhatsApp.";
+    let message = "No se pudo iniciar sesión.";
     try {
       const data = await res.json();
       const maybeMsg = (data &&

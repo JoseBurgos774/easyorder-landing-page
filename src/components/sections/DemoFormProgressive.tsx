@@ -380,7 +380,7 @@ export default function DemoFormProgressive() {
               Obtén tu Demo Gratis
             </h2>
             <p className="text-lg text-neutral-100/80 max-w-2xl mx-auto">
-              Descubre cómo EasyOrder puede transformar tu restaurante.
+              Descubre cómo easy order puede transformar tu restaurante.
               Setup completo en 24 horas, sin compromiso.
             </p>
 
