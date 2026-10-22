@@ -63,6 +63,12 @@ const FORBIDDEN_CLAIMS = [
 ]
 
 // Rutas de assets que quedaron sin uso al retirar la seccion.
+//
+// RETIRO-WHATSAPP-BOT — No se agregan rutas por la funcion de bot: su tarjeta
+// en /funciones usaba el icono `Bot` de lucide-react y sus tutoriales vivian en
+// el mismo `src/data/tutoriales.ts`, asi que el retiro no deja archivos
+// huerfanos. Si en el futuro la tarjeta se separa a un componente propio, hay
+// que listarlo aqui.
 const FORBIDDEN_PATHS = [
   'src/components/landing/Integrations.tsx',
   'public/integraciones',
@@ -94,6 +100,61 @@ const FORBIDDEN_CHANNEL_COPY = [
   /enlace de WhatsApp/,
   /Accede con WhatsApp/,
   /iniciar sesión con WhatsApp/,
+]
+
+// RETIRO-WHATSAPP-BOT — La funcion "WhatsApp Bot" / "Bot + IA" (el bot que
+// recibe y procesa pedidos por WhatsApp) nunca se implemento: en el backend
+// solo existe WhatsApp saliente (OTP/magic-link, recuperacion de NIP y
+// campanas con webhook de estado de entrega), sin webhook entrante de Meta ni
+// modelos de conversacion. Anunciarla en la landing es una promesa comercial
+// falsa, asi que el guard falla si vuelve a aparecer en las superficies vivas.
+//
+// QUE SE PROHIBE: solo las FRASES de la funcion de bot (nombre del producto,
+// "Bot + IA", "bot conversacional", tutoriales/configuracion del bot, la
+// herramienta `whatsapp-bot`). NUNCA el token generico "WhatsApp".
+//
+// POR QUE NO SE PROHIBE "WhatsApp" A SECAS: WhatsApp sigue siendo el canal
+// legitimo de contacto, compartir menu y reportes del sitio (wa.me,
+// WhatsAppLink, openWhatsApp, src/lib/whatsapp.ts, whatsappWidget,
+// SeccionContacto, Footer, "soporte por WhatsApp", eventos `whatsapp_contact`
+// y `auth_method: "whatsapp"`). Prohibir el token romperia ese canal y
+// duplicaria sin motivo el guard de canal de EASY-2776, que ya acota el copy
+// de verificacion a SMS.
+//
+// El escaneo usa una lista propia (no SCAN_TARGETS) para sumar capacitacion,
+// tutoriales, roadmaps y la documentacion MDX completa sin arrastrar
+// FORBIDDEN_PLATFORMS a rutas que no son comparativas de planes.
+const BOT_SCAN_TARGETS = [
+  'src/app/page.tsx',
+  'src/app/funciones',
+  'src/app/precios',
+  'src/app/capacitacion',
+  'src/app/centro-de-ayuda',
+  'src/app/politica-privacidad',
+  'src/app/terminos-condiciones',
+  'src/app/landing',
+  'src/components/landing',
+  'src/components/shared',
+  'src/components/capacitacion',
+  'src/data/tutoriales.ts',
+  'src/data/roadmaps.ts',
+  'src/content/docs',
+]
+
+// Frases que anuncian la funcion de bot. `IA conversacional` NO esta aqui:
+// aparece en el roadmap como una funcion futura distinta (analitica/asistente
+// del panel) y no es la promesa de pedidos por WhatsApp.
+const FORBIDDEN_BOT_CLAIMS = [
+  { label: 'WhatsApp Bot', re: /WhatsApp\s*Bot/i },
+  { label: 'Bot + IA', re: /\bBot\s*\+\s*IA/i },
+  { label: 'Bot con IA', re: /\bBot\s+con\s+IA/i },
+  { label: 'bot conversacional', re: /\bbot\s+conversacional/i },
+  { label: 'bot de pedidos', re: /\bbot\s+de\s+pedidos/i },
+  { label: 'bot de WhatsApp', re: /\bbot\s+de\s+WhatsApp/i },
+  { label: 'bot automatizado', re: /\bbot\s+automatizado/i },
+  { label: 'pedidos automatizados por WhatsApp', re: /pedidos?\s+automatizados?\s+por\s+WhatsApp/i },
+  { label: 'asistente por WhatsApp', re: /asistente\s+por\s+WhatsApp/i },
+  { label: 'herramienta whatsapp-bot', re: /whatsapp-bot/i },
 ]
 
 const walk = (abs, out = []) => {
@@ -140,6 +201,15 @@ for (const target of SCAN_TARGETS) {
   const abs = join(ROOT, target)
   if (!existsSync(abs)) continue
   walk(abs, files)
+}
+
+// RETIRO-WHATSAPP-BOT — archivos de las superficies vivas que anuncian la
+// funcion de bot (marketing, planes, capacitacion, tutoriales, roadmap y docs).
+const botFiles = []
+for (const target of BOT_SCAN_TARGETS) {
+  const abs = join(ROOT, target)
+  if (!existsSync(abs)) continue
+  walk(abs, botFiles)
 }
 
 const problems = []
@@ -194,6 +264,22 @@ for (const file of channelFiles) {
   })
 }
 
+// RETIRO-WHATSAPP-BOT — superficies vivas sin frases de la funcion de bot.
+for (const file of botFiles) {
+  const rel = relative(ROOT, file).replace(/\\/g, '/')
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/)
+  const state = { inBlock: false }
+
+  lines.forEach((rawLine, idx) => {
+    const line = stripComments(rawLine, state)
+    for (const claim of FORBIDDEN_BOT_CLAIMS) {
+      if (claim.re.test(line)) {
+        problems.push(`[bot] ${rel}:${idx + 1} — anuncia la funcion de bot retirada "${claim.label}"`)
+      }
+    }
+  })
+}
+
 if (files.length === 0 || channelFiles.length === 0) {
   console.error('verify-landing-integrity: no se encontraron archivos a escanear (ruta equivocada?)')
   process.exit(2)
@@ -203,7 +289,7 @@ if (problems.length > 0) {
   console.error('verify-landing-integrity: FALLO — la landing anuncia integraciones no disponibles:\n')
   for (const p of problems) console.error('  - ' + p)
   console.error(
-    `\n${problems.length} problema(s) en ${files.length + channelFiles.length} archivo(s) escaneado(s).`,
+    `\n${problems.length} problema(s) en ${files.length + channelFiles.length + botFiles.length} archivo(s) escaneado(s).`,
   )
   process.exit(1)
 }
@@ -211,6 +297,7 @@ if (problems.length > 0) {
 console.log(
   `verify-landing-integrity: OK — ${files.length} archivo(s) sin plataformas no integradas ` +
     `ni la seccion "Conecta con las apps que ya usas"; ${channelFiles.length} archivo(s) de ` +
-    `login/auth sin copy de verificacion por WhatsApp.`,
+    `login/auth sin copy de verificacion por WhatsApp; ${botFiles.length} archivo(s) de ` +
+    `marketing/planes/capacitacion/docs sin la funcion WhatsApp Bot.`,
 )
 

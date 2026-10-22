@@ -9,7 +9,6 @@ import { motion } from 'framer-motion'
 import {
   ArrowRight,
   BarChart3,
-  Bot,
   ChefHat,
   CheckCircle,
   CreditCard,
@@ -184,24 +183,10 @@ const categorias = [
   },
   {
     id: 'canales',
-    nombre: 'Canales y Automatización',
-    descripcion: 'Expande tu alcance y automatiza procesos con integraciones inteligentes',
+    nombre: 'Canales Digitales',
+    descripcion: 'Lleva tu menú y tus pedidos a cada mesa con códigos QR',
     color: 'from-green-500 to-emerald-500',
     funciones: [
-      {
-        id: 'whatsapp-bot',
-        nombre: 'WhatsApp Bot',
-        descripcion: 'Recibe pedidos automatizados por WhatsApp 24/7',
-        icon: Bot,
-        color: 'from-green-600 to-emerald-600',
-        caracteristicas: [
-          'Menú interactivo en WhatsApp',
-          'Pedidos automatizados',
-          'Confirmaciones automáticas',
-          'Historial de clientes',
-          'Promociones personalizadas',
-        ],
-      },
       {
         id: 'qr-codes',
         nombre: 'Códigos QR',

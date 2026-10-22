@@ -11,7 +11,6 @@ export type Herramienta =
   | "cortes-caja"
   | "pagos"
   | "multi-sucursal"
-  | "whatsapp-bot"
   | "qr-codes"
   | "integraciones-delivery";
 
@@ -616,52 +615,6 @@ export const tutoriales: Tutorial[] = [
     ],
     orden: 3,
     prerequisitos: ["multi-002"],
-  },
-
-  // ============= WHATSAPP BOT =============
-  {
-    id: "wa-001",
-    titulo: "Configuración del WhatsApp Bot",
-    descripcion: "Conecta tu número de WhatsApp Business",
-    descripcionCompleta:
-      "Tutorial paso a paso para conectar tu cuenta de WhatsApp Business y activar el bot automatizado.",
-    duracion: 20,
-    roles: ["administrador"],
-    nivel: "intermedio",
-    herramienta: "whatsapp-bot",
-    videoUrl: null,
-    recursos: [],
-    orden: 1,
-  },
-  {
-    id: "wa-002",
-    titulo: "Gestión de Pedidos por WhatsApp",
-    descripcion: "Monitorea y gestiona pedidos automáticos",
-    descripcionCompleta:
-      "Aprende a ver pedidos que llegan por WhatsApp, confirmarlos, modificarlos y darles seguimiento.",
-    duracion: 15,
-    roles: ["administrador", "personal"],
-    nivel: "basico",
-    herramienta: "whatsapp-bot",
-    videoUrl: null,
-    recursos: [],
-    orden: 2,
-    prerequisitos: ["wa-001"],
-  },
-  {
-    id: "wa-003",
-    titulo: "Personalización de Respuestas",
-    descripcion: "Configura mensajes automáticos personalizados",
-    descripcionCompleta:
-      "Personaliza los mensajes del bot, horarios de atención y respuestas automáticas para tu marca.",
-    duracion: 18,
-    roles: ["administrador"],
-    nivel: "avanzado",
-    herramienta: "whatsapp-bot",
-    videoUrl: null,
-    recursos: [],
-    orden: 3,
-    prerequisitos: ["wa-002"],
   },
 
   // ============= QR CODES =============
