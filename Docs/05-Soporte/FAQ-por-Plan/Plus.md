@@ -16,7 +16,6 @@
 - ✅ POS completo
 - ✅ Inventario avanzado (alertas, costos, mermas)
 - ✅ Reportes diarios
-- ✅ WhatsApp Bot incluido
 - ✅ Facturación ilimitada
 - ✅ Soporte prioritario (24h)
 - ✅ Chat en vivo
@@ -93,24 +92,6 @@
 
 ## 🚀 Funciones Plus
 
-### WhatsApp Bot
-
-**¿Cómo funciona?**
-- Clientes envían pedidos por WhatsApp
-- Bot responde automáticamente
-- Procesa pedidos
-- Envía confirmaciones
-- Notifica cuando esté listo
-
-**Configuración:**
-- Conectas tu número de WhatsApp Business
-- 30 minutos de setup
-- Listo para usar
-
-Ver guía: [WhatsApp Integration](../../04-Tecnica/Integraciones/WhatsApp-Business-API.md)
-
----
-
 ### Reportes Diarios
 
 **¿Qué reportes incluye Plus?**
@@ -154,7 +135,6 @@ Ver guía: [WhatsApp Integration](../../04-Tecnica/Integraciones/WhatsApp-Busine
 - 🏪 Tienes 3+ sucursales
 - 👥 Tienes 10+ empleados
 - 🏍️ Necesitas integraciones de delivery
-- 🤖 Quieres WhatsApp Bot con IA avanzada
 - 📊 Necesitas analytics y predicciones
 - 🔌 Necesitas API para integraciones custom
 - 👨‍🍳 Quieres KDS (pantallas en cocina)

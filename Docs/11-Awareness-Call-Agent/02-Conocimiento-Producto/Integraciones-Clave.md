@@ -48,7 +48,7 @@ Las integraciones **no se mencionan primero**. Solo se mencionan cuando:
 
 | Integracion | Plan requerido | Que hace | Cuando mencionarla |
 |-------------|---------------|----------|-------------------|
-| **WhatsApp Business** | Plus+ | Recibe pedidos y envia notificaciones/reportes por WhatsApp | Siempre relevante — casi todos usan WhatsApp |
+| **WhatsApp (reportes)** | Plus+ | Envia el reporte del dia y notificaciones al WhatsApp del dueno | Siempre relevante — casi todos usan WhatsApp |
 
 **Frase para llamada**:
 > "Al final del dia te llega un reporte automatico a tu WhatsApp con todo lo que se vendio."

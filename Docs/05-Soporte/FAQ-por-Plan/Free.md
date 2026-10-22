@@ -20,7 +20,6 @@
 - ✅ Soporte por email
 
 **Limitaciones:**
-- ❌ Sin WhatsApp Bot
 - ❌ Sin integraciones de delivery
 - ❌ Sin API
 - ❌ Solo 10 facturas/mes
@@ -110,7 +109,6 @@ Sí, **14 días de prueba gratis del Plan Plus:**
 **Funcionalidades Premium (requieren upgrade):**
 
 **Automatización:**
-- WhatsApp Bot con IA
 - Integraciones con Uber Eats/Rappi
 - API para integraciones custom
 

@@ -28,8 +28,7 @@
 
 | Plataforma | Estado | Que hace |
 |-----------|--------|---------|
-| WhatsApp Business | Disponible (Plus+) | Bot que recibe y procesa pedidos |
-| WhatsApp + IA | Disponible (Pro+) | Bot con IA conversacional |
+| WhatsApp (reportes) | Disponible (Plus+) | Envia el reporte del dia y notificaciones al WhatsApp del dueno |
 
 ### Facturacion
 
@@ -44,7 +43,6 @@
 | Integracion | Free | Plus | Pro | Enterprise |
 |------------|------|------|-----|------------|
 | Menu QR | Si | Si | Si | Si |
-| WhatsApp Bot | No | Si | Si + IA | Custom |
 | Delivery (Uber, Rappi, DiDi) | No | No | Si | Si |
 | Pagos (Mercado Pago, Clip) | Si | Si | Si | Si |
 | Facturacion CFDI | Basica (10/mes) | Ilimitada | Ilimitada | Ilimitada |
