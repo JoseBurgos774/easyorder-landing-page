@@ -47,6 +47,12 @@ jobs:
         # -> Tokens): ya viene atado al ambiente del servicio, por eso no se pasa
         # --environment. --detach cierra el job apenas Railway acepta el build;
         # el resultado del build se sigue en el dashboard, no en este workflow.
-        run: railway up --service easyorder-landing-page-dev --detach
+        # --message adjunta el asunto del commit que se despliega: en un merge es
+        # "Merge pull request #N from owner/rama", el texto que Railway muestra
+        # como nombre del deployment en su historial.
+        run: |
+          MSG="$(git log -1 --pretty=%s)"
+          echo "Desplegando: $MSG"
+          railway up --service easyorder-landing-page-dev --detach --message "$MSG"
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
