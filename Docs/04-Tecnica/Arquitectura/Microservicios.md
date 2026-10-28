@@ -49,7 +49,9 @@ El sistema de pagos de Stripe ha sido separado en un **microservicio independien
 │  • Rate limiting & seguridad                            │
 │                                                          │
 │  URL: http://localhost:3001 (dev)                       │
-│       https://stripe-service.easyorder.mx (prod)        │
+│       https://stripe.easyorder.mx (prod)                │
+│       (canónico: Docs/04-Tecnica/Deployment/             │
+│        Variables-Pagos.md)                               │
 └───────────────────┬─────────────────────────────────────┘
                     │
                     │ Stripe API
@@ -155,7 +157,7 @@ El microservicio estará en: **http://localhost:3001**
 cd "C:\Users\PC\EasyOrder Landing\easyorder-landing-page"
 
 # El .env.local ya está configurado con:
-# NEXT_PUBLIC_STRIPE_SERVICE_URL=http://localhost:3001
+# STRIPE_SERVICE_URL=http://localhost:3001   (variable de servidor, no NEXT_PUBLIC)
 
 # Iniciar Next.js
 npm run dev
@@ -180,14 +182,22 @@ El landing estará en: **http://localhost:3002**
    NODE_ENV=production
    ```
 
-3. **Obtener la URL del servicio** (ej: `https://stripe-service.easyorder.mx`)
+3. **Obtener la URL del servicio** (ej: `https://stripe.easyorder.mx`; el valor
+   canónico de cada entorno vive en `Docs/04-Tecnica/Deployment/Variables-Pagos.md`)
 
 ### Landing Page
 
-1. **Actualizar variable de entorno:**
+1. **Configurar variables de entorno** (en la consola de Amplify, ámbito servidor):
+
    ```bash
-   NEXT_PUBLIC_STRIPE_SERVICE_URL=https://stripe-service.easyorder.mx
+   STRIPE_SERVICE_URL=https://stripe.easyorder.mx
+   CORE_SERVICE_URL=https://api.easyorder.mx
+   INTERNAL_MICROSERVICES_SECRET=<la misma de core y auth-service>
    ```
+
+   Ya no se usa `NEXT_PUBLIC_STRIPE_SERVICE_URL`: el navegador no llama al
+   servicio de pagos, lo hace `/api/checkout` en el servidor. Ver
+   `Docs/04-Tecnica/Deployment/Variables-Pagos.md`.
 
 2. **Reconstruir y desplegar:**
    ```bash

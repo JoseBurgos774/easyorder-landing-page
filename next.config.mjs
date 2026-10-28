@@ -26,6 +26,15 @@ const nextConfig = {
         destination: "/centro-de-ayuda",
         permanent: false,
       },
+      {
+        // 2026-10-26: /deprecated renderizaba una lista de precios propia (la última
+        // que quedaba fuera del catálogo de core). Se retira del aire con redirección:
+        // el componente se conserva en el repo (no se borra), pero deja de ser una
+        // segunda fuente de precios visible para cualquiera.
+        source: "/deprecated",
+        destination: "/precios",
+        permanent: false,
+      },
     ];
   },
 };
