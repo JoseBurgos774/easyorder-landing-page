@@ -1,4 +1,4 @@
-import ElevenLabsAgent from '@/components/chat/ElevenLabsAgent'
+// import ElevenLabsAgent from '@/components/chat/ElevenLabsAgent'
 import { AuthModalProvider } from '@/contexts/AuthModalContext'
 import FacebookPixel from '@/components/FacebookPixel'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
@@ -284,7 +284,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         </AuthModalProvider>
         
         {/* ElevenLabs ConvAI Agent */}
-        <ElevenLabsAgent />
+        {/* <ElevenLabsAgent /> */}
       </body>
     </html>
   );
