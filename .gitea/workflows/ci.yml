@@ -1,0 +1,18 @@
+name: CI
+
+# Espejo Gitea del caller de GitHub: `self:` resuelve el template contra esta misma
+# instancia (sin el prefijo, `uses:` intentaria bajar ci-templates de github.com y el
+# job muere por permisos). El resto del archivo es identico al de .github.
+#
+# El CD no se duplica: `dev` ya publica a Railway con deploy-railway-dev.yml y este
+# repo no tiene deploy de produccion en CI.
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ci:
+    uses: self:IANexgen/ci-templates/.gitea/workflows/ci-node.yml@4f7a66f68f92cedc8a7567b4629c2e52b3455ef1
+    with:
+      node-version: "20"
