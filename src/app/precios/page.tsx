@@ -7,7 +7,17 @@ import Navbar from '@/components/shared/Navbar'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import * as gtag from '@/lib/gtag'
-import { redirectToCheckout } from '@/lib/stripe'
+import {
+    type BillingCycle,
+    type CatalogoPlan,
+    type PlanId,
+    consultarEstadoPago,
+    fetchCatalogoPlanes,
+    formatearPrecio,
+    iniciarCheckout,
+    leerDiasPrueba,
+} from '@/lib/stripe'
+import CheckoutEmailModal from '@/components/landing/CheckoutEmailModal'
 import { cn } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -17,6 +27,7 @@ import {
     ChefHat,
     ChevronDown,
     ChevronRight,
+    Clock,
     Crown,
     HelpCircle,
     Package,
@@ -36,12 +47,14 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
 
+// Los MONTOS ya no viven aquí (decisión C3, 2026-10-26): salen del catálogo de
+// easyorder-core vía /api/planes. Lo que queda es la presentación de cada tarjeta
+// (nombre, funciones, badges). Antes había aquí una tercera lista de precios que ya
+// no coincidía con la tabla de planes ni con lo que cobraba Stripe.
 const plans = [
   {
     id: 'free',
     name: 'Free',
-    price: 0,
-    annualPrice: 0,
     description: 'Perfecto para empezar',
     icon: Sparkles,
     color: 'from-green-500 to-emerald-500',
@@ -66,8 +79,6 @@ const plans = [
   {
     id: 'plus',
     name: 'Plus',
-    price: 349,
-    annualPrice: 279,
     description: 'El favorito de los restaurantes',
     icon: TrendingUp,
     color: 'from-primary-yellow to-primary-orange',
@@ -92,8 +103,6 @@ const plans = [
   {
     id: 'pro',
     name: 'Pro',
-    price: 899,
-    annualPrice: 719,
     description: 'Para negocios en crecimiento',
     icon: Rocket,
     color: 'from-purple-500 to-pink-500',
@@ -118,8 +127,8 @@ const plans = [
   {
     id: 'enterprise',
     name: 'Enterprise',
-    price: null,
-    annualPrice: null,
+    // Precio a medida: no se compra en línea, se cotiza con ventas.
+    cotizacion: true,
     description: 'Soluciones a medida',
     icon: Crown,
     color: 'from-neutral-700 to-neutral-900',
@@ -285,50 +294,213 @@ export default function PlanesPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual')
   const [expandedCategory, setExpandedCategory] = useState<string | null>('General')
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
-  const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
-  const [showSuccessMessage, setShowSuccessMessage] = useState(false)
   const [showCancelMessage, setShowCancelMessage] = useState(false)
 
-  // Check for success/cancel parameters in URL
+  // Catálogo de precios (fuente única: la tabla de planes de core).
+  const [catalogo, setCatalogo] = useState<CatalogoPlan[] | null>(null)
+  const [catalogoMoneda, setCatalogoMoneda] = useState('MXN')
+  const [catalogoError, setCatalogoError] = useState<string | null>(null)
+  const [cargandoCatalogo, setCargandoCatalogo] = useState(true)
+
+  // Aviso de cobro: solo se celebra con evidencia del servicio de pagos.
+  // `prueba` no celebra un cobro: informa que la prueba ya corre y que hoy no se cobró.
+  const [avisoCobro, setAvisoCobro] = useState<{
+    tipo: 'exito' | 'prueba' | 'confirmando' | 'fallido'
+    titulo: string
+    texto: string
+  } | null>(null)
+
+  // Correo antes de la pasarela (B2.1).
+  const [planPendiente, setPlanPendiente] = useState<string | null>(null)
+  const [correoComprador, setCorreoComprador] = useState('')
+  const [errorCheckout, setErrorCheckout] = useState<string | null>(null)
+  const [creandoSesion, setCreandoSesion] = useState(false)
+
   React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search)
-      if (params.get('success') === 'true') {
-        setShowSuccessMessage(true)
-        // Remove parameter from URL
-        window.history.replaceState({}, '', '/precios')
-        // Auto hide after 10 seconds
-        setTimeout(() => setShowSuccessMessage(false), 10000)
+    let cancelado = false
+
+    fetchCatalogoPlanes().then((resultado) => {
+      if (cancelado) return
+      if (resultado.ok) {
+        setCatalogo(resultado.planes)
+        setCatalogoMoneda(resultado.moneda)
+        setCatalogoError(null)
+      } else {
+        setCatalogo(null)
+        setCatalogoError(resultado.mensaje)
       }
-      if (params.get('canceled') === 'true') {
-        setShowCancelMessage(true)
-        // Remove parameter from URL
-        window.history.replaceState({}, '', '/precios')
-        // Auto hide after 8 seconds
-        setTimeout(() => setShowCancelMessage(false), 8000)
-      }
+      setCargandoCatalogo(false)
+    })
+
+    return () => {
+      cancelado = true
     }
   }, [])
 
-  const getPrice = (plan: typeof plans[0]) => {
-    if (plan.price === null) return 'Custom'
-    if (plan.price === 0) return '$0'
-    const price = billingCycle === 'annual' ? plan.annualPrice : plan.price
-    return `$${price}`
+  // Al volver de la pasarela NO se celebra por la dirección: se pregunta al
+  // servicio de pagos por el estado real de esa sesión. `?success=true` sin
+  // `session_id` (o sin poder verificarlo) cae en el mensaje neutro.
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const params = new URLSearchParams(window.location.search)
+    const success = params.get('success')
+    const canceled = params.get('canceled')
+    const sessionId = params.get('session_id')
+
+    if (success !== 'true' && canceled !== 'true') return
+
+    window.history.replaceState({}, '', '/precios')
+
+    if (canceled === 'true') {
+      setShowCancelMessage(true)
+      setTimeout(() => setShowCancelMessage(false), 8000)
+      return
+    }
+
+    let cancelado = false
+
+    consultarEstadoPago(sessionId).then((estado) => {
+      if (cancelado) return
+
+      if (estado.estado === 'confirmado') {
+        setAvisoCobro({
+          tipo: 'exito',
+          titulo: '¡Pago confirmado!',
+          texto:
+            'Tu suscripción ha sido procesada correctamente. Recibirás un email de confirmación pronto.',
+        })
+      } else if (estado.estado === 'prueba_iniciada') {
+        // La prueba arrancó sin cobro: se dice tal cual, sin prometer un pago que no
+        // existió. El número de días solo si el checkout lo dejó registrado.
+        const dias = leerDiasPrueba()
+        setAvisoCobro({
+          tipo: 'prueba',
+          titulo: 'Tu prueba ya empezó',
+          texto: dias
+            ? `Tu prueba de ${dias} días ya empezó. No se te cobró nada hoy.`
+            : 'Tu prueba ya empezó. No se te cobró nada hoy.',
+        })
+      } else if (estado.estado === 'fallido' && estado.motivo === 'sesion_no_encontrada') {
+        // El servicio no conoce ese id: no es un cobro fallido, es una compra que no
+        // existe. Prometer reintento no ayudaría; se dice lo que pasó.
+        setAvisoCobro({
+          tipo: 'fallido',
+          titulo: 'No encontramos esa compra',
+          texto:
+            'No encontramos una compra con ese identificador. No se te cobró nada. Si acabas de pagar, revisa el correo de confirmación o escríbenos.',
+        })
+      } else if (estado.estado === 'fallido') {
+        setAvisoCobro({
+          tipo: 'fallido',
+          titulo: 'No pudimos confirmar el pago',
+          texto:
+            'El cobro no se completó. No se realizó ningún cargo; puedes intentarlo de nuevo cuando quieras.',
+        })
+      } else {
+        setAvisoCobro({
+          tipo: 'confirmando',
+          titulo: 'Estamos confirmando tu pago',
+          texto:
+            'En cuanto el banco nos confirme el cobro te avisaremos por correo. No necesitas hacer nada más.',
+        })
+      }
+    })
+
+    return () => {
+      cancelado = true
+    }
+  }, [])
+
+  const planCatalogo = (planId: string): CatalogoPlan | undefined =>
+    catalogo?.find((plan) => plan.clave === planId)
+
+  const cicloCatalogo = (planId: string) => {
+    const plan = planCatalogo(planId)
+    if (!plan) return null
+    return billingCycle === 'annual' ? plan.ciclos.anual : plan.ciclos.mensual
   }
 
-  const getSavings = (plan: typeof plans[0]) => {
-    if (!plan.price || plan.price === 0) return 0
-    return Math.round((plan.price - plan.annualPrice) * 12)
+  const getPrice = (plan: (typeof plans)[number]) => {
+    if ('cotizacion' in plan && plan.cotizacion) return 'Custom'
+    if (cargandoCatalogo) return '...'
+    if (catalogoError) return 'No disponible'
+
+    const monto = precioMostrable(plan.id)
+    if (monto === null) return 'No disponible'
+    if (monto === 0) return formatearPrecio(0, catalogoMoneda)
+
+    // En anual se muestra el equivalente mensual, como antes, pero calculado del
+    // total anual real del plan.
+    const equivalente = billingCycle === 'annual' ? monto / 12 : monto
+    return formatearPrecio(Math.round(equivalente), catalogoMoneda)
   }
 
-  const handlePlanClick = async (planId: string, planName: string) => {
+  const getSavings = (plan: (typeof plans)[number]) => {
+    const planCat = planCatalogo(plan.id)
+    if (!planCat) return 0
+    return Math.max(0, Math.round(planCat.ciclos.mensual.precio * 12 - planCat.ciclos.anual.precio))
+  }
+
+  // Ahorro del ciclo anual según el catálogo (no un 20% escrito a mano). Solo cuenta
+  // si ambos precios están disponibles; el chip de la cabecera usa el menor de los
+  // planes para no prometer un ahorro que ningún plan alcance.
+  const porcentajeAhorro = (planId: string): number | null => {
+    const plan = planCatalogo(planId)
+    if (!plan) return null
+    const { mensual, anual } = plan.ciclos
+    if (!mensual.disponible || !anual.disponible) return null
+    if (mensual.precio <= 0 || anual.precio <= 0) return null
+    const porcentaje = Math.round((1 - anual.precio / (mensual.precio * 12)) * 100)
+    return porcentaje > 0 ? porcentaje : null
+  }
+
+  const ahorroAnual = (): number | null => {
+    const porcentajes = plans
+      .map((plan) => porcentajeAhorro(plan.id))
+      .filter((porcentaje): porcentaje is number => porcentaje !== null)
+    if (porcentajes.length === 0) return null
+    return Math.min(...porcentajes)
+  }
+
+  const getTotalAnual = (planId: string) => {
+    const plan = planCatalogo(planId)
+    if (!plan) return null
+    return plan.ciclos.anual.disponible ? plan.ciclos.anual.precio : null
+  }
+
+  const precioParaAnalitica = (planId: string) =>
+    cicloCatalogo(planId)?.precio || 0
+
+  // Enterprise no se compra en línea (se cotiza) y el resto sí necesita un precio
+  // con identificador de Stripe para poder pagar.
+  const esCotizacion = (plan: (typeof plans)[number]) =>
+    'cotizacion' in plan && Boolean(plan.cotizacion)
+
+  const cicloDisponible = (planId: string) => Boolean(cicloCatalogo(planId)?.disponible)
+
+  // Precio que se puede MOSTRAR. Un plan de $0 (Free) no tiene price de Stripe
+  // porque no se compra, pero su precio sí es real y debe mostrarse.
+  const precioMostrable = (planId: string): number | null => {
+    const ciclo = cicloCatalogo(planId)
+    if (!ciclo) return null
+    if (ciclo.precio === 0) return 0
+    return ciclo.disponible ? ciclo.precio : null
+  }
+
+  const mostrarPeriodo = (plan: (typeof plans)[number]) => {
+    if (esCotizacion(plan)) return false
+    const monto = precioMostrable(plan.id)
+    return monto !== null && monto > 0
+  }
+
+  const handlePlanClick = (planId: string, planName: string) => {
     // Track analytics
     gtag.event({
       action: 'click_plan_cta',
       category: 'Pricing',
       label: `${planName} - ${billingCycle}`,
-      value: plans.find(p => p.id === planId)?.price || 0,
+      value: precioParaAnalitica(planId),
     })
 
     // Manejar Free y Enterprise
@@ -347,46 +519,94 @@ export default function PlanesPage() {
       return
     }
 
-    // Para Plus y Pro, redirigir a Stripe Checkout
+    // Plus y Pro: primero el correo (B2.1) y después la pasarela.
     if (planId === 'plus' || planId === 'pro') {
-      setLoadingPlan(planId)
-      try {
-        await redirectToCheckout(
-          planId as 'plus' | 'pro',
-          billingCycle
-        )
-      } catch (error) {
-        console.error('Error al procesar el pago:', error)
-      } finally {
-        setLoadingPlan(null)
+      if (!cicloCatalogo(planId)?.disponible) {
+        setAvisoCobro({
+          tipo: 'fallido',
+          titulo: 'Precio no disponible',
+          texto:
+            'No pudimos consultar el precio en este momento. Recarga la página o intenta más tarde.',
+        })
+        return
       }
+      setErrorCheckout(null)
+      setPlanPendiente(planId)
     }
   }
+
+  const continuarAlPago = async (correo: string) => {
+    if (!planPendiente) return
+
+    setCreandoSesion(true)
+    setErrorCheckout(null)
+    setCorreoComprador(correo)
+
+    const resultado = await iniciarCheckout({
+      planId: planPendiente as PlanId,
+      billingCycle: billingCycle as BillingCycle,
+      customerEmail: correo,
+    })
+
+    setCreandoSesion(false)
+
+    if (resultado.ok) {
+      window.location.href = resultado.url
+      return
+    }
+
+    // 409: ese correo ya tiene plan. No se le manda a pagar otra vez.
+    if (resultado.code === 'YA_TIENE_PLAN') {
+      setErrorCheckout(resultado.mensaje)
+      return
+    }
+
+    setErrorCheckout(resultado.mensaje)
+    setPlanPendiente(null)
+    setAvisoCobro({
+      tipo: 'fallido',
+      titulo: 'No pudimos iniciar el pago',
+      texto: resultado.mensaje,
+    })
+  }
+
+  const ahorro = ahorroAnual()
 
   return (
     <>
       <Navbar />
 
-      {/* Success Message */}
+      {/* Aviso de cobro: solo celebra si el servicio de pagos lo confirma */}
       <AnimatePresence>
-        {showSuccessMessage && (
+        {avisoCobro && (
           <motion.div
             initial={{ opacity: 0, y: -100 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -100 }}
             className="fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-md w-full mx-4"
           >
-            <div className="bg-success text-white rounded-xl shadow-2xl p-6">
+            <div
+              className={cn(
+                'text-white rounded-xl shadow-2xl p-6',
+                avisoCobro.tipo === 'exito' ? 'bg-success' : 'bg-neutral-800'
+              )}
+            >
               <div className="flex items-start gap-4">
-                <Check className="w-6 h-6 flex-shrink-0 mt-0.5" />
+                {avisoCobro.tipo === 'exito' ? (
+                  <Check className="w-6 h-6 flex-shrink-0 mt-0.5" />
+                ) : (
+                  <div className="w-6 h-6 flex-shrink-0 mt-0.5 bg-white/20 rounded-full flex items-center justify-center">
+                    <Clock className="w-4 h-4" />
+                  </div>
+                )}
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg mb-1">¡Pago Exitoso!</h3>
-                  <p className="text-white/90 text-sm">
-                    Tu suscripción ha sido procesada correctamente. Recibirás un email de confirmación pronto.
+                  <h3 className="font-bold text-lg mb-1">{avisoCobro.titulo}</h3>
+                  <p className={cn('text-sm', avisoCobro.tipo === 'exito' ? 'text-white/90' : 'text-white/80')}>
+                    {avisoCobro.texto}
                   </p>
                 </div>
                 <button
-                  onClick={() => setShowSuccessMessage(false)}
+                  onClick={() => setAvisoCobro(null)}
                   className="text-white/80 hover:text-white transition-colors"
                 >
                   <X className="w-5 h-5" />
@@ -488,10 +708,12 @@ export default function PlanesPage() {
                   )}
                 >
                   Anual
-                  <span className="ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-bold bg-success/10 text-success">
-                    <Zap className="w-3 h-3 mr-1" />
-                    Ahorra 20%
-                  </span>
+                  {ahorro !== null && (
+                    <span className="ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-bold bg-success/10 text-success">
+                      <Zap className="w-3 h-3 mr-1" />
+                      Ahorra {ahorro}%
+                    </span>
+                  )}
                 </span>
               </div>
               <p className="text-sm text-neutral-600">
@@ -547,21 +769,26 @@ export default function PlanesPage() {
                         </div>
                       </div>
 
-                      {/* Price */}
+                      {/* Price (siempre desde el catálogo; "No disponible" si core no responde) */}
                       <div className="mb-6">
                         <div className="flex items-baseline gap-1 mb-1">
                           <span className="text-4xl font-bold">{getPrice(plan)}</span>
-                          {plan.price !== null && plan.price > 0 && <span className="text-neutral-600">/mes</span>}
+                          {mostrarPeriodo(plan) && <span className="text-neutral-600">/mes</span>}
                         </div>
-                        {billingCycle === 'annual' && plan.price !== null && plan.price > 0 && (
+                        {billingCycle === 'annual' && mostrarPeriodo(plan) && (
                           <div className="space-y-1">
                             <p className="text-sm text-success font-semibold">
-                              Ahorras ${getSavings(plan)}/año
+                              Ahorras {formatearPrecio(getSavings(plan), catalogoMoneda)}/año
                             </p>
                             <p className="text-xs text-neutral-500">
-                              ${plan.annualPrice * 12} facturado anualmente
+                              {formatearPrecio(getTotalAnual(plan.id), catalogoMoneda)} facturado anualmente
                             </p>
                           </div>
+                        )}
+                        {!cargandoCatalogo && !esCotizacion(plan) && precioMostrable(plan.id) === null && (
+                          <p className="text-xs text-neutral-500">
+                            Precio no disponible por el momento
+                          </p>
                         )}
                       </div>
 
@@ -572,9 +799,12 @@ export default function PlanesPage() {
                           className="w-full"
                           size="lg"
                           onClick={() => handlePlanClick(plan.id, plan.name)}
-                          disabled={loadingPlan === plan.id}
+                          disabled={
+                            (creandoSesion && planPendiente === plan.id) ||
+                            (!esCotizacion(plan) && plan.id !== 'free' && !cicloDisponible(plan.id))
+                          }
                         >
-                          {loadingPlan === plan.id ? 'Procesando...' : plan.cta}
+                          {creandoSesion && planPendiente === plan.id ? 'Procesando...' : plan.cta}
                         </Button>
                         {/* Tooltip */}
                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-neutral-900 text-white text-xs rounded-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
@@ -1006,6 +1236,20 @@ export default function PlanesPage() {
         </section>
       </main>
       <Footer />
+
+      <CheckoutEmailModal
+        abierto={planPendiente !== null}
+        planNombre={plans.find((plan) => plan.id === planPendiente)?.name || 'Plus'}
+        cargando={creandoSesion}
+        error={errorCheckout}
+        correoInicial={correoComprador}
+        onCerrar={() => {
+          if (creandoSesion) return
+          setPlanPendiente(null)
+          setErrorCheckout(null)
+        }}
+        onContinuar={continuarAlPago}
+      />
     </>
   )
 }

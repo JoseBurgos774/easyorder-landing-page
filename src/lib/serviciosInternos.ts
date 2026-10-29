@@ -1,0 +1,114 @@
+/**
+ * Llamadas de servidor a los servicios internos de EasyOrder.
+ *
+ * Por qué existe: el navegador NO puede llevar la llave interna (un secreto en el
+ * bundle deja de ser secreto). Todo lo que necesite esa llave pasa por una route
+ * handler de Next que corre en el servidor y lee la variable de entorno en runtime.
+ *
+ * Variables (solo servidor, nunca NEXT_PUBLIC_*):
+ *   STRIPE_SERVICE_URL              base de easyorder-stripe-service
+ *   CORE_SERVICE_URL                base de easyorder-core
+ *   INTERNAL_MICROSERVICES_SECRET   llave compartida entre servicios
+ *
+ * Nunca lanzan: devuelven un resultado para que el llamador decida el estado HTTP.
+ */
+
+export interface ServicioRespuesta<T = unknown> {
+  ok: boolean;
+  status: number;
+  data: T | null;
+  error: string | null;
+  errorCode: string | null;
+}
+
+const TIMEOUT_MS = Number(process.env.INTERNAL_HTTP_TIMEOUT_MS) || 5000;
+
+export const getStripeServiceUrl = () => process.env.STRIPE_SERVICE_URL || "";
+export const getCoreServiceUrl = () => process.env.CORE_SERVICE_URL || "";
+export const getInternalSecret = () =>
+  process.env.INTERNAL_MICROSERVICES_SECRET || "";
+
+export const buildUrl = (baseUrl: string, path: string) =>
+  `${baseUrl.replace(/\/+$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
+
+/**
+ * Petición JSON a un servicio interno con llave, timeout y sin lanzar.
+ */
+export async function llamarServicio<T = unknown>({
+  baseUrl,
+  path,
+  method = "GET",
+  body,
+  service,
+  timeoutMs = TIMEOUT_MS,
+}: {
+  baseUrl: string;
+  path: string;
+  method?: "GET" | "POST";
+  body?: unknown;
+  service: string;
+  timeoutMs?: number;
+}): Promise<ServicioRespuesta<T>> {
+  if (!baseUrl) {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      error: `Falta la URL del servicio ${service} en el entorno`,
+      errorCode: "SERVICIO_NO_CONFIGURADO",
+    };
+  }
+
+  const secret = getInternalSecret();
+  if (!secret) {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      error: "Falta INTERNAL_MICROSERVICES_SECRET en el entorno",
+      errorCode: "LLAVE_NO_CONFIGURADA",
+    };
+  }
+
+  try {
+    const response = await fetch(buildUrl(baseUrl, path), {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "x-internal-secret": secret,
+        // core acepta cualquiera de los dos nombres; stripe-service usa el primero.
+        "x-internal-api-key": secret,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
+      cache: "no-store",
+    });
+
+    const data = (await response.json().catch(() => null)) as T | null;
+
+    return {
+      ok: response.ok,
+      status: response.status,
+      data,
+      error: response.ok ? null : `HTTP ${response.status}`,
+      errorCode: response.ok ? null : `HTTP_${response.status}`,
+    };
+  } catch (error) {
+    const abortado =
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError");
+
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      error: abortado
+        ? `Tiempo de espera agotado llamando a ${service}`
+        : error instanceof Error
+          ? error.message
+          : "Error de red",
+      errorCode: abortado ? "TIMEOUT" : "RED",
+    };
+  }
+}
