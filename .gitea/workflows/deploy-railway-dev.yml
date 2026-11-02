@@ -1,0 +1,58 @@
+name: Deploy to Railway (dev)
+
+# CD del ambiente de desarrollo para Gitea Actions: cada push a `dev` publica
+# esa rama en el servicio `easyorder-landing-page-dev` de Railway. Este repo no
+# tiene deploy de produccion en CI, asi que `dev` es el unico ambiente que corre
+# desde este workflow.
+#
+# Gitea solo lee workflows de `.gitea/workflows/` (los de `.github/workflows/`
+# los ignora), por eso este archivo vive aqui y no en `.github`.
+on:
+  push:
+    branches:
+      - dev
+  # Permite re-desplegar a mano desde la pestana Actions sin tocar la rama.
+  workflow_dispatch:
+
+# Un deploy a la vez. cancel-in-progress queda en false a proposito: Railway ya
+# acepto el build anterior y cortarlo desde aca solo deja un despliegue a medias.
+concurrency:
+  group: railway-easyorder-landing-page-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Railway up (easyorder-landing-page-dev)
+    # Tiene que coincidir con una etiqueta del Gitea Runner registrado
+    # (`gitea-runner` por defecto usa ubuntu-latest:docker://gitea/runner-images:ubuntu-latest).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout del codigo
+        # Se descarga desde github.com porque [actions].DEFAULT_ACTIONS_URL no se
+        # cambio. Si la instancia no tiene salida a GitHub, usar builtin:checkout.
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar Railway CLI
+        run: npm i -g @railway/cli
+
+      - name: Desplegar en Railway
+        # RAILWAY_TOKEN debe ser un project token del proyecto (Project Settings
+        # -> Tokens): ya viene atado al ambiente del servicio, por eso no se pasa
+        # --environment. --detach cierra el job apenas Railway acepta el build;
+        # el resultado del build se sigue en el dashboard, no en este workflow.
+        # --message adjunta el asunto del commit que se despliega: en un merge es
+        # "Merge pull request #N from owner/rama", el texto que Railway muestra
+        # como nombre del deployment en su historial.
+        run: |
+          MSG="$(git log -1 --pretty=%s)"
+          echo "Desplegando: $MSG"
+          railway up --service easyorder-landing-page-dev --detach --message "$MSG"
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
