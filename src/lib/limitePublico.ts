@@ -19,13 +19,44 @@ const MAX_POR_IP = 10;
 const VENTANA_CORREO_MS = 60 * 60 * 1000;
 const MAX_POR_CORREO = 3;
 
+// Techo de entradas por mapa. Sin él, un script que rote correos o cabeceras
+// hace crecer la memoria del proceso sin límite. Al llegar se descartan las
+// entradas vencidas y después las más antiguas: es la contrapartida de tener un
+// amortiguador en memoria y no un almacén compartido.
+const TOPE_ENTRADAS = 2000;
+
 interface Registro {
   inicio: number;
   cuenta: number;
+  ventanaMs: number;
 }
 
 const porIp = new Map<string, Registro>();
 const porCorreo = new Map<string, Registro>();
+
+const purgarVencidos = (mapa: Map<string, Registro>, ahora: number) => {
+  for (const [entrada, registro] of mapa) {
+    if (ahora - registro.inicio >= registro.ventanaMs) mapa.delete(entrada);
+  }
+};
+
+/**
+ * Se ejecuta solo al cruzar el techo: así el coste por petición es O(1) y no
+ * un recorrido del mapa entero cada vez.
+ */
+const mantener = (mapa: Map<string, Registro>, ahora: number) => {
+  if (mapa.size <= TOPE_ENTRADAS) return;
+
+  purgarVencidos(mapa, ahora);
+
+  if (mapa.size <= TOPE_ENTRADAS) return;
+
+  // Map conserva el orden de inserción: se va lo más antiguo primero.
+  for (const clave of mapa.keys()) {
+    if (mapa.size <= TOPE_ENTRADAS) break;
+    mapa.delete(clave);
+  }
+};
 
 const consumir = (
   mapa: Map<string, Registro>,
@@ -34,22 +65,23 @@ const consumir = (
   ventanaMs: number,
   ahora: number,
 ): { permitido: boolean; reintentarEnSegundos: number | null } => {
-  // Limpieza perezosa: no hay temporizador que mantenga vivo el proceso.
-  for (const [entrada, registro] of mapa) {
-    if (ahora - registro.inicio >= ventanaMs) mapa.delete(entrada);
-  }
+  mantener(mapa, ahora);
 
   const registro = mapa.get(clave);
 
-  if (!registro) {
-    mapa.set(clave, { inicio: ahora, cuenta: 1 });
+  if (!registro || ahora - registro.inicio >= ventanaMs) {
+    mapa.set(clave, { inicio: ahora, cuenta: 1, ventanaMs });
+    // La entrada recién creada puede ser la que pase del techo.
+    mantener(mapa, ahora);
     return { permitido: true, reintentarEnSegundos: null };
   }
 
   if (registro.cuenta >= max) {
     return {
       permitido: false,
-      reintentarEnSegundos: Math.ceil((ventanaMs - (ahora - registro.inicio)) / 1000),
+      reintentarEnSegundos: Math.ceil(
+        (registro.ventanaMs - (ahora - registro.inicio)) / 1000,
+      ),
     };
   }
 
