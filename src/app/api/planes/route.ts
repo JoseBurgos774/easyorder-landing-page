@@ -61,11 +61,17 @@ interface PlanCore {
 }
 
 const construirCiclo = (
-  ciclo: { precio?: number; stripe_price_id?: string | null } | undefined,
+  ciclo: { precio?: number; disponible?: boolean; stripe_price_id?: string | null } | undefined,
 ): CicloPublico => ({
   precio: Number.isFinite(Number(ciclo?.precio)) ? Number(ciclo?.precio) : 0,
-  // Comprar exige un price de Stripe: sin él el ciclo no es comprable.
-  disponible: Boolean(ciclo?.stripe_price_id),
+  // El endpoint público manda `disponible` ya calculado (y no expone el price id).
+  // Se acepta también `stripe_price_id` para no romper si algún día llega del
+  // catálogo interno: comprar exige un price de Stripe, sin él el ciclo no es
+  // comprable.
+  disponible:
+    typeof ciclo?.disponible === "boolean"
+      ? ciclo.disponible
+      : Boolean(ciclo?.stripe_price_id),
 });
 
 export async function GET() {
@@ -77,9 +83,14 @@ export async function GET() {
   }
 
   const respuesta = await llamarServicio<{ planes?: PlanCore[]; moneda?: string }>({
+    // Endpoint público: la landing solo pinta precios, así que no necesita la llave
+    // interna. Se usa `NEXT_PUBLIC_API_URL` como respaldo porque esa variable sí
+    // llega al build (está verificada en el bundle); `CORE_SERVICE_URL` queda como
+    // preferente por si el entorno la define.
     baseUrl: getCoreServiceUrl(),
-    path: "/api/billing/v1/catalogo/planes",
+    path: "/api/billing/v1/planes-publicos",
     service: "core (catálogo de planes)",
+    sinLlave: true,
   });
 
   if (!respuesta.ok) {
