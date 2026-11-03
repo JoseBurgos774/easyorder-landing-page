@@ -1,24 +1,27 @@
 /**
  * POST /api/checkout — crea la sesión de Checkout de Stripe.
  *
- * Hace de intermediario por dos razones:
- * 1. easyorder-stripe-service exige la llave interna entre servicios (T1), y esa
- *    llave no puede viajar al navegador.
- * 2. La URL del servicio deja de estar en el bundle: vive en una variable de
- *    entorno de servidor (STRIPE_SERVICE_URL), declarada y documentada una sola vez.
+ * Hace de intermediario para que la URL del servicio de pagos no viva en el bundle
+ * y para que el navegador no hable nunca directamente con el servicio.
+ *
+ * Llama a la ruta PÚBLICA del servicio de pagos (`/api/stripe/public/checkout`,
+ * ver easyorder-stripe-service/docs/PAGOS-PUBLICOS.md) y por eso NO manda la llave
+ * interna: este sitio ya no necesita ninguna credencial para cobrar. Esa llave
+ * nunca llegaba al proceso en este alojamiento, así que exigirla dejaba el pago
+ * muerto antes de empezar.
+ *
+ * Las URLs de retorno ya no se construyen aquí: la ruta pública las arma con su
+ * propia configuración (FRONTEND_URL) y rechaza cualquier URL que venga en el
+ * cuerpo, para no ser un redirector abierto. Mandarlas ahora sería un campo no
+ * permitido.
  *
  * Reenvía el correo del comprador (B2.1) para que la ventanilla rechace un cobro
  * duplicado antes de crear la sesión, y para que Stripe lo traiga prellenado.
- *
- * Las URLs de retorno NO se aceptan del navegador: el servicio de pagos las usa tal
- * cual, así que aceptarlas convertía esta ruta en un redirector abierto (cualquiera
- * podía hacer que el cliente terminara en otro dominio al "pagar"). Aquí se
- * construyen con el origen real de la petición; si el cuerpo trae `successUrl` o
- * `cancelUrl` se ignoran.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { getStripeServiceUrl, llamarServicio } from "@/lib/serviciosInternos";
+import { consumirLimiteCheckout } from "@/lib/limitePublico";
 
 interface CuerpoCheckout {
   planId?: string;
@@ -35,17 +38,11 @@ interface RespuestaCheckout {
   url?: string;
   sessionId?: string;
   trialDays?: number;
-  verificacionDuplicado?: string;
   code?: string;
   error?: string;
 }
 
 const CORREO_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// Marcador que Stripe sustituye por el id de la sesión. Es obligatorio en la URL de
-// éxito: sin él la página de regreso no tiene cómo verificar la compra y celebraría a
-// ciegas con solo leer `?success=true`.
-const MARCADOR_SESION = "{CHECKOUT_SESSION_ID}";
 
 const jsonError = (status: number, code: string, error: string, extra = {}) =>
   NextResponse.json({ error, code, ...extra }, { status });
@@ -102,6 +99,48 @@ const ERRORES_POR_CODIGO: Record<string, ErrorTraducido> = {
     error:
       "El sistema de pagos no está configurado correctamente. Avisa a soporte.",
   },
+  // La ruta pública rechaza cualquier campo que no sea plan, ciclo y correo. Si
+  // aparece, es un fallo de esta ruta (no del cliente): se responde neutro.
+  CAMPO_NO_PERMITIDO: {
+    status: 400,
+    code: "CHECKOUT_RECHAZADO",
+    error: "No pudimos iniciar el pago con esos datos. Intenta de nuevo.",
+  },
+  // Amortiguador del servicio de pagos (por correo o agregado). El del visitante
+  // se aplica antes, en esta misma ruta.
+  LIMITE_EXCEDIDO: {
+    status: 429,
+    code: "LIMITE_EXCEDIDO",
+    error:
+      "Demasiados intentos de pago seguidos. Espera unos minutos e intenta de nuevo.",
+  },
+  // Interruptor del servicio apagado, o precio del catálogo desalineado con el
+  // de Stripe. Las dos cosas son "ahora no se puede cobrar", nunca un error del
+  // cliente.
+  CHECKOUT_PUBLICO_DESHABILITADO: {
+    status: 503,
+    code: "PAGOS_NO_DISPONIBLES",
+    error:
+      "El sistema de pagos no está disponible en este momento. Intenta de nuevo en unos minutos.",
+  },
+  PRECIO_DESALINEADO: {
+    status: 503,
+    code: "PAGOS_NO_DISPONIBLES",
+    error:
+      "El sistema de pagos no está disponible en este momento. Intenta de nuevo en unos minutos.",
+  },
+  PRECIO_INVALIDO_EN_CATALOGO: {
+    status: 503,
+    code: "PAGOS_NO_DISPONIBLES",
+    error:
+      "El sistema de pagos no está disponible en este momento. Intenta de nuevo en unos minutos.",
+  },
+  PASARELA_NO_DISPONIBLE: {
+    status: 503,
+    code: "PAGOS_NO_DISPONIBLES",
+    error:
+      "El sistema de pagos no está disponible en este momento. Intenta de nuevo en unos minutos.",
+  },
 };
 
 export async function POST(request: NextRequest) {
@@ -145,25 +184,47 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // El origen sale de la petición que ve el servidor, nunca del cuerpo: así el
-  // regreso apunta siempre a este sitio. El marcador de sesión va fijo en la de
-  // éxito porque la verificación del pago depende de él.
-  const origen = request.nextUrl.origin;
-  const successUrl = `${origen}/precios?success=true&session_id=${MARCADOR_SESION}`;
-  const cancelUrl = `${origen}/precios?canceled=true`;
+  // Amortiguador por visitante. Se consume aquí, después de validar (un error de
+  // datos no debe gastar cupo) y antes de llamar al servicio, que además tiene su
+  // propio contador por correo. Ninguno de los dos es un control de seguridad: el
+  // control real antes de producción es el captcha.
+  const limite = consumirLimiteCheckout({
+    cabeceras: request.headers,
+    correo: customerEmail,
+  });
 
+  if (!limite.permitido) {
+    console.warn(`[checkout] Límite por ${limite.motivo} excedido`);
+
+    const cabeceras: Record<string, string> = {};
+    if (limite.reintentarEnSegundos) {
+      cabeceras["Retry-After"] = String(limite.reintentarEnSegundos);
+    }
+
+    return NextResponse.json(
+      {
+        error:
+          "Demasiados intentos de pago seguidos. Espera unos minutos e intenta de nuevo.",
+        code: "LIMITE_EXCEDIDO",
+      },
+      { status: 429, headers: cabeceras },
+    );
+  }
+
+  // Sin llave interna: la ruta pública no la exige, y este sitio no la tiene.
+  // Los campos son exactamente los tres de la lista blanca; las URLs de retorno
+  // las arma el servicio con su FRONTEND_URL.
   const respuesta = await llamarServicio<RespuestaCheckout>({
     baseUrl: getStripeServiceUrl(),
-    path: "/api/stripe/create-checkout-session",
+    path: "/api/stripe/public/checkout",
     method: "POST",
-    service: "easyorder-stripe-service",
+    service: "easyorder-stripe-service (checkout público)",
     timeoutMs: Number(process.env.CHECKOUT_TIMEOUT_MS) || 12000,
+    sinLlave: true,
     body: {
       planId,
       billingCycle,
-      customerEmail,
-      successUrl,
-      cancelUrl,
+      email: customerEmail,
     },
   });
 
@@ -172,7 +233,6 @@ export async function POST(request: NextRequest) {
       url: respuesta.data.url,
       sessionId: respuesta.data.sessionId ?? null,
       trialDays: respuesta.data.trialDays ?? 0,
-      verificacionDuplicado: respuesta.data.verificacionDuplicado ?? null,
     });
   }
 

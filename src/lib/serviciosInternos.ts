@@ -1,14 +1,19 @@
 /**
  * Llamadas de servidor a los servicios internos de EasyOrder.
  *
- * Por qué existe: el navegador NO puede llevar la llave interna (un secreto en el
- * bundle deja de ser secreto). Todo lo que necesite esa llave pasa por una route
- * handler de Next que corre en el servidor y lee la variable de entorno en runtime.
+ * Por qué existe: el navegador NO puede llevar secretos (un secreto en el bundle
+ * deja de ser secreto). Todo lo que necesite una llave pasa por una route handler
+ * de Next que corre en el servidor y lee la variable de entorno en runtime.
  *
- * Variables (solo servidor, nunca NEXT_PUBLIC_*):
- *   STRIPE_SERVICE_URL              base de easyorder-stripe-service
- *   CORE_SERVICE_URL                base de easyorder-core
+ * Variables:
+ *   STRIPE_SERVICE_URL              base de easyorder-stripe-service (servidor)
+ *   CORE_SERVICE_URL                base de easyorder-core (servidor)
  *   INTERNAL_MICROSERVICES_SECRET   llave compartida entre servicios
+ *
+ * Desde 2026-11-03 el pago NO usa la llave interna: `/api/checkout` y
+ * `/api/pago/estado` llaman a las rutas públicas del servicio de pagos con
+ * `sinLlave: true`. El alojamiento de este sitio no entrega las variables de
+ * servidor al proceso, así que exigir la llave dejaba el pago muerto.
  *
  * Nunca lanzan: devuelven un resultado para que el llamador decida el estado HTTP.
  */
@@ -23,7 +28,14 @@ export interface ServicioRespuesta<T = unknown> {
 
 const TIMEOUT_MS = Number(process.env.INTERNAL_HTTP_TIMEOUT_MS) || 5000;
 
-export const getStripeServiceUrl = () => process.env.STRIPE_SERVICE_URL || "";
+export const getStripeServiceUrl = () =>
+  process.env.STRIPE_SERVICE_URL ||
+  // Respaldo con prefijo público: en este alojamiento las variables que llegan al
+  // proceso son las NEXT_PUBLIC_*, y sin la URL el checkout falla con
+  // SERVICIO_NO_CONFIGURADO antes de intentar nada. Es solo una URL, no un
+  // secreto: incrustarla no expone nada.
+  process.env.NEXT_PUBLIC_STRIPE_SERVICE_URL ||
+  "";
 // `NEXT_PUBLIC_API_URL` apunta al mismo core y sí llega al build (las de servidor
 // no siempre lo hacen: en dev, Amplify no las entrega al proceso). Se usa de
 // respaldo para los endpoints públicos, que no necesitan llave.
