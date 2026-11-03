@@ -24,7 +24,11 @@ export interface ServicioRespuesta<T = unknown> {
 const TIMEOUT_MS = Number(process.env.INTERNAL_HTTP_TIMEOUT_MS) || 5000;
 
 export const getStripeServiceUrl = () => process.env.STRIPE_SERVICE_URL || "";
-export const getCoreServiceUrl = () => process.env.CORE_SERVICE_URL || "";
+// `NEXT_PUBLIC_API_URL` apunta al mismo core y sí llega al build (las de servidor
+// no siempre lo hacen: en dev, Amplify no las entrega al proceso). Se usa de
+// respaldo para los endpoints públicos, que no necesitan llave.
+export const getCoreServiceUrl = () =>
+  process.env.CORE_SERVICE_URL || process.env.NEXT_PUBLIC_API_URL || "";
 export const getInternalSecret = () =>
   process.env.INTERNAL_MICROSERVICES_SECRET || "";
 
@@ -41,6 +45,7 @@ export async function llamarServicio<T = unknown>({
   body,
   service,
   timeoutMs = TIMEOUT_MS,
+  sinLlave = false,
 }: {
   baseUrl: string;
   path: string;
@@ -48,6 +53,13 @@ export async function llamarServicio<T = unknown>({
   body?: unknown;
   service: string;
   timeoutMs?: number;
+  /**
+   * Para endpoints públicos (catálogo de precios): no exige ni envía la llave
+   * interna. Existe porque esos datos son públicos y pedir la llave quedaba como
+   * un punto de fallo innecesario: si la variable no llegaba al proceso, la
+   * landing se quedaba sin precios.
+   */
+  sinLlave?: boolean;
 }): Promise<ServicioRespuesta<T>> {
   if (!baseUrl) {
     return {
@@ -59,8 +71,8 @@ export async function llamarServicio<T = unknown>({
     };
   }
 
-  const secret = getInternalSecret();
-  if (!secret) {
+  const secret = sinLlave ? "" : getInternalSecret();
+  if (!sinLlave && !secret) {
     return {
       ok: false,
       status: 0,
@@ -76,9 +88,13 @@ export async function llamarServicio<T = unknown>({
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
-        "x-internal-secret": secret,
-        // core acepta cualquiera de los dos nombres; stripe-service usa el primero.
-        "x-internal-api-key": secret,
+        ...(sinLlave
+          ? {}
+          : {
+              "x-internal-secret": secret,
+              // core acepta cualquiera de los dos nombres; stripe-service usa el primero.
+              "x-internal-api-key": secret,
+            }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
