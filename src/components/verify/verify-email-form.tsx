@@ -19,6 +19,7 @@ import {
   leerDiasPrueba,
   olvidarCorreoCheckout,
 } from "@/lib/stripe";
+import { rutaReanudarCompra } from "@/lib/postPago";
 
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
 const CODE_LENGTH = 6;
@@ -28,6 +29,9 @@ export default function VerifyEmailForm() {
   const params = useSearchParams();
   const emailParam = params.get("email");
   const tokenParam = params.get("token");
+  // Si la verificacion viene de una compra, al confirmar el codigo se vuelve a
+  // la pasarela con el plan ya elegido ("continuar=checkout&plan=&ciclo=").
+  const destinoCompra = rutaReanudarCompra(params);
 
   const [email, setEmail] = useState(emailParam || "");
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
@@ -218,9 +222,10 @@ export default function VerifyEmailForm() {
         );
       }
       setVerified(true);
-      // La cuenta queda lista: el correo guardado para prellenar esta pantalla
-      // ya no hace falta (EASY-2830).
-      olvidarCorreoCheckout();
+      // El correo guardado solo se borra si la cuenta queda lista de verdad. En
+      // una compra a medias se conserva: /precios lo necesita para retomarla
+      // sola (EASY-2830).
+      if (!rutaReanudarCompra(params)) olvidarCorreoCheckout();
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Ocurrió un error al verificar.";
@@ -388,8 +393,9 @@ export default function VerifyEmailForm() {
                     Correo verificado
                   </h2>
                   <p className="mt-3 text-sm text-neutral-600">
-                    Tu correo fue confirmado correctamente. Tu cuenta está lista
-                    para comenzar.
+                    {destinoCompra
+                      ? "Tu correo fue confirmado. Falta solo el pago para activar tu plan."
+                      : "Tu correo fue confirmado correctamente. Tu cuenta está lista para comenzar."}
                   </p>
 
                   <div className="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3">
@@ -399,17 +405,20 @@ export default function VerifyEmailForm() {
                   </div>
 
                   <p className="mt-4 text-xs text-neutral-500">
-                    Usa la contraseña temporal que te enviamos por correo para
-                    iniciar sesión.
+                    {destinoCompra
+                      ? "Al continuar volverás a la pasarela con tu plan ya elegido."
+                      : "Usa la contraseña temporal que te enviamos por correo para iniciar sesión."}
                   </p>
 
                   <button
                     onClick={() =>
-                      (window.location.href = `/login?email=${encodeURIComponent(email)}`)
+                      destinoCompra
+                        ? window.location.replace(destinoCompra)
+                        : (window.location.href = `/login?email=${encodeURIComponent(email)}`)
                     }
                     className="mt-3 h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 inline-flex items-center justify-center gap-2"
                   >
-                    Continuar a Iniciar sesión
+                    {destinoCompra ? "Continuar con tu compra" : "Continuar a Iniciar sesión"}
                     <ArrowRight className="h-4 w-4" />
                   </button>
 

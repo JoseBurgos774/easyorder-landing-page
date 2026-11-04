@@ -191,6 +191,65 @@ if (stripe === null) {
 }
 
 // ---------------------------------------------------------------------------
+// (f) — la cuenta se crea y se verifica ANTES de cobrar, no despues.
+// ---------------------------------------------------------------------------
+const AUTH_CLIENT = 'src/lib/api/auth.ts'
+const authClient = leer(AUTH_CLIENT)
+
+/** Region de `continuarAlPago`, donde se decide registrar-o-cobrar. */
+const cuerpoContinuarAlPago = (fuente) => {
+  const inicio = fuente.indexOf('const continuarAlPago')
+  if (inicio === -1) return null
+  const siguiente = fuente.indexOf('\n  const ahorro', inicio + 1)
+  return fuente.slice(inicio, siguiente === -1 ? fuente.length : siguiente)
+}
+
+if (precios !== null && postPago !== null) {
+  const cuerpo = cuerpoContinuarAlPago(precios)
+
+  if (cuerpo === null) {
+    fallo('f', `${PRECIOS} ya no tiene continuarAlPago: no se puede comprobar el orden registro -> cobro`)
+  } else {
+    const registro = cuerpo.indexOf('registerOwnerEmail(')
+    const cobro = cuerpo.indexOf('iniciarCheckout(')
+
+    if (registro === -1) {
+      fallo('f', 'continuarAlPago no registra el correo: la cuenta se crearia al cobrar y no habria que verificar antes')
+    } else if (cobro === -1) {
+      fallo('f', 'continuarAlPago ya no crea el checkout')
+    } else if (registro > cobro) {
+      fallo('f', 'continuarAlPago cobra ANTES de registrar el correo: se pediria verificacion despues del pago')
+    }
+
+    if (cuerpo.indexOf('rutaVerificacionCompra(') === -1) {
+      fallo('f', `${PRECIOS} no manda a verificar con la intencion de compra (rutaVerificacionCompra)`)
+    }
+    if (!/guardarCorreoCheckout\(/.test(cuerpo)) {
+      fallo('f', 'continuarAlPago no guarda el correo antes de salir a verificar')
+    }
+  }
+
+  // Vuelta a la compra despues de verificar.
+  if (precios.indexOf('leerIntencionCompra(') === -1) {
+    fallo('f', `${PRECIOS} no retoma la compra al volver de /verify-email (leerIntencionCompra)`)
+  }
+  if (!/continuar["']?\s*[:=]\s*["']checkout|continuar=checkout/.test(postPago)) {
+    fallo('f', `${POST_PAGO} no marca la vuelta a la compra (continuar=checkout)`)
+  }
+  if (formulario === null || formulario.indexOf('rutaReanudarCompra(') === -1) {
+    fallo('f', `${FORMULARIO} no devuelve a la pasarela despues de verificar (rutaReanudarCompra)`)
+  }
+}
+
+// Cliente que YA tiene cuenta verificada: /register responde 409 "ya esta
+// registrado y verificado". Si no se distingue, la compra se queda en un error.
+if (authClient === null) {
+  fallo('f', `no existe ${AUTH_CLIENT}`)
+} else if (authClient.indexOf('detectarYaVerificado') === -1 || authClient.indexOf('yaVerificado') === -1) {
+  fallo('f', `${AUTH_CLIENT} no distingue "cuenta ya verificada" de un error de registro`)
+}
+
+// ---------------------------------------------------------------------------
 // (e) — los estados sin confirmar siguen avisando y NO navegan.
 // ---------------------------------------------------------------------------
 if (precios !== null) {
@@ -209,14 +268,15 @@ if (precios !== null) {
 // ---------------------------------------------------------------------------
 
 if (problems.length > 0) {
-  console.error('verify-easy-2830: FALLO — la verificacion tras el pago no esta resuelta:\n')
+  console.error('verify-easy-2830: FALLO — la verificacion de cuenta en la compra no esta resuelta:\n')
   for (const problem of problems) console.error('  - ' + problem)
   console.error(`\n${problems.length} problema(s).`)
   process.exit(1)
 }
 
 console.log(
-  'verify-easy-2830: OK — confirmado y prueba_iniciada navegan a /verify-email con el correo ' +
-    'guardado al crear el Checkout; el formulario pide el correo si falta; pendiente, fallido y ' +
-    'no_verificable no navegan.',
+  'verify-easy-2830: OK — el correo se registra y se verifica ANTES de cobrar y, si el pago llega ' +
+    'sin verificar, confirmado y prueba_iniciada navegan a /verify-email con el correo guardado al ' +
+    'crear el Checkout; el formulario pide el correo si falta; pendiente, fallido y no_verificable ' +
+    'no navegan.',
 )

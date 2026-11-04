@@ -24,21 +24,35 @@
   `scripts/`, ver Tests).
 
 ## Pago de suscripcion y verificacion (EASY-2830)
-- Flujo: `/precios` -> correo en `CheckoutEmailModal` -> `/api/checkout` ->
-  Stripe -> vuelta a `/precios?success=true&session_id=...` -> `/api/pago/estado`
-  -> (si `confirmado` o `prueba_iniciada`) `window.location.replace` a
-  `/verify-email`, donde se escribe el codigo de 6 digitos y queda la cuenta
-  lista para el login.
+- Flujo **normal** (la cuenta se verifica ANTES de cobrar):
+  `/precios` -> correo en `CheckoutEmailModal` -> `POST /api/auth/register`
+  (crea la cuenta sin verificar y manda el codigo + la contrasena temporal) ->
+  `/verify-email?continuar=checkout&plan=&ciclo=&email=` -> al verificar,
+  `/precios?continuar=checkout&plan=&ciclo=` -> se crea el checkout solo ->
+  Stripe -> vuelta -> `/api/pago/estado` -> aviso o redireccion.
+- Flujo **de respaldo** (quien llega a Stripe sin pasar por el registro: enlace
+  de pago, cuenta creada por el propio pago, un reintento, o `/register` caido):
+  al volver, si el estado es `confirmado` o `prueba_iniciada` se manda a
+  `/verify-email` con el correo recordado. Asi nadie queda bloqueado como en el
+  ticket original.
+- Si el correo **ya esta registrado y verificado**, `POST /register` responde 409
+  y el flujo no lo trata como error: se salta la verificacion y va directo a
+  cobrar (`detectarYaVerificado` en `src/lib/api/auth.ts`).
 - El **correo** viaja en `sessionStorage` bajo `easyorder_correo_checkout`: se
-  guarda al CREAR el checkout, no al volver. Al volver ya no existe — viajo a la
-  pasarela — y `/api/pago/estado` solo devuelve `estado` (ni correo ni importes,
-  a proposito). Se borra al verificar.
-- La decision (estado + correo -> destino) es pura y vive en
-  `src/lib/postPago.ts` (`decidirPostPago`). `pendiente`, `fallido` y
-  `no_verificable` NO navegan: no hay evidencia de que la cuenta exista.
+  guarda al SALIR (antes de ir a verificar y al crear el checkout), no al volver.
+  Al volver ya no existe — viajo a la pasarela — y `/api/pago/estado` solo
+  devuelve `estado` (ni correo ni importes, a proposito). Se borra al verificar,
+  salvo que haya una compra a medias, que lo necesita para retomarse.
+- Las decisiones de navegacion (a donde ir y cuando) son puras y viven en
+  `src/lib/postPago.ts`: `rutaVerificacionCompra`, `rutaReanudarCompra`,
+  `decidirPostPago`. `pendiente`, `fallido` y `no_verificable` NO navegan: no hay
+  evidencia de que la cuenta exista.
 - Un checkout con dias de prueba cierra como `prueba_iniciada` (Stripe:
   `no_payment_required`), no como `confirmado`. Los dos navegan.
-- Backends fuera de este repo: `easyorder-auth-service` (`POST /api/auth/verify`,
+- Al cobrar, el webhook llama a `POST /api/auth/register-from-stripe`: si la
+  cuenta ya existe solo actualiza los datos de Stripe y crea la suscripcion
+  pendiente; no reenvia codigo ni pisa la contrasena.
+- Backends fuera de este repo: `easyorder-auth-service` (`/register`, `/verify`,
   envio del codigo) y `easyorder-core` (login). No se tocan desde aqui.
 
 ## Deploy
