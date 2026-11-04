@@ -311,6 +311,23 @@ if (formulario !== null && formulario.indexOf('leerDiasPrueba') !== -1) {
 }
 
 // ---------------------------------------------------------------------------
+// (j) — privacidad: la analitica no puede recibir el correo ni el token, que
+// viajan en la direccion de /verify-email y de /precios.
+// ---------------------------------------------------------------------------
+const ANALITICA = 'src/components/GoogleAnalytics.tsx'
+const analitica = leer(ANALITICA)
+
+if (analitica === null) {
+  fallo('j', `no existe ${ANALITICA}`)
+} else if (
+  analitica.indexOf('PARAMS_PRIVADOS') === -1 ||
+  !/['"]email['"]/.test(analitica) ||
+  !/['"]token['"]/.test(analitica)
+) {
+  fallo('j', `${ANALITICA} manda la direccion completa a Google Analytics: el correo y el token de verificacion viajan ahi y no deben salir`)
+}
+
+// ---------------------------------------------------------------------------
 
 if (problems.length > 0) {
   console.error('verify-easy-2830: FALLO — la verificacion de cuenta en la compra no esta resuelta:\n')
