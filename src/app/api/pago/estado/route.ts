@@ -18,12 +18,13 @@
  * Con `no_verificable` la UI muestra el mensaje neutro de "estamos confirmando tu
  * pago". Nunca un éxito sin evidencia.
  *
- * NOTA DE INTEGRACIÓN: depende de `GET /api/stripe/session/:sessionId` de
- * easyorder-stripe-service, que está ACTIVA
- * (easyorder-stripe-service/src/routes/stripe.js:30) y exige la llave interna. Si esa
- * ruta se apagara, todas las vueltas caerían en `no_verificable` — el mensaje neutro
- * de "estamos confirmando tu pago", que es el comportamiento correcto aunque no se
- * pueda confirmar el éxito. Ver Docs/04-Tecnica/Deployment/Variables-Pagos.md.
+ * NOTA DE INTEGRACIÓN: depende de `GET /api/stripe/public/sesion/:sessionId` de
+ * easyorder-stripe-service (contrato en docs/PAGOS-PUBLICOS.md de ese repo), que NO
+ * exige llave interna — este sitio no la recibe en su alojamiento, y por eso el pago
+ * llevaba muerto desde el principio. Ese endpoint devuelve solo `{ estado }`: ni
+ * correo, ni importes. Si se apagara, todas las vueltas caerían en `no_verificable`
+ * — el mensaje neutro de "estamos confirmando tu pago", que es el comportamiento
+ * correcto aunque no se pueda confirmar el éxito.
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -40,14 +41,33 @@ type EstadoPago =
   | "fallido"
   | "no_verificable";
 
-interface SesionStripe {
-  sessionId?: string;
-  status?: string;
-  paymentStatus?: string;
+interface EstadoSesionServicio {
+  estado?: string;
 }
 
 const respuestaEstado = (cuerpo: Record<string, unknown>) =>
   NextResponse.json(cuerpo, { status: 200, headers: { "Cache-Control": "no-store" } });
+
+/**
+ * Estado del servicio de pagos -> estado de esta ruta.
+ *
+ * El servicio público devuelve un conjunto cerrado (pagado, prueba_iniciada,
+ * pendiente, expirado) y nada más: ni correo, ni importes. Aquí se traduce a los
+ * cinco valores que ya conoce la interfaz, sin inventar nada.
+ *
+ * `expirado` y `no_encontrado` son fallos definitivos: reintentar no los arregla,
+ * así que la página puede dejar de esperar.
+ */
+const ESTADO_DESDE_SERVICIO: Record<
+  string,
+  { estado: EstadoPago; motivo: string }
+> = {
+  pagado: { estado: "confirmado", motivo: "pago_confirmado" },
+  prueba_iniciada: { estado: "prueba_iniciada", motivo: "prueba_iniciada" },
+  pendiente: { estado: "pendiente", motivo: "pago_pendiente" },
+  expirado: { estado: "fallido", motivo: "sesion_expirada" },
+  no_encontrado: { estado: "fallido", motivo: "sesion_no_encontrada" },
+};
 
 export async function GET(request: NextRequest) {
   const sessionId = (request.nextUrl.searchParams.get("session_id") || "").trim();
@@ -68,11 +88,14 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const respuesta = await llamarServicio<SesionStripe>({
+  const respuesta = await llamarServicio<EstadoSesionServicio>({
     baseUrl: getStripeServiceUrl(),
-    path: `/api/stripe/session/${encodeURIComponent(sessionId)}`,
-    service: "easyorder-stripe-service (estado de sesión)",
+    path: `/api/stripe/public/sesion/${encodeURIComponent(sessionId)}`,
+    service: "easyorder-stripe-service (estado de sesión público)",
     timeoutMs: Number(process.env.PAGO_ESTADO_TIMEOUT_MS) || 6000,
+    // Ruta pública: no exige llave interna, que es justo lo que este sitio no
+    // tiene en su alojamiento.
+    sinLlave: true,
   });
 
   // 404 = el servicio no conoce esa sesión. Antes caía en `no_verificable` y la
@@ -97,29 +120,27 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const status = String(respuesta.data.status || "").toLowerCase();
-  const paymentStatus = String(respuesta.data.paymentStatus || "").toLowerCase();
+  const clave = String(respuesta.data.estado || "")
+    .trim()
+    .toLowerCase();
+  const traducido = ESTADO_DESDE_SERVICIO[clave];
 
-  let estado: EstadoPago = "pendiente";
-
-  if (status === "expired") {
-    estado = "fallido";
-  } else if (status === "complete" && paymentStatus === "paid") {
-    estado = "confirmado";
-  } else if (status === "complete" && paymentStatus === "no_payment_required") {
-    // Suscripción con prueba: Stripe cierra el flujo sin cobrar nada. Decir
-    // "pago confirmado" aquí prometería un cobro que no existió.
-    estado = "prueba_iniciada";
-  } else if (status === "complete" && paymentStatus === "unpaid") {
-    // Se completó el flujo pero el cobro no está acreditado: puede ser un medio de
-    // pago asíncrono. No se afirma ni éxito ni fallo.
-    estado = "pendiente";
+  if (!traducido) {
+    // Respuesta con una forma que no conocemos (servicio de otra versión): no se
+    // afirma nada, se deja el mensaje neutro.
+    console.warn(
+      `[pago/estado] Estado inesperado para ${sessionId}: "${clave || "vacío"}"`,
+    );
+    return respuestaEstado({
+      estado: "no_verificable" satisfies EstadoPago,
+      motivo: "estado_desconocido",
+      mensaje: "Estamos confirmando tu pago.",
+    });
   }
 
   return respuestaEstado({
-    estado,
+    estado: traducido.estado,
+    motivo: traducido.motivo,
     sessionId,
-    status: status || null,
-    paymentStatus: paymentStatus || null,
   });
 }

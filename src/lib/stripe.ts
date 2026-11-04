@@ -7,8 +7,9 @@
  *     planes es la fuente única); si core no responde se muestra "no disponible",
  *     nunca un monto viejo;
  *   - la SESIÓN de Checkout la crea easyorder-stripe-service a través de la route
- *     handler `/api/checkout` de este mismo sitio, que guarda la llave interna y la
- *     URL del servicio en el servidor;
+ *     handler `/api/checkout` de este mismo sitio, que habla con la ruta PÚBLICA
+ *     del servicio: no usa ninguna llave interna (este alojamiento no la entrega
+ *     al proceso) y mantiene la URL del servicio fuera del bundle;
  *   - antes de mandar a nadie a la pasarela se pide su correo (B2.1) para no cobrar
  *     dos veces al mismo cliente.
  *
