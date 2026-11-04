@@ -14,10 +14,16 @@ import {
     consultarEstadoPago,
     fetchCatalogoPlanes,
     formatearPrecio,
+    guardarCorreoCheckout,
     iniciarCheckout,
     leerCorreoCheckout,
 } from '@/lib/stripe'
-import { decidirPostPago } from '@/lib/postPago'
+import {
+    decidirPostPago,
+    leerIntencionCompra,
+    rutaVerificacionCompra,
+} from '@/lib/postPago'
+import { registerOwnerEmail } from '@/lib/api/auth'
 import CheckoutEmailModal from '@/components/landing/CheckoutEmailModal'
 import { cn } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -407,6 +413,48 @@ export default function PlanesPage() {
     }
   }, [])
 
+  // EASY-2830: la persona vuelve aquí después de verificar su correo, con la
+  // compra a medias en la dirección. Se retoma sin obligarla a elegir el plan
+  // otra vez: se crea la sesión con el correo guardado y se va a la pasarela.
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const intencion = leerIntencionCompra(new URLSearchParams(window.location.search))
+    if (!intencion) return
+
+    window.history.replaceState({}, '', '/precios')
+
+    const correo = leerCorreoCheckout()
+    if (!correo) return
+
+    let cancelado = false
+
+    const plan = intencion.planId as PlanId
+    const ciclo = intencion.billingCycle as BillingCycle
+
+    setBillingCycle(ciclo)
+    iniciarCheckout({ planId: plan, billingCycle: ciclo, customerEmail: correo }).then(
+      (resultado) => {
+        if (cancelado) return
+
+        if (resultado.ok) {
+          window.location.replace(resultado.url)
+          return
+        }
+
+        // No se pudo retomar sola: se abre el diálogo con el correo puesto y el
+        // motivo, para que la persona termine la compra a mano.
+        setPlanPendiente(plan)
+        setCorreoComprador(correo)
+        setErrorCheckout(resultado.mensaje)
+      },
+    )
+
+    return () => {
+      cancelado = true
+    }
+  }, [])
+
   const planCatalogo = (planId: string): CatalogoPlan | undefined =>
     catalogo?.find((plan) => plan.clave === planId)
 
@@ -537,9 +585,42 @@ export default function PlanesPage() {
     setErrorCheckout(null)
     setCorreoComprador(correo)
 
+    const planElegido = planPendiente as PlanId
+    const cicloElegido = billingCycle as BillingCycle
+
+    // EASY-2830: primero la cuenta y su verificación, después el cobro. Crear la
+    // cuenta aquí (y no en el webhook del pago) es lo que permite verificar el
+    // correo ANTES de que se le cobre nada.
+    try {
+      const registro = await registerOwnerEmail(correo, {
+        source: 'precios',
+        metadata: { flujo: 'suscripcion', plan: planElegido },
+        detectarYaVerificado: true,
+      })
+
+      if (!registro.yaVerificado) {
+        // Cuenta nueva o pendiente de verificar: se guarda el correo ANTES de
+        // salir (al volver ya no existe) y se manda al código.
+        guardarCorreoCheckout(correo)
+        window.location.replace(
+          rutaVerificacionCompra(correo, {
+            planId: planElegido,
+            billingCycle: cicloElegido,
+          }),
+        )
+        return
+      }
+      // Ya verificada: no hay nada que verificar, se va directo a cobrar.
+    } catch (error) {
+      // Si el registro falla, no se frena la venta: el pago crea la cuenta por
+      // su cuenta (register-from-stripe) y al volver se manda a verificar. Se
+      // deja rastro porque, si pasa a menudo, hay un servicio caído.
+      console.error('No se pudo registrar el correo antes del pago:', error)
+    }
+
     const resultado = await iniciarCheckout({
-      planId: planPendiente as PlanId,
-      billingCycle: billingCycle as BillingCycle,
+      planId: planElegido,
+      billingCycle: cicloElegido,
       customerEmail: correo,
     })
 

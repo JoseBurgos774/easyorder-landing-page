@@ -1,13 +1,26 @@
 /**
- * Que hacer cuando alguien vuelve a la landing despues de la pasarela de pago.
+ * Cuando alguien compra una suscripcion desde la landing, la cuenta tiene que
+ * existir y estar verificada ANTES de mandarlo a la pasarela, y la decision de
+ * adonde ir despues del cobro tambien vive aqui.
  *
- * POR QUE EL CORREO SE GUARDA AL SALIR Y NO AL VOLVER (EASY-2830)
+ * ORDEN (EASY-2830)
+ *   1. /precios pide el correo.
+ *   2. Se registra ese correo: auth-service crea la cuenta SIN verificar y manda
+ *      el codigo de 6 digitos con la contrasena temporal.
+ *   3. Se manda a /verify-email, que al verificar devuelve a /precios con la
+ *      intencion de compra (plan + ciclo) para terminar en Stripe.
+ *   4. Al volver del cobro se consulta el estado y, si quedo confirmado, se
+ *      vuelve a mandar a /verify-email. Eso ya casi no ocurre (se verifica
+ *      antes), pero se conserva como red de seguridad: quien llegue a Stripe
+ *      por otro camino (enlace de pago, cuenta creada por el propio pago, un
+ *      reintento) no puede quedar bloqueado como en el ticket original.
+ *
+ * POR QUE EL CORREO SE GUARDA AL SALIR Y NO AL VOLVER
  * Al volver de Stripe el correo ya no esta en ningun sitio: se escribio en la
  * landing, viajo a la pasarela y murio con la navegacion (era estado de React).
  * La route `/api/pago/estado` no lo devuelve a proposito — entrega solo el
- * estado de la sesion, ni correo ni importes. Por eso hay que capturarlo
- * cuando todavia se tiene: al crear el Checkout (`guardarCorreoCheckout` en
- * `iniciarCheckout`), no aqui. Este modulo solo DECIDE, con lo que encuentra.
+ * estado de la sesion, ni correo ni importes. Por eso se captura cuando
+ * todavia se tiene (`guardarCorreoCheckout`, en `stripe.ts`).
  *
  * La decision vive aparte y es pura (estado + correo -> destino) para que se
  * pueda razonar y comprobar sin montar un navegador; el guard
@@ -40,6 +53,77 @@ export const rutaVerificacion = (correo: string | null): string => {
   if (!limpio) return "/verify-email";
   // encodeURIComponent preserva lo que rompe una query: "+" del alias y "@".
   return `/verify-email?email=${encodeURIComponent(limpio)}`;
+};
+
+/** Plan y ciclo elegidos, tal como viajan en la direccion. */
+export interface IntencionCompra {
+  planId: string;
+  billingCycle: string;
+}
+
+/**
+ * Lo minimo de `URLSearchParams` que hace falta aqui. Sirve tanto para el
+ * `URLSearchParams` del navegador como para el `ReadonlyURLSearchParams` que
+ * devuelve `useSearchParams()` de Next.
+ */
+export interface ParametrosUrl {
+  get(nombre: string): string | null;
+}
+
+/**
+ * Pantalla del codigo ANTES de cobrar: ademas del correo lleva la intencion de
+ * compra, para que al verificar se pueda volver a la pasarela sin obligar a la
+ * persona a elegir el plan otra vez. Sin correo se pide en el campo.
+ */
+export const rutaVerificacionCompra = (
+  correo: string | null,
+  { planId, billingCycle }: IntencionCompra,
+): string => {
+  const params = new URLSearchParams({
+    continuar: "checkout",
+    plan: planId,
+    ciclo: billingCycle,
+  });
+
+  const limpio = (correo || "").trim();
+  if (limpio) params.set("email", limpio);
+
+  return `/verify-email?${params.toString()}`;
+};
+
+/**
+ * Vuelta a /precios con la compra a medias, despues de verificar la cuenta.
+ * `null` si la verificacion no venia de una compra: entonces el destino es el
+ * login de siempre.
+ */
+export const rutaReanudarCompra = (
+  params: ParametrosUrl,
+): string | null => {
+  if (params.get("continuar") !== "checkout") return null;
+
+  const plan = params.get("plan");
+  if (plan !== "plus" && plan !== "pro") return null;
+
+  const ciclo = params.get("ciclo") === "monthly" ? "monthly" : "annual";
+  return `/precios?continuar=checkout&plan=${plan}&ciclo=${ciclo}`;
+};
+
+/**
+ * Plan y ciclo de la vuelta a /precios (`?continuar=checkout&plan=&ciclo=`), o
+ * `null` si la direccion no trae una compra pendiente.
+ */
+export const leerIntencionCompra = (
+  params: ParametrosUrl,
+): IntencionCompra | null => {
+  if (params.get("continuar") !== "checkout") return null;
+
+  const planId = params.get("plan");
+  if (planId !== "plus" && planId !== "pro") return null;
+
+  return {
+    planId,
+    billingCycle: params.get("ciclo") === "monthly" ? "monthly" : "annual",
+  };
 };
 
 /**

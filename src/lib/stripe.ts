@@ -158,9 +158,10 @@ export const leerDiasPrueba = (): number | null => {
 // estado de React murió con la navegación. La route `/api/pago/estado` no lo
 // devuelve a propósito (solo el estado de la sesión), así que esta es la única
 // copia que queda para prellenar la pantalla del código de verificación.
+// También se guarda antes de ir a verificar el correo, que ya es una salida.
 const CLAVE_CORREO_CHECKOUT = "easyorder_correo_checkout";
 
-const guardarCorreoCheckout = (correo: string): void => {
+export const guardarCorreoCheckout = (correo: string): void => {
   if (typeof window === "undefined") return;
   // El route ya normaliza a minúsculas; se hace aquí también para que el valor
   // guardado sirva tal cual en la consulta de verificación.
