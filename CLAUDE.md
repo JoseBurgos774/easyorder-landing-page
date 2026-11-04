@@ -19,8 +19,27 @@
 - Variables de entorno: convencion Next. `NEXT_PUBLIC_*` para lo que llega al
   browser; el resto server-side. Nunca hardcodees keys ni secretos.
 - Comandos: dev `npm run dev` (`next dev --turbopack -p 3002`) | build
-  `npm run build` (`next build`) | lint `npm run lint` (`next lint`) | typecheck
-  `npm run type-check` (`tsc --noEmit`). NO hay `npm test` (ver Tests).
+  `npm run build` (`next build`) | lint `npm run lint` (`eslint .`) | typecheck
+  `npm run type-check` (`tsc --noEmit`) | tests `npm test` (guards estaticos de
+  `scripts/`, ver Tests).
+
+## Pago de suscripcion y verificacion (EASY-2830)
+- Flujo: `/precios` -> correo en `CheckoutEmailModal` -> `/api/checkout` ->
+  Stripe -> vuelta a `/precios?success=true&session_id=...` -> `/api/pago/estado`
+  -> (si `confirmado` o `prueba_iniciada`) `window.location.replace` a
+  `/verify-email`, donde se escribe el codigo de 6 digitos y queda la cuenta
+  lista para el login.
+- El **correo** viaja en `sessionStorage` bajo `easyorder_correo_checkout`: se
+  guarda al CREAR el checkout, no al volver. Al volver ya no existe — viajo a la
+  pasarela — y `/api/pago/estado` solo devuelve `estado` (ni correo ni importes,
+  a proposito). Se borra al verificar.
+- La decision (estado + correo -> destino) es pura y vive en
+  `src/lib/postPago.ts` (`decidirPostPago`). `pendiente`, `fallido` y
+  `no_verificable` NO navegan: no hay evidencia de que la cuenta exista.
+- Un checkout con dias de prueba cierra como `prueba_iniciada` (Stripe:
+  `no_payment_required`), no como `confirmado`. Los dos navegan.
+- Backends fuera de este repo: `easyorder-auth-service` (`POST /api/auth/verify`,
+  envio del codigo) y `easyorder-core` (login). No se tocan desde aqui.
 
 ## Deploy
 - Produccion en **AWS Amplify** (`amplify.yml`): `npm ci` + `npm run build`,
@@ -33,11 +52,23 @@
   OK humano.
 
 ## Tests
-- Estado actual: **no hay tests** (el `.gitignore` menciona `cypress/` pero no
-  hay suite instalada ni script `test`).
-- Cuando se agreguen: usar **Vitest** o el runner nativo de Next; nombres
-  `*.test.tsx`/`*.test.ts`. Para contenido MDX/SEO, un smoke test de build ya
-  cubre bastante.
+- SI hay `npm test`: corre en cadena los guards **estaticos** de `scripts/`
+  (no hay runner unitario — no inventes Vitest para esto):
+  1. `scripts/verify-landing-integrity.mjs` — plataformas no integradas, la
+     seccion retirada, el copy de bot y el canal de verificacion (EASY-2754 /
+     EASY-2776).
+  2. `scripts/verify-brand-consistency.mjs` — la marca se escribe siempre
+     "easy order".
+  3. `scripts/verify-easy-2830.mjs` — verificacion de cuenta tras el pago:
+     `confirmado` y `prueba_iniciada` navegan a `/verify-email`, el correo se
+     guarda al crear el checkout, el formulario pide el correo si falta y
+     `pendiente` / `fallido` / `no_verificable` no navegan.
+- Los guards leen el codigo fuente (regex/estructura), no lo ejecutan: si mueves
+  la decision de `ESTADOS_CON_VERIFICACION` fuera de `src/lib/postPago.ts` o
+  cambias la forma del boton de envio de `/verify-email`, actualiza el guard en
+  el mismo cambio.
+- Si algun dia se agrega un runner unitario: **Vitest** o el nativo de Next;
+  nombres `*.test.tsx`/`*.test.ts`, y que `npm test` siga corriendo los guards.
 
 ## CI y ramas — NO forzar el gate
 - Hoy NO hay gate de calidad (Amplify no corre lint/typecheck/test). Cuando se

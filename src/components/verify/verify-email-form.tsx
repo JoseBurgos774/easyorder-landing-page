@@ -14,9 +14,15 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import {
+  leerCorreoCheckout,
+  leerDiasPrueba,
+  olvidarCorreoCheckout,
+} from "@/lib/stripe";
 
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
 const CODE_LENGTH = 6;
+const CORREO_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function VerifyEmailForm() {
   const params = useSearchParams();
@@ -31,6 +37,10 @@ export default function VerifyEmailForm() {
   const [info, setInfo] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
   const [verified, setVerified] = useState(false);
+  // Días de prueba del último checkout de esta pestaña (EASY-2830): al volver
+  // del pago ya no hay aviso en /precios, así que la persona se entera aquí de
+  // que la prueba arrancó sin cobro. Sin checkout con prueba vale null.
+  const [diasPrueba, setDiasPrueba] = useState<number | null>(null);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -39,6 +49,17 @@ export default function VerifyEmailForm() {
     const timer = setTimeout(() => inputRefs.current[0]?.focus(), 300);
     return () => clearTimeout(timer);
   }, []);
+
+  // Correo que no llegó en la dirección: se recupera de lo guardado al crear el
+  // checkout (recarga, botón atrás o almacenamiento que no llegó a la query).
+  // Se hace en un efecto y no en el estado inicial para no leer sessionStorage
+  // durante el render del servidor.
+  useEffect(() => {
+    setDiasPrueba(leerDiasPrueba());
+    if (emailParam) return;
+    const guardado = leerCorreoCheckout();
+    if (guardado) setEmail((actual) => actual || guardado);
+  }, [emailParam]);
 
   // If we arrived with a token (from old email link), fetch the email from it
   useEffect(() => {
@@ -161,13 +182,18 @@ export default function VerifyEmailForm() {
     setInfo("");
 
     const fullCode = digits.join("");
+    const correoLimpio = email.trim();
 
     if (!AUTH_URL) {
       setError("No está configurada la URL del servicio de autenticación.");
       return;
     }
-    if (!email) {
-      setError("No se encontró el correo electrónico.");
+    if (!correoLimpio) {
+      setError("Escribe el correo con el que te registraste para verificar la cuenta.");
+      return;
+    }
+    if (!CORREO_RE.test(correoLimpio)) {
+      setError("Ese correo no parece válido. Revísalo e intenta de nuevo.");
       return;
     }
     if (fullCode.length !== CODE_LENGTH) {
@@ -181,7 +207,7 @@ export default function VerifyEmailForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          correo_electronico: email,
+          correo_electronico: correoLimpio,
           codigo_verificacion: fullCode,
         }),
       });
@@ -192,6 +218,9 @@ export default function VerifyEmailForm() {
         );
       }
       setVerified(true);
+      // La cuenta queda lista: el correo guardado para prellenar esta pantalla
+      // ya no hace falta (EASY-2830).
+      olvidarCorreoCheckout();
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Ocurrió un error al verificar.";
@@ -414,6 +443,14 @@ export default function VerifyEmailForm() {
                     </p>
                   </div>
 
+                  {/* Prueba en curso: la información que antes daba el aviso de /precios */}
+                  {diasPrueba !== null && (
+                    <div className="mb-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-700">
+                      Tu prueba de {diasPrueba} días ya empezó. No se te cobró nada
+                      hoy.
+                    </div>
+                  )}
+
                   {/* Info */}
                   {info && (
                     <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 text-center">
@@ -429,6 +466,26 @@ export default function VerifyEmailForm() {
                   )}
 
                   <form onSubmit={handleVerify} className="space-y-4">
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="verify-email-correo"
+                        className="text-xs font-semibold uppercase tracking-wide text-neutral-600"
+                      >
+                        Correo electrónico
+                      </label>
+                      <input
+                        id="verify-email-correo"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        disabled={isLoading}
+                        placeholder="tucorreo@restaurante.com"
+                        className="h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 text-sm text-neutral-900 outline-none transition focus:border-primary-orange focus:ring-2 focus:ring-orange-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      />
+                    </div>
+
                     <div className="space-y-2">
                       <label className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
                         Código de verificación
@@ -477,9 +534,7 @@ export default function VerifyEmailForm() {
 
                     <button
                       type="submit"
-                      disabled={
-                        isLoading || code.length !== CODE_LENGTH || !email
-                      }
+                      disabled={isLoading || code.length !== CODE_LENGTH}
                       className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {isLoading ? "Verificando..." : "Verificar cuenta"}

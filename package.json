@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "analyze": "cross-env ANALYZE=true next build",
     "postbuild": "next-sitemap --config next-sitemap.config.cjs",
-    "test": "node scripts/verify-landing-integrity.mjs && node scripts/verify-brand-consistency.mjs",
+    "test": "node scripts/verify-landing-integrity.mjs && node scripts/verify-brand-consistency.mjs && node scripts/verify-easy-2830.mjs",
     "type-check": "tsc --noEmit",
     "verify-landing": "node scripts/verify-landing-integrity.mjs",
     "verify-stripe": "node scripts/verify-stripe-config.js",

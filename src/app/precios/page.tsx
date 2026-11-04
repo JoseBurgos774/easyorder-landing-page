@@ -15,8 +15,9 @@ import {
     fetchCatalogoPlanes,
     formatearPrecio,
     iniciarCheckout,
-    leerDiasPrueba,
+    leerCorreoCheckout,
 } from '@/lib/stripe'
+import { decidirPostPago } from '@/lib/postPago'
 import CheckoutEmailModal from '@/components/landing/CheckoutEmailModal'
 import { cn } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -363,25 +364,19 @@ export default function PlanesPage() {
     consultarEstadoPago(sessionId).then((estado) => {
       if (cancelado) return
 
-      if (estado.estado === 'confirmado') {
-        setAvisoCobro({
-          tipo: 'exito',
-          titulo: '¡Pago confirmado!',
-          texto:
-            'Tu suscripción ha sido procesada correctamente. Recibirás un email de confirmación pronto.',
-        })
-      } else if (estado.estado === 'prueba_iniciada') {
-        // La prueba arrancó sin cobro: se dice tal cual, sin prometer un pago que no
-        // existió. El número de días solo si el checkout lo dejó registrado.
-        const dias = leerDiasPrueba()
-        setAvisoCobro({
-          tipo: 'prueba',
-          titulo: 'Tu prueba ya empezó',
-          texto: dias
-            ? `Tu prueba de ${dias} días ya empezó. No se te cobró nada hoy.`
-            : 'Tu prueba ya empezó. No se te cobró nada hoy.',
-        })
-      } else if (estado.estado === 'fallido' && estado.motivo === 'sesion_no_encontrada') {
+      // EASY-2830: con el cobro (o la prueba) confirmados la cuenta ya existe,
+      // pero sigue sin verificarse y el login la rechaza. Se va directo a la
+      // pantalla del código en vez de dejar aquí un aviso que no lleva a
+      // ninguna parte. El correo viene de lo guardado al crear el checkout:
+      // al volver, ni el servicio de pagos ni el estado de React lo tienen.
+      // `pendiente`, `fallido` y `no_verificable` no navegan.
+      const decision = decidirPostPago(estado.estado, leerCorreoCheckout())
+      if (decision.navegar) {
+        window.location.replace(decision.destino)
+        return
+      }
+
+      if (estado.estado === 'fallido' && estado.motivo === 'sesion_no_encontrada') {
         // El servicio no conoce ese id: no es un cobro fallido, es una compra que no
         // existe. Prometer reintento no ayudaría; se dice lo que pasó.
         setAvisoCobro({
