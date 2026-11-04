@@ -28,13 +28,24 @@
   `/precios` -> correo en `CheckoutEmailModal` -> `POST /api/auth/register`
   (crea la cuenta sin verificar y manda el codigo + la contrasena temporal) ->
   `/verify-email?continuar=checkout&plan=&ciclo=&email=` -> al verificar,
-  `/precios?continuar=checkout&plan=&ciclo=` -> se crea el checkout solo ->
+  `/precios?continuar=checkout&plan=&ciclo=&email=` -> se crea el checkout solo ->
   Stripe -> vuelta -> `/api/pago/estado` -> aviso o redireccion.
 - Flujo **de respaldo** (quien llega a Stripe sin pasar por el registro: enlace
   de pago, cuenta creada por el propio pago, un reintento, o `/register` caido):
-  al volver, si el estado es `confirmado` o `prueba_iniciada` se manda a
-  `/verify-email` con el correo recordado. Asi nadie queda bloqueado como en el
-  ticket original.
+  al volver, si el estado es `confirmado` o `prueba_iniciada` **y el correo no se
+  verifico en esta pestaña**, se manda a `/verify-email` con el correo recordado.
+  Asi nadie queda bloqueado como en el ticket original.
+- **Sin bucle**: `sessionStorage.easyorder_correo_verificado` guarda el correo
+  que ya paso por el codigo en esta pestaña. `decidirPostPago` lo recibe y, si
+  coincide, NO navega: se muestra el aviso en `/precios`. Sin esa pista, quien
+  verificaba volvia a la pantalla del codigo en cada regreso del pago.
+- La vuelta a la compra lleva el **correo en la direccion** (no solo en el
+  almacenamiento) y, si aun asi falta, abre el dialogo con el plan ya elegido en
+  vez de dejar a la persona en la lista de planes como si no hubiera elegido
+  nada.
+- El aviso de dias de prueba vive SOLO en `/precios`, cuando el servicio de pagos
+  responde `prueba_iniciada`. En `/verify-email` no se muestra: ahi todavia no se
+  ha cobrado nada (y el numero guardado puede ser de un intento anterior).
 - Si el correo **ya esta registrado y verificado**, `POST /register` responde 409
   y el flujo no lo trata como error: se salta la verificacion y va directo a
   cobrar (`detectarYaVerificado` en `src/lib/api/auth.ts`).
@@ -45,10 +56,10 @@
   salvo que haya una compra a medias, que lo necesita para retomarse.
 - Las decisiones de navegacion (a donde ir y cuando) son puras y viven en
   `src/lib/postPago.ts`: `rutaVerificacionCompra`, `rutaReanudarCompra`,
-  `decidirPostPago`. `pendiente`, `fallido` y `no_verificable` NO navegan: no hay
-  evidencia de que la cuenta exista.
+  `leerIntencionCompra`, `decidirPostPago`. `pendiente`, `fallido` y
+  `no_verificable` NO navegan: no hay evidencia de que la cuenta exista.
 - Un checkout con dias de prueba cierra como `prueba_iniciada` (Stripe:
-  `no_payment_required`), no como `confirmado`. Los dos navegan.
+  `no_payment_required`), no como `confirmado`. Los dos cuentan como compra hecha.
 - Al cobrar, el webhook llama a `POST /api/auth/register-from-stripe`: si la
   cuenta ya existe solo actualiza los datos de Stripe y crea la suscripcion
   pendiente; no reenvia codigo ni pisa la contrasena.

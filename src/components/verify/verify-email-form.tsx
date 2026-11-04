@@ -15,8 +15,9 @@ import {
 import { motion } from "framer-motion";
 import Link from "next/link";
 import {
+  guardarCorreoCheckout,
   leerCorreoCheckout,
-  leerDiasPrueba,
+  marcarCorreoVerificado,
   olvidarCorreoCheckout,
 } from "@/lib/stripe";
 import { rutaReanudarCompra } from "@/lib/postPago";
@@ -41,10 +42,6 @@ export default function VerifyEmailForm() {
   const [info, setInfo] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
   const [verified, setVerified] = useState(false);
-  // Días de prueba del último checkout de esta pestaña (EASY-2830): al volver
-  // del pago ya no hay aviso en /precios, así que la persona se entera aquí de
-  // que la prueba arrancó sin cobro. Sin checkout con prueba vale null.
-  const [diasPrueba, setDiasPrueba] = useState<number | null>(null);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -59,7 +56,6 @@ export default function VerifyEmailForm() {
   // Se hace en un efecto y no en el estado inicial para no leer sessionStorage
   // durante el render del servidor.
   useEffect(() => {
-    setDiasPrueba(leerDiasPrueba());
     if (emailParam) return;
     const guardado = leerCorreoCheckout();
     if (guardado) setEmail((actual) => actual || guardado);
@@ -222,10 +218,16 @@ export default function VerifyEmailForm() {
         );
       }
       setVerified(true);
-      // El correo guardado solo se borra si la cuenta queda lista de verdad. En
-      // una compra a medias se conserva: /precios lo necesita para retomarla
-      // sola (EASY-2830).
-      if (!rutaReanudarCompra(params)) olvidarCorreoCheckout();
+      // Pista para no devolver a esta pantalla a quien ya la completó cuando
+      // vuelva del pago (EASY-2830).
+      marcarCorreoVerificado(correoLimpio);
+      if (destinoCompra) {
+        // Compra a medias: el correo se conserva y se refuerza, porque /precios
+        // lo necesita en la vuelta para retomarla sola.
+        guardarCorreoCheckout(correoLimpio);
+      } else {
+        olvidarCorreoCheckout();
+      }
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Ocurrió un error al verificar.";
@@ -451,14 +453,6 @@ export default function VerifyEmailForm() {
                       )}
                     </p>
                   </div>
-
-                  {/* Prueba en curso: la información que antes daba el aviso de /precios */}
-                  {diasPrueba !== null && (
-                    <div className="mb-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-700">
-                      Tu prueba de {diasPrueba} días ya empezó. No se te cobró nada
-                      hoy.
-                    </div>
-                  )}
 
                   {/* Info */}
                   {info && (

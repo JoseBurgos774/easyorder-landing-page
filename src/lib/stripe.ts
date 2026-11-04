@@ -200,6 +200,38 @@ export const olvidarCorreoCheckout = (): void => {
   }
 };
 
+// Correo que YA se verificó en esta pestaña. Sirve para no devolver a la
+// pantalla del código a quien acaba de salir de ella: al volver del pago, la
+// landing ya no puede saber si la cuenta está verificada (ni el servicio de
+// pagos ni `/api/pago/estado` lo dicen), y mandar a verificar otra vez a alguien
+// que ya lo hizo es un bucle. Es una pista del navegador, no una autorización:
+// se usa solo para decidir qué pantalla mostrar, nunca para dejar entrar.
+const CLAVE_CORREO_VERIFICADO = "easyorder_correo_verificado";
+
+export const marcarCorreoVerificado = (correo: string): void => {
+  if (typeof window === "undefined") return;
+  const limpio = (correo || "").trim().toLowerCase();
+  if (!limpio) return;
+  try {
+    window.sessionStorage.setItem(CLAVE_CORREO_VERIFICADO, limpio);
+  } catch {
+    // Sin almacenamiento se pierde la pista; el peor caso es volver a ver la
+    // pantalla del código, que permite reenviarlo.
+  }
+};
+
+/** Correo verificado en esta pestaña, o null si no se sabe. */
+export const leerCorreoVerificado = (): string | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    const guardado = window.sessionStorage.getItem(CLAVE_CORREO_VERIFICADO);
+    const limpio = (guardado || "").trim();
+    return limpio ? limpio : null;
+  } catch {
+    return null;
+  }
+};
+
 /**
  * Crea la sesión de Checkout y devuelve la URL a la que hay que mandar al usuario.
  * No redirige: quien llama decide cuándo navegar (y qué mostrar si falla).

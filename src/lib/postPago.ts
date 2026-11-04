@@ -59,6 +59,8 @@ export const rutaVerificacion = (correo: string | null): string => {
 export interface IntencionCompra {
   planId: string;
   billingCycle: string;
+  /** Correo de la compra, si viajo en la direccion. */
+  correo?: string | null;
 }
 
 /**
@@ -93,24 +95,33 @@ export const rutaVerificacionCompra = (
 
 /**
  * Vuelta a /precios con la compra a medias, despues de verificar la cuenta.
- * `null` si la verificacion no venia de una compra: entonces el destino es el
- * login de siempre.
+ * `null` si la verificacion no venia de una compra.
+ *
+ * El correo viaja tambien en la direccion (no solo en el almacenamiento): si el
+ * navegador lo tiene bloqueado o la pestaña se limpio, sin esto la vuelta se
+ * quedaba en nada y la persona acababa eligiendo el plan otra vez.
  */
 export const rutaReanudarCompra = (
   params: ParametrosUrl,
 ): string | null => {
-  if (params.get("continuar") !== "checkout") return null;
+  const intencion = leerIntencionCompra(params);
+  if (!intencion) return null;
 
-  const plan = params.get("plan");
-  if (plan !== "plus" && plan !== "pro") return null;
+  const destino = new URLSearchParams({
+    continuar: "checkout",
+    plan: intencion.planId,
+    ciclo: intencion.billingCycle,
+  });
 
-  const ciclo = params.get("ciclo") === "monthly" ? "monthly" : "annual";
-  return `/precios?continuar=checkout&plan=${plan}&ciclo=${ciclo}`;
+  if (intencion.correo) destino.set("email", intencion.correo);
+
+  return `/precios?${destino.toString()}`;
 };
 
 /**
- * Plan y ciclo de la vuelta a /precios (`?continuar=checkout&plan=&ciclo=`), o
- * `null` si la direccion no trae una compra pendiente.
+ * Plan, ciclo y correo de la vuelta a /precios
+ * (`?continuar=checkout&plan=&ciclo=&email=`), o `null` si la direccion no trae
+ * una compra pendiente.
  */
 export const leerIntencionCompra = (
   params: ParametrosUrl,
@@ -120,9 +131,12 @@ export const leerIntencionCompra = (
   const planId = params.get("plan");
   if (planId !== "plus" && planId !== "pro") return null;
 
+  const correo = (params.get("email") || "").trim();
+
   return {
     planId,
     billingCycle: params.get("ciclo") === "monthly" ? "monthly" : "annual",
+    correo: correo || null,
   };
 };
 
@@ -130,11 +144,26 @@ export const leerIntencionCompra = (
  * `pendiente` (el banco aun no acredita), `fallido` y `no_verificable` (no se
  * pudo consultar) no navegan: no hay evidencia de que la cuenta exista, asi que
  * mandar a verificar inventaria un paso que puede no corresponder.
+ *
+ * `verificadoEnEstaPestana` es la pista de que la cuenta ya paso por el codigo
+ * aqui mismo. Con ella NO se navega: al volver del cobro eso devolvia a la
+ * pantalla de verificacion una y otra vez, en bucle, a quien ya la habia
+ * completado. Sin la pista se navega igual, que es la red de seguridad para
+ * quien llega a Stripe por otro camino.
  */
 export const decidirPostPago = (
   estado: EstadoPago,
   correo: string | null,
+  verificadoEnEstaPestana: string | null = null,
 ): DecisionPostPago => {
   if (!ESTADOS_CON_VERIFICACION.includes(estado)) return { navegar: false };
+
+  const normalizar = (valor: string | null) => (valor || "").trim().toLowerCase();
+  const yaVerificado =
+    Boolean(verificadoEnEstaPestana) &&
+    (!correo || normalizar(verificadoEnEstaPestana) === normalizar(correo));
+
+  if (yaVerificado) return { navegar: false };
+
   return { navegar: true, destino: rutaVerificacion(correo) };
 };

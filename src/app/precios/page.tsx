@@ -17,6 +17,8 @@ import {
     guardarCorreoCheckout,
     iniciarCheckout,
     leerCorreoCheckout,
+    leerCorreoVerificado,
+    leerDiasPrueba,
 } from '@/lib/stripe'
 import {
     decidirPostPago,
@@ -370,19 +372,41 @@ export default function PlanesPage() {
     consultarEstadoPago(sessionId).then((estado) => {
       if (cancelado) return
 
-      // EASY-2830: con el cobro (o la prueba) confirmados la cuenta ya existe,
-      // pero sigue sin verificarse y el login la rechaza. Se va directo a la
-      // pantalla del código en vez de dejar aquí un aviso que no lleva a
-      // ninguna parte. El correo viene de lo guardado al crear el checkout:
-      // al volver, ni el servicio de pagos ni el estado de React lo tienen.
+      // EASY-2830: con el cobro (o la prueba) confirmados la cuenta ya existe.
+      // Si el correo NO se verificó en esta pestaña, se va directo a la pantalla
+      // del código: es la red de seguridad para quien llegó a Stripe sin pasar
+      // por el registro. Si ya se verificó aquí, no se le vuelve a pedir (eso
+      // era un bucle: pagar, verificar, pagar, verificar) y se le informa.
       // `pendiente`, `fallido` y `no_verificable` no navegan.
-      const decision = decidirPostPago(estado.estado, leerCorreoCheckout())
+      const decision = decidirPostPago(
+        estado.estado,
+        leerCorreoCheckout(),
+        leerCorreoVerificado(),
+      )
       if (decision.navegar) {
         window.location.replace(decision.destino)
         return
       }
 
-      if (estado.estado === 'fallido' && estado.motivo === 'sesion_no_encontrada') {
+      if (estado.estado === 'confirmado') {
+        setAvisoCobro({
+          tipo: 'exito',
+          titulo: '¡Pago confirmado!',
+          texto:
+            'Tu suscripción ha sido procesada correctamente. Entra a la app con la contraseña temporal que te enviamos por correo.',
+        })
+      } else if (estado.estado === 'prueba_iniciada') {
+        // La prueba arrancó sin cobro: se dice tal cual, sin prometer un pago que
+        // no existió. El número de días solo si el checkout lo dejó registrado.
+        const dias = leerDiasPrueba()
+        setAvisoCobro({
+          tipo: 'prueba',
+          titulo: 'Tu prueba ya empezó',
+          texto: dias
+            ? `Tu prueba de ${dias} días ya empezó. No se te cobró nada hoy. Entra a la app con la contraseña temporal que te enviamos por correo.`
+            : 'Tu prueba ya empezó. No se te cobró nada hoy. Entra a la app con la contraseña temporal que te enviamos por correo.',
+        })
+      } else if (estado.estado === 'fallido' && estado.motivo === 'sesion_no_encontrada') {
         // El servicio no conoce ese id: no es un cobro fallido, es una compra que no
         // existe. Prometer reintento no ayudaría; se dice lo que pasó.
         setAvisoCobro({
@@ -415,7 +439,7 @@ export default function PlanesPage() {
 
   // EASY-2830: la persona vuelve aquí después de verificar su correo, con la
   // compra a medias en la dirección. Se retoma sin obligarla a elegir el plan
-  // otra vez: se crea la sesión con el correo guardado y se va a la pasarela.
+  // otra vez: se crea la sesión y se va a la pasarela.
   React.useEffect(() => {
     if (typeof window === 'undefined') return
 
@@ -424,8 +448,10 @@ export default function PlanesPage() {
 
     window.history.replaceState({}, '', '/precios')
 
-    const correo = leerCorreoCheckout()
-    if (!correo) return
+    // El correo viene en la dirección (y si no, del almacenamiento): sin él no
+    // se puede crear la sesión, y antes se abandonaba en silencio dejando a la
+    // persona en la lista de planes como si no hubiera elegido nada.
+    const correo = intencion.correo || leerCorreoCheckout()
 
     let cancelado = false
 
@@ -433,6 +459,13 @@ export default function PlanesPage() {
     const ciclo = intencion.billingCycle as BillingCycle
 
     setBillingCycle(ciclo)
+
+    if (!correo) {
+      setPlanPendiente(plan)
+      setErrorCheckout('Escribe el correo con el que verificaste tu cuenta para continuar con el pago.')
+      return
+    }
+
     iniciarCheckout({ planId: plan, billingCycle: ciclo, customerEmail: correo }).then(
       (resultado) => {
         if (cancelado) return
