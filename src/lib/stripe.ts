@@ -153,6 +153,52 @@ export const leerDiasPrueba = (): number | null => {
   }
 };
 
+// Correo con el que se abrió el checkout (EASY-2830). Se guarda al SALIR a la
+// pasarela y no al volver, porque al volver ya no existe: viajó a Stripe y el
+// estado de React murió con la navegación. La route `/api/pago/estado` no lo
+// devuelve a propósito (solo el estado de la sesión), así que esta es la única
+// copia que queda para prellenar la pantalla del código de verificación.
+const CLAVE_CORREO_CHECKOUT = "easyorder_correo_checkout";
+
+const guardarCorreoCheckout = (correo: string): void => {
+  if (typeof window === "undefined") return;
+  // El route ya normaliza a minúsculas; se hace aquí también para que el valor
+  // guardado sirva tal cual en la consulta de verificación.
+  const limpio = (correo || "").trim().toLowerCase();
+  try {
+    if (limpio) {
+      window.sessionStorage.setItem(CLAVE_CORREO_CHECKOUT, limpio);
+    } else {
+      window.sessionStorage.removeItem(CLAVE_CORREO_CHECKOUT);
+    }
+  } catch {
+    // Almacenamiento bloqueado (modo privado): se navega igual y /verify-email
+    // pide el correo en un campo.
+  }
+};
+
+/** Correo del último checkout de esta pestaña, o null si no se sabe. */
+export const leerCorreoCheckout = (): string | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    const guardado = window.sessionStorage.getItem(CLAVE_CORREO_CHECKOUT);
+    const limpio = (guardado || "").trim();
+    return limpio ? limpio : null;
+  } catch {
+    return null;
+  }
+};
+
+/** La cuenta ya se verificó: el correo guardado deja de hacer falta. */
+export const olvidarCorreoCheckout = (): void => {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(CLAVE_CORREO_CHECKOUT);
+  } catch {
+    // Sin almacenamiento no hay nada que borrar.
+  }
+};
+
 /**
  * Crea la sesión de Checkout y devuelve la URL a la que hay que mandar al usuario.
  * No redirige: quien llama decide cuándo navegar (y qué mostrar si falla).
@@ -204,6 +250,9 @@ export const iniciarCheckout = async ({
 
     const trialDays = typeof data?.trialDays === "number" ? data.trialDays : 0;
     guardarDiasPrueba(trialDays);
+    // Antes de devolver la URL: quien llama navega en la línea siguiente y a
+    // partir de ahí el correo ya solo existe en la pasarela (EASY-2830).
+    guardarCorreoCheckout(customerEmail);
 
     return {
       ok: true,
