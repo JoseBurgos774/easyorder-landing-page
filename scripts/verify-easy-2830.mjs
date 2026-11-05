@@ -266,6 +266,68 @@ if (precios !== null) {
 }
 
 // ---------------------------------------------------------------------------
+// (g) — sin bucle de verificacion: quien ya verifico en esta pestana no vuelve
+// a la pantalla del codigo al regresar del pago.
+// ---------------------------------------------------------------------------
+if (precios !== null) {
+  const llamada = precios.indexOf('decidirPostPago(')
+  if (llamada === -1) {
+    fallo('g', `${PRECIOS} no llama a decidirPostPago(...)`)
+  } else if (precios.slice(llamada, llamada + 200).indexOf('leerCorreoVerificado(') === -1) {
+    fallo('g', 'decidirPostPago no recibe la pista de correo ya verificado: quien verifico volveria a la pantalla del codigo tras pagar')
+  }
+
+  if (stripe === null || stripe.indexOf('easyorder_correo_verificado') === -1) {
+    fallo('g', `${STRIPE} no guarda el correo ya verificado de esta pestana`)
+  }
+  if (formulario === null || formulario.indexOf('marcarCorreoVerificado(') === -1) {
+    fallo('g', `${FORMULARIO} no marca el correo como verificado al confirmar el codigo`)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// (h) — la vuelta a la compra nunca se queda en "elige tu plan otra vez".
+// ---------------------------------------------------------------------------
+if (precios !== null) {
+  const reanudar = precios.slice(precios.indexOf('leerIntencionCompra('))
+
+  if (reanudar.indexOf('intencion.correo || leerCorreoCheckout(') === -1) {
+    fallo('h', 'la vuelta a la compra no toma el correo de la direccion (solo del almacenamiento): con el almacenamiento bloqueado se perdia la compra')
+  }
+  if (reanudar.indexOf('setPlanPendiente(') === -1) {
+    fallo('h', 'si falta el correo, la vuelta a la compra no abre el dialogo: la persona acaba eligiendo el plan otra vez')
+  }
+  if (postPago === null || !/destino\.set\(\s*["']email["']/.test(postPago)) {
+    fallo('h', `${POST_PAGO} no arrastra el correo en la vuelta a /precios`)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// (i) — el aviso de prueba no se muestra donde no consta: /verify-email ocurre
+// ANTES de cobrar, asi que ahi no puede decir "tu prueba ya empezo".
+// ---------------------------------------------------------------------------
+if (formulario !== null && formulario.indexOf('leerDiasPrueba') !== -1) {
+  fallo('i', `${FORMULARIO} muestra el aviso de dias de prueba: ahi todavia no se ha cobrado nada (ese aviso es de /precios, cuando el estado es prueba_iniciada)`)
+}
+
+// ---------------------------------------------------------------------------
+// (j) — privacidad: la analitica no puede recibir el correo ni el token, que
+// viajan en la direccion de /verify-email y de /precios.
+// ---------------------------------------------------------------------------
+const ANALITICA = 'src/components/GoogleAnalytics.tsx'
+const analitica = leer(ANALITICA)
+
+if (analitica === null) {
+  fallo('j', `no existe ${ANALITICA}`)
+} else if (
+  analitica.indexOf('PARAMS_PRIVADOS') === -1 ||
+  !/['"]email['"]/.test(analitica) ||
+  !/['"]token['"]/.test(analitica)
+) {
+  fallo('j', `${ANALITICA} manda la direccion completa a Google Analytics: el correo y el token de verificacion viajan ahi y no deben salir`)
+}
+
+// ---------------------------------------------------------------------------
 
 if (problems.length > 0) {
   console.error('verify-easy-2830: FALLO — la verificacion de cuenta en la compra no esta resuelta:\n')
@@ -275,8 +337,8 @@ if (problems.length > 0) {
 }
 
 console.log(
-  'verify-easy-2830: OK — el correo se registra y se verifica ANTES de cobrar y, si el pago llega ' +
-    'sin verificar, confirmado y prueba_iniciada navegan a /verify-email con el correo guardado al ' +
-    'crear el Checkout; el formulario pide el correo si falta; pendiente, fallido y no_verificable ' +
-    'no navegan.',
+  'verify-easy-2830: OK — el correo se registra y se verifica ANTES de cobrar; la vuelta a la ' +
+    'compra arrastra el correo y no deja a nadie eligiendo el plan otra vez; quien ya verifico no ' +
+    'vuelve a la pantalla del codigo tras pagar; el formulario pide el correo si falta; pendiente, ' +
+    'fallido y no_verificable no navegan.',
 )
