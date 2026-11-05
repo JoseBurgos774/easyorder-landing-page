@@ -454,6 +454,17 @@ export default function VerifyEmailForm() {
                     </p>
                   </div>
 
+                  {/* Compra a medias: se dice claro que todavía no hay cobro, para
+                      que un correo mal escrito no parezca un pago perdido. */}
+                  {destinoCompra && (
+                    <div className="mb-4 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
+                      <span className="font-semibold text-neutral-900">Aún no se te ha cobrado nada.</span>{" "}
+                      Primero verificamos tu correo y solo después pasas al pago. Si no
+                      recibes el código, revisa que el correo esté bien escrito antes de
+                      intentarlo otra vez.
+                    </div>
+                  )}
+
                   {/* Info */}
                   {info && (
                     <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 text-center">

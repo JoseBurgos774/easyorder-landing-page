@@ -645,10 +645,17 @@ export default function PlanesPage() {
       }
       // Ya verificada: no hay nada que verificar, se va directo a cobrar.
     } catch (error) {
-      // Si el registro falla, no se frena la venta: el pago crea la cuenta por
-      // su cuenta (register-from-stripe) y al volver se manda a verificar. Se
-      // deja rastro porque, si pasa a menudo, hay un servicio caído.
+      // Si no se pudo crear/confirmar la cuenta, NO se cobra. Antes se seguía a
+      // la pasarela "para no perder la venta", y eso es peor: con un correo mal
+      // escrito la persona pagaría por una cuenta que no puede usar, y el plan
+      // quedaría en un correo al que nadie entra. Sin cuenta no hay dónde
+      // entregar lo que se cobra.
       console.error('No se pudo registrar el correo antes del pago:', error)
+      setCreandoSesion(false)
+      setErrorCheckout(
+        'No pudimos confirmar tu correo antes del pago. No se te ha cobrado nada: revisa que esté bien escrito e intenta de nuevo en unos segundos.',
+      )
+      return
     }
 
     const resultado = await iniciarCheckout({

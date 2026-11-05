@@ -250,6 +250,32 @@ if (authClient === null) {
 }
 
 // ---------------------------------------------------------------------------
+// (k) — sin cuenta confirmada NO se cobra. El fallo de registro no puede caer en
+// la pasarela: con un correo mal escrito se cobraria por una cuenta inaccesible.
+// ---------------------------------------------------------------------------
+if (precios !== null) {
+  const cuerpo = cuerpoContinuarAlPago(precios)
+
+  if (cuerpo === null) {
+    fallo('k', `${PRECIOS} ya no tiene continuarAlPago`)
+  } else {
+    const bloqueError = cuerpo.indexOf('catch (error)')
+    const cobro = cuerpo.indexOf('iniciarCheckout(')
+
+    if (bloqueError === -1) {
+      fallo('k', 'continuarAlPago no captura el fallo del registro')
+    } else if (cobro === -1) {
+      fallo('k', 'continuarAlPago ya no crea el checkout')
+    } else {
+      const entre = cuerpo.slice(bloqueError, cobro)
+      if (entre.indexOf('return') === -1) {
+        fallo('k', 'si el registro falla se sigue a cobrar: un correo mal escrito pagaria sin cuenta a la que entregar el plan')
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // (e) — los estados sin confirmar siguen avisando y NO navegan.
 // ---------------------------------------------------------------------------
 if (precios !== null) {

@@ -31,10 +31,18 @@
   `/precios?continuar=checkout&plan=&ciclo=&email=` -> se crea el checkout solo ->
   Stripe -> vuelta -> `/api/pago/estado` -> aviso o redireccion.
 - Flujo **de respaldo** (quien llega a Stripe sin pasar por el registro: enlace
-  de pago, cuenta creada por el propio pago, un reintento, o `/register` caido):
-  al volver, si el estado es `confirmado` o `prueba_iniciada` **y el correo no se
-  verifico en esta pestaña**, se manda a `/verify-email` con el correo recordado.
-  Asi nadie queda bloqueado como en el ticket original.
+  de pago, cuenta creada por el propio pago, un reintento, o una cuenta que ya
+  estaba verificada antes): al volver, si el estado es `confirmado` o
+  `prueba_iniciada` **y el correo no se verifico en esta pestaña**, se manda a
+  `/verify-email` con el correo recordado. Asi nadie queda bloqueado como en el
+  ticket original.
+- **Sin cuenta no hay cobro**: si `POST /register` falla (red, 5xx, limite), el
+  flujo se detiene con un mensaje y NO se crea la sesion de Checkout. Antes se
+  seguia a la pasarela "para no perder la venta", y con un correo mal escrito eso
+  cobraba por una cuenta inaccesible. Una cuenta **ya verificada** si pasa directo
+  a cobrar: no hay nada que verificar.
+- La pestaña de `/verify-email` de una compra dice explicitamente "Aun no se te
+  ha cobrado nada", para que un correo mal escrito no parezca un pago perdido.
 - **Sin bucle**: `sessionStorage.easyorder_correo_verificado` guarda el correo
   que ya paso por el codigo en esta pestaña. `decidirPostPago` lo recibe y, si
   coincide, NO navega: se muestra el aviso en `/precios`. Sin esa pista, quien
