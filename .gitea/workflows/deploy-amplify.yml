@@ -37,6 +37,13 @@ name: Deploy a Amplify
 # desarrollo `dev`, igual que en el repo.
 #
 # Secrets necesarios (Settings -> Actions -> Secrets del repo en Gitea):
+#
+# De todo lo que sigue, SOLO se cargan como Secrets las credenciales (AWS_ACCESS_KEY_ID,
+# AWS_SECRET_ACCESS_KEY, RAILWAY_TOKEN, RAILWAY_TOKEN_PROD y, donde aplique,
+# SOCKETS_API_SHARED). El resto son valores de configuracion que acaban en el bundle
+# publico o son identificadores de infra (buckets, distribuciones, ids de app, URLs): van
+# en Settings -> Actions -> Variables y por eso el workflow los lee con `vars.` y no con
+# `secrets.`.
 #   AMPLIFY_APP_ID         id de la app (Amplify Console -> App settings -> General)
 #   AMPLIFY_BRANCH_MAIN    rama conectada de produccion (opcional, default main)
 #   AMPLIFY_BRANCH_DEV     rama conectada del ambiente dev (opcional, default dev)
@@ -90,12 +97,12 @@ jobs:
       - name: Disparar el build
         env:
           REF_CTX: ${{ gitea.ref_name }}
-          AMPLIFY_APP_ID: ${{ secrets.AMPLIFY_APP_ID }}
-          AMPLIFY_BRANCH_DEV: ${{ secrets.AMPLIFY_BRANCH_DEV }}
-          AMPLIFY_BRANCH_MAIN: ${{ secrets.AMPLIFY_BRANCH_MAIN }}
+          AMPLIFY_APP_ID: ${{ vars.AMPLIFY_APP_ID }}
+          AMPLIFY_BRANCH_DEV: ${{ vars.AMPLIFY_BRANCH_DEV }}
+          AMPLIFY_BRANCH_MAIN: ${{ vars.AMPLIFY_BRANCH_MAIN }}
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION }}
         run: |
           set -e
           REF="${REF_CTX:-$GITHUB_REF_NAME}"
