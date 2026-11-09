@@ -1,0 +1,101 @@
+name: Deploy to Railway (dev)
+
+# CD del ambiente de desarrollo para Gitea Actions: cada push a `dev` publica esa rama en el
+# servicio de Railway de esta landing. Produccion NO pasa por aqui: vive en Amplify y la
+# dispara deploy-amplify.yml (push a main). Reemplaza al deploy que hasta ahora dependia del
+# webhook de GitHub; este repo nunca tuvo un workflow de CD en `.github/workflows/`.
+#
+# NO es una copia del de GitHub: Gitea no emite tokens OIDC (`id-token` no esta en los
+# scopes soportados) ni soporta `aws-actions/configure-aws-credentials`, y ademas Railway no
+# usa AWS. La autenticacion va por `RAILWAY_TOKEN` desde los secrets del repositorio. La
+# estructura de este archivo sigue a
+# easyorder-microservicios/easyorder-auth-service/.gitea/workflows/deploy-railway-dev.yml.
+#
+# OJO CON EL PUERTO: el `start` de package.json es `next start -p 3002`, un puerto fijo. En
+# Railway el router del servicio enruta al puerto que lee de la variable `PORT` que inyecta
+# la plataforma; si la app escucha en 3002 y `PORT` dice otra cosa, el router no encuentra la
+# app y el deploy queda "vivo" pero sin responder (502/healthcheck caido). Dos salidas:
+#   a) setear `PORT=3002` en las variables del servicio en Railway (la mas rapida y sin tocar
+#      el repo), o
+#   b) cambiar el start command del servicio a `npx next start -p $PORT` para que respete el
+#      puerto que asigne la plataforma.
+# No se toca package.json desde aca a proposito: lo comparten el build de Amplify y el dev
+# local, que siguen esperando 3002.
+#
+# Secrets necesarios (Settings -> Actions -> Secrets del repo en Gitea):
+#   RAILWAY_TOKEN    project token del proyecto (Project Settings -> Tokens). Ya viene atado
+#                    al ambiente, por eso no se pasa --environment.
+#   RAILWAY_SERVICE  nombre del servicio en Railway (opcional; por defecto
+#                    easyorder-landing-page-dev). Confirmar el nombre en el dashboard antes
+#                    del primer deploy.
+#
+# Sin RAILWAY_TOKEN el job falla con error explicito en vez de terminar en verde: un deploy
+# de dev que no corre tiene que verse, no quedar tapado por un run exitoso.
+on:
+  push:
+    branches:
+      - dev
+  # Permite re-desplegar a mano desde la pestana Actions sin tocar la rama.
+  workflow_dispatch:
+
+# Un deploy a la vez. cancel-in-progress queda en false a proposito: Railway ya acepto el
+# build anterior y cortarlo desde aca solo deja un despliegue a medias.
+concurrency:
+  group: railway-easyorder-landing-page-dev
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Railway up (dev)
+    # Tiene que coincidir con una etiqueta del Gitea Runner registrado (`gitea-runner` por
+    # defecto usa ubuntu-latest:docker://gitea/runner-images:ubuntu-latest).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout del codigo
+        # Se baja desde github.com porque [actions].DEFAULT_ACTIONS_URL no se cambio. Si la
+        # instancia no tiene salida a GitHub, cambiar a `builtin:checkout`.
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar Railway CLI
+        run: npm i -g @railway/cli
+
+      # El gating va con shell y no con `if:` sobre el contexto `env`. La rama se resuelve
+      # con el contexto de Gitea y, como respaldo, con GITHUB_REF_NAME. Si no se resuelve
+      # por ninguno de los dos el job falla: un deploy que no corre tiene que doler, no pasar
+      # desapercibido. Si la rama no es `dev` tambien falla, porque este servicio es el de
+      # desarrollo y desplegarle `main` publicaria codigo no liberado.
+      - name: Desplegar en Railway
+        # --detach cierra el job apenas Railway acepta el build; el resultado del build se
+        # sigue en el dashboard, no en este workflow. --message adjunta el asunto del commit
+        # que se despliega: en un merge es "Merge pull request #N from owner/rama", el texto
+        # que Railway muestra como nombre del deployment en su historial.
+        env:
+          REF_CTX: ${{ gitea.ref_name }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE: ${{ secrets.RAILWAY_SERVICE }}
+        run: |
+          set -e
+          REF="${REF_CTX:-$GITHUB_REF_NAME}"
+          if [ -z "$REF" ]; then
+            echo "::error::No se pudo resolver la rama que disparo el workflow."
+            exit 1
+          fi
+          if [ "$REF" != "dev" ]; then
+            echo "::error::Este workflow solo publica la rama dev y lo disparo $REF; produccion va por deploy-amplify.yml."
+            exit 1
+          fi
+          if [ -z "${RAILWAY_TOKEN:-}" ]; then
+            echo "::error::Falta el secret RAILWAY_TOKEN: sin token no hay deploy de dev."
+            exit 1
+          fi
+          SERVICE="${RAILWAY_SERVICE:-easyorder-landing-page-dev}"
+          MSG="$(git log -1 --pretty=%s)"
+          echo "Desplegando $SERVICE: $MSG"
+          railway up --service "$SERVICE" --detach --message "$MSG"

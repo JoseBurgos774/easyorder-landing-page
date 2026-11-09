@@ -1,0 +1,124 @@
+name: Deploy a Amplify
+
+# CD de esta landing para Gitea Actions. Reemplaza al deploy que hasta ahora dependia del
+# webhook de GitHub: este repo nunca tuvo un workflow de CD en `.github/workflows/` (solo
+# ci.yml), asi que el archivo se porta desde
+# web-easyorder-app-administracion/.gitea/workflows/deploy-amplify.yml.
+#
+# NO es una copia del de GitHub por dos motivos:
+#   1. Gitea no emite tokens OIDC (`id-token` no esta en los scopes soportados), asi que no
+#      se puede usar `aws-actions/configure-aws-credentials` con `role-to-assume`. Las
+#      credenciales van por `env` desde los secrets del repositorio, igual que
+#      easyorder-api-core/.gitea/workflows/deploy.yml.
+#      https://docs.gitea.com/usage/actions/comparison
+#   2. Amplify Hosting compila desde su PROPIA conexion git (GitHub, GitLab, Bitbucket o
+#      CodeCommit): no existe conector para un Gitea auto-hospedado. Este workflow no sube
+#      codigo, solo dispara un build (`aws amplify start-job`), asi que compila lo que
+#      Amplify tenga conectado.
+#
+# Consecuencia practica: mientras el repo de GitHub se mantenga como espejo de esta
+# instancia, el build sale con el codigo correcto. Si el espejo se abandona, este workflow
+# publicaria el ultimo commit de GitHub, no el de Gitea (el commit desplegado se ve en el
+# historial de jobs de Amplify, no en este run).
+#
+# La build NO toma configuracion de este workflow: amplify.yml ya escribe
+# NEXT_PUBLIC_SUPPORT_SOCKET_URL en .env.production durante su fase de build, o sea que la
+# variable se inyecta desde la configuracion propia de Amplify (App settings -> Environment
+# variables). Si falta alla, el build NO falla: ChatWidget.tsx y socket.ts caen a su default
+# `http://localhost:3010`, o sea que el chat de soporte queda apuntando a la maquina del
+# visitante. El valor hay que cargarlo en Amplify, no aca.
+#
+# amplify.yml publica el directorio `.next`, o sea que la app de Amplify tiene que estar
+# creada en la plataforma WEB_COMPUTE (SSR). Con una app WEB (estatica) los artefactos de
+# Next.js no arrancan aunque el job termine en verde.
+#
+# Queda INERTE hasta que exista el secret AMPLIFY_APP_ID: sin el, el job imprime un
+# `::notice::` y termina en verde sin tocar Amplify. La rama de produccion es `main` y la de
+# desarrollo `dev`, igual que en el repo.
+#
+# Secrets necesarios (Settings -> Actions -> Secrets del repo en Gitea):
+#   AMPLIFY_APP_ID         id de la app (Amplify Console -> App settings -> General)
+#   AMPLIFY_BRANCH_MAIN    rama conectada de produccion (opcional, default main)
+#   AMPLIFY_BRANCH_DEV     rama conectada del ambiente dev (opcional, default dev)
+#   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY   usuario IAM con amplify:StartJob
+#   AWS_REGION             p. ej. us-east-1 (se consume como AWS_DEFAULT_REGION)
+on:
+  push:
+    branches:
+      - main
+      - dev
+  # Permite re-disparar el build a mano desde la pestana Actions sin tocar la rama.
+  workflow_dispatch:
+
+# Un build a la vez. cancel-in-progress queda en false a proposito: Amplify ya acepto el job
+# anterior y cortarlo desde aca no lo cancela alla, solo deja el run en rojo sin motivo.
+concurrency:
+  group: amplify-easyorder-landing
+  cancel-in-progress: false
+
+jobs:
+  trigger:
+    name: Disparar build en Amplify
+    # Tiene que coincidir con una etiqueta del Gitea Runner registrado (`gitea-runner` por
+    # defecto usa ubuntu-latest:docker://gitea/runner-images:ubuntu-latest).
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout del codigo
+        # Se baja desde github.com porque [actions].DEFAULT_ACTIONS_URL no se cambio. Si la
+        # instancia no tiene salida a GitHub, cambiar a `builtin:checkout`.
+        uses: actions/checkout@v4
+
+      # La imagen del runner no garantiza AWS CLI. Se comprueba y se instala en vez de
+      # asumirla: fallar aqui da un error claro y no un "command not found" al disparar.
+      - name: Verificar AWS CLI
+        run: |
+          set -e
+          if ! command -v aws >/dev/null 2>&1; then
+            echo "AWS CLI no esta en la imagen; instalando v2"
+            curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+            unzip -q /tmp/awscliv2.zip -d /tmp
+            sudo /tmp/aws/install
+          fi
+          aws --version
+
+      # El gating va con shell y no con `if:` sobre el contexto `env`: el runner no siempre
+      # lo resuelve dentro de `if` y el paso terminaria corriendo igual. La rama se resuelve
+      # con el contexto de Gitea (`gitea.ref_name`) y, como respaldo, con GITHUB_REF_NAME;
+      # si no se resuelve por ninguno de los dos el job falla en vez de saltear el deploy.
+      - name: Disparar el build
+        env:
+          REF_CTX: ${{ gitea.ref_name }}
+          AMPLIFY_APP_ID: ${{ secrets.AMPLIFY_APP_ID }}
+          AMPLIFY_BRANCH_DEV: ${{ secrets.AMPLIFY_BRANCH_DEV }}
+          AMPLIFY_BRANCH_MAIN: ${{ secrets.AMPLIFY_BRANCH_MAIN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
+        run: |
+          set -e
+          REF="${REF_CTX:-$GITHUB_REF_NAME}"
+          if [ -z "$REF" ]; then
+            echo "::error::No se pudo resolver la rama que disparo el workflow."
+            exit 1
+          fi
+          if [ -z "${AMPLIFY_APP_ID:-}" ]; then
+            echo "::notice::Sin el secret AMPLIFY_APP_ID no hay app que construir; no se hace nada."
+            exit 0
+          fi
+          if [ "$REF" = "main" ]; then
+            BRANCH="${AMPLIFY_BRANCH_MAIN:-main}"
+          elif [ "$REF" = "dev" ]; then
+            BRANCH="${AMPLIFY_BRANCH_DEV:-dev}"
+          else
+            echo "::notice::La rama $REF no tiene ambiente en Amplify; no se hace nada."
+            exit 0
+          fi
+          echo "Disparando build de la app $AMPLIFY_APP_ID, rama $BRANCH"
+          aws amplify start-job \
+            --app-id "$AMPLIFY_APP_ID" \
+            --branch-name "$BRANCH" \
+            --job-type RELEASE \
+            --query 'jobSummary.jobId' \
+            --output text
