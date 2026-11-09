@@ -79,14 +79,24 @@ jobs:
 
       # La imagen del runner no garantiza AWS CLI. Se comprueba y se instala en vez de
       # asumirla: fallar aqui da un error claro y no un "command not found" al disparar.
+      # La imagen del job (node:*-bookworm por defecto) NO trae AWS CLI, ni unzip, ni sudo,
+      # y el job ya corre como root: llamar `sudo` a ciegas revienta con "command not found".
+      # Por eso se resuelve el privilegio en runtime y se instala unzip solo si falta.
       - name: Verificar AWS CLI
         run: |
           set -e
+          SUDO=""
+          if [ "$(id -u)" != "0" ] && command -v sudo >/dev/null 2>&1; then SUDO="sudo"; fi
           if ! command -v aws >/dev/null 2>&1; then
             echo "AWS CLI no esta en la imagen; instalando v2"
+            if ! command -v unzip >/dev/null 2>&1; then
+              echo "unzip no esta en la imagen; instalando"
+              $SUDO apt-get update -qq
+              $SUDO apt-get install -y -qq unzip
+            fi
             curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
             unzip -q /tmp/awscliv2.zip -d /tmp
-            sudo /tmp/aws/install
+            $SUDO /tmp/aws/install
           fi
           aws --version
 
