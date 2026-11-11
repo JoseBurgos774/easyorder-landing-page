@@ -72,10 +72,16 @@ RUN npm run build
 FROM node:20-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
-# La app usa output: "standalone": el server.js de .next/standalone respeta el PORT de Railway
-# (el `-p` de package.json es solo para desarrollo local).
+# OJO: en la rama dev esta app NO usa `output: "standalone"` (se retiro el 2026-11-02; el
+# comentario de next.config.mjs lo explica). Por eso la imagen lleva .next + dependencias de
+# produccion y arranca con `next start`, que respeta el PORT que inyecta Railway. En stage y
+# main el standalone sigue activo, por eso alli el Dockerfile es distinto.
+COPY package*.json ./
+RUN npm ci --omit=dev --legacy-peer-deps --no-audit --no-fund
+
+COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/next.config.mjs ./next.config.mjs
+
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["npx", "next", "start"]
