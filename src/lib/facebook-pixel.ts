@@ -34,6 +34,22 @@ export interface FacebookEventParams {
   [key: string]: any;
 }
 
+// Atribucion de campana para CUALQUIER evento del pixel.
+// Antes solo el formulario de demo mandaba UTM, asi que en Meta / Data Studio no
+// se podia saber que campana genero un clic de WhatsApp o una descarga.
+const utmEventParams = (): FacebookEventParams => {
+  const utm = getUTMData();
+  return {
+    ...(utm.utm_source && { utm_source: utm.utm_source }),
+    ...(utm.utm_medium && { utm_medium: utm.utm_medium }),
+    ...(utm.utm_campaign && { utm_campaign: utm.utm_campaign }),
+    ...(utm.utm_term && { utm_term: utm.utm_term }),
+    ...(utm.utm_content && { utm_content: utm.utm_content }),
+    ...(utm.landingPage && { landing_page: utm.landingPage }),
+    ...(utm.referrer && { referrer: utm.referrer }),
+  };
+};
+
 // Extender Window interface para Facebook Pixel
 declare global {
   interface Window {
@@ -204,6 +220,7 @@ export const trackFBEvent = (
     // IMPORTANTE: NO incluir email/phone aquí para evitar duplicados
     // Los datos de usuario se envían SOLO en fbq('init') con Advanced Matching
     const enhancedParams = {
+      ...utmEventParams(), // atribucion de campana (los params explicitos ganan)
       ...params,
       user_id: userId, // ID persistente del usuario
       session_id: sessionId, // ID de la sesión actual
@@ -254,6 +271,7 @@ export const trackFBCustomEvent = (
     // IMPORTANTE: NO incluir email/phone aquí para evitar duplicados
     // Los datos de usuario se envían SOLO en fbq('init') con Advanced Matching
     const enhancedParams = {
+      ...utmEventParams(), // atribucion de campana (los params explicitos ganan)
       ...params,
       user_id: userId,
       session_id: sessionId,
@@ -484,6 +502,18 @@ export const trackWhatsAppClick = (source: string) => {
     content_category: "Contact",
     value: 75, // WhatsApp leads suelen ser más calificados
     currency: "MXN",
+  });
+};
+
+// Descarga de app - clic en botón Play Store / App Store (evento GetApp)
+// Confirma intención real de descarga, no solo carga de página.
+// Checklist Meta Ads -> CRM (2026-07-07), bloque 01 (Burgos), item 05.
+export const trackGetApp = (store: "android" | "ios", location: string) => {
+  trackFBCustomEvent("GetApp", {
+    store,
+    click_source: location,
+    content_name: "App Download Click",
+    content_category: "App Download",
   });
 };
 

@@ -9,6 +9,8 @@
  * The function appends "/register" to this base.
  */
 
+import { getCleanUTMParams } from "@/hooks/useUTMTracking";
+
 export interface RegisterOwnerExtras {
   /** source of signup, e.g. 'landing', 'stripe', etc */
   source?: string;
@@ -16,11 +18,20 @@ export interface RegisterOwnerExtras {
   stripeCustomerId?: string;
   /** open bag of extra metadata for future-proofing */
   metadata?: Record<string, unknown>;
+  /**
+   * EASY-2830: el flujo de compra necesita distinguir "esta cuenta ya está
+   * verificada" (hay que ir directo a cobrar) de un error de verdad. Por
+   * defecto se sigue lanzando, como siempre, para no cambiar el comportamiento
+   * del registro (hero, modal, /auth).
+   */
+  detectarYaVerificado?: boolean;
 }
 
 export interface RegisterResult {
   success: boolean;
   pendingVerification?: boolean;
+  /** Cuenta existente y ya verificada: no hay nada que verificar. */
+  yaVerificado?: boolean;
   correo?: string;
   message?: string;
 }
@@ -96,7 +107,7 @@ export async function loginWithGoogle(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -109,13 +120,6 @@ export async function loginWithGoogle(
   return (await res.json()) as GoogleLoginResponse;
 }
 
-export interface RegisterResult {
-  success: boolean;
-  pendingVerification?: boolean;
-  correo?: string;
-  message?: string;
-}
-
 export async function registerOwnerEmail(
   email: string,
   extras?: RegisterOwnerExtras,
@@ -123,9 +127,13 @@ export async function registerOwnerEmail(
   ensureConfigured();
 
   const url = `${AUTH_BASE_URL}/register`;
+  // Los UTM viajan planos (utm_source, utm_medium, ...) igual que en el cliente
+  // de analytics, para que el CRM use el mismo parser en los dos canales.
+  // Sin esto todo registro por correo llega al CRM como "directo / general".
   const payload: Record<string, unknown> = {
     correo_electronico: email,
     correo: email,
+    ...getCleanUTMParams(),
   };
 
   if (extras && typeof extras === "object") {
@@ -159,7 +167,7 @@ export async function registerOwnerEmail(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -173,6 +181,18 @@ export async function registerOwnerEmail(
       return {
         success: false,
         pendingVerification: true,
+        correo: correo || email,
+        message,
+      };
+    }
+
+    // 409 sin `PENDING_VERIFICATION` es, por contrato de auth-service, "el
+    // correo ya está registrado y verificado". Quien compra necesita saberlo
+    // para ir directo a cobrar en vez de quedarse con un error (EASY-2830).
+    if (extras?.detectarYaVerificado && res.status === 409 && /verificad/i.test(message)) {
+      return {
+        success: false,
+        yaVerificado: true,
         correo: correo || email,
         message,
       };
@@ -214,7 +234,7 @@ export async function resendVerificationEmail(email: string): Promise<string> {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -389,7 +409,7 @@ export async function getCentralizedActiveSession(): Promise<CoreActiveSessionRe
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -430,7 +450,7 @@ export async function selectCentralizedStrictApp(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -477,7 +497,7 @@ export async function loginWithEmailPasswordCentralized(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -504,9 +524,12 @@ export async function loginWithGoogleCentralized(input: {
       headers: {
         "Content-Type": "application/json",
       },
+      // La atribucion viaja hasta auth-service, que es quien crea la cuenta.
+      // Solo se usa si este login termina en alta; si ya existia, se ignora.
       body: JSON.stringify({
         idToken: input.idToken,
         recordarme: Boolean(input.recordarme),
+        ...getCleanUTMParams(),
       }),
     });
   } catch (networkErr) {
@@ -522,7 +545,7 @@ export async function loginWithGoogleCentralized(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -549,9 +572,11 @@ export async function loginWithFacebookCentralized(input: {
       headers: {
         "Content-Type": "application/json",
       },
+      // Ver la nota en loginWithGoogleCentralized.
       body: JSON.stringify({
         tempToken: input.tempToken,
         recordarme: Boolean(input.recordarme),
+        ...getCleanUTMParams(),
       }),
     });
   } catch (networkErr) {
@@ -567,7 +592,7 @@ export async function loginWithFacebookCentralized(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -580,10 +605,40 @@ export async function loginWithFacebookCentralized(input: {
   return (await res.json()) as CoreLoginResponse;
 }
 
+/**
+ * Arma la URL del auth-url de Google con la atribucion de campana.
+ *
+ * Existe porque esta URL se construia inline en cuatro archivos distintos. Con
+ * una quinta copia la atribucion se olvida en una sola, y ese camino queda sin
+ * campana sin que nadie se entere: la cuenta se crea igual.
+ *
+ * Los UTM van aqui y no mas adelante porque la cuenta se crea en el callback,
+ * al que llama Google y no el navegador; ahi ya no hay storage que leer.
+ * auth-service los guarda en el parametro `state` para recuperarlos alla.
+ */
+export function buildGoogleAuthUrl(
+  authServiceUrl: string,
+  callbackUrl: string,
+): string {
+  const params = new URLSearchParams({
+    redirect_uri: callbackUrl,
+    ...getCleanUTMParams(),
+  });
+  return `${authServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?${params.toString()}`;
+}
+
 export async function getFacebookAuthUrl(
   redirectUri: string,
 ): Promise<{ success: boolean; authUrl: string; state: string }> {
-  const url = `${getAuthApiBaseUrl()}/facebook/auth-url?redirect_uri=${encodeURIComponent(redirectUri)}`;
+  // La cuenta de Facebook se crea en el callback, al que llama Facebook y no
+  // el navegador: ahi ya no hay acceso al storage donde viven los UTM. Este
+  // GET es el ultimo punto del flujo que si lo hace el navegador, asi que la
+  // atribucion se manda aqui y auth-service la guarda en el state token.
+  const params = new URLSearchParams({
+    redirect_uri: redirectUri,
+    ...getCleanUTMParams(),
+  });
+  const url = `${getAuthApiBaseUrl()}/facebook/auth-url?${params.toString()}`;
 
   let res: Response;
   try {
@@ -606,7 +661,7 @@ export async function getFacebookAuthUrl(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -628,6 +683,8 @@ export interface RequestOTPResponse {
   expira_en_segundos?: number;
   codigo?: string;
   magic_token?: string;
+  canal?: "whatsapp" | "email" | string;
+  es_nuevo?: boolean;
 }
 
 export async function requestWhatsAppOTP(
@@ -645,7 +702,10 @@ export async function requestWhatsAppOTP(
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ telefono, source }),
+      // El usuario de WhatsApp se pre-crea en este endpoint (no al verificar el
+      // codigo), asi que la atribucion tiene que viajar AQUI. Ademas se manda
+      // directo a auth-service, sin pasar por core.
+      body: JSON.stringify({ telefono, source, ...getCleanUTMParams() }),
     });
   } catch (networkErr) {
     const msg =
@@ -660,7 +720,7 @@ export async function requestWhatsAppOTP(
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -707,11 +767,11 @@ export async function loginWithWhatsAppCentralized(input: {
   }
 
   if (!res.ok) {
-    let message = "No se pudo iniciar sesión con WhatsApp.";
+    let message = "No se pudo iniciar sesión.";
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -761,7 +821,7 @@ export async function verifyWhatsAppMagicLink(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error || data.detalle)) as
+        (data.error || data.mensaje || data.message || data.detalle)) as
         | string
         | undefined;
       if (maybeMsg) message = maybeMsg;
@@ -807,7 +867,7 @@ export async function claimWhatsAppSession(input: {
     try {
       const data = await res.json();
       const maybeMsg = (data &&
-        (data.mensaje || data.message || data.error)) as string | undefined;
+        (data.error || data.mensaje || data.message)) as string | undefined;
       if (maybeMsg) message = maybeMsg;
     } catch {}
     throw new Error(message);

@@ -77,7 +77,7 @@ export default function HeroProximamente() {
           >
             <Rocket className="w-5 h-5 text-primary-orange" />
             <span className="text-sm font-semibold text-neutral-800">
-              El futuro de EasyOrder está en camino
+              El futuro de easy order está en camino
             </span>
           </motion.div>
 

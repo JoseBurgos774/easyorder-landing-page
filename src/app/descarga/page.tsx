@@ -23,6 +23,7 @@ import {
     Settings,
     Receipt
 } from 'lucide-react'
+import { trackGetApp } from '@/lib/facebook-pixel'
 
 const fadeUp = {
     initial: { opacity: 0, y: 30 },
@@ -283,7 +284,7 @@ export default function DescargaPage() {
                             className="text-base sm:text-lg text-neutral-600 text-center mb-10 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-6"
                         >
                             Gestiona mesas, analiza ventas y supervisa cortes de caja en tiempo real.
-                            Descarga EasyOrder hoy y transforma la operación de tu restaurante.
+                            Descarga easy order hoy y transforma la operación de tu restaurante.
                         </motion.p>
 
                         {/* Botones de descarga */}
@@ -294,7 +295,10 @@ export default function DescargaPage() {
                         >
                             {/* App Store */}
                             <motion.a
-                                href="#"
+                                href="https://apps.apple.com/us/app/easy-order/id6767426566"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => trackGetApp('ios', 'descarga_page_hero')}
                                 whileHover={{ scale: 1.05, y: -4 }}
                                 whileTap={{ scale: 0.95 }}
                                 className="inline-flex items-center gap-4 bg-neutral-900 text-white px-8 py-4.5 rounded-2xl font-bold shadow-2xl hover:bg-neutral-800 transition-all group"
@@ -311,7 +315,10 @@ export default function DescargaPage() {
 
                             {/* Google Play */}
                             <motion.a
-                                href="#"
+                                href="https://play.google.com/store/apps/details?id=com.easyorder.easyorderv1"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={() => trackGetApp('android', 'descarga_page_hero')}
                                 whileHover={{ scale: 1.05, y: -4 }}
                                 whileTap={{ scale: 0.95 }}
                                 className="inline-flex items-center gap-4 bg-white text-neutral-900 px-8 py-4.5 rounded-2xl font-bold shadow-xl border border-neutral-200 hover:bg-neutral-50 transition-all group"
@@ -415,7 +422,7 @@ export default function DescargaPage() {
                                 <div className="absolute -inset-16 bg-primary-orange/10 blur-[100px] rounded-full pointer-events-none" />
                                 <div className="relative group">
                                     <div className="absolute -inset-2 bg-gradient-to-br from-primary-yellow to-primary-orange blur opacity-20 rounded-[3rem]" />
-                                    <PortraitPhone src="/CapturasApp/7.png" alt="EasyOrder App" size="xl" priority />
+                                    <PortraitPhone src="/CapturasApp/7.png" alt="easy order App" size="xl" priority />
                                 </div>
                             </motion.div>
 
@@ -538,7 +545,7 @@ export default function DescargaPage() {
                                 VENTAJAS
                             </span>
                             <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
-                                ¿Por qué descargar <span className="gradient-text">EasyOrder</span>?
+                                ¿Por qué descargar <span className="gradient-text">easy order</span>?
                             </h2>
                             <p className="text-neutral-500 text-lg max-w-xl mx-auto">
                                 La herramienta más completa para administrar tu restaurante desde cualquier lugar.
@@ -622,7 +629,7 @@ export default function DescargaPage() {
                             </h2>
                             <p className="text-neutral-600 text-lg max-w-2xl mx-auto">
                                 Cada funcionalidad diseñada para hacer tu operación más eficiente.
-                                Explora todas las vistas que EasyOrder tiene para ti.
+                                Explora todas las vistas que easy order tiene para ti.
                             </p>
                         </motion.div>
 
@@ -762,7 +769,7 @@ export default function DescargaPage() {
                                         transition={{ delay: 0.4 }}
                                         className="text-neutral-500 text-base sm:text-lg mb-8 sm:mb-10 max-w-lg mx-auto lg:mx-0 leading-relaxed px-4"
                                     >
-                                        Únete a los más de 50 restaurantes que ya están transformando su operación con EasyOrder. Descarga gratis hoy mismo.
+                                        Únete a los más de 50 restaurantes que ya están transformando su operación con easy order. Descarga gratis hoy mismo.
                                     </motion.p>
 
                                     <motion.div
@@ -773,7 +780,9 @@ export default function DescargaPage() {
                                         className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4"
                                     >
                                         <motion.a
-                                            href="#"
+                                            href="https://apps.apple.com/us/app/easy-order/id6767426566"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             whileHover={{ scale: 1.05, y: -2 }}
                                             whileTap={{ scale: 0.95 }}
                                             className="inline-flex items-center justify-center gap-4 bg-neutral-900 text-white px-10 py-4.5 rounded-2xl font-bold shadow-2xl hover:bg-neutral-800 transition-all group"
@@ -784,7 +793,9 @@ export default function DescargaPage() {
                                             App Store
                                         </motion.a>
                                         <motion.a
-                                            href="#"
+                                            href="https://play.google.com/store/apps/details?id=com.easyorder.easyorderv1"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
                                             whileHover={{ scale: 1.05, y: -2 }}
                                             whileTap={{ scale: 0.95 }}
                                             className="inline-flex items-center justify-center gap-4 bg-white text-neutral-900 px-10 py-4.5 rounded-2xl font-bold border border-neutral-200 shadow-xl hover:bg-neutral-50 transition-all group"

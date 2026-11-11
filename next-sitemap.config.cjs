@@ -6,15 +6,31 @@ module.exports = {
   sitemapSize: 5000,
   changefreq: "weekly",
   priority: 0.7,
-  exclude: ["/admin/*", "/api/*", "/_next/*", "/404", "/500", "/Legacy/*"],
+  // /landing/* son paginas de trafico pagado (noindex): fuera del sitemap para
+  // que no compitan con / y /precios en organico.
+  exclude: [
+    "/admin/*",
+    "/api/*",
+    "/auth",
+    "/auth/*",
+    "/login",
+    "/forgot-password",
+    "/reset-password",
+    "/verify-email",
+    "/_next/*",
+    "/404",
+    "/500",
+    "/Legacy/*",
+    "/landing/*",
+    // /capacitacion redirige al home (página oculta): fuera del sitemap.
+    "/capacitacion",
+  ],
+  // hreflang en-US removido: no existe ruta /en; declararlo generaba
+  // alternates rotos en cada URL del sitemap (penalizacion de hreflang).
   alternateRefs: [
     {
       href: "https://easyorder.mx",
       hreflang: "es-MX",
-    },
-    {
-      href: "https://easyorder.mx/en",
-      hreflang: "en-US",
     },
     {
       href: "https://easyorder.mx",

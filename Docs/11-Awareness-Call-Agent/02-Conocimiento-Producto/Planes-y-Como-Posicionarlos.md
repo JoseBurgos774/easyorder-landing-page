@@ -39,7 +39,7 @@ Si te preguntan: contesta de forma simple y luego regresa a la conversacion.
 
 ### Si preguntan "que incluye el plan de $349?"
 
-> "Incluye todo lo que un restaurante con 1-2 sucursales necesita: POS completo, ordenes ilimitadas, WhatsApp Bot y cierre automatico del dia. Pero dejame mejor mandarte la comparativa para que lo revises con calma."
+> "Incluye todo lo que un restaurante con 1-2 sucursales necesita: POS completo, ordenes ilimitadas y cierre automatico del dia. Pero dejame mejor mandarte la comparativa para que lo revises con calma."
 
 ---
 
@@ -58,7 +58,6 @@ Si te preguntan: contesta de forma simple y luego regresa a la conversacion.
 - Ordenes ilimitadas
 - POS completo
 - Inventario con alertas
-- WhatsApp Bot
 - Reporte diario + cierre automatico
 - Soporte prioritario
 - **Trial: 14 dias gratis sin tarjeta**

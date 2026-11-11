@@ -9,7 +9,6 @@ import { motion } from 'framer-motion'
 import {
   ArrowRight,
   BarChart3,
-  Bot,
   ChefHat,
   CheckCircle,
   CreditCard,
@@ -20,7 +19,6 @@ import {
   Smartphone,
   Store,
   Table,
-  Truck,
   Users,
   Zap,
 } from 'lucide-react'
@@ -185,24 +183,10 @@ const categorias = [
   },
   {
     id: 'canales',
-    nombre: 'Canales y Automatización',
-    descripcion: 'Expande tu alcance y automatiza procesos con integraciones inteligentes',
+    nombre: 'Canales Digitales',
+    descripcion: 'Lleva tu menú y tus pedidos a cada mesa con códigos QR',
     color: 'from-green-500 to-emerald-500',
     funciones: [
-      {
-        id: 'whatsapp-bot',
-        nombre: 'WhatsApp Bot',
-        descripcion: 'Recibe pedidos automatizados por WhatsApp 24/7',
-        icon: Bot,
-        color: 'from-green-600 to-emerald-600',
-        caracteristicas: [
-          'Menú interactivo en WhatsApp',
-          'Pedidos automatizados',
-          'Confirmaciones automáticas',
-          'Historial de clientes',
-          'Promociones personalizadas',
-        ],
-      },
       {
         id: 'qr-codes',
         nombre: 'Códigos QR',
@@ -215,20 +199,6 @@ const categorias = [
           'Personalización de diseño',
           'Tracking de escaneos',
           'Descarga en alta resolución',
-        ],
-      },
-      {
-        id: 'integraciones-delivery',
-        nombre: 'Integraciones Delivery',
-        descripcion: 'Conecta con las principales apps de delivery',
-        icon: Truck,
-        color: 'from-blue-600 to-indigo-600',
-        caracteristicas: [
-          'Uber Eats, Rappi, DiDi Food',
-          'Sincronización de menús',
-          'Pedidos en un solo lugar',
-          'Gestión de drivers',
-          'Reportes unificados',
         ],
       },
     ],
@@ -276,9 +246,9 @@ export default function FuncionesPage() {
                   Comenzar Gratis
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
-                <Button variant="secondary" size="xl" asChild>
+                {/* <Button variant="secondary" size="xl" asChild>
                   <a href="/capacitacion">Ver Tutoriales</a>
-                </Button>
+                </Button> */}
               </div>
             </motion.div>
 

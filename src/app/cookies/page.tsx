@@ -25,7 +25,7 @@ export default function PoliticaCookies() {
             <div className="prose prose-lg max-w-none">
               <div className="bg-neutral-100 rounded-lg p-6 mb-8">
                 <p className="text-neutral-800 leading-relaxed">
-                  Esta Política de Cookies explica qué son las cookies, cómo las utilizamos en <strong>EasyOrder</strong>, qué tipos de cookies empleamos, cómo puedes controlarlas y obtener más información sobre ellas.
+                  Esta Política de Cookies explica qué son las cookies, cómo las utilizamos en <strong>easy order</strong>, qué tipos de cookies empleamos, cómo puedes controlarlas y obtener más información sobre ellas.
                 </p>
                 <p className="text-neutral-800 leading-relaxed mt-4">
                   Al utilizar nuestro sitio web y plataforma, aceptas el uso de cookies de acuerdo con esta política. Si no estás de acuerdo, puedes configurar tu navegador para rechazarlas, aunque esto puede afectar la funcionalidad del servicio.
@@ -63,7 +63,7 @@ export default function PoliticaCookies() {
                 </h2>
                 <div className="pl-11 space-y-4 text-neutral-700 leading-relaxed">
                   <p>
-                    En EasyOrder utilizamos cookies para varios propósitos que mejoran tu experiencia y nos ayudan a proveer un mejor servicio:
+                    En easy order utilizamos cookies para varios propósitos que mejoran tu experiencia y nos ayudan a proveer un mejor servicio:
                   </p>
                   <ul className="list-disc pl-5 space-y-2">
                     <li><strong>Mantener tu sesión activa:</strong> Para que no tengas que iniciar sesión cada vez que cambias de página</li>
@@ -233,21 +233,21 @@ export default function PoliticaCookies() {
                       <tbody>
                         <tr>
                           <td className="border border-neutral-200 px-4 py-2 font-mono">session_token</td>
-                          <td className="border border-neutral-200 px-4 py-2">EasyOrder</td>
+                          <td className="border border-neutral-200 px-4 py-2">easy order</td>
                           <td className="border border-neutral-200 px-4 py-2">Mantener sesión autenticada</td>
                           <td className="border border-neutral-200 px-4 py-2">30 días</td>
                           <td className="border border-neutral-200 px-4 py-2">Necesaria</td>
                         </tr>
                         <tr className="bg-neutral-50">
                           <td className="border border-neutral-200 px-4 py-2 font-mono">csrf_token</td>
-                          <td className="border border-neutral-200 px-4 py-2">EasyOrder</td>
+                          <td className="border border-neutral-200 px-4 py-2">easy order</td>
                           <td className="border border-neutral-200 px-4 py-2">Protección CSRF</td>
                           <td className="border border-neutral-200 px-4 py-2">Sesión</td>
                           <td className="border border-neutral-200 px-4 py-2">Necesaria</td>
                         </tr>
                         <tr>
                           <td className="border border-neutral-200 px-4 py-2 font-mono">preferences</td>
-                          <td className="border border-neutral-200 px-4 py-2">EasyOrder</td>
+                          <td className="border border-neutral-200 px-4 py-2">easy order</td>
                           <td className="border border-neutral-200 px-4 py-2">Idioma, región, tema</td>
                           <td className="border border-neutral-200 px-4 py-2">1 año</td>
                           <td className="border border-neutral-200 px-4 py-2">Funcional</td>
@@ -480,7 +480,7 @@ export default function PoliticaCookies() {
                   <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 mt-6">
                     <p className="font-semibold text-yellow-900 mb-2">⚠️ Importante</p>
                     <p className="text-sm text-neutral-700">
-                      Si deshabilitas las cookies necesarias, algunas funciones de EasyOrder pueden no funcionar correctamente. Por ejemplo, no podrás mantener tu sesión activa, realizar pedidos o acceder a ciertas partes de la plataforma que requieren autenticación.
+                      Si deshabilitas las cookies necesarias, algunas funciones de easy order pueden no funcionar correctamente. Por ejemplo, no podrás mantener tu sesión activa, realizar pedidos o acceder a ciertas partes de la plataforma que requieren autenticación.
                     </p>
                   </div>
                 </div>

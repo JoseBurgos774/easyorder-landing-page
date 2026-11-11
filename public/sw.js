@@ -167,7 +167,7 @@ self.addEventListener("push", (event) => {
   console.log("[SW] Push notification received");
 
   const options = {
-    body: event.data ? event.data.text() : "Nueva notificación de EasyOrder",
+    body: event.data ? event.data.text() : "Nueva notificación de easy order",
     icon: "/icon-192.png",
     badge: "/favicon.png",
     vibrate: [200, 100, 200],
@@ -187,7 +187,7 @@ self.addEventListener("push", (event) => {
     ],
   };
 
-  event.waitUntil(self.registration.showNotification("EasyOrder", options));
+  event.waitUntil(self.registration.showNotification("easy order", options));
 });
 
 // Manejo de clicks en notificaciones

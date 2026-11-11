@@ -1,5 +1,6 @@
 'use client'
 
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import {
   trackCBQContact,
   trackCBQFooterNavigation,
@@ -36,7 +37,7 @@ const footerSections = {
     links: [
       { label: 'Centro de Ayuda', href: '/centro-de-ayuda' },
       { label: 'Documentación', href: '/proximamente' },
-      { label: 'Centro de Capacitación', href: '/capacitacion' },
+      // { label: 'Centro de Capacitación', href: '/capacitacion' },
       { label: 'Status', href: '/status' },
       { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
       { label: 'Política de Privacidad', href: '/politica-privacidad' },
@@ -116,15 +117,15 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Mail size={18} className="text-primary-yellow" />
-                <a
-                  href="https://wa.me/526672729302"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  intent="contacto_footer"
+                  text="Hola, me interesa easy order. ¿Me dan más información?"
+                  source="footer_contacto"
                   className="py-2 -my-2 text-neutral-100/80 hover:text-white transition-colors inline-block"
                   onClick={() => handleContactClick('WhatsApp')}
                 >
                   admin@easyorder.mx
-                </a>
+                </WhatsAppLink>
               </div>
             </div>
 
@@ -156,13 +157,27 @@ export default function Footer() {
               <ul className="space-y-3">
                 {section.links.map((link) => (
                   <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      onClick={() => handleFooterLinkClick(section.title, link.label, link.href)}
-                      className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
-                    >
-                      {link.label}
-                    </Link>
+                    {link.href.startsWith('https://wa.me/') ? (
+                      // Los links de WhatsApp pasan por WhatsAppLink para no perder
+                      // la atribucion de campana (Ref EO + evento Contact).
+                      <WhatsAppLink
+                        intent="contacto_footer"
+                        text="Hola, me interesa easy order. ¿Me dan más información?"
+                        source={`footer_${link.label.toLowerCase()}`}
+                        onClick={() => handleFooterLinkClick(section.title, link.label, link.href)}
+                        className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
+                      >
+                        {link.label}
+                      </WhatsAppLink>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        onClick={() => handleFooterLinkClick(section.title, link.label, link.href)}
+                        className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
+                      >
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

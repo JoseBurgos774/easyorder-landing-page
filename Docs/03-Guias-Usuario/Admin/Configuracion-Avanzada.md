@@ -39,18 +39,6 @@ Usa tu propio dominio (Enterprise):
 
 ## 🔌 Integraciones
 
-### WhatsApp Business API
-
-Recibe pedidos por WhatsApp:
-
-1. **Integraciones** > **WhatsApp**
-2. Conecta tu número de WhatsApp Business
-3. Configura:
-   - Mensajes automáticos
-   - Horarios de atención
-   - Respuestas rápidas
-4. Activa Bot con IA (Pro+)
-
 ### Plataformas de Delivery
 
 Integra con Uber Eats, Rappi, DiDi Food:

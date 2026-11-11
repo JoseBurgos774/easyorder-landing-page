@@ -11,8 +11,17 @@ import {
   trackCBQViewContent,
 } from '@/lib/signals-gateway'
 import { trackSignupStarted, trackLandingSectionViewed, trackFeatureUsed } from '@/lib/rybbit-tracking'
-import { redirectToCheckout } from '@/lib/stripe'
+import {
+  type BillingCycle,
+  type CatalogoPlan,
+  type PlanId,
+  fetchCatalogoPlanes,
+  formatearPrecio,
+  iniciarCheckout,
+} from '@/lib/stripe'
+import CheckoutEmailModal from '@/components/landing/CheckoutEmailModal'
 import { cn } from '@/lib/utils'
+import { openWhatsApp } from '@/lib/whatsapp'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -30,16 +39,18 @@ import {
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useState, useEffect, useRef } from 'react'
 
+// Los montos ya no viven aquí (C3, 2026-10-26): salen del catálogo de core vía
+// /api/planes. Este arreglo describe la tarjeta (funciones, badges, CTA).
 const plans = [
   {
     id: 'free',
     name: 'Free',
     description: 'Empieza ahora, sin compromiso',
-    price: 0,
     icon: Sparkles,
     color: 'from-[#4d9863] to-[#4d9863]',
     popular: true,
     badge: 'EMPIEZA GRATIS',
+    badgePrueba: false,
     cta: 'Comenzar Ahora',
     features: [
       { text: '1 sucursal', included: true },
@@ -50,7 +61,6 @@ const plans = [
       { text: 'Control de inventario basico', included: true },
       { text: 'Metricas diarias', included: false },
       { text: 'Alertas automáticas', included: false },
-      { text: 'WhatsApp Bot', included: false },
     ],
     note: 'Es Gratis, para siempre',
   },
@@ -58,12 +68,12 @@ const plans = [
     id: 'plus',
     name: 'Plus',
     description: 'El favorito de los restaurantes',
-    price: 349,
-    annualPrice: 279,
     icon: TrendingUp,
     color: 'from-[#ffc107] to-[#ffc107]',
     popular: true,
-    badge: '14 DÍAS GRATIS',
+    // El badge de prueba sale de trial_days del catálogo, no de un texto fijo.
+    badge: null,
+    badgePrueba: true,
     cta: 'Comenzar prueba gratis',
     features: [
       { text: '2 sucursales', included: true },
@@ -72,7 +82,6 @@ const plans = [
       { text: 'Cierre diario + reporte', included: true },
       { text: '10 usuarios', included: true },
       { text: 'Alertas automáticas', included: true },
-      { text: 'WhatsApp Bot', included: true },
       { text: 'Soporte prioritario', included: true },
     ],
     note: 'Todas las funciones que necesitas para controlar tu negocio',
@@ -81,12 +90,11 @@ const plans = [
     id: 'pro',
     name: 'Pro',
     description: 'Para negocios en crecimiento',
-    price: 899,
-    annualPrice: 719,
     icon: Rocket,
     color: 'from-[#e97a1d] to-[#e97a1d]',
     popular: false,
-    badge: '7 DÍAS GRATIS',
+    badge: null,
+    badgePrueba: true,
     cta: 'Comenzar prueba gratis',
     features: [
       { text: '3 sucursales', included: true },
@@ -95,8 +103,6 @@ const plans = [
       { text: 'Reportes y métricas avanzados', included: true },
       { text: '30 usuarios', included: true },
       { text: 'Detección de irregularidades', included: true },
-      { text: 'WhatsApp Bot + IA', included: true },
-      { text: 'Integraciones delivery', included: true },
     ],
     note: 'Todo lo de Plus + herramientas avanzadas',
   },
@@ -104,11 +110,13 @@ const plans = [
     id: 'enterprise',
     name: 'Enterprise',
     description: 'Solución personalizada',
-    price: null,
+    // Precio a medida: se cotiza con ventas, no se compra en línea.
+    cotizacion: true,
     icon: Crown,
     color: 'from-[#e95730] to-[#e95730]',
     popular: false,
     badge: null,
+    badgePrueba: false,
     cta: 'Contactar Ventas',
     features: [
       { text: 'Sucursales ilimitadas', included: true },
@@ -116,7 +124,6 @@ const plans = [
       { text: 'Sistema con disponibilidad garantizada', included: true },
       { text: 'Soporte 24/7 dedicado', included: true },
       { text: 'Te dejamos listo para operar', included: true },
-      { text: 'Integraciones a medida', included: true },
       { text: 'Servidor dedicado', included: true },
       { text: 'Conexión con tus sistemas', included: true },
     ],
@@ -137,6 +144,58 @@ export default function PricingPLG() {
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
   const sectionRef = useRef<HTMLElement | null>(null)
   const hasTrackedSectionRef = useRef(false)
+
+  // Precios desde el catálogo (fuente única: la tabla de planes de core).
+  const [catalogo, setCatalogo] = useState<CatalogoPlan[] | null>(null)
+  const [catalogoMoneda, setCatalogoMoneda] = useState('MXN')
+  const [catalogoError, setCatalogoError] = useState<string | null>(null)
+  const [cargandoCatalogo, setCargandoCatalogo] = useState(true)
+
+  // Correo antes de la pasarela (B2.1).
+  const [planPendiente, setPlanPendiente] = useState<string | null>(null)
+  const [correoComprador, setCorreoComprador] = useState('')
+  const [errorCheckout, setErrorCheckout] = useState<string | null>(null)
+  const [creandoSesion, setCreandoSesion] = useState(false)
+
+  useEffect(() => {
+    let cancelado = false
+
+    fetchCatalogoPlanes().then((resultado) => {
+      if (cancelado) return
+      if (resultado.ok) {
+        setCatalogo(resultado.planes)
+        setCatalogoMoneda(resultado.moneda)
+        setCatalogoError(null)
+      } else {
+        setCatalogo(null)
+        setCatalogoError(resultado.mensaje)
+      }
+      setCargandoCatalogo(false)
+    })
+
+    return () => {
+      cancelado = true
+    }
+  }, [])
+
+  const planCatalogo = (planId: string): CatalogoPlan | undefined =>
+    catalogo?.find((plan) => plan.clave === planId)
+
+  const cicloCatalogo = (planId: string) => {
+    const plan = planCatalogo(planId)
+    if (!plan) return null
+    return billingCycle === 'annual' ? plan.ciclos.anual : plan.ciclos.mensual
+  }
+
+  const esCotizacion = (plan: (typeof plans)[number]) =>
+    'cotizacion' in plan && Boolean(plan.cotizacion)
+
+  const cicloDisponible = (planId: string) => Boolean(cicloCatalogo(planId)?.disponible)
+
+  const precioCiclo = (planId: string) => {
+    const ciclo = cicloCatalogo(planId)
+    return ciclo?.disponible ? ciclo.precio : null
+  }
 
   // Track section viewed con IntersectionObserver
   useEffect(() => {
@@ -159,18 +218,71 @@ export default function PricingPLG() {
     return () => observer.disconnect()
   }, [])
 
-  const getPrice = (plan: (typeof plans)[0]) => {
-    if (plan.price === null) return 'Custom'
-    if (plan.price === 0) return '$0'
-    if (billingCycle === 'annual' && plan.annualPrice) {
-      return `$${plan.annualPrice}`
-    }
-    return `$${plan.price}`
+  const getPrice = (plan: (typeof plans)[number]) => {
+    if (esCotizacion(plan)) return 'Custom'
+    if (cargandoCatalogo) return '...'
+    if (catalogoError) return 'No disponible'
+
+    const monto = precioMostrable(plan.id)
+    if (monto === null) return 'No disponible'
+    if (monto === 0) return formatearPrecio(0, catalogoMoneda)
+
+    // En anual se muestra el equivalente mensual, calculado del total anual real.
+    const equivalente = billingCycle === 'annual' ? monto / 12 : monto
+    return formatearPrecio(Math.round(equivalente), catalogoMoneda)
   }
 
-  const getSavings = (plan: (typeof plans)[0]) => {
-    if (!plan.price || !plan.annualPrice) return 0
-    return Math.round((plan.price - plan.annualPrice) * 12)
+  const getSavings = (plan: (typeof plans)[number]) => {
+    const planCat = planCatalogo(plan.id)
+    if (!planCat) return 0
+    return Math.max(0, Math.round(planCat.ciclos.mensual.precio * 12 - planCat.ciclos.anual.precio))
+  }
+
+  // Badge de prueba desde trial_days. Mientras el catálogo carga, si falló o si el
+  // plan no tiene prueba, no hay badge: nunca se inventa un número.
+  const badgePruebaDe = (planId: string): string | null => {
+    const dias = planCatalogo(planId)?.trial_days
+    if (typeof dias !== 'number' || dias <= 0) return null
+    return `${dias} DÍAS GRATIS`
+  }
+
+  const badgeDelPlan = (plan: (typeof plans)[number]): string | null =>
+    plan.badgePrueba ? badgePruebaDe(plan.id) : plan.badge
+
+  // Ahorro del ciclo anual según el catálogo (no un 20% escrito a mano). Solo cuenta
+  // si ambos precios están disponibles; el chip de la cabecera usa el menor de los
+  // planes para no prometer un ahorro que ningún plan alcance.
+  const porcentajeAhorro = (planId: string): number | null => {
+    const plan = planCatalogo(planId)
+    if (!plan) return null
+    const { mensual, anual } = plan.ciclos
+    if (!mensual.disponible || !anual.disponible) return null
+    if (mensual.precio <= 0 || anual.precio <= 0) return null
+    const porcentaje = Math.round((1 - anual.precio / (mensual.precio * 12)) * 100)
+    return porcentaje > 0 ? porcentaje : null
+  }
+
+  const ahorroAnual = (): number | null => {
+    const porcentajes = plans
+      .map((plan) => porcentajeAhorro(plan.id))
+      .filter((porcentaje): porcentaje is number => porcentaje !== null)
+    if (porcentajes.length === 0) return null
+    return Math.min(...porcentajes)
+  }
+
+  // Precio que se puede MOSTRAR. Un plan de $0 (Free) no tiene price de Stripe
+  // porque no se compra, pero su precio sí es real y debe mostrarse.
+  const precioMostrable = (planId: string): number | null => {
+    const ciclo = cicloCatalogo(planId)
+    if (!ciclo) return null
+    if (ciclo.precio === 0) return 0
+    return ciclo.disponible ? ciclo.precio : null
+  }
+
+  const mostrarPeriodo = (plan: (typeof plans)[number]) => {
+    if (esCotizacion(plan)) return false
+    const monto = precioMostrable(plan.id)
+    return monto !== null && monto > 0
   }
 
   const handleBillingToggle = () => {
@@ -188,13 +300,13 @@ export default function PricingPLG() {
 
   const handlePlanHover = (planId: string) => {
     const plan = plans.find((p) => p.id === planId)
-    if (plan && plan.price) {
-      const finalPrice = billingCycle === 'annual' && plan.annualPrice ? plan.annualPrice : plan.price
+    const precio = precioCiclo(planId)
+    if (plan && precio) {
       trackCBQViewContent({
         contentName: `Plan ${plan.name}`,
         contentCategory: 'Pricing Plan PLG',
         contentType: 'product',
-        value: finalPrice,
+        value: precio,
         contentIds: [planId],
       })
     }
@@ -235,13 +347,23 @@ export default function PricingPLG() {
         value: 200,
         source: 'pricing_plg',
       })
-      window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+      // Mensaje dinamico (fuente + intencion) y evento Contact del pixel.
+      openWhatsApp({
+        intent: 'plan_enterprise',
+        text: 'Hola, me interesa el plan Enterprise',
+        source: 'pricing_enterprise',
+      })
       return
     }
 
-    // Plus/Pro → Stripe Checkout
+    // Plus/Pro → primero el correo (B2.1), después la pasarela
     if (planId === 'plus' || planId === 'pro') {
-      const finalPrice = billingCycle === 'annual' && plan.annualPrice ? plan.annualPrice : plan.price!
+      const finalPrice = precioCiclo(planId) || 0
+
+      if (!cicloDisponible(planId)) {
+        console.warn('Precio no disponible para', planId, billingCycle)
+        return
+      }
 
       trackCBQStartTrial({
         contentName: `Plan ${plan.name} Trial PLG`,
@@ -256,20 +378,51 @@ export default function PricingPLG() {
         billingCycle: billingCycle,
       })
 
-      setLoadingPlan(planId)
-      try {
-        trackCBQAddPaymentInfo({
-          contentName: `Plan ${plan.name} Checkout PLG`,
-          value: finalPrice,
-        })
-        await redirectToCheckout(planId as 'plus' | 'pro', billingCycle)
-      } catch (error) {
-        console.error('Error al procesar el pago:', error)
-      } finally {
-        setLoadingPlan(null)
-      }
+      setErrorCheckout(null)
+      setPlanPendiente(planId)
     }
   }
+
+  const continuarAlPago = async (correo: string) => {
+    const planId = planPendiente
+    if (!planId) return
+
+    const plan = plans.find((p) => p.id === planId)
+    const finalPrice = precioCiclo(planId) || 0
+
+    setCreandoSesion(true)
+    setLoadingPlan(planId)
+    setErrorCheckout(null)
+    setCorreoComprador(correo)
+
+    trackCBQAddPaymentInfo({
+      contentName: `Plan ${plan?.name || planId} Checkout PLG`,
+      value: finalPrice,
+    })
+
+    const resultado = await iniciarCheckout({
+      planId: planId as PlanId,
+      billingCycle: billingCycle as BillingCycle,
+      customerEmail: correo,
+    })
+
+    setCreandoSesion(false)
+    setLoadingPlan(null)
+
+    if (resultado.ok) {
+      window.location.href = resultado.url
+      return
+    }
+
+    // 409: ya tiene plan. Se queda en el diálogo con el aviso, sin ir a pagar.
+    setErrorCheckout(resultado.mensaje)
+
+    if (resultado.code !== 'YA_TIENE_PLAN') {
+      setPlanPendiente(null)
+    }
+  }
+
+  const ahorro = ahorroAnual()
 
   return (
     <section ref={sectionRef} id="precios" className="section-padding bg-white">
@@ -325,7 +478,9 @@ export default function PricingPLG() {
               )}
             >
               Plan anual
-              <span className="ml-2 text-xs font-bold text-success">Ahorra 20%</span>
+              {ahorro !== null && (
+                <span className="ml-2 text-xs font-bold text-success">Ahorra {ahorro}%</span>
+              )}
             </span>
           </div>
         </motion.div>
@@ -334,6 +489,7 @@ export default function PricingPLG() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {plans.map((plan, index) => {
             const Icon = plan.icon
+            const badge = badgeDelPlan(plan)
             return (
               <motion.div
                 key={plan.id}
@@ -348,11 +504,11 @@ export default function PricingPLG() {
                 )}
               >
                 {/* Badge */}
-                {plan.badge && (
+                {badge && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
                     <div className="bg-[#6dae73] text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-lg flex items-center gap-1">
                       <Gift className="w-3 h-3" />
-                      {plan.badge}
+                      {badge}
                     </div>
                   </div>
                 )}
@@ -378,14 +534,17 @@ export default function PricingPLG() {
                   <div className="mb-4">
                     <div className="flex items-baseline gap-1">
                       <span className="text-3xl font-bold">{getPrice(plan)}</span>
-                      {plan.price !== null && plan.price > 0 && (
+                      {mostrarPeriodo(plan) && (
                         <span className="text-neutral-500 text-sm">/mes</span>
                       )}
                     </div>
-                    {billingCycle === 'annual' && plan.annualPrice && (
+                    {billingCycle === 'annual' && mostrarPeriodo(plan) && (
                       <p className="text-xs text-success font-medium mt-1">
-                        Ahorras ${getSavings(plan)}/año
+                        Ahorras {formatearPrecio(getSavings(plan), catalogoMoneda)}/año
                       </p>
+                    )}
+                    {!cargandoCatalogo && !esCotizacion(plan) && precioMostrable(plan.id) === null && (
+                      <p className="text-xs text-neutral-500 mt-1">Precio no disponible por el momento</p>
                     )}
                   </div>
 
@@ -426,6 +585,7 @@ export default function PricingPLG() {
                       variant={plan.popular ? 'primary' : 'outline'}
                       className="w-full"
                       size="lg"
+                      disabled={!esCotizacion(plan) && plan.id !== 'free' && !cicloDisponible(plan.id)}
                     >
                       <a
                         href={getPlanHref(plan.id)}
@@ -483,6 +643,20 @@ export default function PricingPLG() {
           </div>
         </motion.div>
       </div>
+
+      <CheckoutEmailModal
+        abierto={planPendiente !== null}
+        planNombre={plans.find((plan) => plan.id === planPendiente)?.name || 'Plus'}
+        cargando={creandoSesion}
+        error={errorCheckout}
+        correoInicial={correoComprador}
+        onCerrar={() => {
+          if (creandoSesion) return
+          setPlanPendiente(null)
+          setErrorCheckout(null)
+        }}
+        onContinuar={continuarAlPago}
+      />
     </section>
   )
 }

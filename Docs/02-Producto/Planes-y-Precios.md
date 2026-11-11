@@ -50,7 +50,6 @@ Encuentra el plan perfecto para tu restaurante. Desde emprendedores hasta cadena
 - ✅ Órdenes ilimitadas
 - ✅ Inventario avanzado (alertas, costos, mermas)
 - ✅ Reportes diarios + exportación
-- ✅ WhatsApp Bot incluido
 - ✅ Facturación ilimitada
 - ✅ Soporte prioritario (24h)
 - ✅ Chat en vivo
@@ -78,7 +77,6 @@ Encuentra el plan perfecto para tu restaurante. Desde emprendedores hasta cadena
 - ✅ POS + KDS (Kitchen Display System)
 - ✅ Inventario con predicción IA
 - ✅ Analytics avanzado
-- ✅ WhatsApp Bot + IA conversacional
 - ✅ Integraciones delivery (Uber Eats, Rappi, DiDi)
 - ✅ API REST completa
 - ✅ Soporte prioritario (12h)

@@ -11,6 +11,7 @@ import {
   requestWhatsAppOTP,
   selectCentralizedStrictApp,
   claimWhatsAppSession,
+  buildGoogleAuthUrl,
 } from "@/lib/api/auth";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
@@ -28,6 +29,7 @@ import {
   ChefHat,
   Eye,
   EyeOff,
+  MessageSquare,
   Sparkles,
   UtensilsCrossed,
 } from "lucide-react";
@@ -35,6 +37,16 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+
+// EASY-2465 resuelto: el flujo vuelve a estar disponible. Se habia ocultado
+// porque el OTP salia por Baileys (WhatsApp no oficial) y los numeros se
+// cayeron. Ahora el codigo lo entrega la cascada del auth-service, que tiene
+// SMS via AWS End User Messaging como canal activo.
+//
+// OJO: requiere WHATSAPP_REGISTRO_HABILITADO=true en el auth-service. Si esa
+// variable no esta puesta, /whatsapp/request-otp responde 503 y el boton falla.
+// Este boton es independiente del de AuthLogin.tsx.
+const WHATSAPP_REGISTRO_HABILITADO = true
 
 const valueProps = [
   {
@@ -44,7 +56,7 @@ const valueProps = [
     icon: ChefHat,
   },
   {
-    title: "Operacion al momento",
+    title: "Operación al momento",
     description: "Tu equipo entra rapido para seguir atendiendo sin pausas.",
     icon: Sparkles,
   },
@@ -57,8 +69,13 @@ const valueProps = [
 ];
 
 export default function LoginPage() {
-  const [correo, setCorreo] = useState("");
+  const [correo, setCorreo] = useState(() =>
+    typeof window === "undefined"
+      ? ""
+      : new URLSearchParams(window.location.search).get("email") || "",
+  );
   const [contrasenia, setContrasenia] = useState("");
+  const contraseniaRef = useRef<HTMLInputElement | null>(null);
   const [recordarme, setRecordarme] = useState(true);
   const [mostrarContrasenia, setMostrarContrasenia] = useState(false);
   const [cargando, setCargando] = useState(false);
@@ -75,6 +92,7 @@ export default function LoginPage() {
   const [otpExpireTimer, setOtpExpireTimer] = useState(300);
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [whatsappAviso, setWhatsappAviso] = useState<string | null>(null);
   const [usuarioPendiente, setUsuarioPendiente] =
     useState<CoreAuthenticatedUser | null>(null);
 
@@ -126,6 +144,11 @@ export default function LoginPage() {
     },
     [getCurrentNextPath],
   );
+
+  useEffect(() => {
+    if (correo) contraseniaRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -232,9 +255,7 @@ export default function LoginPage() {
       }
 
       const callbackUrl = `${window.location.origin}/auth/google/callback`;
-      const res = await fetch(
-        `${authServiceUrl.replace(/\/$/, "")}/api/auth/google/auth-url?redirect_uri=${encodeURIComponent(callbackUrl)}`,
-      );
+      const res = await fetch(buildGoogleAuthUrl(authServiceUrl, callbackUrl));
       const data = await res.json();
 
       if (!res.ok || !data.url) {
@@ -430,6 +451,7 @@ export default function LoginPage() {
 
   const handleWhatsappClick = useCallback(() => {
     setError(null);
+    setWhatsappAviso(null);
     setUsuarioPendiente(null);
     setWhatsappStep("phone");
   }, []);
@@ -439,15 +461,29 @@ export default function LoginPage() {
   const handleWhatsappRequestOTP = useCallback(async () => {
     if (!whatsappPhone || !isValidPhoneNumber(whatsappPhone)) return;
     setError(null);
+    setWhatsappAviso(null);
     setCargandoWhatsapp(true);
     setWhatsappResendCooldown(60);
     try {
       const isMobile = typeof navigator !== 'undefined' && /Mobi|Android/i.test(navigator.userAgent);
       const source = isMobile ? 'mobile' : 'desktop';
       const result = await requestWhatsAppOTP(whatsappPhone, source);
-      setOtpExpireTimer(result.expira_en_segundos || 300);
+      setOtpExpireTimer(result.expira_en_segundos || 600);
       setOtpDigits(["", "", "", "", "", ""]);
       setWhatsappStep("code");
+      // Se nombra UNICAMENTE el canal por el que salio el codigo, nunca por el
+      // que no salio: el orden de la cascada es configurable en el auth-service
+      // (OTP_CANALES), asi que dar por hecho que se intento WhatsApp primero
+      // dejo de ser cierto cuando el SMS paso al frente.
+      const NOMBRE_CANAL: Record<string, string> = {
+        sms: "SMS",
+        email: "correo electrónico",
+      };
+      setWhatsappAviso(
+        result.canal && result.canal !== "whatsapp"
+          ? `Te enviamos el código por ${NOMBRE_CANAL[result.canal] ?? result.canal}.`
+          : null,
+      );
       setTimeout(() => otpInputRefs.current[0]?.focus(), 150);
 
       // --- SSE Cross-Device: Listen for magic link click ---
@@ -486,6 +522,7 @@ export default function LoginPage() {
     } catch (err) {
       const message = err instanceof Error ? err.message : "No se pudo enviar el código.";
       setError(message);
+      setWhatsappAviso(null);
     } finally {
       setCargandoWhatsapp(false);
     }
@@ -643,7 +680,7 @@ export default function LoginPage() {
 
           <p className="mt-4 max-w-xl text-base text-neutral-700 md:text-lg">
             Gestiona pedidos, controla mesas, coordina cocina y cierra el día
-            con reportes claros, todo desde EasyOrder.
+            con reportes claros, todo desde easy order.
           </p>
 
           <div className="mt-8 space-y-3">
@@ -726,6 +763,7 @@ export default function LoginPage() {
                   <div className="relative">
                     <input
                       id="contrasenia"
+                      ref={contraseniaRef}
                       type={mostrarContrasenia ? "text" : "password"}
                       suppressHydrationWarning
                       value={contrasenia}
@@ -856,25 +894,23 @@ export default function LoginPage() {
                   ? "Conectando con Facebook..."
                   : "Continuar con Facebook"}
               </button>
-              <button 
-                type="button"
-                suppressHydrationWarning
-                onClick={handleWhatsappClick}
-                disabled={
-                  cargandoWhatsapp ||
-                  cargandoGoogle || cargandoFacebook || !!usuarioPendiente
-                }
-                className="mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-900 transition hover:border-primary-orange hover:bg-orange-50/40 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  <svg 
-                  className="h-5 w-5"
-                  viewBox="0 0 24 24"
-                  fill="#25D366"
-                  aria-hidden>
-                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                  </svg>
-                  {cargandoWhatsapp ? "Conectando con WhatsApp..." : "Continuar con WhatsApp"}
-              </button>
+              {WHATSAPP_REGISTRO_HABILITADO && (
+                <button
+                  type="button"
+                  suppressHydrationWarning
+                  onClick={handleWhatsappClick}
+                  disabled={
+                    cargandoWhatsapp ||
+                    cargandoGoogle || cargandoFacebook || !!usuarioPendiente
+                  }
+                  className="mt-3 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-900 transition hover:border-primary-orange hover:bg-orange-50/40 disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {/* El OTP viaja por SMS: el icono de mensajeria generico y el
+                        copy deben decir SMS, no atribuir el codigo a WhatsApp. */}
+                    <MessageSquare className="h-5 w-5" aria-hidden />
+                    {cargandoWhatsapp ? "Conectando con SMS..." : "Continuar con SMS"}
+                </button>
+              )}
               <Link
                 href="/"
                 className="p-2 mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700 md:hidden"
@@ -883,7 +919,7 @@ export default function LoginPage() {
                 Volver al inicio
               </Link>
 
-              {/* ===== WhatsApp OTP Overlay ===== */}
+              {/* ===== SMS OTP Overlay ===== */}
               {whatsappStep !== "hidden" && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
@@ -909,9 +945,12 @@ export default function LoginPage() {
                         className="space-y-5"
                       >
                         <div>
-                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#25D366]">WhatsApp</p>
+                          {/* El canal de verificacion es SMS (auth-service con
+                              AWS End User Messaging); el copy no debe atribuir
+                              el codigo a WhatsApp. */}
+                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">SMS</p>
                           <h3 className="mt-2 text-xl font-bold text-neutral-900">Ingresa tu número</h3>
-                          <p className="mt-1 text-sm text-neutral-600">Te enviaremos un código de 6 dígitos por WhatsApp.</p>
+                          <p className="mt-1 text-sm text-neutral-600">Te enviaremos un código de 6 dígitos por SMS.</p>
                         </div>
                         <PhoneInput
                           international
@@ -928,7 +967,7 @@ export default function LoginPage() {
                         <button
                           type="submit"
                           disabled={cargandoWhatsapp || !whatsappPhone || !isValidPhoneNumber(whatsappPhone)}
-                          className="h-12 w-full rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#128C7E] disabled:cursor-not-allowed disabled:opacity-70"
+                          className="h-12 w-full rounded-xl bg-[#059669] text-sm font-bold text-white transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           {cargandoWhatsapp ? "Enviando código..." : "Enviar código"}
                         </button>
@@ -946,11 +985,16 @@ export default function LoginPage() {
                     {whatsappStep === "code" && (
                       <div className="space-y-5">
                         <div className="text-center">
-                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#25D366]">WhatsApp</p>
+                          {/* El canal de verificacion es SMS; el encabezado del
+                              paso OTP no debe nombrar WhatsApp. */}
+                          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">SMS</p>
                           <h3 className="mt-2 text-xl font-bold text-neutral-900">Ingresa el código</h3>
                           <p className="mt-1 text-sm text-neutral-600">Enviamos un código de 6 dígitos a</p>
                           <p className="text-sm font-semibold text-neutral-800">{whatsappPhone}</p>
                         </div>
+                        {whatsappAviso && (
+                          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">{whatsappAviso}</div>
+                        )}
                         <div className="flex justify-center gap-2" onPaste={handleOtpPaste}>
                           {otpDigits.map((digit, i) => (
                             <input
@@ -962,7 +1006,7 @@ export default function LoginPage() {
                               value={digit}
                               onChange={e => handleOtpDigitChange(i, e.target.value)}
                               onKeyDown={e => handleOtpKeyDown(i, e)}
-                              className="h-14 w-12 rounded-xl border-2 border-neutral-200 bg-white text-center text-2xl font-bold text-neutral-900 outline-none transition focus:border-[#25D366] focus:ring-2 focus:ring-[#25D366]/20"
+                              className="h-14 w-12 rounded-xl border-2 border-neutral-200 bg-white text-center text-2xl font-bold text-neutral-900 outline-none transition focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20"
                               autoComplete="one-time-code"
                             />
                           ))}
@@ -983,14 +1027,14 @@ export default function LoginPage() {
                           type="button"
                           onClick={() => void handleWhatsappVerify(otpCode)}
                           disabled={otpCode.length !== 6 || cargandoWhatsapp || otpExpireTimer === 0}
-                          className="h-12 w-full rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:bg-[#128C7E] disabled:cursor-not-allowed disabled:opacity-70"
+                          className="h-12 w-full rounded-xl bg-[#059669] text-sm font-bold text-white transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           {cargandoWhatsapp ? "Verificando..." : "Verificar código"}
                         </button>
                         <div className="flex items-center justify-between">
                           <button
                             type="button"
-                            onClick={() => { setWhatsappStep("phone"); setError(null); setWhatsappResendCooldown(0); }}
+                            onClick={() => { setWhatsappStep("phone"); setError(null); setWhatsappAviso(null); setWhatsappResendCooldown(0); }}
                             className="text-sm text-neutral-500 hover:text-neutral-700 transition"
                           >
                             ← Cambiar número
@@ -999,7 +1043,7 @@ export default function LoginPage() {
                             type="button"
                             onClick={handleWhatsappRequestOTP}
                             disabled={cargandoWhatsapp || whatsappResendCooldown > 0}
-                            className="text-sm font-medium text-[#25D366] hover:text-[#128C7E] transition disabled:opacity-50"
+                            className="text-sm font-medium text-[#059669] hover:text-[#047857] transition disabled:opacity-50"
                           >
                             {whatsappResendCooldown > 0 ? `Reenviar en ${whatsappResendCooldown}s` : "Reenviar código"}
                           </button>

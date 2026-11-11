@@ -60,7 +60,7 @@
     console.log('✅ UTM DE PRIMERA VISITA (localStorage):');
     try {
       console.table(JSON.parse(firstUTM));
-    } catch (e) {
+    } catch {
       console.log(firstUTM);
     }
   } else {
@@ -74,7 +74,7 @@
     console.log('✅ UTM DE SESIÓN ACTUAL (sessionStorage):');
     try {
       console.table(JSON.parse(currentUTM));
-    } catch (e) {
+    } catch {
       console.log(currentUTM);
     }
   } else {
@@ -113,7 +113,7 @@
       console.log('   Phone:', data.phone ? '✓ Guardado' : '✗ No disponible');
       console.log('   First Name:', data.firstName ? '✓ Guardado' : '✗ No disponible');
       console.log('   Last Name:', data.lastName ? '✓ Guardado' : '✗ No disponible');
-    } catch (e) {
+    } catch {
       console.log(userData);
     }
   } else {

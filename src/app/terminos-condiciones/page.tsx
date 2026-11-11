@@ -1,11 +1,12 @@
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Términos y Condiciones - EasyOrder',
-  description: 'Términos y condiciones de uso del servicio EasyOrder. Conoce tus derechos y obligaciones al utilizar nuestra plataforma.',
+  title: 'Términos y Condiciones - easy order',
+  description: 'Términos y condiciones de uso del servicio easy order. Conoce tus derechos y obligaciones al utilizar nuestra plataforma.',
 }
 
 export default function TerminosCondiciones() {
@@ -43,7 +44,7 @@ export default function TerminosCondiciones() {
                     <strong>Proveedor de Servicios:</strong> Nexgen Systems SAS de CV, sociedad mercantil debidamente constituida conforme a las leyes de los Estados Unidos Mexicanos, con RFC NSY240729KJA (en adelante, el "Proveedor de Servicios").
                   </p>
                   <p>
-                    <strong>Marca:</strong> "Easy Order" es una marca comercial propiedad del Proveedor de Servicios, actualmente en trámite de registro ante el IMPI bajo el expediente 3349535.
+                    <strong>Marca:</strong> "easy order" es una marca comercial propiedad del Proveedor de Servicios, actualmente en trámite de registro ante el IMPI bajo el expediente 3349535.
                   </p>
                   <p>
                     El presente contrato de servicios se celebra entre el Proveedor de Servicios y usted, ya sea como persona física o en representación de una entidad legal (en adelante, el "Establecimiento").
@@ -58,7 +59,7 @@ export default function TerminosCondiciones() {
                 </h2>
                 <div className="pl-11 space-y-4 text-neutral-700 leading-relaxed">
                   <p>
-                    <strong>"Plataforma":</strong> Conjunto de aplicaciones y servicios de Easy Order para gestión de restaurantes/negocios de alimentos (menús digitales, pedidos en línea, POS, inventario, reportes, integraciones y herramientas administrativas).
+                    <strong>"Plataforma":</strong> Conjunto de aplicaciones y servicios de easy order para gestión de restaurantes/negocios de alimentos (menús digitales, pedidos en línea, POS, inventario, reportes, integraciones y herramientas administrativas).
                   </p>
                   <p>
                     <strong>"Cuenta":</strong> Credenciales y configuraciones asociadas a un Establecimiento para acceder a la Plataforma.
@@ -428,14 +429,14 @@ export default function TerminosCondiciones() {
                 <p className="text-neutral-700 mb-6">
                   Nuestro equipo legal está disponible para aclarar cualquier duda que tengas.
                 </p>
-                <a
-                  href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20consulta%20legal"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  intent="consulta_legal"
+                  text="Hola, tengo una consulta legal"
+                  source="terminos_contacto"
                   className="inline-block bg-gradient-primary text-white px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
                 >
                   Contactar Área Legal
-                </a>
+                </WhatsAppLink>
               </div>
             </div>
           </div>
