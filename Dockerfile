@@ -60,9 +60,16 @@ ENV NEXT_PUBLIC_ADMINISTRACION_URL=$NEXT_PUBLIC_ADMINISTRACION_URL \
     NEXT_PUBLIC_STRIPE_SERVICE_URL=$NEXT_PUBLIC_STRIPE_SERVICE_URL \
     NEXT_PUBLIC_SUPPORT_SOCKET_URL=$NEXT_PUBLIC_SUPPORT_SOCKET_URL
 
-RUN for v in NEXT_PUBLIC_API_URL NEXT_PUBLIC_AUTH_SERVICE_URL; do \
+# Solo NEXT_PUBLIC_API_URL es obligatoria: sin ella el bundle queda sin API y la app no
+# carga datos. Las demas solo se avisan: si falta alguna, la parte que la usa queda
+# apuntando a undefined, pero el deploy no se frena por eso (en dev es peor frenar que avisar).
+RUN if [ -z "$NEXT_PUBLIC_API_URL" ]; then \
+      echo "ERROR: falta el build arg NEXT_PUBLIC_API_URL (variable del servicio en Railway)"; \
+      exit 1; \
+    fi
+RUN for v in NEXT_PUBLIC_AUTH_SERVICE_URL; do \
       eval "val=\$$v"; \
-      if [ -z "$val" ]; then echo "ERROR: falta el build arg $v (variable del servicio en Railway)"; exit 1; fi; \
+      if [ -z "$val" ]; then echo "AVISO: build arg vacio: $v (la seccion que lo usa queda sin configurar)"; fi; \
     done
 
 # Build en produccion: en development Next no minifica igual.
