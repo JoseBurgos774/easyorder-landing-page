@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.git
+.gitea
+.github
+.ultracode
+.specify
+.opencode
+*.log
+.env
+.env.*
+coverage
+dist
+debug.log

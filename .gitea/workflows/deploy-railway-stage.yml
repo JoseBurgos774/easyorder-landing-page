@@ -1,0 +1,81 @@
+name: Deploy to Railway (stage)
+
+# CD de stage para Gitea Actions: cada push a `stage` publica esa rama en el servicio
+# `easyorder-landing-page-stage` del proyecto `Core` de Railway.
+#
+# OJO: hoy stage no se despliega desde un workflow. Los deployments de ese servicio aparecen
+# como "via GitHub": los dispara la integracion de Railway al ver un push a la rama `stage`. Con
+# este archivo el disparador pasa a Gitea y el build lo hace `railway up`. Cuando funcione,
+# conviene desconectar la fuente GitHub del servicio, si no cada push a GitHub stage sigue
+# construyendo y el deployment activo salta entre los dos.
+#
+# El build lo hace Railway con el Dockerfile del repo (Next.js con SSR y `output: standalone`),
+# no Railpack. Las NEXT_PUBLIC_* las expone Railway como build args desde las variables del
+# servicio; FB_ACCESS_TOKEN y DEMO_FORM_SERVICE_URL son runtime y tambien viven ahi.
+#
+# Produccion NO pasa por aca: sigue siendo deploy-amplify.yml (push a main -> Amplify).
+#
+# Secrets necesarios (Settings -> Actions -> Secrets del repo en Gitea):
+#   RAILWAY_TOKEN_STAGE   project token del proyecto `Core` atado al ambiente `staging`.
+# Variables (Settings -> Actions -> Variables), no son secretos:
+#   RAILWAY_SERVICE       nombre o ID del servicio en Railway (opcional; default
+#                         easyorder-landing-page-stage)
+on:
+  push:
+    branches:
+      - stage
+  # Permite re-desplegar a mano desde la pestana Actions sin tocar la rama.
+  workflow_dispatch:
+
+# Un deploy a la vez. cancel-in-progress queda en false a proposito: Railway ya acepto el build
+# anterior y cortarlo desde aca solo deja un despliegue a medias.
+concurrency:
+  group: railway-easyorder-landing-page-stage
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Railway up (stage)
+    # Tiene que coincidir con una etiqueta del Gitea Runner registrado.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout del codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar Railway CLI
+        run: npm i -g @railway/cli
+
+      - name: Desplegar en Railway
+        # La rama se resuelve con el contexto de Gitea y, si no llega, con GITHUB_REF_NAME.
+        # --detach cierra el job apenas Railway acepta el build; el resultado se sigue en el
+        # dashboard. --message adjunta el asunto del commit desplegado.
+        env:
+          REF_CTX: ${{ gitea.ref_name }}
+          RAILWAY_TOKEN_STAGE: ${{ secrets.RAILWAY_TOKEN_STAGE }}
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+        run: |
+          set -e
+          REF="${REF_CTX:-$GITHUB_REF_NAME}"
+          if [ -z "$REF" ]; then
+            echo "::error::No se pudo resolver la rama que disparo el workflow."
+            exit 1
+          fi
+          if [ "$REF" != "stage" ]; then
+            echo "::error::Este workflow solo despliega stage; este run viene de $REF."
+            exit 1
+          fi
+          if [ -z "${RAILWAY_TOKEN_STAGE:-}" ]; then
+            echo "::error::Falta el secret RAILWAY_TOKEN_STAGE: project token del proyecto Core, ambiente staging."
+            exit 1
+          fi
+          SERVICE="${RAILWAY_SERVICE:-easyorder-landing-page-stage}"
+          MSG="$(git log -1 --pretty=%s)"
+          echo "Desplegando $SERVICE (stage): $MSG"
+          RAILWAY_TOKEN="$RAILWAY_TOKEN_STAGE" railway up --service "$SERVICE" --detach --message "$MSG"
