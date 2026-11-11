@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion as Motion, AnimatePresence } from "framer-motion";
 import useOnScreen from "../hooks/useOnScreen";
 import datosBeneficios from "../data/beneficiosData.json";
+import { openWhatsApp } from "../lib/whatsapp";
 
 export default function SeccionCaracteristicas() {
   const perfiles = Object.keys(datosBeneficios);
@@ -222,11 +223,17 @@ export default function SeccionCaracteristicas() {
             </Motion.ul>
 
             <Motion.a
-              href={`https://wa.me/526672729302?text=${encodeURIComponent(
-                "Quiero una demo del sistema"
-              )}`}
+              href="https://wa.me/526672729302?text=Quiero%20una%20demo%20del%20sistema"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => {
+                e.preventDefault();
+                openWhatsApp({
+                  intent: "demo",
+                  text: "Quiero una demo del sistema",
+                  source: "caracteristicas_demo",
+                });
+              }}
               className="btn btn-warning mt-4 w-100 fw-bold py-2"
               style={{ fontSize: "1.1rem" }}
               whileTap={{ scale: 0.95 }}

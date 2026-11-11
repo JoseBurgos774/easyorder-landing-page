@@ -16,8 +16,6 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
-const ADMIN_URL =
-  process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.easyorder.mx";
 const CODE_LENGTH = 6;
 
 export default function VerifyEmailForm() {
@@ -295,7 +293,7 @@ export default function VerifyEmailForm() {
               className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-orange-600 shadow-sm"
             >
               <ShieldCheck className="h-3.5 w-3.5" />
-              EasyOrder
+              easy order
             </Link>
           </div>
 
@@ -317,7 +315,7 @@ export default function VerifyEmailForm() {
 
           <p className="mt-4 max-w-xl text-base text-neutral-700 md:text-lg">
             Ingresa el código de 6 dígitos que enviamos a tu correo para
-            verificar tu cuenta y comenzar a operar con EasyOrder.
+            verificar tu cuenta y comenzar a operar con easy order.
           </p>
 
           <div className="mt-8 space-y-3">
@@ -371,13 +369,18 @@ export default function VerifyEmailForm() {
                     </p>
                   </div>
 
+                  <p className="mt-4 text-xs text-neutral-500">
+                    Usa la contraseña temporal que te enviamos por correo para
+                    iniciar sesión.
+                  </p>
+
                   <button
                     onClick={() =>
-                      (window.location.href = `${ADMIN_URL}/login`)
+                      (window.location.href = `/login?email=${encodeURIComponent(email)}`)
                     }
-                    className="mt-6 h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 inline-flex items-center justify-center gap-2"
+                    className="mt-3 h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 inline-flex items-center justify-center gap-2"
                   >
-                    Ir al dashboard
+                    Continuar a Iniciar sesión
                     <ArrowRight className="h-4 w-4" />
                   </button>
 

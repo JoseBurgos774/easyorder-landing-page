@@ -137,7 +137,7 @@ export default function Hero() {
               transition={{ delay: 0.4 }}
               className="text-lg md:text-xl text-neutral-700 mb-8 leading-relaxed"
             >
-              EasyOrder automatiza pedidos, pagos y gestión con IA. Olvídate de las comisiones excesivas y toma el
+              easy order automatiza pedidos, pagos y gestión con IA. Olvídate de las comisiones excesivas y toma el
               control total de tu negocio.
             </motion.p>
 
@@ -237,7 +237,7 @@ export default function Hero() {
                           if (yaTrackeadoRef.current) return
                           yaTrackeadoRef.current = true
                           trackCBQVideoPlay({
-                            videoTitle: 'EasyOrder Demo',
+                            videoTitle: 'easy order Demo',
                             videoLocation: 'mockup_autoplay',
                           })
                         }}

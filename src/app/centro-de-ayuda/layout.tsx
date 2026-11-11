@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Centro de Ayuda - EasyOrder',
+  title: 'Centro de Ayuda - easy order',
   description:
-    'Centro de Ayuda de EasyOrder: preguntas frecuentes, guías, videos y soporte para configurar pedidos por QR, cajas, cocina, reportes, permisos y más.',
+    'Centro de Ayuda de easy order: preguntas frecuentes, guías, videos y soporte para configurar pedidos por QR, cajas, cocina, reportes, permisos y más.',
   keywords: [
     'centro de ayuda easyorder',
     'soporte easyorder',
@@ -13,11 +13,11 @@ export const metadata: Metadata = {
     'faq easyorder',
   ],
   openGraph: {
-    title: 'Centro de Ayuda - EasyOrder',
+    title: 'Centro de Ayuda - easy order',
     description:
-      'Encuentra respuestas rápidas y guías paso a paso sobre EasyOrder: configuración, pedidos, cajas, cocina, reportes, permisos y seguridad.',
+      'Encuentra respuestas rápidas y guías paso a paso sobre easy order: configuración, pedidos, cajas, cocina, reportes, permisos y seguridad.',
     url: 'https://easyorder.mx/centro-de-ayuda',
-    siteName: 'EasyOrder',
+    siteName: 'easy order',
     type: 'website',
   },
   alternates: {

@@ -1,10 +1,11 @@
 import Link from "next/link";
+import WhatsAppLink from "@/components/shared/WhatsAppLink";
 import { getAllDocs, getAllCategories } from "@/lib/docs";
 
 export const metadata = {
-  title: "Documentación | EasyOrder",
+  title: "Documentación | easy order",
   description:
-    "Documentación completa de EasyOrder: guías de usuario, configuración, integraciones y más.",
+    "Documentación completa de easy order: guías de usuario, configuración, integraciones y más.",
 };
 
 export default function DocsIndexPage() {
@@ -23,11 +24,11 @@ export default function DocsIndexPage() {
       {/* Hero Section */}
       <div className="mb-12">
         <h1 className="text-4xl font-bold text-neutral-900 dark:text-neutral-100 mb-4">
-          Documentación de EasyOrder
+          Documentación de easy order
         </h1>
         <p className="text-lg text-neutral-600 dark:text-neutral-300 max-w-3xl">
           Encuentra guías, tutoriales y referencias para aprovechar al máximo
-          EasyOrder. Desde configuración inicial hasta funciones avanzadas.
+          easy order. Desde configuración inicial hasta funciones avanzadas.
         </p>
       </div>
 
@@ -42,7 +43,7 @@ export default function DocsIndexPage() {
             Comenzar
           </h3>
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Primeros pasos con EasyOrder
+            Primeros pasos con easy order
           </p>
         </Link>
 
@@ -125,14 +126,14 @@ export default function DocsIndexPage() {
           >
             Contactar Soporte
           </a>
-          <a
-            href="https://wa.me/526672729900"
-            target="_blank"
-            rel="noopener noreferrer"
+          <WhatsAppLink
+            intent="soporte_docs"
+            text="Hola, tengo una duda sobre la documentacion de easy order"
+            source="docs_whatsapp"
             className="px-4 py-2 border border-primary-orange text-primary-orange rounded-lg hover:bg-primary-orange/5 transition-colors"
           >
             WhatsApp
-          </a>
+          </WhatsAppLink>
         </div>
       </div>
     </div>

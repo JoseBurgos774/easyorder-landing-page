@@ -49,11 +49,6 @@ const faqs = [
       'Con los planes Plus o Pro, recibes un resumen automático en tu WhatsApp al cerrar el día. Incluye tus ventas, métodos de pago, productos más vendidos y alertas importantes. Para que cierres el día con tranquilidad.',
   },
   {
-    question: '¿Puedo conectar easy order con apps de delivery?',
-    answer:
-      'Sí, con el plan Pro puedes integrar Uber Eats, Rappi, DiDi Food y más. Todos tus pedidos llegan a un solo lugar, sin importar de dónde vengan. Así mantienes el control incluso en horas de mucho movimiento.',
-  },
-  {
     question: '¿Qué pasa con mis datos si cancelo?',
     answer:
       'Tu información siempre está segura. Si pasas al plan Free, mantienes acceso a tus datos. Si decides cancelar, puedes exportar todos tus datos. Nunca perdemos tu información sin tu consentimiento.',

@@ -87,10 +87,10 @@ export default function EliminacionCuenta() {
                     </svg>
                   </div>
                   <h1 className="text-4xl font-bold text-neutral-900 mb-3">
-                    Eliminación de cuenta — EasyOrder
+                    Eliminación de cuenta — easy order
                   </h1>
                   <p className="text-neutral-600 text-lg max-w-xl mx-auto">
-                    Desde esta página puedes solicitar la eliminación permanente de tu cuenta y tus datos personales en la aplicación <strong>EasyOrder</strong>.
+                    Desde esta página puedes solicitar la eliminación permanente de tu cuenta y tus datos personales en la aplicación <strong>easy order</strong>.
                   </p>
                 </div>
 
@@ -101,7 +101,7 @@ export default function EliminacionCuenta() {
                   </h2>
                   <div className="space-y-3">
                     {[
-                      { n: '1', title: 'Ingresa tu correo', desc: 'Escribe el correo electrónico con el que creaste tu cuenta en EasyOrder.' },
+                      { n: '1', title: 'Ingresa tu correo', desc: 'Escribe el correo electrónico con el que creaste tu cuenta en easy order.' },
                       { n: '2', title: 'Verifica tu identidad', desc: 'Te enviaremos un código de 6 dígitos a ese correo. Tienes 10 minutos para usarlo.' },
                       { n: '3', title: 'Confirma la eliminación', desc: 'Ingresa el código recibido y tu cuenta quedará eliminada de forma permanente e inmediata.' },
                     ].map(({ n, title, desc }) => (
@@ -187,7 +187,7 @@ export default function EliminacionCuenta() {
 
                     <div>
                       <label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-1.5">
-                        Correo electrónico de tu cuenta EasyOrder
+                        Correo electrónico de tu cuenta easy order
                       </label>
                       <input
                         id="email"
@@ -305,7 +305,7 @@ export default function EliminacionCuenta() {
                 </div>
                 <h1 className="text-4xl font-bold text-neutral-900 mb-4">Hasta pronto 👋</h1>
                 <p className="text-neutral-600 text-lg max-w-md mx-auto mb-4 leading-relaxed">
-                  Tu cuenta de <strong>EasyOrder</strong> ha sido eliminada exitosamente y todas tus sesiones han sido cerradas.
+                  Tu cuenta de <strong>easy order</strong> ha sido eliminada exitosamente y todas tus sesiones han sido cerradas.
                 </p>
                 <p className="text-neutral-500 text-sm max-w-sm mx-auto mb-3">
                   Tus datos personales han sido borrados de nuestros sistemas. Los registros de transacciones se conservarán el tiempo requerido por la legislación fiscal mexicana y serán eliminados posteriormente.

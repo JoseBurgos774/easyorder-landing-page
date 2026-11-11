@@ -191,7 +191,7 @@ export default function Features() {
             {/* Left: Before vs After */}
             <div>
               <h3 className="text-3xl font-bold mb-8">
-                El antes y después de usar <span className="gradient-text">EasyOrder</span>
+                El antes y después de usar <span className="gradient-text">easy order</span>
               </h3>
 
               <div className="space-y-6">

@@ -20,7 +20,6 @@ import {
   Smartphone,
   Store,
   Table,
-  Truck,
   Users,
   Zap,
 } from 'lucide-react'
@@ -217,20 +216,6 @@ const categorias = [
           'Descarga en alta resolución',
         ],
       },
-      {
-        id: 'integraciones-delivery',
-        nombre: 'Integraciones Delivery',
-        descripcion: 'Conecta con las principales apps de delivery',
-        icon: Truck,
-        color: 'from-blue-600 to-indigo-600',
-        caracteristicas: [
-          'Uber Eats, Rappi, DiDi Food',
-          'Sincronización de menús',
-          'Pedidos en un solo lugar',
-          'Gestión de drivers',
-          'Reportes unificados',
-        ],
-      },
     ],
   },
 ]
@@ -276,9 +261,9 @@ export default function FuncionesPage() {
                   Comenzar Gratis
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
-                <Button variant="secondary" size="xl" asChild>
+                {/* <Button variant="secondary" size="xl" asChild>
                   <a href="/capacitacion">Ver Tutoriales</a>
-                </Button>
+                </Button> */}
               </div>
             </motion.div>
 

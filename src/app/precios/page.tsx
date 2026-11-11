@@ -1,5 +1,7 @@
 'use client'
 
+import { openWhatsApp } from '@/lib/whatsapp'
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -19,7 +21,6 @@ import {
     HelpCircle,
     MessageCircle,
     Package,
-    Plug,
     Rocket,
     Server,
     Shield,
@@ -53,11 +54,10 @@ const plans = [
       sucursales: '1',
       empleados: '3',
       pos: 'Básico',
-      ordenes: '30/día',
+      ordenes: '1,000/mes',
       inventario: 'Básico',
       reportes: 'Básicos',
       whatsapp: false,
-      delivery: false,
       api: false,
       soporte: 'Email',
       sla: false,
@@ -85,7 +85,6 @@ const plans = [
       inventario: 'Avanzado',
       reportes: 'Diarios',
       whatsapp: 'Incluido',
-      delivery: false,
       api: false,
       soporte: 'Prioritario',
       sla: false,
@@ -113,7 +112,6 @@ const plans = [
       inventario: 'Predicción',
       reportes: 'Analytics avanzado',
       whatsapp: 'Bot + IA',
-      delivery: 'Incluidas',
       api: 'Incluida',
       soporte: 'Prioritario',
       sla: false,
@@ -141,7 +139,6 @@ const plans = [
       inventario: 'Predicción + Custom',
       reportes: 'Analytics + BI',
       whatsapp: 'Personalizado',
-      delivery: 'Custom',
       api: 'Prioritaria',
       soporte: 'Dedicado 24/7',
       sla: '99.9% garantizado',
@@ -175,7 +172,6 @@ const comparisonFeatures = [
     icon: Zap,
     features: [
       { name: 'WhatsApp Bot', key: 'whatsapp', tooltip: 'Bot automatizado para pedidos por WhatsApp' },
-      { name: 'Integraciones delivery', key: 'delivery', tooltip: 'Conexión con apps de delivery' },
       { name: 'API externa', key: 'api', tooltip: 'Acceso programático a la plataforma' },
     ],
   },
@@ -348,7 +344,12 @@ export default function PlanesPage() {
     }
 
     if (planId === 'enterprise') {
-      window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+      // Mensaje con Ref EO (fuente/intencion/campana) + evento Contact del pixel.
+      openWhatsApp({
+        intent: 'plan_enterprise',
+        text: 'Hola, me interesa el plan Enterprise',
+        source: 'precios_enterprise',
+      })
       return
     }
 
@@ -871,28 +872,6 @@ export default function PlanesPage() {
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                className="bg-white rounded-xl shadow-soft p-6"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <Plug className="w-6 h-6 text-primary-orange" />
-                  <h3 className="text-xl font-bold">Integraciones</h3>
-                </div>
-                <ul className="space-y-3 text-neutral-700">
-                  <li className="flex items-start gap-2">
-                    <span className="font-semibold text-purple-600 min-w-[80px]">Pro:</span>
-                    <span>Marketplaces y delivery listos para usar + API</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
-                    <span>Integraciones a medida, prioridades y webhooks dedicados</span>
-                  </li>
-                </ul>
-              </motion.div>
-
-              <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -1010,10 +989,10 @@ export default function PlanesPage() {
                 compromiso.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <a
-                  href="https://wa.me/526672729302?text=Hola,%20necesito%20ayuda%20para%20elegir%20un%20plan"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <WhatsAppLink
+                  intent="asesoria_plan"
+                  text="Hola, necesito ayuda para elegir un plan"
+                  source="precios_bottom_cta"
                   className={buttonVariants({
                     size: 'lg',
                     className: "bg-white text-neutral-900 hover:bg-neutral-100 cursor-pointer"
@@ -1027,7 +1006,7 @@ export default function PlanesPage() {
                   }}
                 >
                   Hablar con Ventas
-                </a>
+                </WhatsAppLink>
                 <Link href="/terminos-condiciones">
                   <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10 w-full sm:w-auto">
                     Ver Términos y Condiciones

@@ -1,6 +1,7 @@
 'use client'
 
 
+import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button } from '@/components/ui/button'
@@ -35,7 +36,7 @@ const faqs = [
       { q: '¿Cómo se realiza el pago de la suscripción?', a: 'Aceptamos tarjeta de crédito, débito o transferencia bancaria. La factura se emite automáticamente cada mes.' },
       { q: '¿Puedo cambiar de plan cuando quiera?', a: 'Sí. Puedes subir o bajar de plan sin penalización; los cambios se aplican en tu siguiente ciclo de facturación.' },
       { q: '¿Ofrecen periodo de prueba?', a: 'Sí. Todos los planes pagos incluyen 14 días gratuitos sin tarjeta requerida.' },
-      { q: '¿Hay comisiones por transacción?', a: 'No cobramos comisiones sobre tus ventas. Solo aplican las tarifas del procesador de pagos que elijas (ej. Stripe o Mercado Pago).' },
+      { q: '¿Hay comisiones por transacción?', a: 'No cobramos comisiones sobre tus ventas. Solo aplican las tarifas del procesador de pagos que elijas (ej. Stripe).' },
       { q: '¿Qué incluye el plan Free?', a: 'Incluye un restaurante y una sucursal, pedidos por QR ilimitados, reportes básicos y soporte por correo electrónico.' },
       { q: '¿Puedo solicitar facturas fiscales?', a: 'Sí, el sistema genera facturas electrónicas (CFDI 4.0 en México) y las envía automáticamente al correo del cliente.' },
       { q: '¿Puedo pagar anualmente?', a: 'Sí. Los planes anuales tienen 15 % de descuento y soporte prioritario.' },
@@ -78,7 +79,7 @@ const faqs = [
       { q: '¿Cómo cierro una caja?', a: 'Selecciona “Cerrar caja” y el sistema genera automáticamente el reporte de diferencias, totales y propinas. Este puede exportarse o imprimirse.' },
       { q: '¿Puedo usar varias cajas en una sucursal?', a: 'Sí. Cada cajero puede tener su caja independiente para facilitar control y auditoría.' },
       { q: '¿Se pueden registrar egresos manuales?', a: 'Sí, por ejemplo para compras menores o devoluciones. El sistema los resta automáticamente del balance.' },
-      { q: '¿Puedo usar terminal de pago físico?', a: 'Sí. Integraciones con Stripe Terminal o Mercado Pago Point permiten registrar pagos automáticos en la caja.' },
+      { q: '¿Puedo usar terminal de pago físico?', a: 'Sí. Integraciones con Stripe Terminal permiten registrar pagos automáticos en la caja.' },
       { q: '¿Cómo gestiono propinas?', a: 'Las propinas se pueden distribuir automáticamente entre personal o registrar manualmente por caja o por ticket.' },
     ],
   },
@@ -542,15 +543,15 @@ export default function CentroAyuda() {
               y ayudarte a digitalizar tu restaurante.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="https://wa.me/526672729302?text=Hola,%20tengo%20una%20pregunta%20sobre%20EasyOrder"
-                target="_blank"
-                rel="noopener noreferrer"
+              <WhatsAppLink
+                intent="pregunta_ayuda"
+                text="Hola, tengo una pregunta sobre easy order"
+                source="centro_ayuda_asesor"
               >
                 <Button size="lg">
                   Hablar con un Asesor
                 </Button>
-              </a>
+              </WhatsAppLink>
             </div>
           </div>
         </motion.div>

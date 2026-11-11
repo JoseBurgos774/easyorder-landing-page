@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
               className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/90 px-4 py-1.5 text-xs font-semibold text-orange-600 shadow-sm"
             >
               <KeyRound className="h-3.5 w-3.5" />
-              EasyOrder
+              easy order
             </Link>
           </div>
 
@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
 
           <p className="mt-4 max-w-xl text-base text-neutral-700 md:text-lg">
             Enviaremos un enlace seguro a tu correo para restablecer tu
-            contrasena y volver a operar sin interrupciones.
+            contraseña y volver a operar sin interrupciones.
           </p>
         </motion.section>
 
@@ -113,10 +113,10 @@ export default function ForgotPasswordPage() {
                       Seguridad de Cuenta
                     </p>
                     <h2 className="mt-2 text-3xl font-bold text-neutral-900">
-                      Recuperar contrasena
+                      Recuperar contraseña
                     </h2>
                     <p className="mt-1 text-sm text-neutral-600">
-                      Ingresa el correo de tu cuenta de dueno para continuar.
+                      Ingresa el correo de tu cuenta de dueño para continuar.
                     </p>
                   </div>
 
@@ -169,7 +169,7 @@ export default function ForgotPasswordPage() {
                     Revisa tu correo
                   </h2>
                   <p className="mt-3 text-sm text-neutral-600">
-                    Si el correo esta registrado como dueno, recibirás un enlace
+                    Si el correo esta registrado como dueño, recibirás un enlace
                     de recuperacion valido por 30 minutos.
                   </p>
                   <p className="mt-2 text-sm font-semibold text-primary-orange">

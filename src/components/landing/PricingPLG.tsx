@@ -13,6 +13,7 @@ import {
 import { trackSignupStarted, trackLandingSectionViewed, trackFeatureUsed } from '@/lib/rybbit-tracking'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
+import { openWhatsApp } from '@/lib/whatsapp'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
@@ -96,7 +97,6 @@ const plans = [
       { text: '30 usuarios', included: true },
       { text: 'Detección de irregularidades', included: true },
       { text: 'WhatsApp Bot + IA', included: true },
-      { text: 'Integraciones delivery', included: true },
     ],
     note: 'Todo lo de Plus + herramientas avanzadas',
   },
@@ -116,7 +116,6 @@ const plans = [
       { text: 'Sistema con disponibilidad garantizada', included: true },
       { text: 'Soporte 24/7 dedicado', included: true },
       { text: 'Te dejamos listo para operar', included: true },
-      { text: 'Integraciones a medida', included: true },
       { text: 'Servidor dedicado', included: true },
       { text: 'Conexión con tus sistemas', included: true },
     ],
@@ -235,7 +234,12 @@ export default function PricingPLG() {
         value: 200,
         source: 'pricing_plg',
       })
-      window.location.href = 'https://wa.me/526672729302?text=Hola,%20me%20interesa%20el%20plan%20Enterprise'
+      // Mensaje dinamico (fuente + intencion) y evento Contact del pixel.
+      openWhatsApp({
+        intent: 'plan_enterprise',
+        text: 'Hola, me interesa el plan Enterprise',
+        source: 'pricing_enterprise',
+      })
       return
     }
 
