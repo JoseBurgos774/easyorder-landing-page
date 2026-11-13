@@ -1,0 +1,73 @@
+name: Deploy to Railway (produccion)
+
+# CD de produccion en Railway, EN PARALELO al deploy de AWS. No lo reemplaza: el push a
+# `main` dispara los dos workflows, cada uno a su destino.
+#
+#   - Amplify (deploy-amplify.yml)
+#   - este: railway up --service <servicio> (Railway)
+#
+# Railway no emite tokens OIDC, por eso el token va por `env` desde los secrets del repo.
+#
+# Secrets necesarios (Settings -> Actions -> Secrets del repo en Gitea):
+#   RAILWAY_TOKEN_PROD   project token del proyecto/ambiente de PRODUCCION en Railway.
+#                        Es por proyecto + ambiente: no sirve el de dev ni el de stage.
+# Variables (Settings -> Actions -> Variables), no son secretos:
+#   RAILWAY_SERVICE_PROD nombre o ID del servicio de produccion en Railway. Se exige
+#                        explicito, sin default, para no desplegar a un servicio equivocado
+#                        por un nombre adivinado. Sugerido: easyorder-landing-page
+# Mientras falte el token o la variable, el job falla con ::error:: a proposito.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: railway-easyorder-landing-page-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Railway up (produccion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout del codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Instalar Railway CLI
+        run: npm i -g @railway/cli
+
+      - name: Desplegar en Railway
+        env:
+          REF_CTX: ${{ gitea.ref_name }}
+          RAILWAY_TOKEN_PROD: ${{ secrets.RAILWAY_TOKEN_PROD }}
+          RAILWAY_SERVICE_PROD: ${{ vars.RAILWAY_SERVICE_PROD }}
+        run: |
+          set -e
+          REF="${REF_CTX:-$GITHUB_REF_NAME}"
+          if [ -z "$REF" ]; then
+            echo "::error::No se pudo resolver la rama que disparo el workflow."
+            exit 1
+          fi
+          if [ "$REF" != "main" ]; then
+            echo "::error::Este workflow solo despliega main; este run viene de $REF."
+            exit 1
+          fi
+          if [ -z "${RAILWAY_TOKEN_PROD:-}" ]; then
+            echo "::error::Falta el secret RAILWAY_TOKEN_PROD: project token del ambiente de produccion."
+            exit 1
+          fi
+          if [ -z "${RAILWAY_SERVICE_PROD:-}" ]; then
+            echo "::error::Falta la variable RAILWAY_SERVICE_PROD: nombre o ID del servicio de produccion (sugerido: easyorder-landing-page)."
+            exit 1
+          fi
+          MSG="$(git log -1 --pretty=%s)"
+          echo "Desplegando $RAILWAY_SERVICE_PROD (produccion): $MSG"
+          RAILWAY_TOKEN="$RAILWAY_TOKEN_PROD" railway up --service "$RAILWAY_SERVICE_PROD" --detach --message "$MSG"
