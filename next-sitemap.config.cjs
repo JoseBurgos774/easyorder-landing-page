@@ -24,6 +24,8 @@ module.exports = {
     "/landing/*",
     // /capacitacion redirige al home (página oculta): fuera del sitemap.
     "/capacitacion",
+    // /proximamente redirige a /funciones (página retirada): fuera del sitemap.
+    "/proximamente",
   ],
   // hreflang en-US removido: no existe ruta /en; declararlo generaba
   // alternates rotos en cada URL del sitemap (penalizacion de hreflang).

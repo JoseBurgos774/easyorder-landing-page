@@ -13,7 +13,6 @@ import HowItWorks from '@/components/landing/HowItWorks'
 import PricingPLG from '@/components/landing/PricingPLG'
 import ProblemSolution from '@/components/landing/ProblemSolution'
 import SegmentTabs from '@/components/landing/SegmentTabs'
-import SuccessStories from '@/components/landing/SuccessStories'
 
 export default function HomePage() {
   useScrollTracking()
@@ -35,9 +34,6 @@ export default function HomePage() {
         </SectionTracker>
         <SectionTracker sectionKey="segment_tabs" order={4}>
           <SegmentTabs />
-        </SectionTracker>
-        <SectionTracker sectionKey="success_stories" order={5}>
-          <SuccessStories />
         </SectionTracker>
         <SectionTracker sectionKey="pricing" order={7}>
           <PricingPLG />
