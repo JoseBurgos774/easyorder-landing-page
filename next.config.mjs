@@ -19,12 +19,21 @@ const nextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   // /capacitacion queda oculto (accesos comentados en Navbar/Footer): el acceso
   // directo por URL redirige al centro de ayuda. El archivo se mantiene intacto.
+  //
+  // /proximamente queda retirada: el roadmap de funcionalidades vive ahora en
+  // /funciones. El redirect es permanente (308) para consolidar el SEO en la
+  // pagina vigente. El archivo se mantiene intacto, igual que /capacitacion.
   async redirects() {
     return [
       {
         source: "/capacitacion",
         destination: "/centro-de-ayuda",
         permanent: false,
+      },
+      {
+        source: "/proximamente",
+        destination: "/funciones",
+        permanent: true,
       },
     ];
   },
