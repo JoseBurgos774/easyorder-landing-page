@@ -38,7 +38,6 @@ const segments = [
     ],
     stats: { orders: '150+', time: '8 min', happy: '98%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/MENU%CC%81+INTERACTIVO+LP+CS.mp4',
-    testimonial: '"Antes perdía pedidos en las horas pico. Ahora todo fluye automático."',
   },
   {
     id: 'fonda',
@@ -58,7 +57,6 @@ const segments = [
     ],
     stats: { orders: '80+', time: '10 min', happy: '97%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ACTUALIZA+EL+MENU%CC%81+LP+CS.mp4',
-    testimonial: '"Ahora sé exactamente cuánto gano con cada guisado."',
   },
   {
     id: 'mariscos',
@@ -78,7 +76,6 @@ const segments = [
     ],
     stats: { orders: '60+', time: '12 min', happy: '96%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/INSUMOS+LP+CS.mp4',
-    testimonial: '"El control de inventario me salvó de tirar mercancía."',
   },
   {
     id: 'cafeteria',
@@ -98,7 +95,6 @@ const segments = [
     ],
     stats: { orders: '100+', time: '9 min', happy: '99%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ASIGNACIO%CC%81N+DE+MESAS+LP+CS.mp4',
-    testimonial: '"Mis clientes aman pagar desde su mesa. Y yo amo el cierre rápido."',
   },
 ]
 
@@ -314,10 +310,6 @@ export default function SegmentTabs() {
                   <p className="text-xs text-neutral-500">satisfacción</p>
                 </div>
               </div>
-
-              <blockquote className="border-l-4 border-primary-orange pl-4 mb-6 md:mb-8">
-                <p className="text-neutral-600 italic text-sm md:text-base">{currentSegment.testimonial}</p>
-              </blockquote>
 
               <Button asChild size="lg" className="group w-full sm:w-auto">
                 <a href="/auth" onClick={(e) => { e.preventDefault(); handleCTAClick() }}>

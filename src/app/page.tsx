@@ -13,7 +13,10 @@ import HowItWorks from '@/components/landing/HowItWorks'
 import PricingPLG from '@/components/landing/PricingPLG'
 import ProblemSolution from '@/components/landing/ProblemSolution'
 import SegmentTabs from '@/components/landing/SegmentTabs'
-import SuccessStories from '@/components/landing/SuccessStories'
+// RETIRO-TESTIMONIOS (2026-11-18) — seccion "Casos de Exito" desactivada: sus
+// tres casos eran negocios, duenos y metricas inventadas. El componente se
+// conserva en el repo, pero no debe volver a montarse.
+// import SuccessStories from '@/components/landing/SuccessStories'
 
 export default function HomePage() {
   useScrollTracking()
@@ -36,9 +39,15 @@ export default function HomePage() {
         <SectionTracker sectionKey="segment_tabs" order={4}>
           <SegmentTabs />
         </SectionTracker>
+        {/* order 5 y 6 no se renumeran: los valores 7, 8 y 9 conservan la serie
+            historica de section_order en Rybbit.
+
+            RETIRO-TESTIMONIOS: la seccion 5 no se monta porque su contenido era
+            prueba social inventada. El componente sigue en el repo, inutilizado:
         <SectionTracker sectionKey="success_stories" order={5}>
           <SuccessStories />
         </SectionTracker>
+        */}
         <SectionTracker sectionKey="pricing" order={7}>
           <PricingPLG />
         </SectionTracker>

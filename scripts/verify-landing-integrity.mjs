@@ -76,6 +76,78 @@ const FORBIDDEN_PATHS = [
 
 const FORBIDDEN_ASSET_REFS = /@\/assets\/logos\/(Clip_logo|didi_food|facturama|mercado_pago|open_table|rappi|uber_eats|whatsapp)|\/integraciones\//i
 
+// RETIRO-TESTIMONIOS — La landing publicaba prueba social inventada: negocios,
+// duenos y metricas que no correspondian a ningun cliente. Este guard falla si
+// vuelve cualquiera de los dos conjuntos (los casos de exito de la home y los
+// testimonios del componente huerfano), las cuatro citas sin atribucion de
+// SegmentTabs, o un enlace a /proximamente.
+//
+// Los dos componentes NO se borran: se conservan en el repo, inutilizados. Por
+// eso el guard no prohibe que existan (seria absurdo, se contradiria con la
+// decision de conservarlos): prohibe que se VUELVAN A IMPORTAR, y los salta al
+// buscar el contenido fabricado. Si se importan, el contenido vuelve al aire.
+//
+// La lista de escaneo es PROPIA y no SCAN_TARGETS: src/components/sections
+// menciona plataformas de terceros de forma legitima en secciones legacy, y
+// arrastrar FORBIDDEN_PLATFORMS hasta ahi romperia el guard de EASY-2754.
+//
+// Incluye el documento del agente de chat web porque ahi vivia el mismo
+// contenido fabricado, servido al visitante como "historias con metricas reales".
+const SOCIAL_SCAN_TARGETS = [
+  'src/app',
+  'src/components/landing',
+  'src/components/sections',
+  'src/components/shared',
+  'Docs/12-Web-Chat-Agent/02-Comercial/Casos-de-Exito.md',
+]
+
+// El documento del agente es Markdown, que SCAN_EXT no cubre.
+const SOCIAL_SCAN_EXT = new Set([...SCAN_EXT, '.md'])
+
+// Archivos conservados a proposito: contienen el contenido fabricado y su propio
+// nombre, asi que se saltan al escanear. Lo que no se permite es importarlos.
+const ARCHIVED_SOCIAL_FILES = new Set([
+  'src/components/landing/SuccessStories.tsx',
+  'src/components/sections/Testimonials.tsx',
+])
+
+const FORBIDDEN_IMPORTS = [
+  { label: 'SuccessStories (seccion de casos de exito retirada)', re: /components\/landing\/SuccessStories/ },
+  { label: 'sections/Testimonials (testimonios retirados)', re: /components\/sections\/Testimonials/ },
+]
+
+
+const FORBIDDEN_SOCIAL_PROOF = [
+  // Casos de exito de la home (SuccessStories.tsx)
+  { label: 'Taquería El Patrón', re: /Taquer[ií]a\s+El\s+Patr[oó]n/i },
+  { label: 'Fonda Doña Mary', re: /Fonda\s+Do[ñn]a\s+Mary/i },
+  { label: 'Mariscos El Puerto', re: /Mariscos\s+El\s+Puerto/i },
+  { label: 'Carlos Mendoza', re: /Carlos\s+Mendoza/i },
+  { label: 'Roberto Sánchez', re: /Roberto\s+S[aá]nchez/i },
+  // Testimonios del componente huerfano (sections/Testimonials.tsx)
+  { label: 'Taquería Los Compadres', re: /Taquer[ií]a\s+Los\s+Compadres/i },
+  { label: 'Bistro 88', re: /\bBistro\s+88\b/i },
+  { label: 'Grupo Gastronómico DF', re: /Grupo\s+Gastron[oó]mico\s+DF/i },
+  { label: 'Carlos Rodríguez', re: /Carlos\s+Rodr[ií]guez/i },
+  { label: 'María González', re: /Mar[ií]a\s+Gonz[aá]lez/i },
+  { label: 'Roberto Martínez', re: /Roberto\s+Mart[ií]nez/i },
+  { label: 'Ana Sofía López', re: /Ana\s+Sof[ií]a\s+L[oó]pez/i },
+  { label: 'Diego Fernández', re: /Diego\s+Fern[aá]ndez/i },
+  // Citas sin atribucion de SegmentTabs.tsx
+  { label: 'cita de pedidos en horas pico', re: /perd[ií]a\s+pedidos\s+en\s+las\s+horas\s+pico/i },
+  { label: 'cita de margen por guisado', re: /cu[aá]nto\s+gano\s+con\s+cada\s+guisado/i },
+  { label: 'cita de control de inventario', re: /control\s+de\s+inventario\s+me\s+salv[oó]/i },
+  { label: 'cita de pagar en la mesa', re: /aman\s+pagar\s+desde\s+su\s+mesa/i },
+]
+
+// /proximamente ya no debe enlazarse desde el sitio: el redirect de
+// next.config.mjs la manda al home, pero un enlace vivo volveria a anunciar
+// funciones que no existen. No se prohibe el token suelto porque next.config.mjs
+// (fuera de estos targets) lo necesita como `source` del redirect.
+const FORBIDDEN_ROUTE_LINKS = [
+  { label: 'enlace a /proximamente', re: /["']\/proximamente["'/]/ },
+]
+
 // EASY-2776 — El canal de verificacion/acceso es SMS: el codigo de 6 digitos
 // viaja por SMS, no por WhatsApp. Este guard evita que el copy viejo (que
 // atribuia la verificacion a WhatsApp) reaparezca en las superficies de
@@ -157,14 +229,14 @@ const FORBIDDEN_BOT_CLAIMS = [
   { label: 'herramienta whatsapp-bot', re: /whatsapp-bot/i },
 ]
 
-const walk = (abs, out = []) => {
+const walk = (abs, out = [], ext = SCAN_EXT) => {
   if (!existsSync(abs)) return out
   const st = statSync(abs)
   if (st.isFile()) {
-    if (SCAN_EXT.has(abs.slice(abs.lastIndexOf('.')))) out.push(abs)
+    if (ext.has(abs.slice(abs.lastIndexOf('.')))) out.push(abs)
     return out
   }
-  for (const entry of readdirSync(abs)) walk(join(abs, entry), out)
+  for (const entry of readdirSync(abs)) walk(join(abs, entry), out, ext)
   return out
 }
 
@@ -210,6 +282,15 @@ for (const target of BOT_SCAN_TARGETS) {
   const abs = join(ROOT, target)
   if (!existsSync(abs)) continue
   walk(abs, botFiles)
+}
+
+// RETIRO-TESTIMONIOS — superficies de marketing y el documento del agente de chat
+// web, donde vivia cargado el mismo contenido fabricado.
+const socialFiles = []
+for (const target of SOCIAL_SCAN_TARGETS) {
+  const abs = join(ROOT, target)
+  if (!existsSync(abs)) continue
+  walk(abs, socialFiles, SOCIAL_SCAN_EXT)
 }
 
 const problems = []
@@ -280,17 +361,46 @@ for (const file of botFiles) {
   })
 }
 
-if (files.length === 0 || channelFiles.length === 0) {
+// RETIRO-TESTIMONIOS — sin prueba social inventada ni enlaces a /proximamente.
+// Los archivos archivados se saltan: contienen el contenido fabricado a proposito
+// y quedan inutilizados, no eliminados.
+for (const file of socialFiles) {
+  const rel = relative(ROOT, file).replace(/\\/g, '/')
+  if (ARCHIVED_SOCIAL_FILES.has(rel)) continue
+  const lines = readFileSync(file, 'utf8').split(/\r?\n/)
+  const state = { inBlock: false }
+
+  lines.forEach((rawLine, idx) => {
+    const line = stripComments(rawLine, state)
+    for (const imp of FORBIDDEN_IMPORTS) {
+      if (imp.re.test(line)) {
+        problems.push(`[import] ${rel}:${idx + 1} — vuelve a importar ${imp.label}`)
+      }
+    }
+    for (const claim of FORBIDDEN_SOCIAL_PROOF) {
+      if (claim.re.test(line)) {
+        problems.push(`[prueba-social] ${rel}:${idx + 1} — testimonio o caso inventado "${claim.label}"`)
+      }
+    }
+    for (const link of FORBIDDEN_ROUTE_LINKS) {
+      if (link.re.test(line)) {
+        problems.push(`[ruta] ${rel}:${idx + 1} — ${link.label}`)
+      }
+    }
+  })
+}
+
+const scannedTotal = files.length + channelFiles.length + botFiles.length + socialFiles.length
+
+if (files.length === 0 || channelFiles.length === 0 || socialFiles.length === 0) {
   console.error('verify-landing-integrity: no se encontraron archivos a escanear (ruta equivocada?)')
   process.exit(2)
 }
 
 if (problems.length > 0) {
-  console.error('verify-landing-integrity: FALLO — la landing anuncia integraciones no disponibles:\n')
+  console.error('verify-landing-integrity: FALLO — el sitio publica contenido o rutas retiradas:\n')
   for (const p of problems) console.error('  - ' + p)
-  console.error(
-    `\n${problems.length} problema(s) en ${files.length + channelFiles.length + botFiles.length} archivo(s) escaneado(s).`,
-  )
+  console.error(`\n${problems.length} problema(s) en ${scannedTotal} archivo(s) escaneado(s).`)
   process.exit(1)
 }
 
@@ -298,6 +408,7 @@ console.log(
   `verify-landing-integrity: OK — ${files.length} archivo(s) sin plataformas no integradas ` +
     `ni la seccion "Conecta con las apps que ya usas"; ${channelFiles.length} archivo(s) de ` +
     `login/auth sin copy de verificacion por WhatsApp; ${botFiles.length} archivo(s) de ` +
-    `marketing/planes/capacitacion/docs sin la funcion WhatsApp Bot.`,
+    `marketing/planes/capacitacion/docs sin la funcion WhatsApp Bot; ${socialFiles.length} ` +
+    `archivo(s) sin testimonios inventados ni enlaces a /proximamente.`,
 )
 

@@ -2,6 +2,60 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Sin versión] - RETIRO-TESTIMONIOS
+
+### 🧹 Retiro de los testimonios fabricados y cierre de /proximamente
+
+La landing publicaba prueba social inventada: nombres, negocios y metricas que no
+correspondian a ningun cliente. Se retiro de las superficies vivas y se dejo
+`/proximamente` inalcanzable.
+
+- **Home**: fuera la seccion 5 "Casos de Éxito" (`SuccessStories.tsx`), con sus
+  tres negocios inventados, sus metricas (-92% de tiempo de cierre, -93% de
+  errores, +$8,000/mes, +35% de margen, -75% de desperdicio, -68% de merma) y la
+  barra de cierre (500+, 4.9/5, 97% de renovacion). Los `order` 7, 8 y 9 de
+  `SectionTracker` NO se renumeran: renumerar romperia la serie historica de
+  `section_order` en Rybbit.
+- **Segmentos** (`SegmentTabs.tsx`): fuera las cuatro citas sin atribucion que se
+  mostraban bajo cada segmento. Beneficios, stats y CTA no cambian.
+- **Componente huerfano** (`src/components/sections/Testimonials.tsx`): **se
+  conserva en el repo, inutilizado** (no se borra). Nunca estuvo importado en un
+  `page.tsx` y sigue sin estarlo; contiene cinco testimonios inventados y sus
+  metricas. Con el uso se va `trackTestimonialView` de `analytics.ts`, que no tenia
+  otros consumidores.
+- **Agente de chat web** (`Docs/12-Web-Chat-Agent/02-Comercial/Casos-de-Exito.md`):
+  el mismo contenido fabricado estaba cargado como guion del agente y descrito como
+  "3 historias con metricas reales" en `00-AGENT-INSTRUCTIONS.md`. El documento
+  queda como prohibicion explicita de citar casos o metricas de clientes, con la
+  prueba gratuita como alternativa.
+
+### 🔒 /proximamente deja de ser alcanzable
+
+- **Footer**: fuera los siete enlaces que apuntaban a `/proximamente` (Próximamente,
+  Integraciones, API, Acerca de, Blog, Carreras, Partners). Documentación pasa a
+  `/docs`, que es una pagina real. El footer ya solo enlaza destinos que resuelven.
+- **Ruta**: `next.config.mjs` redirige `/proximamente` a `/` con `permanent: true`.
+  Next emite **308** para `permanent: true`; desde `next.config` no se puede emitir
+  un 301 literal (haria falta un route handler, que no convive con `page.tsx`). 308
+  es permanente para Google, que es el motivo del pedido. Los archivos de la ruta se
+  conservan, igual que `/capacitacion` y `/deprecated`.
+- **Sitemap**: `/proximamente` se agrego a `exclude` en `next-sitemap.config.cjs`.
+  Sin eso la URL seguia publicada en `sitemap-0.xml` y la redireccion no la sacaba
+  del indice.
+
+#### Verificación
+- `scripts/verify-landing-integrity.mjs` falla si alguien vuelve a importar
+  `SuccessStories` o `sections/Testimonials` (los dos archivos se conservan en el
+  repo, inutilizados), si reaparecen los nombres o las citas inventadas en las
+  superficies de marketing y del agente de chat, o si algun enlace del sitio apunta
+  a `/proximamente`.
+
+#### Pendiente de decisión de negocio
+- Las cifras agregadas sin fuente (500+ restaurantes, 4.9/5, 97% de renovacion)
+  siguen en el hero, el CTA final, Capacitación y los guiones de venta: no hay forma
+  de verificarlas ni de refutarlas desde el repo, y retirarlas es decision de
+  negocio. Lo mismo con los stats por segmento (150+ pedidos, 98% satisfaccion).
+
 ## [Sin versión] - RETIRO-WHATSAPP-BOT
 
 ### 🧹 Retiro de la función "WhatsApp Bot" / "Bot + IA"

@@ -154,7 +154,7 @@ Usa estos datos cuando necesites generar confianza:
 | Reduccion de errores | -85% |
 | Cierre del dia | De 2+ horas a 10 minutos |
 
-Consulta `02-Comercial/Casos-de-Exito.md` para historias especificas.
+`02-Comercial/Casos-de-Exito.md` explica por que NO hay historias de clientes que citar.
 
 ### Restricciones
 
@@ -191,7 +191,7 @@ Consulta `02-Comercial/Casos-de-Exito.md` para historias especificas.
 | `01-Producto/Comparativa-Competencia.md` | 7 diferenciadores, vs competidores, frases por escenario |
 | `01-Producto/Integraciones.md` | Delivery, pagos, WhatsApp, facturacion por plan |
 | `02-Comercial/Preguntas-Frecuentes.md` | Top 20 preguntas con respuestas listas |
-| `02-Comercial/Casos-de-Exito.md` | 3 historias con metricas reales |
+| `02-Comercial/Casos-de-Exito.md` | No hay casos que citar: prohibe inventarlos y ofrece la prueba gratuita |
 | `02-Comercial/Garantias-y-Confianza.md` | Garantias, seguridad, prueba social |
 | `03-Conversacion/Flujos-de-Chat.md` | Arboles de decision por tipo de consulta |
 | `03-Conversacion/Frases-CTA.md` | Frases naturales para invitar a la accion |

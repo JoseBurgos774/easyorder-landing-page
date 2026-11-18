@@ -41,6 +41,16 @@ const nextConfig = {
         destination: "/precios",
         permanent: false,
       },
+      {
+        // 2026-11-18: /proximamente anunciaba funciones que no existen y era la
+        // unica salida de siete enlaces del footer. Redireccion permanente a la
+        // home. Next emite 308 para `permanent: true` (marcado permanente por
+        // Google, equivalente a 301); desde next.config no se puede emitir 301.
+        // Los componentes se conservan, igual que en /capacitacion y /deprecated.
+        source: "/proximamente",
+        destination: "/",
+        permanent: true,
+      },
     ];
   },
 };

@@ -16,6 +16,14 @@
   (`vite.config.js`, `index.html`, `src/App.jsx`, `src/App.css`). Estan
   ARCHIVADOS/muertos (el `.gitignore` los marca como "Legacy Vite files"). El app
   vigente es Next.js en `src/app`; NO edites los archivos Vite legacy.
+- Prueba social: **no se publican testimonios, casos de exito ni metricas de
+  clientes** porque no hay ninguno documentado ni medido. `SuccessStories.tsx` y
+  `src/components/sections/Testimonials.tsx` **se conservan en el repo pero
+  inutilizados**: su import y su montaje estan comentados en `src/app/page.tsx` y
+  `verify-landing-integrity.mjs` falla si alguien los vuelve a importar. No los
+  borres ni los vuelvas a montar: son la referencia de lo que no se debe publicar.
+  `/proximamente` redirige al home y esta fuera del sitemap; los archivos de la
+  ruta tambien se conservan.
 - Variables de entorno: convencion Next. `NEXT_PUBLIC_*` para lo que llega al
   browser; el resto server-side. Nunca hardcodees keys ni secretos.
 - Comandos: dev `npm run dev` (`next dev --turbopack -p 3002`) | build
@@ -80,8 +88,9 @@
 - SI hay `npm test`: corre en cadena los guards **estaticos** de `scripts/`
   (no hay runner unitario — no inventes Vitest para esto):
   1. `scripts/verify-landing-integrity.mjs` — plataformas no integradas, la
-     seccion retirada, el copy de bot y el canal de verificacion (EASY-2754 /
-     EASY-2776).
+     seccion retirada, el copy de bot, el canal de verificacion (EASY-2754 /
+     EASY-2776), los testimonios retirados (RETIRO-TESTIMONIOS) y los enlaces a
+     `/proximamente`.
   2. `scripts/verify-brand-consistency.mjs` — la marca se escribe siempre
      "easy order".
   3. `scripts/verify-easy-2830.mjs` — verificacion de cuenta tras el pago:

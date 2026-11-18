@@ -17,26 +17,19 @@ const footerSections = {
       { label: 'Características', href: '/#caracteristicas' },
       { label: 'Precios', href: '/precios' },
       { label: 'Funciones', href: '/funciones' },
-      { label: 'Próximamente', href: '/proximamente' },
-      { label: 'Integraciones', href: '/proximamente' },
-      { label: 'API', href: '/proximamente' },
     ],
   },
   empresa: {
     title: 'Empresa',
     links: [
-      { label: 'Acerca de', href: '/proximamente' },
-      { label: 'Blog', href: '/proximamente' },
-      { label: 'Carreras', href: '/proximamente' },
       { label: 'Contacto', href: 'https://wa.me/526672729302' },
-      { label: 'Partners', href: '/proximamente' },
     ],
   },
   recursos: {
     title: 'Autoservicio',
     links: [
       { label: 'Centro de Ayuda', href: '/centro-de-ayuda' },
-      { label: 'Documentación', href: '/proximamente' },
+      { label: 'Documentación', href: '/docs' },
       // { label: 'Centro de Capacitación', href: '/capacitacion' },
       { label: 'Status', href: '/status' },
       { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
