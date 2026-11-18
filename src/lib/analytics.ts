@@ -44,15 +44,6 @@ export const trackFAQClick = (question: string, category: string) => {
   trackFBFAQClick(question, category);
 };
 
-// Tracking de testimonios
-export const trackTestimonialView = (testimonialName: string) => {
-  gtag.event({
-    action: "view_testimonial",
-    category: "Social Proof",
-    label: testimonialName,
-  });
-};
-
 // Tracking de descargas
 export const trackDownload = (fileType: string) => {
   gtag.event({
