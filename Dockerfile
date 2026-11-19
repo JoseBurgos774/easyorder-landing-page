@@ -6,6 +6,13 @@
 # Las NEXT_PUBLIC_* se declaran como ARG porque Next las inlinea EN EL BUILD; Railway expone
 # las variables del servicio como build args. Las de servidor van como variable del servicio.
 
+# Imagen de la app Next.js (SSR) para el ambiente de PRODUCCION en Railway.
+#
+# Railway construye esta imagen cuando se mergea el workflow deploy-railway-prod.yml. Sin
+# Dockerfile, el builder elegido (Railpack) intenta adivinar el provider y falla: en la raiz
+# hay un requirements.txt con paquetes de npm y las apps Next no exponen un start command
+# obvio.
+#
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
@@ -37,6 +44,9 @@ ARG NEXT_PUBLIC_MESERO_URL
 ARG NEXT_PUBLIC_STATUS_SERVICE_URL
 ARG NEXT_PUBLIC_STRIPE_SERVICE_URL
 ARG NEXT_PUBLIC_SUPPORT_SOCKET_URL
+ARG VITE_EMAILJS_PUBLIC_KEY
+ARG VITE_EMAILJS_SERVICE_ID
+ARG VITE_EMAILJS_TEMPLATE_ID
 
 ENV NEXT_PUBLIC_ADMINISTRACION_URL=$NEXT_PUBLIC_ADMINISTRACION_URL \
     NEXT_PUBLIC_ADMIN_URL=$NEXT_PUBLIC_ADMIN_URL \
@@ -73,6 +83,13 @@ RUN for v in NEXT_PUBLIC_AUTH_SERVICE_URL; do \
     done
 
 # Build en produccion: en development Next no minifica igual.
+    NEXT_PUBLIC_SUPPORT_SOCKET_URL=$NEXT_PUBLIC_SUPPORT_SOCKET_URL \
+    VITE_EMAILJS_PUBLIC_KEY=$VITE_EMAILJS_PUBLIC_KEY \
+    VITE_EMAILJS_SERVICE_ID=$VITE_EMAILJS_SERVICE_ID \
+    VITE_EMAILJS_TEMPLATE_ID=$VITE_EMAILJS_TEMPLATE_ID
+
+RUN if [ -z "$NEXT_PUBLIC_API_URL" ]; then echo "ERROR: falta el build arg NEXT_PUBLIC_API_URL"; exit 1; fi
+
 ENV NODE_ENV=production
 RUN npm run build
 
@@ -92,3 +109,9 @@ COPY --from=build /app/next.config.mjs ./next.config.mjs
 
 EXPOSE 3000
 CMD ["npx", "next", "start"]
+# output: standalone -> el server.js respeta el PORT de Railway.
+COPY --from=build /app/public ./public
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+EXPOSE 3000
+CMD ["node", "server.js"]

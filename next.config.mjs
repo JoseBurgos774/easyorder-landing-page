@@ -25,6 +25,10 @@ const nextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
   // /capacitacion queda oculto (accesos comentados en Navbar/Footer): el acceso
   // directo por URL redirige al centro de ayuda. El archivo se mantiene intacto.
+  //
+  // /proximamente queda retirada: el roadmap de funcionalidades vive ahora en
+  // /funciones. El redirect es permanente (308) para consolidar el SEO en la
+  // pagina vigente. El archivo se mantiene intacto, igual que /capacitacion.
   async redirects() {
     return [
       {
@@ -33,22 +37,8 @@ const nextConfig = {
         permanent: false,
       },
       {
-        // 2026-10-26: /deprecated renderizaba una lista de precios propia (la última
-        // que quedaba fuera del catálogo de core). Se retira del aire con redirección:
-        // el componente se conserva en el repo (no se borra), pero deja de ser una
-        // segunda fuente de precios visible para cualquiera.
-        source: "/deprecated",
-        destination: "/precios",
-        permanent: false,
-      },
-      {
-        // 2026-11-18: /proximamente anunciaba funciones que no existen y era la
-        // unica salida de siete enlaces del footer. Redireccion permanente a la
-        // home. Next emite 308 para `permanent: true` (marcado permanente por
-        // Google, equivalente a 301); desde next.config no se puede emitir 301.
-        // Los componentes se conservan, igual que en /capacitacion y /deprecated.
         source: "/proximamente",
-        destination: "/",
+        destination: "/funciones",
         permanent: true,
       },
     ];

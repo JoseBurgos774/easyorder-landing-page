@@ -52,8 +52,14 @@ const FORBIDDEN_PLATFORMS = [
   { label: 'WhatsApp Business', re: /\bWhatsApp\s*Business\b/i },
 ]
 
-// Texto exacto de la seccion retirada (normalizado sin espacios).
-const FORBIDDEN_SECTION_TEXT = 'Conecta con las apps que ya usas'
+// Textos exactos de las secciones retiradas (normalizados sin espacios).
+const FORBIDDEN_SECTION_TEXTS = [
+  'Conecta con las apps que ya usas',
+  // Seccion "Casos de exito" retirada: sus testimonios ya no existen.
+  'cierran tranquilos',
+  'Taquería El Patrón',
+  'Mariscos El Puerto',
+]
 
 // Frases genericas que anuncian integraciones/entregables inexistentes.
 const FORBIDDEN_CLAIMS = [
@@ -71,6 +77,7 @@ const FORBIDDEN_CLAIMS = [
 // que listarlo aqui.
 const FORBIDDEN_PATHS = [
   'src/components/landing/Integrations.tsx',
+  'src/components/landing/SuccessStories.tsx',
   'public/integraciones',
 ]
 
@@ -308,8 +315,10 @@ for (const file of files) {
 
   lines.forEach((line, idx) => {
     const normalized = line.replace(/\s+/g, ' ')
-    if (normalized.includes(FORBIDDEN_SECTION_TEXT)) {
-      problems.push(`[seccion] ${rel}:${idx + 1} — texto retirado "${FORBIDDEN_SECTION_TEXT}"`)
+    for (const text of FORBIDDEN_SECTION_TEXTS) {
+      if (normalized.includes(text)) {
+        problems.push(`[seccion] ${rel}:${idx + 1} — texto retirado "${text}"`)
+      }
     }
     for (const p of FORBIDDEN_PLATFORMS) {
       if (p.ignoreIf && p.ignoreIf.test(line)) continue
