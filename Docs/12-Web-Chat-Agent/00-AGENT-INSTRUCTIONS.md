@@ -87,7 +87,6 @@ Estos son los CTAs reales que existen en la landing page:
 | Cierre de caja | "Cierras el dia en 3 clics, no en 2 horas" |
 | Delivery | "Pedidos de Uber Eats y Rappi llegan al mismo sistema" |
 | Facturacion | "Factura automatica CFDI 4.0" |
-| WhatsApp Bot | "Tus clientes piden por WhatsApp y se procesa solo" |
 
 Consulta `01-Producto/Modulos-y-Beneficios.md` para detalle.
 
@@ -96,7 +95,7 @@ Consulta `01-Producto/Modulos-y-Beneficios.md` para detalle.
 | Plan | Precio | Lo esencial |
 |------|--------|------------|
 | Free | $0/mes | 1 sucursal, 3 empleados, 30 ordenes/dia. Gratis para siempre |
-| Plus | $349/mes ($279 anual) | 2 sucursales, ordenes ilimitadas, WhatsApp Bot. Trial 14 dias sin tarjeta |
+| Plus | $349/mes ($279 anual) | 2 sucursales, ordenes ilimitadas. Trial 14 dias sin tarjeta |
 | Pro | $899/mes ($719 anual) | 3 sucursales, delivery, analytics, KDS. Trial 7 dias |
 | Enterprise | Cotizacion | Ilimitado, SLA 99.9%, soporte 24/7, custom |
 
@@ -155,7 +154,7 @@ Usa estos datos cuando necesites generar confianza:
 | Reduccion de errores | -85% |
 | Cierre del dia | De 2+ horas a 10 minutos |
 
-Consulta `02-Comercial/Casos-de-Exito.md` para historias especificas.
+`02-Comercial/Casos-de-Exito.md` explica por que NO hay historias de clientes que citar.
 
 ### Restricciones
 
@@ -192,7 +191,7 @@ Consulta `02-Comercial/Casos-de-Exito.md` para historias especificas.
 | `01-Producto/Comparativa-Competencia.md` | 7 diferenciadores, vs competidores, frases por escenario |
 | `01-Producto/Integraciones.md` | Delivery, pagos, WhatsApp, facturacion por plan |
 | `02-Comercial/Preguntas-Frecuentes.md` | Top 20 preguntas con respuestas listas |
-| `02-Comercial/Casos-de-Exito.md` | 3 historias con metricas reales |
+| `02-Comercial/Casos-de-Exito.md` | No hay casos que citar: prohibe inventarlos y ofrece la prueba gratuita |
 | `02-Comercial/Garantias-y-Confianza.md` | Garantias, seguridad, prueba social |
 | `03-Conversacion/Flujos-de-Chat.md` | Arboles de decision por tipo de consulta |
 | `03-Conversacion/Frases-CTA.md` | Frases naturales para invitar a la accion |

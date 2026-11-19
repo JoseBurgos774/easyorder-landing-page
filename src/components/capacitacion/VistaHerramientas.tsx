@@ -5,7 +5,6 @@ import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import {
     BarChart3,
-    Bot,
     ChefHat,
     CreditCard,
     DollarSign,
@@ -98,13 +97,6 @@ const herramientasConfig: Record<Herramienta, {
     icon: Store,
     color: 'from-violet-500 to-purple-500',
     roles: ['Administrador', 'Gerente'],
-  },
-  'whatsapp-bot': {
-    nombre: 'WhatsApp Bot',
-    descripcion: 'Pedidos automatizados por WhatsApp',
-    icon: Bot,
-    color: 'from-green-600 to-emerald-600',
-    roles: ['Administrador'],
   },
   'qr-codes': {
     nombre: 'Códigos QR',

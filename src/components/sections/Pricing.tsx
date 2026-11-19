@@ -1,5 +1,17 @@
 'use client'
 
+/**
+ * Componente heredado (home antiguo).
+ *
+ * 2026-10-26: esta era la última lista de precios escrita en el código. La página
+ * que lo monta (`/deprecated`) está REDIRIGIDA a `/precios` en `next.config.mjs`, así
+ * que este componente ya no se renderiza en ninguna URL pública. Los montos de abajo
+ * NO son fuente de nada: los precios viven en la tabla `planes` de easyorder-core y
+ * la landing los pide por `/api/planes` (ver `src/lib/stripe.ts`).
+ *
+ * Se conserva (no se borra) por la regla del repo de no eliminar archivos.
+ */
+
 import { openWhatsApp } from '@/lib/whatsapp'
 import WhatsAppLink from '@/components/shared/WhatsAppLink'
 import { Button, buttonVariants } from '@/components/ui/button'

@@ -18,11 +18,20 @@ export interface RegisterOwnerExtras {
   stripeCustomerId?: string;
   /** open bag of extra metadata for future-proofing */
   metadata?: Record<string, unknown>;
+  /**
+   * EASY-2830: el flujo de compra necesita distinguir "esta cuenta ya está
+   * verificada" (hay que ir directo a cobrar) de un error de verdad. Por
+   * defecto se sigue lanzando, como siempre, para no cambiar el comportamiento
+   * del registro (hero, modal, /auth).
+   */
+  detectarYaVerificado?: boolean;
 }
 
 export interface RegisterResult {
   success: boolean;
   pendingVerification?: boolean;
+  /** Cuenta existente y ya verificada: no hay nada que verificar. */
+  yaVerificado?: boolean;
   correo?: string;
   message?: string;
 }
@@ -111,13 +120,6 @@ export async function loginWithGoogle(
   return (await res.json()) as GoogleLoginResponse;
 }
 
-export interface RegisterResult {
-  success: boolean;
-  pendingVerification?: boolean;
-  correo?: string;
-  message?: string;
-}
-
 export async function registerOwnerEmail(
   email: string,
   extras?: RegisterOwnerExtras,
@@ -179,6 +181,18 @@ export async function registerOwnerEmail(
       return {
         success: false,
         pendingVerification: true,
+        correo: correo || email,
+        message,
+      };
+    }
+
+    // 409 sin `PENDING_VERIFICATION` es, por contrato de auth-service, "el
+    // correo ya está registrado y verificado". Quien compra necesita saberlo
+    // para ir directo a cobrar en vez de quedarse con un error (EASY-2830).
+    if (extras?.detectarYaVerificado && res.status === 409 && /verificad/i.test(message)) {
+      return {
+        success: false,
+        yaVerificado: true,
         correo: correo || email,
         message,
       };

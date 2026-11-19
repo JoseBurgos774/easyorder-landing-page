@@ -59,8 +59,10 @@ NEXT_PUBLIC_SITE_URL=https://staging.easyorder.mx
 NEXT_PUBLIC_GA_ID=G-K7QHW7RJ6S
 NEXT_PUBLIC_FB_PIXEL_ID=1070934041749098
 
-# Servicios
-NEXT_PUBLIC_STRIPE_SERVICE_URL=https://stripe-staging.easyorder.mx
+# Servicios (servidor; ver Docs/04-Tecnica/Deployment/Variables-Pagos.md)
+STRIPE_SERVICE_URL=https://stripe-staging.easyorder.mx
+CORE_SERVICE_URL=https://api-staging.easyorder.mx
+INTERNAL_MICROSERVICES_SECRET=[secreto compartido con core y auth-service]
 
 # APIs (Opcional)
 FB_ACCESS_TOKEN=[tu token]
@@ -105,8 +107,10 @@ NEXT_PUBLIC_SITE_URL=https://easyorder.mx
 NEXT_PUBLIC_GA_ID=G-K7QHW7RJ6S
 NEXT_PUBLIC_FB_PIXEL_ID=1070934041749098
 
-# Servicios
-NEXT_PUBLIC_STRIPE_SERVICE_URL=https://stripe.easyorder.mx
+# Servicios (servidor; ver Docs/04-Tecnica/Deployment/Variables-Pagos.md)
+STRIPE_SERVICE_URL=https://stripe.easyorder.mx
+CORE_SERVICE_URL=https://api.easyorder.mx
+INTERNAL_MICROSERVICES_SECRET=[secreto compartido con core y auth-service]
 
 # Importante: Remover códigos de test
 # NO incluir: TEST86585 u otros test codes

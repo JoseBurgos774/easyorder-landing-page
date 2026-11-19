@@ -207,11 +207,13 @@ El script de Rybbit está configurado en `src/app/layout.tsx` con las siguientes
 | Problema/Solución | `problem_solution` | 2 |
 | Cómo Funciona | `how_it_works` | 3 |
 | Segmentos | `segment_tabs` | 4 |
-| Casos de Éxito | `success_stories` | 5 |
-| Integraciones | `integrations` | 6 |
 | Precios | `pricing` | 7 |
 | FAQ | `faq` | 8 |
 | CTA Final | `final_cta` | 9 |
+
+`success_stories` (5) e `integrations` (6) ya no existen: sus secciones se
+retiraron. Los `order` 7, 8 y 9 no se renumeran para no romper la serie historica
+de `section_order`.
 
 **Propiedades:**
 ```typescript

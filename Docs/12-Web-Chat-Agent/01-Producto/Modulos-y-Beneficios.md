@@ -20,7 +20,6 @@ Nunca hables de "modulos" ni de funciones tecnicas. Habla de lo que el restauran
 | Cierre de caja | "Cierras el dia en 3 clics, no en 2 horas" |
 | Integraciones delivery | "Los pedidos de Uber Eats y Rappi llegan al mismo sistema" |
 | Facturacion | "La factura sale automatica, CFDI 4.0" |
-| WhatsApp Bot | "Tus clientes piden por WhatsApp y el sistema lo procesa solo" |
 
 ---
 

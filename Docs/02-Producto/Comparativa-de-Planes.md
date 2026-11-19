@@ -43,8 +43,6 @@
 | Dashboards personalizados | ❌ | ❌ | ❌ | ✅ |
 | Business Intelligence | ❌ | ❌ | ❌ | ✅ |
 | **🤖 AUTOMATIZACIÓN** |
-| WhatsApp Bot básico | ❌ | ✅ | ✅ | ✅ |
-| WhatsApp Bot con IA | ❌ | ❌ | ✅ | ✅ |
 | Integración Uber Eats | ❌ | ❌ | ✅ | ✅ |
 | Integración Rappi | ❌ | ❌ | ✅ | ✅ |
 | Integración DiDi Food | ❌ | ❌ | ✅ | ✅ |
