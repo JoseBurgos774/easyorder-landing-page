@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   resetPasswordWithToken,
   validatePasswordResetToken,
@@ -20,18 +22,20 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 
 type TokenStatus = "loading" | "valid" | "invalid" | "expired";
 
-function validatePassword(password: string): string | null {
+function validatePassword(password: string, t: (k: string) => string): string | null {
   const trimmed = password.trim();
-  if (trimmed.length < 8) return "Debe tener al menos 8 caracteres.";
-  if (!/[A-Z]/.test(trimmed)) return "Debe contener al menos una mayuscula.";
-  if (!/[0-9]/.test(trimmed)) return "Debe contener al menos un numero.";
+  if (trimmed.length < 8) return t("errorMin8");
+  if (!/[A-Z]/.test(trimmed)) return t("errorUpper");
+  if (!/[0-9]/.test(trimmed)) return t("errorNumber");
   if (!/[@$!%*?&]/.test(trimmed)) {
-    return "Debe contener un caracter especial (@$!%*?&).";
+    return t("errorSpecial");
   }
   return null;
 }
 
 function ResetPasswordContent() {
+  const t = useTranslations('resetPassword')
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = useMemo(() => searchParams.get("token") || "", [searchParams]);
@@ -90,16 +94,16 @@ function ResetPasswordContent() {
     setError(null);
 
     if (!nueva || !confirmar) {
-      setError("Completa ambos campos.");
+      setError(t("errorBothFields"));
       return;
     }
 
     if (nueva.trim() !== confirmar.trim()) {
-      setError("Las contrasenas no coinciden.");
+      setError(t("errorMismatch"));
       return;
     }
 
-    const validationError = validatePassword(nueva);
+    const validationError = validatePassword(nueva, t);
     if (validationError) {
       setError(validationError);
       return;
@@ -123,7 +127,7 @@ function ResetPasswordContent() {
       const message =
         err instanceof Error
           ? err.message
-          : "No se pudo restablecer la contrasena.";
+          : t("errorGeneric");
       if (message.toLowerCase().includes("expir")) {
         setStatus("expired");
       } else if (
@@ -147,10 +151,10 @@ function ResetPasswordContent() {
             <Loader2 className="h-7 w-7 animate-spin" />
           </div>
           <h2 className="text-3xl font-bold text-neutral-900">
-            Verificando enlace...
+            {t('verifying')}
           </h2>
           <p className="mt-2 text-sm text-neutral-600">
-            Espera un momento mientras validamos tu solicitud.
+            {t('verifyingHint')}
           </p>
         </div>
       );
@@ -163,10 +167,10 @@ function ResetPasswordContent() {
             <ShieldAlert className="h-7 w-7" />
           </div>
           <h2 className="text-3xl font-bold text-neutral-900">
-            Enlace invalido
+            {t('invalidTitle')}
           </h2>
           <p className="mt-2 text-sm text-neutral-600">
-            El enlace no es valido o ya fue utilizado. Solicita uno nuevo.
+            {t('invalidHint')}
           </p>
         </div>
       );
@@ -179,10 +183,10 @@ function ResetPasswordContent() {
             <ShieldAlert className="h-7 w-7" />
           </div>
           <h2 className="text-3xl font-bold text-neutral-900">
-            Enlace expirado
+            {t('expiredTitle')}
           </h2>
           <p className="mt-2 text-sm text-neutral-600">
-            El enlace de recuperacion vencio. Solicita otro para continuar.
+            {t('expiredHint')}
           </p>
         </div>
       );
@@ -195,14 +199,14 @@ function ResetPasswordContent() {
             <CheckCircle2 className="h-7 w-7" />
           </div>
           <h2 className="text-3xl font-bold text-neutral-900">
-            Contrasena actualizada
+            {t('successTitle')}
           </h2>
           <p className="mt-2 text-sm text-neutral-600">
-            Tu cuenta ya tiene una nueva contrasena. Te redirigimos al login.
+            {t('successHint')}
           </p>
           {sesionesCerradas !== null && sesionesCerradas > 0 && (
             <p className="mt-2 text-sm font-semibold text-primary-orange">
-              Se cerraron {sesionesCerradas} sesion(es) activa(s).
+              {t('sessionsClosed', { count: sesionesCerradas })}
             </p>
           )}
         </div>
@@ -213,17 +217,17 @@ function ResetPasswordContent() {
       <>
         <div className="mb-6">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-orange">
-            Seguridad de Cuenta
+            {t('badge')}
           </p>
           <h2 className="mt-2 text-3xl font-bold text-neutral-900">
-            Nueva contrasena
+            {t('title')}
           </h2>
           <p className="mt-1 text-sm text-neutral-600">
-            Crea una contrasena robusta para proteger tu operacion.
+            {t('subtitle')}
           </p>
           {expiraEnMinutos !== null && (
             <p className="mt-2 text-xs font-semibold text-primary-orange">
-              El enlace expira en {expiraEnMinutos} minuto(s).
+              {t('expiresIn', { minutes: expiraEnMinutos })}
             </p>
           )}
         </div>
@@ -236,7 +240,7 @@ function ResetPasswordContent() {
               onChange={(event) =>
                 setNueva(event.target.value.replace(/\s/g, ""))
               }
-              placeholder="Nueva contrasena"
+              placeholder={t('newPassword')}
               className="h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 pr-12 text-sm text-neutral-900 outline-none transition focus:border-primary-orange focus:ring-2 focus:ring-orange-100"
               required
               autoFocus
@@ -261,7 +265,7 @@ function ResetPasswordContent() {
               onChange={(event) =>
                 setConfirmar(event.target.value.replace(/\s/g, ""))
               }
-              placeholder="Confirmar contrasena"
+              placeholder={t('confirmPassword')}
               className="h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 pr-12 text-sm text-neutral-900 outline-none transition focus:border-primary-orange focus:ring-2 focus:ring-orange-100"
               required
             />
@@ -283,17 +287,17 @@ function ResetPasswordContent() {
               - Minimo 8 caracteres
             </p>
             <p className={/[A-Z]/.test(nueva.trim()) ? "text-emerald-700" : ""}>
-              - Al menos una mayuscula
+              - {t('ruleUpper')}
             </p>
             <p className={/[0-9]/.test(nueva.trim()) ? "text-emerald-700" : ""}>
-              - Al menos un numero
+              - {t('ruleNumber')}
             </p>
             <p
               className={
                 /[@$!%*?&]/.test(nueva.trim()) ? "text-emerald-700" : ""
               }
             >
-              - Un caracter especial (@$!%*?&)
+              - {t('ruleSpecial')}
             </p>
           </div>
 
@@ -304,7 +308,7 @@ function ResetPasswordContent() {
               onChange={(event) => setCerrarSesiones(event.target.checked)}
               className="mt-1 h-4 w-4 rounded border-neutral-300 accent-primary-orange"
             />
-            <span>Cerrar sesiones en otros dispositivos por seguridad.</span>
+            <span>{t('closeSessions')}</span>
           </label>
 
           {error && (
@@ -318,7 +322,7 @@ function ResetPasswordContent() {
             disabled={cargando}
             className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {cargando ? "Guardando..." : "Restablecer contrasena"}
+            {cargando ? t('saving') : t('submit')}
           </button>
         </form>
       </>
@@ -393,7 +397,7 @@ function ResetPasswordContent() {
                   href="/forgot-password"
                   className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700"
                 >
-                  Solicitar nuevo enlace
+                  {t('requestNew')}
                 </Link>
               )}
 
@@ -403,7 +407,7 @@ function ResetPasswordContent() {
                   className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-700 transition hover:border-primary-orange hover:text-primary-orange"
                 >
                   <ArrowLeft className="h-4 w-4" />
-                  Volver al inicio de sesion
+                  {t('backToLogin')}
                 </Link>
               )}
             </div>
@@ -415,12 +419,13 @@ function ResetPasswordContent() {
 }
 
 function ResetPasswordFallback() {
+  const t = useTranslations('resetPassword')
   return (
     <main className="relative min-h-screen overflow-hidden bg-gradient-soft py-8 md:py-12 lg:py-0">
       <div className="relative z-10 mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-6xl items-center justify-center px-6 md:px-10">
         <div className="rounded-2xl border border-white/70 bg-white/90 px-8 py-6 text-center shadow-soft">
           <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary-orange" />
-          <p className="mt-3 text-sm text-neutral-600">Cargando...</p>
+          <p className="mt-3 text-sm text-neutral-600">{t('loading')}</p>
         </div>
       </div>
     </main>
@@ -428,6 +433,8 @@ function ResetPasswordFallback() {
 }
 
 export default function ResetPasswordPage() {
+  const t = useTranslations('resetPassword')
+
   return (
     <Suspense fallback={<ResetPasswordFallback />}>
       <ResetPasswordContent />

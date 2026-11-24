@@ -1,4 +1,6 @@
-"use client";
+"use client"
+
+import { useTranslations } from "next-intl";
 
 import type React from "react";
 
@@ -19,6 +21,8 @@ const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
 const CODE_LENGTH = 6;
 
 export default function VerifyEmailForm() {
+  const t = useTranslations('verifyEmail')
+
   const params = useSearchParams();
   const emailParam = params.get("email");
   const tokenParam = params.get("token");
@@ -163,15 +167,15 @@ export default function VerifyEmailForm() {
     const fullCode = digits.join("");
 
     if (!AUTH_URL) {
-      setError("No está configurada la URL del servicio de autenticación.");
+      setError(t("errors.authUrl"));
       return;
     }
     if (!email) {
-      setError("No se encontró el correo electrónico.");
+      setError(t("errors.emailMissing"));
       return;
     }
     if (fullCode.length !== CODE_LENGTH) {
-      setError("Ingresa el código completo de 6 dígitos.");
+      setError(t("errors.codeIncomplete"));
       return;
     }
 
@@ -188,13 +192,13 @@ export default function VerifyEmailForm() {
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
         throw new Error(
-          data?.mensaje || "El código ingresado es incorrecto o expiró.",
+          data?.mensaje || t("errors.codeInvalid"),
         );
       }
       setVerified(true);
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Ocurrió un error al verificar.";
+        err instanceof Error ? err.message : t("errors.verifyFailed");
       setError(msg);
       // Clear digits on error so user can retry
       setDigits(Array(CODE_LENGTH).fill(""));
@@ -207,7 +211,7 @@ export default function VerifyEmailForm() {
   const handleResend = async () => {
     if (!AUTH_URL || resendCooldown > 0) return;
     setError("");
-    setInfo("Reenviando código…");
+    setInfo(t("info.resending"));
     try {
       const body: Record<string, string> = {};
       if (email) {
@@ -215,7 +219,7 @@ export default function VerifyEmailForm() {
       } else if (tokenParam) {
         body.token = tokenParam;
       } else {
-        setError("No se encontró el correo para reenviar.");
+        setError(t("errors.emailMissingResend"));
         setInfo("");
         return;
       }
@@ -226,16 +230,16 @@ export default function VerifyEmailForm() {
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        throw new Error(data?.mensaje || "No fue posible reenviar el código.");
+        throw new Error(data?.mensaje || t("errors.resendFailed"));
       }
       setTimeLeft(900);
       setDigits(Array(CODE_LENGTH).fill(""));
       setResendCooldown(60);
-      setInfo("¡Nuevo código enviado! Revisa tu correo.");
+      setInfo(t("info.resendOk"));
       inputRefs.current[0]?.focus();
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : "Error reenviando código.";
+        err instanceof Error ? err.message : t("errors.resendError");
       setError(msg);
       setInfo("");
     }
@@ -298,7 +302,7 @@ export default function VerifyEmailForm() {
           </div>
 
           <h1 className="text-4xl font-black leading-tight text-neutral-900 md:text-5xl">
-            Solo falta un
+            {t('hero.lead')}
             <span
               style={{
                 background:
@@ -309,13 +313,12 @@ export default function VerifyEmailForm() {
               }}
             >
               {" "}
-              paso más.
+              {t('hero.tail')}
             </span>
           </h1>
 
           <p className="mt-4 max-w-xl text-base text-neutral-700 md:text-lg">
-            Ingresa el código de 6 dígitos que enviamos a tu correo para
-            verificar tu cuenta y comenzar a operar con easy order.
+            {t('hero.subtitle')}
           </p>
 
           <div className="mt-8 space-y-3">
@@ -330,11 +333,10 @@ export default function VerifyEmailForm() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-900">
-                  Verifica tu identidad
+                  {t('hero.cardTitle')}
                 </p>
                 <p className="mt-1 text-xs text-neutral-600 md:text-sm">
-                  El código fue enviado al correo que registraste. Revisa tu
-                  bandeja de entrada y la carpeta de spam.
+                  {t('hero.cardText')}
                 </p>
               </div>
             </motion.div>
@@ -356,22 +358,20 @@ export default function VerifyEmailForm() {
                     <CheckCircle2 className="h-7 w-7" />
                   </div>
                   <h2 className="text-3xl font-bold text-neutral-900">
-                    Correo verificado
+                    {t('success.title')}
                   </h2>
                   <p className="mt-3 text-sm text-neutral-600">
-                    Tu correo fue confirmado correctamente. Tu cuenta está lista
-                    para comenzar.
+                    {t('success.text')}
                   </p>
 
                   <div className="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3">
                     <p className="text-sm font-medium text-green-700">
-                      Activación completada
+                      {t('success.badge')}
                     </p>
                   </div>
 
                   <p className="mt-4 text-xs text-neutral-500">
-                    Usa la contraseña temporal que te enviamos por correo para
-                    iniciar sesión.
+                    {t('success.hint')}
                   </p>
 
                   <button
@@ -380,7 +380,7 @@ export default function VerifyEmailForm() {
                     }
                     className="mt-3 h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 inline-flex items-center justify-center gap-2"
                   >
-                    Continuar a Iniciar sesión
+                    {t('success.continue')}
                     <ArrowRight className="h-4 w-4" />
                   </button>
 
@@ -395,10 +395,10 @@ export default function VerifyEmailForm() {
                 <>
                   <div className="mb-6">
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-orange">
-                      Verificación de Cuenta
+                      {t('form.badge')}
                     </p>
                     <h2 className="mt-2 text-3xl font-bold text-neutral-900">
-                      Ingresa el código
+                      {t('form.title')}
                     </h2>
                     <p className="mt-1 text-sm text-neutral-600">
                       {maskedEmail ? (
@@ -409,7 +409,7 @@ export default function VerifyEmailForm() {
                           </span>
                         </>
                       ) : (
-                        "Revisa tu correo e ingresa el código de verificación."
+                        t('form.checkEmail')
                       )}
                     </p>
                   </div>
@@ -431,7 +431,7 @@ export default function VerifyEmailForm() {
                   <form onSubmit={handleVerify} className="space-y-4">
                     <div className="space-y-2">
                       <label className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                        Código de verificación
+                        {t('form.codeLabel')}
                       </label>
                       <div className="flex justify-center gap-2.5">
                         {digits.map((digit, i) => (
@@ -456,7 +456,7 @@ export default function VerifyEmailForm() {
                               focus:border-primary-orange focus:ring-2 focus:ring-orange-100
                               disabled:opacity-50 disabled:cursor-not-allowed
                               text-neutral-900`}
-                            aria-label={`Dígito ${i + 1}`}
+                            aria-label={t("form.digitLabel", { index: i + 1 })}
                           />
                         ))}
                       </div>
@@ -482,13 +482,13 @@ export default function VerifyEmailForm() {
                       }
                       className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                     >
-                      {isLoading ? "Verificando..." : "Verificar cuenta"}
+                      {isLoading ? t('form.verifying') : t('form.verify')}
                     </button>
                   </form>
 
                   {/* Resend */}
                   <div className="mt-5 flex items-center justify-center gap-2">
-                    <span className="text-sm text-neutral-500">¿No llegó?</span>
+                    <span className="text-sm text-neutral-500">{t('form.notArrived')}</span>
                     <button
                       type="button"
                       onClick={handleResend}
@@ -497,8 +497,8 @@ export default function VerifyEmailForm() {
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       {resendCooldown > 0
-                        ? `Reenviar en ${resendCooldown}s`
-                        : "Reenviar código"}
+                        ? t('form.resendIn', { seconds: resendCooldown })
+                        : t('form.resend')}
                     </button>
                   </div>
 
@@ -507,7 +507,7 @@ export default function VerifyEmailForm() {
                     className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700"
                   >
                     <ArrowLeft className="h-4 w-4" />
-                    Volver al inicio de sesión
+                    {t('form.backToLogin')}
                   </Link>
                 </>
               )}

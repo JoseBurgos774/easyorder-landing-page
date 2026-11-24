@@ -1,9 +1,13 @@
 'use client'
 
+import { useTranslations, useLocale } from 'next-intl'
+
 import { useState, useEffect } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 
 export default function StatusPage() {
+  const t = useTranslations('status')
+  const locale = useLocale()
   const [services, setServices] = useState<any[]>([])
   const [lastUpdated, setLastUpdated] = useState('')
   const [loading, setLoading] = useState(true)
@@ -12,11 +16,11 @@ export default function StatusPage() {
     process.env.NEXT_PUBLIC_STATUS_SERVICE_URL || 'http://localhost:3006'
 
   const descriptions: Record<string, string> = {
-    'API Principal': 'Servicios backend principales y API de easy order.',
-    'Autenticación': 'Servicio de inicio de sesión y gestión de usuarios.',
-    'Panel Admin': 'Panel de control para administradores y gerentes.',
-    'Panel Meseros': 'Módulo operativo para toma de pedidos y gestión en mesas.',
-    'Panel Clientes': 'Interfaz para clientes y pedidos digitales.',
+    'API Principal': t('services.api'),
+    'Autenticación': t('services.auth'),
+    'Panel Admin': t('services.admin'),
+    'Panel Meseros': t('services.waiters'),
+    'Panel Clientes': t('services.customers'),
   }
 
   async function loadStatus() {
@@ -44,17 +48,17 @@ export default function StatusPage() {
             ...service,
             uptime: service.uptime30d,
             description:
-              descriptions[service.name] || 'Servicio del ecosistema easy order',
+              descriptions[service.name] || t('services.fallback'),
             lastIncident: service.lastIncident
-              ? new Date(service.lastIncident).toLocaleString('es-MX')
-              : 'Ninguno reciente',
+              ? new Date(service.lastIncident).toLocaleString(locale)
+              : t('noIncidents'),
             daily
           }
         })
       )
 
       setServices(enriched)
-      setLastUpdated(new Date().toLocaleString('es-MX'))
+      setLastUpdated(new Date().toLocaleString(locale))
     } catch (error) {
       console.error('Error cargando el status:', error)
     } finally {
@@ -69,9 +73,9 @@ export default function StatusPage() {
   }, [])
 
   const statusIndicator: any = {
-    operational: { color: 'bg-[#FF8A5C]', label: 'Operativo' },
-    degraded: { color: 'bg-[#ffc107]', label: 'Degradado' },
-    offline: { color: 'bg-primary-red', label: 'Fuera de servicio' },
+    operational: { color: 'bg-[#FF8A5C]', label: t('statusOperational') },
+    degraded: { color: 'bg-[#ffc107]', label: t('statusDegraded') },
+    offline: { color: 'bg-primary-red', label: t('statusOffline') },
   }
 
   const avgUptime =
@@ -89,7 +93,7 @@ export default function StatusPage() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <p className="text-neutral-500 text-lg">Cargando estado del sistema...</p>
+        <p className="text-neutral-500 text-lg">{t('loading')}</p>
       </div>
     )
   }
@@ -104,20 +108,19 @@ export default function StatusPage() {
             </div>
 
             <h2 className="text-3xl font-bold text-neutral-900 mb-2">
-              Todos los sistemas{' '}
               {services.every(s => s.status === 'operational')
-                ? 'operativos'
-                : 'con incidencias'}
+                ? t('allOperational')
+                : t('withIncidents')}
             </h2>
 
             <p className="text-neutral-500 text-sm">
-              Última actualización: {lastUpdated}
+              {t('lastUpdated', { value: lastUpdated })}
             </p>
           </div>
         </div>
 
         <h3 className="text-xl font-bold text-primary-orange mb-6 text-center">
-          Estado de los servicios
+          {t('servicesTitle')}
         </h3>
 
         <div className="grid md:grid-cols-2 gap-6">
@@ -147,7 +150,7 @@ export default function StatusPage() {
 
                 <div className="text-right">
                   <p className="font-bold text-[#38BDF8]">{service.uptime}%</p>
-                  <p className="text-xs text-neutral-500">uptime (30 días)</p>
+                  <p className="text-xs text-neutral-500">{t('uptime30')}</p>
                 </div>
               </div>
 
@@ -174,20 +177,20 @@ export default function StatusPage() {
                       <div
                         key={j}
                         className="flex-1 h-6 rounded-sm bg-gray-200"
-                        title="Sin datos"
+                        title={t('noData')}
                       />
                     ))
                   )}
                 </div>
 
                 <div className="flex justify-between text-xs text-neutral-400 mt-2">
-                  <span>Hace 90 días</span>
-                  <span>Hoy</span>
+                  <span>{t('days90')}</span>
+                  <span>{t('today')}</span>
                 </div>
               </div>
 
               <p className="text-xs text-neutral-500">
-                Último incidente: {service.lastIncident}
+                {t('lastIncident', { value: service.lastIncident })}
               </p>
             </div>
           ))}
@@ -195,19 +198,19 @@ export default function StatusPage() {
 
         <div className="mt-16 bg-white rounded-xl shadow-soft p-8 text-center">
           <h3 className="text-xl font-bold text-primary-orange mb-8">
-            Rendimiento del sistema
+            {t('performanceTitle')}
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <p className="text-neutral-600 text-sm mb-1">
-                Disponibilidad promedio (30 días)
+                {t('avgAvailability')}
               </p>
               <p className="text-4xl font-bold text-neutral-900">{avgUptime}%</p>
             </div>
 
             <div>
-              <p className="text-neutral-600 text-sm mb-1">Incidentes activos</p>
+              <p className="text-neutral-600 text-sm mb-1">{t('activeIncidents')}</p>
               <p className="text-4xl font-bold text-neutral-900">
                 {totalIncidents}
               </p>
@@ -215,7 +218,7 @@ export default function StatusPage() {
 
             <div>
               <p className="text-neutral-600 text-sm mb-1">
-                Tiempo de respuesta promedio
+                {t('avgResponseTime')}
               </p>
               <p className="text-4xl font-bold text-neutral-900">~145ms</p>
             </div>

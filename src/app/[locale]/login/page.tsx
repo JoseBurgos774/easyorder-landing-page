@@ -13,6 +13,7 @@ import {
   claimWhatsAppSession,
   buildGoogleAuthUrl,
 } from "@/lib/api/auth";
+import { useTranslations } from "next-intl";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import PhoneCountrySelect from "@/components/auth/PhoneCountrySelect";
@@ -48,27 +49,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 // Este boton es independiente del de AuthLogin.tsx.
 const WHATSAPP_REGISTRO_HABILITADO = true
 
-const valueProps = [
-  {
-    title: "Control de tu restaurante",
-    description:
-      "Pedidos, mesas y cierre del día en un solo flujo dentro de easy order.",
-    icon: ChefHat,
-  },
-  {
-    title: "Operación al momento",
-    description: "Tu equipo entra rapido para seguir atendiendo sin pausas.",
-    icon: Sparkles,
-  },
-  {
-    title: "Experiencia easy order",
-    description:
-      "Misma experiencia visual para administración, cocina y meseros.",
-    icon: UtensilsCrossed,
-  },
-];
+const valuePropDefs = [
+  { key: 'v1', icon: ChefHat },
+  { key: 'v2', icon: Sparkles },
+  { key: 'v3', icon: UtensilsCrossed },
+] as const;
 
 export default function LoginPage() {
+  const t = useTranslations('login')
   const [correo, setCorreo] = useState(() =>
     typeof window === "undefined"
       ? ""
@@ -125,7 +113,7 @@ export default function LoginPage() {
       }
 
       setResolviendoPortal(false);
-      setError("Tu cuenta no tiene acceso configurado. Contacta soporte.");
+      setError(t("errors.noAccess"));
     },
     [getCurrentNextPath],
   );
@@ -201,7 +189,7 @@ export default function LoginPage() {
         await doRedirectByRole(response.usuario);
       } catch (err) {
         const message =
-          err instanceof Error ? err.message : "No se pudo iniciar sesion.";
+          err instanceof Error ? err.message : t("errors.loginFailed");
         setError(message);
       } finally {
         setCargando(false);
@@ -229,7 +217,7 @@ export default function LoginPage() {
     );
 
     if (!popup) {
-      setError("El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.");
+      setError(t("errors.popupBlocked"));
       setCargandoGoogle(false);
       return;
     }
@@ -237,11 +225,11 @@ export default function LoginPage() {
     // Mostrar loading en el popup
     popup.document.write(`
       <html>
-        <head><title>Conectando con Google...</title></head>
+        <head><title>{t('oauth.connectingGoogle')}</title></head>
         <body style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;background:#f5f5f5;">
           <div style="text-align:center;">
             <div style="width:40px;height:40px;border:3px solid #ddd;border-top-color:#4285f4;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px;"></div>
-            <p style="color:#666;">Conectando con Google...</p>
+            <p style="color:#666;">{t('oauth.connectingGoogle')}</p>
           </div>
           <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
         </body>
@@ -251,7 +239,7 @@ export default function LoginPage() {
     try {
       if (!authServiceUrl) {
         popup.close();
-        throw new Error("URL del servicio de autenticación no configurada.");
+        throw new Error(t("errors.authUrlMissing"));
       }
 
       const callbackUrl = `${window.location.origin}/auth/google/callback`;
@@ -261,7 +249,7 @@ export default function LoginPage() {
       if (!res.ok || !data.url) {
         popup.close();
         throw new Error(
-          data?.mensaje || "No se pudo obtener la URL de Google.",
+          data?.mensaje || t("errors.googleUrlFailed"),
         );
       }
 
@@ -277,7 +265,7 @@ export default function LoginPage() {
 
           const token = event.data?.idToken;
           if (!token) {
-            setError("No se recibió el token de Google.");
+            setError(t("errors.googleNoToken"));
             setCargandoGoogle(false);
             return;
           }
@@ -292,7 +280,7 @@ export default function LoginPage() {
             const message =
               err instanceof Error
                 ? err.message
-                : "No se pudo autenticar con Google.";
+                : t("errors.googleAuthFailed");
             setError(message);
           } finally {
             setCargandoGoogle(false);
@@ -302,7 +290,7 @@ export default function LoginPage() {
         if (event.data?.type === "GOOGLE_AUTH_ERROR") {
           window.removeEventListener("message", handleMessage);
           popup.close();
-          setError(event.data?.error || "Error en Google Sign-In.");
+          setError(event.data?.error || t("errors.googleSignInError"));
           setCargandoGoogle(false);
         }
       };
@@ -318,7 +306,7 @@ export default function LoginPage() {
       }, 1000);
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Error al conectar con Google.";
+        err instanceof Error ? err.message : t("errors.googleConnectError");
       setError(message);
       setCargandoGoogle(false);
     }
@@ -341,7 +329,7 @@ export default function LoginPage() {
         const message =
           err instanceof Error
             ? err.message
-            : "No se pudo autenticar con Facebook.";
+            : t("errors.facebookAuthFailed");
         setError(message);
       } finally {
         setCargandoFacebook(false);
@@ -369,7 +357,7 @@ export default function LoginPage() {
     );
 
     if (!popup) {
-      setError("El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.");
+      setError(t("errors.popupBlocked"));
       setCargandoFacebook(false);
       return;
     }
@@ -377,11 +365,11 @@ export default function LoginPage() {
     // Mostrar loading en el popup
     popup.document.write(`
       <html>
-        <head><title>Conectando con Facebook...</title></head>
+        <head><title>{t('oauth.connectingFacebook')}</title></head>
         <body style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;background:#f5f5f5;">
           <div style="text-align:center;">
             <div style="width:40px;height:40px;border:3px solid #ddd;border-top-color:#1877F2;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px;"></div>
-            <p style="color:#666;">Conectando con Facebook...</p>
+            <p style="color:#666;">{t('oauth.connectingFacebook')}</p>
           </div>
           <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
         </body>
@@ -394,7 +382,7 @@ export default function LoginPage() {
 
       if (!authData.authUrl) {
         popup.close();
-        throw new Error("No se pudo obtener la URL de Facebook.");
+        throw new Error(t("errors.facebookUrlFailed"));
       }
 
       // Redirigir el popup a la URL de Facebook
@@ -409,7 +397,7 @@ export default function LoginPage() {
 
           const token = event.data?.token;
           if (!token) {
-            setError("No se recibió el token de Facebook.");
+            setError(t("errors.facebookNoToken"));
             setCargandoFacebook(false);
             return;
           }
@@ -427,7 +415,7 @@ export default function LoginPage() {
         if (event.data?.type === "FACEBOOK_AUTH_ERROR") {
           window.removeEventListener("message", handleMessage);
           popup.close();
-          setError(event.data?.message || event.data?.error || "Error en Facebook Sign-In.");
+          setError(event.data?.message || event.data?.error || t("errors.facebookSignInError"));
           setCargandoFacebook(false);
         }
       };
@@ -443,7 +431,7 @@ export default function LoginPage() {
       }, 1000);
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Error al conectar con Facebook.";
+        err instanceof Error ? err.message : t("errors.facebookConnectError");
       setError(message);
       setCargandoFacebook(false);
     }
@@ -520,7 +508,7 @@ export default function LoginPage() {
         };
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : "No se pudo enviar el código.";
+      const message = err instanceof Error ? err.message : t("errors.smsSendFailed");
       setError(message);
       setWhatsappAviso(null);
     } finally {
@@ -540,7 +528,7 @@ export default function LoginPage() {
       });
       await doRedirectByRole(response.usuario);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "No se pudo verificar el código.";
+      const message = err instanceof Error ? err.message : t("errors.smsVerifyFailed");
       setError(message);
     } finally {
       setCargandoWhatsapp(false);
@@ -684,11 +672,11 @@ export default function LoginPage() {
           </p>
 
           <div className="mt-8 space-y-3">
-            {valueProps.map((item, index) => {
+            {valuePropDefs.map((item, index) => {
               const Icon = item.icon;
               return (
                 <motion.div
-                  key={item.title}
+                  key={item.key}
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.15 + index * 0.1 }}
@@ -699,10 +687,10 @@ export default function LoginPage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-neutral-900">
-                      {item.title}
+                      {t(`valueProps.${item.key}.title`)}
                     </p>
                     <p className="mt-1 text-xs text-neutral-600 md:text-sm">
-                      {item.description}
+                      {t(`valueProps.${item.key}.description`)}
                     </p>
                   </div>
                 </motion.div>
@@ -721,13 +709,13 @@ export default function LoginPage() {
             <div className="relative rounded-[27px] border border-white/60 bg-white/95 p-6 backdrop-blur md:p-8">
               <div className="mb-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-orange">
-                  Bienvenido a easy order
+                  {t('panel.badge')}
                 </p>
                 <h2 className="mt-2 text-3xl font-bold text-neutral-900">
-                  Iniciar sesión
+                  {t('panel.title')}
                 </h2>
                 <p className="mt-1 text-sm text-neutral-600">
-                  Ingresa para continuar con tu operación del día.
+                  {t('panel.subtitle')}
                 </p>
               </div>
 
@@ -737,7 +725,7 @@ export default function LoginPage() {
                     htmlFor="correo"
                     className="text-xs font-semibold uppercase tracking-wide text-neutral-600"
                   >
-                    Correo electrónico
+                    {t('panel.emailLabel')}
                   </label>
                   <input
                     id="correo"
@@ -749,7 +737,7 @@ export default function LoginPage() {
                     required
                     disabled={!!usuarioPendiente}
                     className="h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 text-sm text-neutral-900 outline-none transition focus:border-primary-orange focus:ring-2 focus:ring-orange-100"
-                    placeholder="tu@restaurante.com"
+                    placeholder={t('panel.emailPlaceholder')}
                   />
                 </div>
 
@@ -758,7 +746,7 @@ export default function LoginPage() {
                     htmlFor="contrasenia"
                     className="text-xs font-semibold uppercase tracking-wide text-neutral-600"
                   >
-                    Contraseña
+                    {t('panel.passwordLabel')}
                   </label>
                   <div className="relative">
                     <input
@@ -772,7 +760,7 @@ export default function LoginPage() {
                       required
                       disabled={!!usuarioPendiente}
                       className="h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 pr-12 text-sm text-neutral-900 outline-none transition focus:border-primary-orange focus:ring-2 focus:ring-orange-100"
-                      placeholder="Tu contraseña"
+                      placeholder={t('panel.passwordPlaceholder')}
                     />
                     <button
                       type="button"
@@ -781,13 +769,13 @@ export default function LoginPage() {
                       disabled={!!usuarioPendiente}
                       aria-label={
                         mostrarContrasenia
-                          ? "Ocultar contraseña"
-                          : "Mostrar contraseña"
+                          ? "{t('panel.hidePassword')}"
+                          : "{t('panel.showPassword')}"
                       }
                       title={
                         mostrarContrasenia
-                          ? "Ocultar contraseña"
-                          : "Mostrar contraseña"
+                          ? "{t('panel.hidePassword')}"
+                          : "{t('panel.showPassword')}"
                       }
                       className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-neutral-600 transition hover:bg-neutral-100"
                     >
@@ -816,7 +804,7 @@ export default function LoginPage() {
                     href="/forgot-password"
                     className="font-medium text-primary-orange hover:text-orange-600"
                   >
-                    Recuperar contraseña
+                    {t('panel.forgotPassword')}
                   </Link>
                 </div>
 
@@ -832,7 +820,7 @@ export default function LoginPage() {
                   disabled={cargando || !!usuarioPendiente}
                   className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  {cargando ? "Validando credenciales..." : "Continuar"}
+                  {cargando ? "{t('panel.validating')}" : "Continuar"}
                 </button>
               </form>
 
@@ -869,8 +857,8 @@ export default function LoginPage() {
                   />
                 </svg>
                 {cargandoGoogle
-                  ? "Conectando con Google..."
-                  : "Continuar con Google"}
+                  ? "{t('oauth.connectingGoogle')}"
+                  : "{t('oauth.continueGoogle')}"}
               </button>
 
               <button
@@ -891,8 +879,8 @@ export default function LoginPage() {
                   <path d="M24 12.073c0-6.627-5.373-12-12-12S0 5.446 0 12.073c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                 </svg>
                 {cargandoFacebook
-                  ? "Conectando con Facebook..."
-                  : "Continuar con Facebook"}
+                  ? "{t('oauth.connectingFacebook')}"
+                  : "{t('oauth.continueFacebook')}"}
               </button>
               {WHATSAPP_REGISTRO_HABILITADO && (
                 <button
@@ -908,7 +896,7 @@ export default function LoginPage() {
                     {/* El OTP viaja por SMS: el icono de mensajeria generico y el
                         copy deben decir SMS, no atribuir el codigo a WhatsApp. */}
                     <MessageSquare className="h-5 w-5" aria-hidden />
-                    {cargandoWhatsapp ? "Conectando con SMS..." : "Continuar con SMS"}
+                    {cargandoWhatsapp ? "{t('oauth.connectingSms')}" : "Continuar con SMS"}
                 </button>
               )}
               <Link
@@ -916,7 +904,7 @@ export default function LoginPage() {
                 className="p-2 mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700 md:hidden"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Volver al inicio
+                {t('panel.backHome')}
               </Link>
 
               {/* ===== SMS OTP Overlay ===== */}
@@ -949,8 +937,8 @@ export default function LoginPage() {
                               AWS End User Messaging); el copy no debe atribuir
                               el codigo a WhatsApp. */}
                           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">SMS</p>
-                          <h3 className="mt-2 text-xl font-bold text-neutral-900">Ingresa tu número</h3>
-                          <p className="mt-1 text-sm text-neutral-600">Te enviaremos un código de 6 dígitos por SMS.</p>
+                          <h3 className="mt-2 text-xl font-bold text-neutral-900">{t('sms.enterNumber')}</h3>
+                          <p className="mt-1 text-sm text-neutral-600">{t('sms.numberHint')}</p>
                         </div>
                         <PhoneInput
                           international
@@ -958,7 +946,7 @@ export default function LoginPage() {
                           countrySelectComponent={PhoneCountrySelect}
                           value={whatsappPhone}
                           onChange={setWhatsappPhone}
-                          placeholder="Número de teléfono"
+                          placeholder={t('sms.phonePlaceholder')}
                           className="phone-input-custom"
                         />
                         {error && (
@@ -969,7 +957,7 @@ export default function LoginPage() {
                           disabled={cargandoWhatsapp || !whatsappPhone || !isValidPhoneNumber(whatsappPhone)}
                           className="h-12 w-full rounded-xl bg-[#059669] text-sm font-bold text-white transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-70"
                         >
-                          {cargandoWhatsapp ? "Enviando código..." : "Enviar código"}
+                          {cargandoWhatsapp ? "{t('sms.sending')}" : "Enviar código"}
                         </button>
                         <button
                           type="button"
@@ -988,8 +976,8 @@ export default function LoginPage() {
                           {/* El canal de verificacion es SMS; el encabezado del
                               paso OTP no debe nombrar WhatsApp. */}
                           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">SMS</p>
-                          <h3 className="mt-2 text-xl font-bold text-neutral-900">Ingresa el código</h3>
-                          <p className="mt-1 text-sm text-neutral-600">Enviamos un código de 6 dígitos a</p>
+                          <h3 className="mt-2 text-xl font-bold text-neutral-900">{t('sms.enterCode')}</h3>
+                          <p className="mt-1 text-sm text-neutral-600">{t('sms.codeSentTo')}</p>
                           <p className="text-sm font-semibold text-neutral-800">{whatsappPhone}</p>
                         </div>
                         {whatsappAviso && (
@@ -1017,7 +1005,7 @@ export default function LoginPage() {
                               Expira en <span className="font-semibold text-neutral-700">{formatOtpTime(otpExpireTimer)}</span>
                             </p>
                           ) : (
-                            <p className="text-sm font-medium text-red-500">El código ha expirado</p>
+                            <p className="text-sm font-medium text-red-500">{t('sms.expired')}</p>
                           )}
                         </div>
                         {error && (
@@ -1029,7 +1017,7 @@ export default function LoginPage() {
                           disabled={otpCode.length !== 6 || cargandoWhatsapp || otpExpireTimer === 0}
                           className="h-12 w-full rounded-xl bg-[#059669] text-sm font-bold text-white transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-70"
                         >
-                          {cargandoWhatsapp ? "Verificando..." : "Verificar código"}
+                          {cargandoWhatsapp ? "{t('sms.verifying')}" : "Verificar código"}
                         </button>
                         <div className="flex items-center justify-between">
                           <button
@@ -1045,7 +1033,7 @@ export default function LoginPage() {
                             disabled={cargandoWhatsapp || whatsappResendCooldown > 0}
                             className="text-sm font-medium text-[#059669] hover:text-[#047857] transition disabled:opacity-50"
                           >
-                            {whatsappResendCooldown > 0 ? `Reenviar en ${whatsappResendCooldown}s` : "Reenviar código"}
+                            {whatsappResendCooldown > 0 ? `Reenviar en ${whatsappResendCooldown}s` : "{t('sms.resend')}"}
                           </button>
                         </div>
                       </div>
