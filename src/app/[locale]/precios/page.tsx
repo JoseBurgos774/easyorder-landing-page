@@ -6,6 +6,7 @@ import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { useAuthModal } from '@/contexts/AuthModalContext'
+import { useTranslations } from 'next-intl'
 import * as gtag from '@/lib/gtag'
 import { redirectToCheckout } from '@/lib/stripe'
 import { cn } from '@/lib/utils'
@@ -37,19 +38,19 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
 
-const plans = [
+const buildPlans = (t: (k: string) => string) => [
   {
     id: 'free',
-    name: 'Free',
+    name: t('plans.free.name'),
     price: 0,
     annualPrice: 0,
-    description: 'Perfecto para empezar',
+    description: t('plans.free.description'),
     icon: Sparkles,
     color: 'from-green-500 to-emerald-500',
     popular: false,
     badge: null,
-    cta: 'Comenzar Gratis',
-    ctaTooltip: 'Sin tarjeta de crédito requerida',
+    cta: t('plans.free.cta'),
+    ctaTooltip: t('plans.free.ctaTooltip'),
     features: {
       sucursales: '1',
       empleados: '3',
@@ -67,16 +68,16 @@ const plans = [
   },
   {
     id: 'plus',
-    name: 'Plus',
+    name: t('plans.plus.name'),
     price: 349,
     annualPrice: 279,
-    description: 'El favorito de los restaurantes',
+    description: t('plans.plus.description'),
     icon: TrendingUp,
     color: 'from-primary-yellow to-primary-orange',
     popular: true,
-    badge: 'MÁS POPULAR',
-    cta: 'Empezar Prueba de 14 días',
-    ctaTooltip: 'Cancela cuando quieras, sin compromisos',
+    badge: t('plans.plus.badge'),
+    cta: t('plans.plus.cta'),
+    ctaTooltip: t('plans.plus.ctaTooltip'),
     features: {
       sucursales: '2',
       empleados: '10',
@@ -94,16 +95,16 @@ const plans = [
   },
   {
     id: 'pro',
-    name: 'Pro',
+    name: t('plans.pro.name'),
     price: 899,
     annualPrice: 719,
-    description: 'Para negocios en crecimiento',
+    description: t('plans.pro.description'),
     icon: Rocket,
     color: 'from-purple-500 to-pink-500',
     popular: false,
-    badge: 'RECOMENDADO',
-    cta: 'Empezar Prueba de 14 días',
-    ctaTooltip: 'Todas las funciones Pro sin límites',
+    badge: t('plans.pro.badge'),
+    cta: t('plans.pro.cta'),
+    ctaTooltip: t('plans.pro.ctaTooltip'),
     features: {
       sucursales: '3',
       empleados: '30',
@@ -121,16 +122,16 @@ const plans = [
   },
   {
     id: 'enterprise',
-    name: 'Enterprise',
+    name: t('plans.enterprise.name'),
     price: null,
     annualPrice: null,
-    description: 'Soluciones a medida',
+    description: t('plans.enterprise.description'),
     icon: Crown,
     color: 'from-neutral-700 to-neutral-900',
     popular: false,
     badge: null,
-    cta: 'Contactar Ventas',
-    ctaTooltip: 'Cotización personalizada para tu empresa',
+    cta: t('plans.enterprise.cta'),
+    ctaTooltip: t('plans.enterprise.ctaTooltip'),
     features: {
       sucursales: 'Ilimitadas',
       empleados: 'Ilimitados',
@@ -146,57 +147,57 @@ const plans = [
       sucursalex: 'Ilimitados',
     },
   },
-]
+];
 
-const comparisonFeatures = [
+const buildComparisonFeatures = (t: (k: string) => string) => [
   {
-    category: 'General',
+    category: t('comparison.general'),
     icon: Building2,
     features: [
-      { name: 'Sucursales', key: 'sucursales', tooltip: 'Número de ubicaciones que puedes gestionar' },
-      { name: 'Empleados', key: 'empleados', tooltip: 'Usuarios del equipo que pueden usar el sistema' },
-      { name: 'POS', key: 'pos', tooltip: 'Sistema punto de venta para procesar pedidos' },
-      { name: 'Órdenes/día', key: 'ordenes', tooltip: 'Límite de pedidos que puedes procesar diariamente' },
+      { name: t('cmp.sucursales.name'), key: 'sucursales', tooltip: t('cmp.sucursales.tooltip') },
+      { name: t('cmp.empleados.name'), key: 'empleados', tooltip: t('cmp.empleados.tooltip') },
+      { name: t('cmp.pos.name'), key: 'pos', tooltip: t('cmp.pos.tooltip') },
+      { name: t('cmp.ordenes.name'), key: 'ordenes', tooltip: t('cmp.ordenes.tooltip') },
     ],
   },
   {
-    category: 'Gestión',
+    category: t('comparison.management'),
     icon: Package,
     features: [
-      { name: 'Inventario', key: 'inventario', tooltip: 'Control de stock y productos' },
-      { name: 'Reportes', key: 'reportes', tooltip: 'Análisis y métricas de tu negocio' },
+      { name: t('cmp.inventario.name'), key: 'inventario', tooltip: t('cmp.inventario.tooltip') },
+      { name: t('cmp.reportes.name'), key: 'reportes', tooltip: t('cmp.reportes.tooltip') },
     ],
   },
   {
-    category: 'Automatización',
+    category: t('comparison.automation'),
     icon: Zap,
     features: [
-      { name: 'WhatsApp Bot', key: 'whatsapp', tooltip: 'Bot automatizado para pedidos por WhatsApp' },
-      { name: 'API externa', key: 'api', tooltip: 'Acceso programático a la plataforma' },
+      { name: t('cmp.whatsapp.name'), key: 'whatsapp', tooltip: t('cmp.whatsapp.tooltip') },
+      { name: t('cmp.api.name'), key: 'api', tooltip: t('cmp.api.tooltip') },
     ],
   },
   {
     category: 'Soporte',
     icon: Shield,
     features: [
-      { name: 'Soporte', key: 'soporte', tooltip: 'Tipo de atención al cliente incluida' },
-      { name: 'SLA', key: 'sla', tooltip: 'Garantía de tiempo de actividad del servicio' },
+      { name: t('cmp.soporte.name'), key: 'soporte', tooltip: t('cmp.soporte.tooltip') },
+      { name: t('cmp.sla.name'), key: 'sla', tooltip: t('cmp.sla.tooltip') },
     ],
   },
   {
     category:'Extra',
     icon: Plus,
     features: [
-      { name: 'Empleado Extra', key: 'empleadoex', tooltip: 'Empleado adicional para tu equipo' },
-      { name: 'Sucursal Extra', key: 'sucursalex', tooltip: 'Sucursal adicional para tu negocio' },
+      { name: t('cmp.empleadoex.name'), key: 'empleadoex', tooltip: t('cmp.empleadoex.tooltip') },
+      { name: t('cmp.sucursalex.name'), key: 'sucursalex', tooltip: t('cmp.sucursalex.tooltip') },
     
     ],
   }
-]
+];
 
-const modules = [
+const buildModules = (t: (k: string) => string) => [
   {
-    title: 'Módulo Comensal',
+    title: t('modules.comensal.title'),
     icon: Users,
     color: 'from-blue-500 to-cyan-500',
     features: [
@@ -209,7 +210,7 @@ const modules = [
     ],
   },
   {
-    title: 'Módulo Mesero',
+    title: t('modules.mesero.title'),
     icon: Utensils,
     color: 'from-orange-500 to-red-500',
     features: [
@@ -227,7 +228,7 @@ const modules = [
     ],
   },
   {
-    title: 'Módulo Cocina (KDS en Pro+)',
+    title: t('modules.cocina.title'),
     icon: ChefHat,
     color: 'from-purple-500 to-pink-500',
     features: [
@@ -237,7 +238,7 @@ const modules = [
     ],
   },
   {
-    title: 'Módulo de Gestión Administrativa',
+    title: t('modules.gestion.title'),
     icon: BarChart3,
     color: 'from-green-500 to-emerald-500',
     features: [
@@ -256,9 +257,9 @@ const modules = [
       'Estadísticas avanzadas de productos por fecha',
     ],
   },
-]
+];
 
-const faqs = [
+const buildFaqs = (t: (k: string) => string) => [
   {
     question: '¿Puedo cambiar de plan en cualquier momento?',
     answer:
@@ -283,9 +284,15 @@ const faqs = [
     answer:
       'Desde el panel puedes solicitar exportación. Conservamos/anonimizamos datos conforme a la Política de Privacidad y a la ley aplicable.',
   },
-]
+];
 
 export default function PlanesPage() {
+  const t = useTranslations('pricingPage')
+  const tt = (k: string) => t(k)
+  const plans = buildPlans(tt)
+  const comparisonFeatures = buildComparisonFeatures(tt)
+  const modules = buildModules(tt)
+  const faqs = buildFaqs(tt)
   const { openModal } = useAuthModal()
   const router = useRouter()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual')
@@ -386,7 +393,7 @@ export default function PlanesPage() {
               <div className="flex items-start gap-4">
                 <Check className="w-6 h-6 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg mb-1">¡Pago Exitoso!</h3>
+                  <h3 className="font-bold text-lg mb-1">{t('paymentSuccess')}</h3>
                   <p className="text-white/90 text-sm">
                     Tu suscripción ha sido procesada correctamente. Recibirás un email de confirmación pronto.
                   </p>
@@ -418,7 +425,7 @@ export default function PlanesPage() {
                   <X className="w-4 h-4" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-bold text-lg mb-1">Pago Cancelado</h3>
+                  <h3 className="font-bold text-lg mb-1">{t('paymentCancelled')}</h3>
                   <p className="text-white/80 text-sm">
                     No te preocupes, no se realizó ningún cargo. Puedes intentar de nuevo cuando estés listo.
                   </p>
@@ -446,15 +453,15 @@ export default function PlanesPage() {
               className="text-center max-w-4xl mx-auto"
             >
               <span className="inline-block px-4 py-2 bg-primary-yellow/10 text-primary-orange rounded-full text-sm font-semibold mb-4">
-                PLANES Y PRECIOS
+                {t('badge')}
               </span>
               <h1 className="text-4xl md:text-6xl font-bold mb-6">
-                Todo lo que necesitas para operar
+                {t('heroTitleLead')}
                 <br />
-                <span className="gradient-text">tu restaurante</span>
+                <span className="gradient-text">{t('heroTitleHighlight')}</span>
               </h1>
               <p className="text-xl text-neutral-700 mb-8">
-                Desde el primer día hasta escala nacional
+                {t('heroSubtitle')}
               </p>
 
               {/* Billing Toggle */}
@@ -580,7 +587,7 @@ export default function PlanesPage() {
                           onClick={() => handlePlanClick(plan.id, plan.name)}
                           disabled={loadingPlan === plan.id}
                         >
-                          {loadingPlan === plan.id ? 'Procesando...' : plan.cta}
+                          {loadingPlan === plan.id ? t('processing') : plan.cta}
                         </Button>
                         {/* Tooltip */}
                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-neutral-900 text-white text-xs rounded-lg opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
@@ -594,12 +601,12 @@ export default function PlanesPage() {
                         <div className="flex items-center gap-2 text-neutral-700">
                           <Building2 className="w-4 h-4 text-primary-orange" />
                           <span className="font-medium">{plan.features.sucursales}</span>
-                          <span className="text-neutral-500">sucursales</span>
+                          <span className="text-neutral-500">{t('unitLocations')}</span>
                         </div>
                         <div className="flex items-center gap-2 text-neutral-700">
                           <Users className="w-4 h-4 text-primary-orange" />
                           <span className="font-medium">{plan.features.empleados}</span>
-                          <span className="text-neutral-500">empleados</span>
+                          <span className="text-neutral-500">{t('unitEmployees')}</span>
                         </div>
                         
                       </div>
@@ -618,9 +625,9 @@ export default function PlanesPage() {
               className="bg-white rounded-2xl shadow-soft overflow-hidden"
             >
               <div className="bg-gradient-primary text-white p-6">
-                <h2 className="text-2xl font-bold text-center">Comparador completo de funciones</h2>
+                <h2 className="text-2xl font-bold text-center">{t('comparisonTitle')}</h2>
                 <p className="text-center text-white/90 mt-2">
-                  Todas las características en detalle
+                  {t('comparisonSubtitle')}
                 </p>
               </div>
 
@@ -628,7 +635,7 @@ export default function PlanesPage() {
                 <table className="w-full">
                   <thead className="bg-neutral-100 border-b-2 border-neutral-200">
                     <tr>
-                      <th className="text-left p-4 font-semibold text-neutral-900">Característica</th>
+                      <th className="text-left p-4 font-semibold text-neutral-900">{t('colFeature')}</th>
                       {plans.map((plan) => (
                         <th key={plan.id} className="text-center p-4 font-semibold text-neutral-900 min-w-[120px]">
                           {plan.name}
@@ -734,7 +741,7 @@ export default function PlanesPage() {
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                Módulos funcionales <span className="gradient-text">incluidos</span>
+                {t('modulesTitleLead')} <span className="gradient-text">{t('modulesTitleHighlight')}</span>
               </h2>
               <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
                 Sistema integral para gestionar cada aspecto de tu restaurante
@@ -784,7 +791,7 @@ export default function PlanesPage() {
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                Detalle de funciones <span className="gradient-text">por plan</span>
+                {t('detailTitleLead')} <span className="gradient-text">{t('detailTitleHighlight')}</span>
               </h2>
             </motion.div>
 
@@ -928,7 +935,7 @@ export default function PlanesPage() {
               className="text-center mb-12"
             >
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                Preguntas <span className="gradient-text">frecuentes</span>
+                {t('faqTitleLead')} <span className="gradient-text">{t('faqTitleHighlight')}</span>
               </h2>
             </motion.div>
 
@@ -983,7 +990,7 @@ export default function PlanesPage() {
               viewport={{ once: true }}
               className="max-w-3xl mx-auto"
             >
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">¿No estás seguro qué plan elegir?</h2>
+              <h2 className="text-3xl md:text-4xl font-bold mb-6">{t('helpTitle')}</h2>
               <p className="text-xl text-white/90 mb-8">
                 Agenda una llamada con nuestro equipo y te ayudamos a encontrar el plan perfecto para tu restaurante. Sin
                 compromiso.
@@ -1018,19 +1025,19 @@ export default function PlanesPage() {
               <div className="mt-12 flex flex-wrap justify-center items-center gap-8 text-sm text-white/80">
                 <div className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-success" />
-                  <span>Cancela cuando quieras</span>
+                  <span>{t('help1')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-success" />
-                  <span>Sin contratos forzosos</span>
+                  <span>{t('help2')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-success" />
-                  <span>Migración gratuita</span>
+                  <span>{t('help3')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Check className="w-5 h-5 text-success" />
-                  <span>Soporte incluido</span>
+                  <span>{t('help4')}</span>
                 </div>
               </div>
             </motion.div>

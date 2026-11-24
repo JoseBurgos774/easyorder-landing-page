@@ -11,7 +11,11 @@ import UTMTracker from '@/components/UTMTracker'
 import type { Metadata } from 'next'
 import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
-import './globals.css'
+import { NextIntlClientProvider } from 'next-intl'
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { notFound } from 'next/navigation'
+import { routing } from '@/i18n/routing'
+import '../globals.css'
 import FloatingDemoButton from '@/components/shared/FloatingDemoButton'
 import SvgSprite from '@/components/shared/SvgSprite'
 import WhatsAppWidget from '@/components/whatsapp/whatsappWidget'
@@ -24,114 +28,151 @@ const poppins = Poppins({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://easyorder.mx"),
-  title: {
-    default: "easy order | Cierra el día con control y tranquilidad",
-    template: "%s | easy order",
-  },
-  description: 'Todo bajo control para que cierres tranquilo: pedidos, cocina, caja e inventario con reporte claro. Empieza ahora: crea tu cuenta.',
-  applicationName: 'easy order',
-  keywords: [
-    'pos restaurante',
-    'sistema restaurante',
-    'menu digital qr',
-    'pedidos whatsapp',
-    'gestion restaurante',
-    'software restaurante',
-    'pos mexico',
-    'punto de venta restaurante',
-    'menu qr restaurante',
-    'sistema pedidos restaurante',
-    'gestion mesas restaurante',
-    'inventario restaurante'
-  ],
-  authors: [{ name: 'easy order', url: 'https://easyorder.mx' }],
-  creator: 'easy order',
-  publisher: 'easy order',
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
-  icons: {
-    icon: [
-      { url: '/favicon.png', type: 'image/png' },
-      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-    ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-  },
-  manifest: '/manifest.json',
-  openGraph: {
-    title: "easy order - Digitaliza tu Restaurante en Minutos",
-    description:
-      "Sistema POS moderno con IA para restaurantes. Menú QR, pedidos automáticos, gestión completa. Sin comisiones ocultas.",
-    url: "https://easyorder.mx",
-    siteName: "easy order",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: 'easy order - Sistema POS para Restaurantes',
-        type: 'image/png',
-      },
-    ],
-    locale: 'es_MX',
-    type: 'website',
-    countryName: 'México',
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "easy order - Sistema POS para Restaurantes",
-    description:
-      "Digitaliza tu restaurante con easy order. 0% comisiones, setup en 24h.",
-    images: ["/og-image.png"],
-    creator: "@easyordermx",
-    site: "@easyordermx",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    nocache: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      noimageindex: false,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
-  // Verificacion de Google Search Console. El token es publico por diseño
-  // (asi lo entrega Search Console en la meta tag), por lo que se hardcodea
-  // con fallback a variable de entorno si se rotara el token.
-  verification: {
-    google:
-      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
-      "ja1gGj8ZMgo5bP75AJNpo9hjAjb1cT0xsXxIOCAy4U4",
-  },
-  alternates: {
-    canonical: "https://easyorder.mx",
-    languages: {
-      "es-MX": "https://easyorder.mx",
-    },
-  },
-  category: 'technology',
-  classification: 'Business Software',
-  other: {},
+/**
+ * Dominio publico de cada mercado. La metadata (canonical, hreflang, og:url)
+ * se emite con el dominio del locale activo, para que .mx y .app no compitan
+ * entre si en los buscadores.
+ */
+const DOMINIO_POR_LOCALE: Record<string, string> = {
+  "es-MX": "https://easyorder.mx",
+  en: "https://easyorder.app",
+};
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
 }
 
-export default function RootLayout({
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+  const base = DOMINIO_POR_LOCALE[locale] ?? DOMINIO_POR_LOCALE[routing.defaultLocale];
+
+  return {
+    metadataBase: new URL(base),
+    title: {
+      default: t('titleDefault'),
+      template: t('titleTemplate'),
+    },
+    description: t('description'),
+    applicationName: t('applicationName'),
+    keywords: [
+      'pos restaurante',
+      'sistema restaurante',
+      'menu digital qr',
+      'pedidos whatsapp',
+      'gestion restaurante',
+      'software restaurante',
+      'pos mexico',
+      'punto de venta restaurante',
+      'menu qr restaurante',
+      'sistema pedidos restaurante',
+      'gestion mesas restaurante',
+      'inventario restaurante'
+    ],
+    authors: [{ name: 'easy order', url: base }],
+    creator: 'easy order',
+    publisher: 'easy order',
+    formatDetection: {
+      email: false,
+      address: false,
+      telephone: false,
+    },
+    icons: {
+      icon: [
+        { url: '/favicon.png', type: 'image/png' },
+        { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+      apple: [
+        { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      ],
+    },
+    manifest: '/manifest.json',
+    openGraph: {
+      title: t('ogTitle'),
+      description: t('ogDescription'),
+      url: base,
+      siteName: 'easy order',
+      images: [
+        {
+          url: '/og-image.png',
+          width: 1200,
+          height: 630,
+          alt: t('ogAlt'),
+          type: 'image/png',
+        },
+      ],
+      locale: locale === 'en' ? 'en_US' : 'es_MX',
+      type: 'website',
+      countryName: locale === 'en' ? undefined : 'México',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t('ogTitle'),
+      description: t('twitterDescription'),
+      images: ['/og-image.png'],
+      creator: '@easyordermx',
+      site: '@easyordermx',
+    },
+    robots: {
+      index: true,
+      follow: true,
+      nocache: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        noimageindex: false,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
+    // Verificacion de Google Search Console. El token es publico por diseno
+    // (asi lo entrega Search Console en la meta tag), por lo que se hardcodea
+    // con fallback a variable de entorno si se rotara el token.
+    verification: {
+      google:
+        process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+        'ja1gGj8ZMgo5bP75AJNpo9hjAjb1cT0xsXxIOCAy4U4',
+    },
+    alternates: {
+      canonical: base,
+      languages: {
+        'es-MX': DOMINIO_POR_LOCALE['es-MX'],
+        en: DOMINIO_POR_LOCALE.en,
+        'x-default': DOMINIO_POR_LOCALE.en,
+      },
+    },
+    category: t('category'),
+    classification: t('classification'),
+    other: {},
+  };
+}
+
+export default async function RootLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
+  const { locale } = await params;
+
+  if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
+    notFound();
+  }
+
+  // Habilita el render estatico de las paginas que usan traducciones.
+  setRequestLocale(locale);
+
+  const base = DOMINIO_POR_LOCALE[locale] ?? DOMINIO_POR_LOCALE[routing.defaultLocale];
+
   return (
-    <html lang="es-MX" className={poppins.variable}>
+    <html lang={locale} className={poppins.variable}>
       <head>
         {/* Google Tag Manager - Added as high as possible in head */}
         <script
@@ -172,9 +213,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               description: "Sistema POS y gestión integral para restaurantes",
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web, iOS, Android",
-              url: 'https://easyorder.mx',
-              logo: 'https://easyorder.mx/og-image.png',
-              image: 'https://easyorder.mx/og-image.png',
+              url: base,
+              logo: `${base}/og-image.png`,
+              image: `${base}/og-image.png`,
               offers: {
                 "@type": "AggregateOffer",
                 priceCurrency: "MXN",
@@ -190,15 +231,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
               publisher: {
                 '@type': 'Organization',
                 name: 'easy order',
-                url: 'https://easyorder.mx',
+                url: base,
                 logo: {
                   '@type': 'ImageObject',
-                  url: 'https://easyorder.mx/og-image.png',
+                  url: `${base}/og-image.png`,
                   width: 1200,
                   height: 630,
                 },
               },
-              screenshot: 'https://easyorder.mx/og-image.png',
+              screenshot: `${base}/og-image.png`,
               featureList: [
                 'Menú Digital QR',
                 'Pedidos WhatsApp Automáticos',
@@ -273,15 +314,17 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         {/* <PWAInstallBanner /> */}
 
 
-        <AuthModalProvider>
-          <main>{children}</main>
-          
-          {/* Floating Demo Button */}
-          <FloatingDemoButton />
+        <NextIntlClientProvider>
+          <AuthModalProvider>
+            <main>{children}</main>
 
-          {/* WhatsApp Contact Widget */}
-          <WhatsAppWidget />
-        </AuthModalProvider>
+            {/* Floating Demo Button */}
+            <FloatingDemoButton />
+
+            {/* WhatsApp Contact Widget */}
+            <WhatsAppWidget />
+          </AuthModalProvider>
+        </NextIntlClientProvider>
         
         {/* ElevenLabs ConvAI Agent */}
         <ElevenLabsAgent />
