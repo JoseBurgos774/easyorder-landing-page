@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "titleDefault": "easy order | Close your day with control and peace of mind",
+    "titleTemplate": "%s | easy order",
+    "description": "Everything under control so you can close with peace of mind: orders, kitchen, cash and inventory with clear reporting. Start now: create your account.",
+    "ogTitle": "easy order - Digitize Your Restaurant in Minutes",
+    "ogDescription": "Modern AI-powered POS system for restaurants. QR menu, automatic orders, complete management. No hidden fees.",
+    "ogAlt": "easy order - POS System for Restaurants",
+    "twitterDescription": "Digitize your restaurant with easy order. 0% fees, setup in 24h.",
+    "applicationName": "easy order",
+    "category": "technology",
+    "classification": "Business Software"
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "help": "Help",
+    "download": "Download",
+    "login": "Sign in",
+    "start": "Get started"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong. Please try again.",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "save": "Save",
+    "cancel": "Cancel"
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "product": "Product",
+    "company": "Company",
+    "legal": "Legal",
+    "support": "Support"
+  },
+  "languageSwitcher": {
+    "label": "Language",
+    "es": "Español",
+    "en": "English"
+  }
+}
