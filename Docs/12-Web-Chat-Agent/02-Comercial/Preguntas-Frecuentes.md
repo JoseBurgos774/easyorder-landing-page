@@ -48,39 +48,36 @@
 **11. Como funciona el menu QR?**
 > "Imprimes un QR por mesa. El cliente lo escanea con su celular, ve el menu, ordena y paga — sin descargar app."
 
-**12. Pueden pedir por WhatsApp?**
-> "Si, con el plan Plus+ incluye un bot de WhatsApp que recibe y procesa pedidos automaticamente."
-
-**13. Conectan con Uber Eats y Rappi?**
+**12. Conectan con Uber Eats y Rappi?**
 > "Si, con el plan Pro los pedidos de delivery llegan al mismo sistema que tus pedidos directos."
 
-**14. Hacen facturacion electronica?**
+**13. Hacen facturacion electronica?**
 > "Si, facturacion automatica CFDI 4.0. En el plan Free son 10 facturas/mes, en Plus+ ilimitadas."
 
-**15. Puedo ver reportes desde mi celular?**
+**14. Puedo ver reportes desde mi celular?**
 > "Si. Ademas, al final del dia te llega un resumen automatico a tu WhatsApp."
 
 ---
 
 ## Sobre Seguridad y Confianza
 
-**16. Mis datos estan seguros?**
+**15. Mis datos estan seguros?**
 > "Si. Usamos cifrado SSL/TLS, respaldos diarios y cumplimos con la ley de proteccion de datos de Mexico."
 
-**17. Quienes son? Son de Mexico?**
+**16. Quienes son? Son de Mexico?**
 > "Si, somos una empresa mexicana de Culiacan, Sinaloa. Ya hay 500+ restaurantes usandonos."
 
-**18. Puedo cancelar cuando quiera?**
+**17. Puedo cancelar cuando quiera?**
 > "Si, sin contratos forzosos ni penalizaciones. Cancelas cuando quieras."
 
 ---
 
 ## Sobre Soporte
 
-**19. Que pasa si necesito ayuda?**
+**18. Que pasa si necesito ayuda?**
 > "Dependiendo del plan: email (Free), chat y WhatsApp (Plus+), o soporte 24/7 (Enterprise)."
 
-**20. Cuanto tardan en responder?**
+**19. Cuanto tardan en responder?**
 > "Free: 48 horas. Plus: 24 horas. Pro: 12 horas. Enterprise: 4 horas."
 
 ---

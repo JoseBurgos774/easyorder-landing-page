@@ -286,10 +286,6 @@ export default function SegmentTabs() {
                 </div>
               </div>
 
-              <blockquote className="border-l-4 border-primary-orange pl-4 mb-6 md:mb-8">
-                <p className="text-neutral-600 italic text-sm md:text-base">{currentSegment.testimonial}</p>
-              </blockquote>
-
               <Button asChild size="lg" className="group w-full sm:w-auto">
                 <a href="/auth" onClick={(e) => { e.preventDefault(); handleCTAClick() }}>
                   {t('cta')}

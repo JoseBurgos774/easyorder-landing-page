@@ -66,6 +66,8 @@ const EXCLUDE = new Set([
   'src/components/demo/mesas/MesasMapDemo.tsx',
   'src/components/landing/DownloadSection.tsx',
   'src/components/sections/DemoForm.tsx',
+  // RETIRO-TESTIMONIOS — se conserva en el repo sin uso (ver CLAUDE.md). Se
+  // queda fuera del escaneo de marca igual que los demas archivos archivados.
   'src/components/sections/Testimonials.tsx',
   'src/contexts/DemoContext.tsx',
   'src/data/BlogData.json',

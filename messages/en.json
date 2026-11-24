@@ -871,8 +871,8 @@
     "disclaimer": "Prices and features may change. See details in",
     "termsLink": "Terms & Conditions",
     "perMonth": "/mo",
-    "savePerYear": "You save ${amount}/year",
-    "billedAnnually": "${amount} billed annually",
+    "savePerYear": "You save {amount}/year",
+    "billedAnnually": "{amount} billed annually",
     "custom": "Custom",
     "seeTerms": "See Terms & Conditions",
     "detail": {
@@ -898,13 +898,30 @@
       "soporte": {
         "title": "Support",
         "free": "Email during business hours",
-        "plus": "Priority support"
+        "plus": "Priority support",
+        "ent": "24/7 with an assigned technical manager"
       },
       "disponibilidad": {
         "title": "Availability",
         "ent": "99.9% SLA guaranteed with service credits as sole remedy"
       }
-    }
+    },
+    "postPay": {
+      "confirmedTitle": "Payment confirmed!",
+      "confirmedText": "Your subscription was processed successfully. Sign in to the app with the temporary password we sent by email.",
+      "trialTitle": "Your trial has started",
+      "trialText": "Your trial has started. You were not charged anything today. Sign in to the app with the temporary password we sent by email.",
+      "trialTextDays": "Your {days}-day trial has started. You were not charged anything today. Sign in to the app with the temporary password we sent by email.",
+      "notFoundTitle": "We could not find that purchase",
+      "notFoundText": "We could not find a purchase with that identifier. You were not charged anything. If you just paid, check the confirmation email or contact us.",
+      "failedTitle": "We could not confirm the payment",
+      "failedText": "The charge did not complete. No charge was made; you can try again whenever you like.",
+      "pendingTitle": "We are confirming your payment",
+      "pendingText": "As soon as the bank confirms the charge we will notify you by email. You do not need to do anything else."
+    },
+    "catalogError": "We could not fetch the price right now. Reload the page or try again later.",
+    "noCharge": "Do not worry, no charge was made. You can try again whenever you are ready.",
+    "expandHint": "Click each category to see every feature in detail"
   },
   "helpCenter": {
     "heroTitleLead": "Find the solution",
@@ -1751,7 +1768,10 @@
       "text": "Your email was confirmed successfully. Your account is ready to get started.",
       "badge": "Activation complete",
       "hint": "Use the temporary password we sent by email to sign in.",
-      "continue": "Continue to Sign in"
+      "continue": "Continue to Sign in",
+      "textCheckout": "Your email was confirmed. Only the payment is left to activate your plan.",
+      "hintCheckout": "When you continue you will return to checkout with your chosen plan.",
+      "continueCheckout": "Continue with your purchase"
     },
     "form": {
       "badge": "Account Verification",
@@ -1778,7 +1798,9 @@
       "verifyFailed": "An error occurred while verifying.",
       "emailMissingResend": "No email found to resend to.",
       "resendFailed": "The code could not be resent.",
-      "resendError": "Error resending code."
+      "resendError": "Error resending code.",
+      "emailRequired": "Enter the email you registered with to verify the account.",
+      "emailInvalid": "That email does not look valid. Check it and try again."
     }
   },
   "resendVerification": {

@@ -1,71 +1,48 @@
 # Casos de Exito
 
 > **Seccion**: 02 - Comercial
-> **Uso**: Prueba social cuando el visitante necesita evidencia de que funciona
+> **Uso**: Respuesta cuando el visitante pide evidencia de resultados de otros restaurantes
 
 ---
 
-## Caso 1: Taqueria El Patron
+## No hay casos de exito verificables
 
-| Dato | Valor |
-|------|-------|
-| Tipo | Taqueria |
-| Problema | Cierre de caja manual de 2+ horas, pedidos perdidos en hora pico |
-| Resultado con EasyOrder | Cierre en 10 minutos (-92%), errores -93%, +$8,000/mes en recuperacion |
+Hoy no existe ningun caso documentado con nombre de cliente, permiso de uso y
+metricas medidas. Los tres casos que vivian en este documento (una taqueria, una
+fonda y una marisqueria) eran ejemplos redactados para el sitio de marketing, no
+clientes reales, y sus cifras no salieron de ninguna medicion. Se retiraron el
+2026-11-18 junto con la seccion de testimonios de la landing.
 
-**Frase para chat**:
-> "Una taqueria paso de cerrar caja en 2 horas a hacerlo en 10 minutos. Recuperaron $8,000 al mes en pedidos que antes se perdian."
-
----
-
-## Caso 2: Fonda Dona Mary
-
-| Dato | Valor |
-|------|-------|
-| Tipo | Fonda / cocina economica |
-| Problema | Sin control de costos, desperdicio alto, no sabia margen por platillo |
-| Resultado con EasyOrder | Margen por platillo +35%, desperdicio -75% |
-
-**Frase para chat**:
-> "Una fonda logro subir su margen por platillo un 35% y reducir desperdicio un 75% solo con el control de inventario."
+**No cites casos, nombres de negocios, porcentajes de mejora ni cantidades
+ahorradas.** Tampoco los inventes con otro nombre: es la misma afirmacion.
 
 ---
 
-## Caso 3: Mariscos El Puerto
+## Que si puedes decir
 
-| Dato | Valor |
-|------|-------|
-| Tipo | Marisqueria |
-| Problema | Merma de producto perecedero, mesas lentas, clientes insatisfechos |
-| Resultado con EasyOrder | Merma -68%, rotacion de mesas +50%, satisfaccion +23% |
+Solo lo que se puede comprobar en el producto o en el repositorio:
 
-**Frase para chat**:
-> "Una marisqueria redujo su merma un 68% y sus mesas rotan 50% mas rapido desde que controlan inventario y pedidos con EasyOrder."
+| Tema | Respuesta |
+|------|-----------|
+| Que hace el sistema | Los cuatro bloques de `01-Producto/Modulos-y-Beneficios.md` |
+| Cuanto cuesta | `01-Producto/Planes-y-Precios.md` |
+| Con que se integra | `01-Producto/Integraciones.md` (solo lo listado ahi) |
+| Garantias y seguridad | `02-Comercial/Garantias-y-Confianza.md` |
+| Que se puede probar | El plan gratuito, sin tarjeta |
 
----
-
-## Numeros Generales
-
-| Metrica | Dato |
-|---------|------|
-| Restaurantes activos | 500+ |
-| Calificacion promedio | 4.9/5 estrellas |
-| Tasa de renovacion | 97% |
-| Mejora promedio en ventas | +35% |
-| Reduccion promedio de errores | -85% |
-| Reduccion de tiempo de cierre | -92% |
+**Frase segura**:
+> "No te voy a citar resultados de otros restaurantes porque no tengo mediciones
+> que pueda mostrarte. Lo que si puedo hacer es mostrarte como funciona y dejarte
+> probarlo gratis para que lo midas en tu propio negocio."
 
 ---
 
-## Cuando Usar Casos de Exito en Chat
+## Si el visitante insiste en resultados
 
-- Cuando el visitante duda si funciona para su tipo de restaurante
-- Cuando pregunta "que resultados han tenido otros?"
-- Cuando necesita justificar la decision ante un socio o gerente
-- Cuando dice "suena bien pero no se si funcione para mi"
-
-**Frase generica**:
-> "Ya hay 500+ restaurantes usandolo con 4.9/5 de calificacion. El 97% renueva cada mes."
+1. Ofrece la prueba gratuita y explica que el resultado depende de su operacion.
+2. Si necesita una referencia formal, escala a ventas: puede haber clientes
+   dispuestos a dar una referencia, pero esa referencia la autoriza el equipo
+   comercial, no el chat.
 
 ---
 

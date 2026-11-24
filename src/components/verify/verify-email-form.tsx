@@ -16,9 +16,17 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
+import {
+  guardarCorreoCheckout,
+  leerCorreoCheckout,
+  marcarCorreoVerificado,
+  olvidarCorreoCheckout,
+} from "@/lib/stripe";
+import { rutaReanudarCompra } from "@/lib/postPago";
 
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
 const CODE_LENGTH = 6;
+const CORREO_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function VerifyEmailForm() {
   const t = useTranslations('verifyEmail')
@@ -26,6 +34,9 @@ export default function VerifyEmailForm() {
   const params = useSearchParams();
   const emailParam = params.get("email");
   const tokenParam = params.get("token");
+  // Si la verificacion viene de una compra, al confirmar el codigo se vuelve a
+  // la pasarela con el plan ya elegido ("continuar=checkout&plan=&ciclo=").
+  const destinoCompra = rutaReanudarCompra(params);
 
   const [email, setEmail] = useState(emailParam || "");
   const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
@@ -43,6 +54,16 @@ export default function VerifyEmailForm() {
     const timer = setTimeout(() => inputRefs.current[0]?.focus(), 300);
     return () => clearTimeout(timer);
   }, []);
+
+  // Correo que no llegó en la dirección: se recupera de lo guardado al crear el
+  // checkout (recarga, botón atrás o almacenamiento que no llegó a la query).
+  // Se hace en un efecto y no en el estado inicial para no leer sessionStorage
+  // durante el render del servidor.
+  useEffect(() => {
+    if (emailParam) return;
+    const guardado = leerCorreoCheckout();
+    if (guardado) setEmail((actual) => actual || guardado);
+  }, [emailParam]);
 
   // If we arrived with a token (from old email link), fetch the email from it
   useEffect(() => {
@@ -165,13 +186,18 @@ export default function VerifyEmailForm() {
     setInfo("");
 
     const fullCode = digits.join("");
+    const correoLimpio = email.trim();
 
     if (!AUTH_URL) {
       setError(t("errors.authUrl"));
       return;
     }
-    if (!email) {
-      setError(t("errors.emailMissing"));
+    if (!correoLimpio) {
+      setError(t("errors.emailRequired"));
+      return;
+    }
+    if (!CORREO_RE.test(correoLimpio)) {
+      setError(t("errors.emailInvalid"));
       return;
     }
     if (fullCode.length !== CODE_LENGTH) {
@@ -185,7 +211,7 @@ export default function VerifyEmailForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          correo_electronico: email,
+          correo_electronico: correoLimpio,
           codigo_verificacion: fullCode,
         }),
       });
@@ -196,6 +222,16 @@ export default function VerifyEmailForm() {
         );
       }
       setVerified(true);
+      // Pista para no devolver a esta pantalla a quien ya la completó cuando
+      // vuelva del pago (EASY-2830).
+      marcarCorreoVerificado(correoLimpio);
+      if (destinoCompra) {
+        // Compra a medias: el correo se conserva y se refuerza, porque /precios
+        // lo necesita en la vuelta para retomarla sola.
+        guardarCorreoCheckout(correoLimpio);
+      } else {
+        olvidarCorreoCheckout();
+      }
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : t("errors.verifyFailed");
@@ -361,7 +397,7 @@ export default function VerifyEmailForm() {
                     {t('success.title')}
                   </h2>
                   <p className="mt-3 text-sm text-neutral-600">
-                    {t('success.text')}
+                    {destinoCompra ? t('success.textCheckout') : t('success.text')}
                   </p>
 
                   <div className="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3">
@@ -371,16 +407,18 @@ export default function VerifyEmailForm() {
                   </div>
 
                   <p className="mt-4 text-xs text-neutral-500">
-                    {t('success.hint')}
+                    {destinoCompra ? t('success.hintCheckout') : t('success.hint')}
                   </p>
 
                   <button
                     onClick={() =>
-                      (window.location.href = `/login?email=${encodeURIComponent(email)}`)
+                      destinoCompra
+                        ? window.location.replace(destinoCompra)
+                        : (window.location.href = `/login?email=${encodeURIComponent(email)}`)
                     }
                     className="mt-3 h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 inline-flex items-center justify-center gap-2"
                   >
-                    {t('success.continue')}
+                    {destinoCompra ? t('success.continueCheckout') : t('success.continue')}
                     <ArrowRight className="h-4 w-4" />
                   </button>
 
@@ -430,6 +468,26 @@ export default function VerifyEmailForm() {
 
                   <form onSubmit={handleVerify} className="space-y-4">
                     <div className="space-y-2">
+                      <label
+                        htmlFor="verify-email-correo"
+                        className="text-xs font-semibold uppercase tracking-wide text-neutral-600"
+                      >
+                        Correo electrónico
+                      </label>
+                      <input
+                        id="verify-email-correo"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        disabled={isLoading}
+                        placeholder="tucorreo@restaurante.com"
+                        className="h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 text-sm text-neutral-900 outline-none transition focus:border-primary-orange focus:ring-2 focus:ring-orange-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
                       <label className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
                         {t('form.codeLabel')}
                       </label>
@@ -477,9 +535,7 @@ export default function VerifyEmailForm() {
 
                     <button
                       type="submit"
-                      disabled={
-                        isLoading || code.length !== CODE_LENGTH || !email
-                      }
+                      disabled={isLoading || code.length !== CODE_LENGTH}
                       className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {isLoading ? t('form.verifying') : t('form.verify')}

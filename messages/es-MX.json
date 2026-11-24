@@ -871,8 +871,8 @@
     "disclaimer": "Los precios y funciones pueden cambiar. Ver detalles en",
     "termsLink": "Términos y Condiciones",
     "perMonth": "/mes",
-    "savePerYear": "Ahorras ${amount}/año",
-    "billedAnnually": "${amount} facturado anualmente",
+    "savePerYear": "Ahorras {amount}/año",
+    "billedAnnually": "{amount} facturado anualmente",
     "custom": "Custom",
     "seeTerms": "Ver Términos y Condiciones",
     "detail": {
@@ -898,13 +898,30 @@
       "soporte": {
         "title": "Soporte",
         "free": "Email en horario laboral",
-        "plus": "Soporte prioritario"
+        "plus": "Soporte prioritario",
+        "ent": "24/7 con gerente técnico asignado"
       },
       "disponibilidad": {
         "title": "Disponibilidad",
         "ent": "SLA 99.9% garantizado con créditos de servicio como remedio exclusivo"
       }
-    }
+    },
+    "postPay": {
+      "confirmedTitle": "¡Pago confirmado!",
+      "confirmedText": "Tu suscripción ha sido procesada correctamente. Entra a la app con la contraseña temporal que te enviamos por correo.",
+      "trialTitle": "Tu prueba ya empezó",
+      "trialText": "Tu prueba ya empezó. No se te cobró nada hoy. Entra a la app con la contraseña temporal que te enviamos por correo.",
+      "trialTextDays": "Tu prueba de {days} días ya empezó. No se te cobró nada hoy. Entra a la app con la contraseña temporal que te enviamos por correo.",
+      "notFoundTitle": "No encontramos esa compra",
+      "notFoundText": "No encontramos una compra con ese identificador. No se te cobró nada. Si acabas de pagar, revisa el correo de confirmación o escríbenos.",
+      "failedTitle": "No pudimos confirmar el pago",
+      "failedText": "El cobro no se completó. No se realizó ningún cargo; puedes intentarlo de nuevo cuando quieras.",
+      "pendingTitle": "Estamos confirmando tu pago",
+      "pendingText": "En cuanto el banco nos confirme el cobro te avisaremos por correo. No necesitas hacer nada más."
+    },
+    "catalogError": "No pudimos consultar el precio en este momento. Recarga la página o intenta más tarde.",
+    "noCharge": "No te preocupes, no se realizó ningún cargo. Puedes intentar de nuevo cuando estés listo.",
+    "expandHint": "Haz clic en cada categoría para ver todas las características en detalle"
   },
   "helpCenter": {
     "heroTitleLead": "Encuentra la solución",
@@ -1751,7 +1768,10 @@
       "text": "Tu correo fue confirmado correctamente. Tu cuenta está lista para comenzar.",
       "badge": "Activación completada",
       "hint": "Usa la contraseña temporal que te enviamos por correo para iniciar sesión.",
-      "continue": "Continuar a Iniciar sesión"
+      "continue": "Continuar a Iniciar sesión",
+      "textCheckout": "Tu correo fue confirmado. Falta solo el pago para activar tu plan.",
+      "hintCheckout": "Al continuar volverás a la pasarela con tu plan ya elegido.",
+      "continueCheckout": "Continuar con tu compra"
     },
     "form": {
       "badge": "Verificación de Cuenta",
@@ -1778,7 +1798,9 @@
       "verifyFailed": "Ocurrió un error al verificar.",
       "emailMissingResend": "No se encontró el correo para reenviar.",
       "resendFailed": "No fue posible reenviar el código.",
-      "resendError": "Error reenviando código."
+      "resendError": "Error reenviando código.",
+      "emailRequired": "Escribe el correo con el que te registraste para verificar la cuenta.",
+      "emailInvalid": "Ese correo no parece válido. Revísalo e intenta de nuevo."
     }
   },
   "resendVerification": {

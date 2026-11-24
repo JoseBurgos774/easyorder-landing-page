@@ -35,7 +35,7 @@ Para visitantes que necesitan mas funciones.
 
 | Momento | Frase |
 |---------|-------|
-| Necesita WhatsApp Bot o inventario avanzado | "Eso esta en el plan Plus. Puedes probarlo 14 dias gratis, sin tarjeta." |
+| Necesita inventario avanzado | "Eso esta en el plan Plus. Puedes probarlo 14 dias gratis, sin tarjeta." |
 | Necesita delivery o analytics | "Con el plan Pro tienes todo integrado. 7 dias de prueba gratis." |
 | Ya entendio y quiere avanzar | "Puedes comenzar tu prueba gratis ahora. Al terminar, si no te convence, bajas al plan Free sin costo." |
 

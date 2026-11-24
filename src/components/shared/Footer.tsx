@@ -28,20 +28,13 @@ const footerSections: Array<{
       { labelKey: 'links.features', href: '/#caracteristicas' },
       { labelKey: 'links.pricing', href: '/precios' },
       { labelKey: 'links.functions', href: '/funciones' },
-      { labelKey: 'links.comingSoon', href: '/proximamente' },
-      { labelKey: 'links.integrations', href: '/proximamente' },
-      { labelKey: 'links.api', href: '/proximamente' },
     ],
   },
   {
     key: 'company',
     titleKey: 'sections.company',
     links: [
-      { labelKey: 'links.about', href: '/proximamente' },
-      { labelKey: 'links.blog', href: '/proximamente' },
-      { labelKey: 'links.careers', href: '/proximamente' },
       { labelKey: 'links.contact', href: 'https://wa.me/526672729302' },
-      { labelKey: 'links.partners', href: '/proximamente' },
     ],
   },
   {
@@ -49,7 +42,7 @@ const footerSections: Array<{
     titleKey: 'sections.selfService',
     links: [
       { labelKey: 'links.helpCenter', href: '/centro-de-ayuda' },
-      { labelKey: 'links.documentation', href: '/proximamente' },
+      { labelKey: 'links.documentation', href: '/docs' },
       { labelKey: 'links.status', href: '/status' },
       { labelKey: 'links.terms', href: '/terminos-condiciones' },
       { labelKey: 'links.privacy', href: '/politica-privacidad' },

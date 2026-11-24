@@ -35,7 +35,6 @@ Precios en MXN. IVA (16%) no incluido. Sin contratos forzosos.
 - 2 sucursales, 10 empleados, 3 dispositivos
 - POS completo, ordenes ilimitadas
 - Inventario avanzado con alertas
-- WhatsApp Bot incluido
 - Facturacion ilimitada
 - Soporte prioritario (24h) + chat
 
@@ -46,7 +45,6 @@ Precios en MXN. IVA (16%) no incluido. Sin contratos forzosos.
 - 3 sucursales, 30 empleados, dispositivos ilimitados
 - Todo de Plus + pantalla de cocina (KDS)
 - Analytics avanzado con IA
-- WhatsApp Bot + IA conversacional
 - Integraciones delivery (Uber Eats, Rappi, DiDi)
 - API REST completa
 - Soporte prioritario (12h) + onboarding personalizado
