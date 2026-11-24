@@ -656,33 +656,85 @@
         "name": "Free",
         "description": "Perfect to get started",
         "cta": "Start Free",
-        "ctaTooltip": "No credit card required"
+        "ctaTooltip": "No credit card required",
+        "f": {
+          "sucursales": "1",
+          "empleados": "3",
+          "pos": "Basic",
+          "ordenes": "1,000/mo",
+          "inventario": "Basic",
+          "reportes": "Basic",
+          "soporte": "Email",
+          "empleadoex": "No",
+          "sucursalex": "No"
+        }
       },
       "plus": {
         "name": "Plus",
         "description": "Restaurants' favorite",
         "cta": "Start 14-day Trial",
         "ctaTooltip": "Cancel anytime, no commitment",
-        "badge": "MOST POPULAR"
+        "badge": "MOST POPULAR",
+        "f": {
+          "sucursales": "2",
+          "empleados": "10",
+          "pos": "Full",
+          "ordenes": "Unlimited",
+          "inventario": "Advanced",
+          "reportes": "Daily",
+          "whatsapp": "Included",
+          "soporte": "Priority",
+          "empleadoex": "3 x Purchase",
+          "sucursalex": "1 x Purchase"
+        }
       },
       "pro": {
         "name": "Pro",
         "description": "For growing businesses",
         "cta": "Start 14-day Trial",
         "ctaTooltip": "All Pro features, unlimited",
-        "badge": "RECOMMENDED"
+        "badge": "RECOMMENDED",
+        "f": {
+          "sucursales": "3",
+          "empleados": "30",
+          "pos": "POS + KDS",
+          "ordenes": "Unlimited",
+          "inventario": "Forecasting",
+          "reportes": "Advanced analytics",
+          "whatsapp": "Bot + AI",
+          "api": "Included",
+          "soporte": "Priority",
+          "empleadoex": "3 x Purchase",
+          "sucursalex": "1 x Purchase"
+        }
       },
       "enterprise": {
         "name": "Enterprise",
         "description": "Tailored solutions",
         "cta": "Contact Sales",
-        "ctaTooltip": "Custom quote for your company"
+        "ctaTooltip": "Custom quote for your company",
+        "f": {
+          "sucursales": "Unlimited",
+          "empleados": "Unlimited",
+          "pos": "All features",
+          "ordenes": "Unlimited",
+          "inventario": "Forecasting + Custom",
+          "reportes": "Analytics + BI",
+          "whatsapp": "Custom",
+          "api": "Priority",
+          "soporte": "Dedicated 24/7",
+          "sla": "99.9% guaranteed",
+          "empleadoex": "Unlimited",
+          "sucursalex": "Unlimited"
+        }
       }
     },
     "comparison": {
       "general": "General",
       "management": "Management",
-      "automation": "Automation"
+      "automation": "Automation",
+      "support": "Support",
+      "extra": "Extra"
     },
     "cmp": {
       "sucursales": {
@@ -736,19 +788,61 @@
     },
     "modules": {
       "comensal": {
-        "title": "Diner Module"
+        "title": "Diner Module",
+        "features": [
+          "QR scan to open the menu",
+          "Individual session per diner",
+          "Real-time digital menu",
+          "Order from the phone with per-item instructions",
+          "Request waiter assistance",
+          "Call for payment from the device"
+        ]
       },
       "mesero": {
-        "title": "Waiter Module"
+        "title": "Waiter Module",
+        "features": [
+          "Available/occupied table view",
+          "Assignment (occupy/release)",
+          "Create and manage orders per table",
+          "Notes and comments on orders",
+          "Updates (modify, cancel, confirm)",
+          "Counter sales (no table)",
+          "Individual or group close",
+          "Automatic table release on payment",
+          "Cash reconciliation (daily summary)",
+          "Cashier/waiter roles with permissions",
+          "Real-time notifications"
+        ]
       },
       "cocina": {
-        "title": "Kitchen Module (KDS on Pro+)"
+        "title": "Kitchen Module (KDS on Pro+)",
+        "features": [
+          "Active orders view (waiters/diners)",
+          "Status: pending / preparing / ready",
+          "Automatic ticket printing per order or item"
+        ]
       },
       "gestion": {
-        "title": "Administrative Management Module"
+        "title": "Administrative Management Module",
+        "features": [
+          "Metrics by location: revenue, orders per period, average ticket",
+          "Revenue, customers and average ticket by hour",
+          "Revenue by category, payment methods",
+          "Best-selling products",
+          "Real-time orders for monitoring",
+          "Room and table management with visual map",
+          "Table usage statistics",
+          "QR download per table or location",
+          "Registers and cash reconciliation with reports",
+          "Register assignment to cashiers",
+          "Employees and roles (add, remove, permissions)",
+          "Menus: full create/edit",
+          "Advanced product statistics by date"
+        ]
       }
     },
     "faqs": {
+      "enterpriseWhatsapp": "Hi, I'm interested in the Enterprise plan",
       "q1": {
         "question": "Can I change plans at any time?",
         "answer": "Yes. Upgrades apply immediately (prorated where applicable). Downgrades apply on the next cycle."
@@ -768,6 +862,47 @@
       "q5": {
         "question": "How do I export my data if I cancel?",
         "answer": "From the panel you can request an export. We retain/anonymize data in accordance with the Privacy Policy and applicable law."
+      }
+    },
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "save20": "Save 20%",
+    "toggleAria": "Switch to {cycle} billing",
+    "disclaimer": "Prices and features may change. See details in",
+    "termsLink": "Terms & Conditions",
+    "perMonth": "/mo",
+    "savePerYear": "You save ${amount}/year",
+    "billedAnnually": "${amount} billed annually",
+    "custom": "Custom",
+    "seeTerms": "See Terms & Conditions",
+    "detail": {
+      "inventario": {
+        "title": "Inventory",
+        "free": "Basic (manual add/remove)",
+        "plus": "Advanced (alerts, waste, costs)",
+        "pro": "Stock forecasting, suggested replenishment"
+      },
+      "reportes": {
+        "title": "Reports & Analytics",
+        "free": "Basic reports",
+        "plus": "Daily reports",
+        "pro": "Advanced analytics (cohorts, comparisons, peak hours)",
+        "ent": "BI and custom dashboards"
+      },
+      "mensajeria": {
+        "title": "Messaging & Automation",
+        "plus": "WhatsApp Bot for orders/tracking",
+        "pro": "WhatsApp Bot + AI (auto replies, promotions)",
+        "ent": "Custom flows and approved templates"
+      },
+      "soporte": {
+        "title": "Support",
+        "free": "Email during business hours",
+        "plus": "Priority support"
+      },
+      "disponibilidad": {
+        "title": "Availability",
+        "ent": "99.9% SLA guaranteed with service credits as sole remedy"
       }
     }
   }
