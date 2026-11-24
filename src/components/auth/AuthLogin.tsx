@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+
 import { trackAdsConversion } from '@/lib/gtag'
 import { cn } from '@/lib/utils'
 import { getCoreApiBaseUrl } from '@/lib/api/auth'
@@ -76,6 +78,8 @@ export default function AuthLogin({
   onBackToPhone,
   apiUrl,
 }: AuthLoginProps) {
+  const t = useTranslations('authLogin')
+
   const [phoneNumber, setPhoneNumber] = useState<string | undefined>()
   const [email, setEmail] = useState('')
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', ''])
@@ -284,14 +288,14 @@ export default function AuthLogin({
       {/* Header */}
       <div className="text-center mb-8">
         <h1 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
-          {otpStep === 'code' ? 'Ingresa el código' : 'Bienvenido'}
+          {otpStep === 'code' ? t('otp.enterCode') : t('otp.welcome')}
         </h1>
         <p className="text-neutral-600">
           {/* El canal de verificacion es SMS: el copy del paso OTP describe el
               telefono, no WhatsApp. */}
           {otpStep === 'code'
-            ? `Enviamos un código de 6 dígitos a tu teléfono`
-            : 'Crea una cuenta para comenzar a tomar el control.'}
+            ? t('otp.codeSent')
+            : t('otp.createAccount')}
         </p>
         {otpStep === 'code' && phoneNumber && (
           <p className="text-sm text-neutral-500 mt-1 font-medium">{phoneNumber}</p>
@@ -309,10 +313,10 @@ export default function AuthLogin({
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-amber-800 mb-1">
-                Verificación pendiente
+                {t('otp.pendingTitle')}
               </p>
               <p className="text-sm text-amber-700 mb-3">
-                Ya existe una cuenta con <strong className="break-all">{pendingVerificationEmail}</strong> pendiente de verificación. Revisa tu bandeja de entrada o reenvía el correo.
+                {t('otp.pendingText', { email: pendingVerificationEmail })}
               </p>
               <button
                 type="button"
@@ -336,7 +340,7 @@ export default function AuthLogin({
                       <polyline points="23 4 23 10 17 10" />
                       <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
                     </svg>
-                    Reenviar correo de verificación
+                    {t('otp.resendVerification')}
                   </>
                 )}
               </button>
@@ -368,7 +372,7 @@ export default function AuthLogin({
                 countrySelectComponent={PhoneCountrySelect}
                 value={phoneNumber}
                 onChange={setPhoneNumber}
-                placeholder="Número de teléfono"
+                placeholder={t('otp.phonePlaceholder')}
                 className="phone-input-custom"
               />
             )}
@@ -378,7 +382,7 @@ export default function AuthLogin({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Correo electrónico"
+              placeholder={t('otp.emailPlaceholder')}
               className="w-full px-4 py-3 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-orange focus:border-transparent"
             />
 
@@ -395,7 +399,7 @@ export default function AuthLogin({
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                     </svg>
-                    Enviando código...
+                    {t('otp.sendingCode')}
                   </>
                 ) : (
                   <>
@@ -419,7 +423,7 @@ export default function AuthLogin({
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
-              {isEmailLoading ? 'Registrando...' : 'Continuar con Correo'}
+              {isEmailLoading ? t('otp.registering') : t('otp.continueEmail')}
             </button>
 
             {/* Success Message */}
@@ -433,7 +437,7 @@ export default function AuthLogin({
           {/* Divider */}
           <div className="flex items-center gap-4 my-6">
             <div className="flex-1 h-px bg-neutral-200" />
-            <span className="text-sm text-neutral-500">o continúa con</span>
+            <span className="text-sm text-neutral-500">{t('otp.orContinueWith')}</span>
             <div className="flex-1 h-px bg-neutral-200" />
           </div>
 
@@ -453,7 +457,7 @@ export default function AuthLogin({
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
               </svg>
               <span className="text-neutral-700 font-medium">
-                {isGoogleLoading ? 'Conectando...' : 'Continuar con Google'}
+                {isGoogleLoading ? t('otp.connecting') : t('otp.continueGoogle')}
               </span>
             </button>
 
@@ -468,7 +472,7 @@ export default function AuthLogin({
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
               </svg>
               <span className="text-neutral-700 font-medium">
-                {isFacebookLoading ? 'Conectando con Facebook...' : 'Continuar con Facebook'}
+                {isFacebookLoading ? t('otp.connectingFacebook') : t('otp.continueFacebook')}
               </span>
             </button>
 
@@ -504,10 +508,10 @@ export default function AuthLogin({
           <div className="text-center">
             {expireTimer > 0 ? (
               <p className="text-sm text-neutral-500">
-                El código expira en <span className="font-semibold text-neutral-700">{formatTime(expireTimer)}</span>
+                {t('otp.expiresIn', { time: formatTime(expireTimer) })}
               </p>
             ) : (
-              <p className="text-sm text-red-500 font-medium">El código ha expirado</p>
+              <p className="text-sm text-red-500 font-medium">{t('otp.expired')}</p>
             )}
           </div>
 
@@ -530,10 +534,10 @@ export default function AuthLogin({
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Verificando...
+                {t('otp.verifying')}
               </>
             ) : (
-              'Verificar código'
+              t('otp.verifyCode')
             )}
           </button>
 
@@ -547,7 +551,7 @@ export default function AuthLogin({
               }}
               className="text-sm text-neutral-500 hover:text-neutral-700 transition-colors"
             >
-              ← Cambiar número
+              {t('otp.changeNumber')}
             </button>
             <button
               type="button"
@@ -558,7 +562,7 @@ export default function AuthLogin({
               disabled={isWhatsAppLoading || whatsappResendCooldown > 0}
               className="text-sm text-[#059669] hover:text-[#047857] font-medium transition-colors disabled:opacity-50"
             >
-              {whatsappResendCooldown > 0 ? `Reenviar en ${whatsappResendCooldown}s` : 'Reenviar código'}
+              {whatsappResendCooldown > 0 ? t('otp.resendIn', { seconds: whatsappResendCooldown }) : t('otp.resendCode')}
             </button>
           </div>
         </form>
@@ -566,13 +570,13 @@ export default function AuthLogin({
 
       {/* Terms */}
       <p className="text-center text-sm text-neutral-500 mt-8">
-        Al continuar, aceptas nuestros{' '}
+        {t('otp.termsPrefix')}{' '}
         <Link href="/terminos-condiciones" className="text-primary-orange hover:underline">
-          Términos
+          {t('otp.terms')}
         </Link>
-        {' '}y{' '}
+        {' '}{t('otp.and')}{' '}
         <Link href="/politica-privacidad" className="text-primary-orange hover:underline">
-          Privacidad
+          {t('otp.privacy')}
         </Link>
         .
       </p>

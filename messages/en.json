@@ -905,5 +905,905 @@
         "ent": "99.9% SLA guaranteed with service credits as sole remedy"
       }
     }
+  },
+  "helpCenter": {
+    "heroTitleLead": "Find the solution",
+    "heroTitleHighlight": "in seconds",
+    "heroSubtitle": "Search our knowledge base, or contact our support team.",
+    "selectCategory": "Select category",
+    "upcomingLead": "Upcoming",
+    "upcomingHighlight": "improvements",
+    "categories": [
+      {
+        "category": "General",
+        "questions": [
+          {
+            "q": "What is easy order and how does it work?",
+            "a": "easy order is a restaurant management ecosystem that centralizes orders, payments, inventory, staff and reports. Diners order through a QR code or WhatsApp, and the restaurant controls everything from a single dashboard."
+          },
+          {
+            "q": "What advantages does it have over other POS systems?",
+            "a": "Unlike other POS systems, easy order connects every area: kitchen, waiters, cash registers and administration. It offers real-time reports, granular permissions and a direct guest experience with no middlemen."
+          },
+          {
+            "q": "Do I need to install anything?",
+            "a": "No. easy order runs 100% in the cloud. You can access it from any browser, tablet or phone. The mobile apps for waiters and kitchen are available on Android."
+          },
+          {
+            "q": "Can I use it on more than one device?",
+            "a": "Yes. Each user can sign in from multiple devices according to their permissions. Actions sync in real time across all points."
+          },
+          {
+            "q": "How long does implementation take?",
+            "a": "Basic onboarding is completed in under 24 hours. We set up your menu, users and branches, and provide remote or on-site training depending on your plan."
+          },
+          {
+            "q": "What technical requirements do I need?",
+            "a": "Only a stable Internet connection and a modern browser. For the kitchen or waiter app, Android 10 or later is recommended."
+          },
+          {
+            "q": "Can I migrate from another system?",
+            "a": "Yes. Our team can import your products, menus, customers and settings from Excel or CSV at no additional cost."
+          },
+          {
+            "q": "What languages does it support?",
+            "a": "Currently Spanish and English. Enterprise plans can customize the full localization of the system."
+          },
+          {
+            "q": "Does it handle tips or service charges?",
+            "a": "Yes. You can configure manual, automatic or percentage-based tips, as well as service or delivery charges."
+          },
+          {
+            "q": "Can I show photos and descriptions in the digital menu?",
+            "a": "Yes, each product can have images, descriptions and tags for allergens or highlighted ingredients."
+          }
+        ]
+      },
+      {
+        "category": "Plans, pricing and billing",
+        "questions": [
+          {
+            "q": "What plans are available?",
+            "a": "Free plan (basic), Plus plan (multi-branch), Pro plan (includes integrations and CRM) and Enterprise (custom). All of them support QR ordering and centralized administration."
+          },
+          {
+            "q": "How is the subscription paid?",
+            "a": "We accept credit card, debit card or bank transfer. The invoice is issued automatically every month."
+          },
+          {
+            "q": "Can I change plans whenever I want?",
+            "a": "Yes. You can upgrade or downgrade your plan with no penalty; changes take effect on your next billing cycle."
+          },
+          {
+            "q": "Do you offer a trial period?",
+            "a": "Yes. All paid plans include 14 free days with no card required."
+          },
+          {
+            "q": "Are there transaction fees?",
+            "a": "We do not charge commissions on your sales. Only the fees of the payment processor you choose apply (e.g. Stripe)."
+          },
+          {
+            "q": "What does the Free plan include?",
+            "a": "It includes one restaurant and one branch, unlimited QR orders, basic reports and email support."
+          },
+          {
+            "q": "Can I request tax invoices?",
+            "a": "Yes, the system generates electronic invoices (CFDI 4.0 in Mexico) and sends them automatically to the customer’s email."
+          },
+          {
+            "q": "Can I pay annually?",
+            "a": "Yes. Annual plans come with a 15% discount and priority support."
+          }
+        ]
+      },
+      {
+        "category": "Initial setup",
+        "questions": [
+          {
+            "q": "How do I register my restaurant?",
+            "a": "From the admin dashboard choose “Restaurants > New”. Fill in the basic details, logo and cover image. The system will automatically create the first branch."
+          },
+          {
+            "q": "How do I add a branch?",
+            "a": "In the “Branches” module select “Add branch”, then set its address, payment methods and local prices. Each branch can have its own opening hours."
+          },
+          {
+            "q": "How do I configure payment methods?",
+            "a": "From Settings > Payments you can enable cash, terminal or the Stripe integration. You can also enable automatic tips."
+          },
+          {
+            "q": "How do I add users and roles?",
+            "a": "Go to Administration > Users > Add. Assign a role (waiter, cashier, manager, etc.) and optionally a branch. The role defines their permissions."
+          },
+          {
+            "q": "Can I customize the digital menu design?",
+            "a": "Yes. You can choose colors, logo, cover photos and banners. Changes apply in real time to the menu visible through QR."
+          },
+          {
+            "q": "How do I print the QR codes?",
+            "a": "From the “Tables” module choose “Download QR” for a single table or in bulk. Each QR identifies its corresponding table and branch."
+          },
+          {
+            "q": "What if I need more tables or areas?",
+            "a": "From Tables > Add > select the corresponding area. You can create, edit or deactivate tables according to the restaurant’s current capacity."
+          },
+          {
+            "q": "How do I assign waiters to tables?",
+            "a": "From “Assign Tables” choose the waiter and the corresponding tables. This defines which orders each waiter sees in their app."
+          },
+          {
+            "q": "Can I upload my menu from Excel?",
+            "a": "Yes. In Products > Import you can upload a .csv or .xlsx file with name, price, category and image."
+          },
+          {
+            "q": "What permissions should I grant so a user can see everything?",
+            "a": "The AdminSistema role (ID 1) has full access with no restrictions. It requires no restaurant or branch filters."
+          }
+        ]
+      },
+      {
+        "category": "Orders and tables",
+        "questions": [
+          {
+            "q": "How does a waiter create an order?",
+            "a": "From their app they select the table, add products from the menu and confirm the order. It is sent automatically to the kitchen and appears in the cash register panel."
+          },
+          {
+            "q": "How do I edit or cancel an order?",
+            "a": "Waiters or cashiers with the “pedidos:actualizar” permission can modify or cancel orders as long as they are not closed or paid."
+          },
+          {
+            "q": "How are QR orders handled?",
+            "a": "When a customer scans the QR, a table session and a temporary order are created. The diner can add products and pay; the order appears assigned to that table."
+          },
+          {
+            "q": "Can I split bills?",
+            "a": "Yes. You can split the total by people or by products before charging. The system generates multiple payment receipts if needed."
+          },
+          {
+            "q": "How are orders moved between tables?",
+            "a": "From the active order choose “Move Order” and select the destination table. The full history and products are preserved."
+          },
+          {
+            "q": "What statuses can an order have?",
+            "a": "Pending, in preparation, ready, delivered and closed. Each change triggers a notification in the corresponding modules."
+          },
+          {
+            "q": "How is the kitchen notified?",
+            "a": "Every order or modification is sent automatically to the kitchen screen with a sound and a visual alert."
+          },
+          {
+            "q": "What happens if the tablet turns off?",
+            "a": "When it reconnects, the app recovers all open orders thanks to cloud synchronization."
+          }
+        ]
+      },
+      {
+        "category": "Cash registers and payments",
+        "questions": [
+          {
+            "q": "How do I open a cash register?",
+            "a": "From the “Cash Registers” module select “Open register”. Set the opening amount and the cashier in charge. The system will record every movement until closing."
+          },
+          {
+            "q": "What movements are recorded?",
+            "a": "Income, expenses, tips, sales and closings. Each action is tied to the corresponding user and branch."
+          },
+          {
+            "q": "Can I do partial cash counts?",
+            "a": "Yes, you can perform intermediate counts without closing the register; the system will show the updated balance."
+          },
+          {
+            "q": "How do I close a cash register?",
+            "a": "Select “Close register” and the system automatically generates the report of differences, totals and tips. It can be exported or printed."
+          },
+          {
+            "q": "Can I use several cash registers in one branch?",
+            "a": "Yes. Each cashier can have their own independent register to make control and auditing easier."
+          },
+          {
+            "q": "Can manual expenses be recorded?",
+            "a": "Yes, for example for petty purchases or refunds. The system subtracts them from the balance automatically."
+          },
+          {
+            "q": "Can I use a physical payment terminal?",
+            "a": "Yes. Stripe Terminal integrations let you record automatic payments in the cash register."
+          },
+          {
+            "q": "How do I manage tips?",
+            "a": "Tips can be distributed automatically among staff or recorded manually per register or per ticket."
+          }
+        ]
+      },
+      {
+        "category": "Kitchen Module",
+        "questions": [
+          {
+            "q": "How does the cook see the orders?",
+            "a": "The Kitchen screen shows all pending tickets in real time, sorted by time and table."
+          },
+          {
+            "q": "Can they change an order’s status?",
+            "a": "Yes, they can mark it as “in preparation”, “ready” or “delivered”. These changes are reflected automatically in the waiter’s view."
+          },
+          {
+            "q": "Can I assign orders to specific stations?",
+            "a": "Yes, you can split the flow by station (bar, cold kitchen, grill, desserts, etc.). Each station only sees the products that belong to it."
+          },
+          {
+            "q": "Can kitchen tickets be printed?",
+            "a": "Yes. You can connect Bluetooth or LAN printers and configure a print format per station."
+          },
+          {
+            "q": "What happens if an order is cancelled?",
+            "a": "The order disappears from the kitchen screen and is recorded as cancelled in the history with the reason and the person responsible."
+          }
+        ]
+      },
+      {
+        "category": "Reports and metrics",
+        "questions": [
+          {
+            "q": "What types of reports are there?",
+            "a": "Sales, orders, sessions, expenses, tips, waiter performance, best-selling products and metrics by hour or day."
+          },
+          {
+            "q": "Can I filter by branch or date?",
+            "a": "Yes. All reports include filters by date range, user, branch and order type."
+          },
+          {
+            "q": "Can the data be exported?",
+            "a": "Yes, in CSV or XLSX format for external analysis or accounting import."
+          },
+          {
+            "q": "Can I see metrics in real time?",
+            "a": "Yes. The dashboard shows totals and charts updated without reloading the page."
+          },
+          {
+            "q": "What is the table heat map?",
+            "a": "It is a visual view that shows which tables generate the most sales, tips and occupancy throughout the day."
+          },
+          {
+            "q": "How can I track staff performance?",
+            "a": "Performance reports show sales per waiter, service times and average tips."
+          },
+          {
+            "q": "Can I receive automatic reports by email?",
+            "a": "Yes, users with the right permissions can schedule daily or weekly reports sent automatically to the registered email."
+          }
+        ]
+      },
+      {
+        "category": "Roles and advanced permissions",
+        "questions": [
+          {
+            "q": "What is a permission in easy order?",
+            "a": "It is a key that enables or restricts a specific action, such as “menus:crear” or “pedidos:actualizar_estado”."
+          },
+          {
+            "q": "How do I assign permissions to a role?",
+            "a": "Only AdminSistema can do it from /admin/permisos. Select the role, the scope (global, restaurant or branch) and the desired permissions."
+          },
+          {
+            "q": "What do global, restaurant and branch scope mean?",
+            "a": "Global applies to the entire system, restaurant to a specific business and branch to a specific unit. Permissions are combined by adding all scopes."
+          },
+          {
+            "q": "What happens if a user changes role?",
+            "a": "They must sign out and sign back in so their effective permissions are recalculated."
+          },
+          {
+            "q": "How can I find out which permissions I have?",
+            "a": "In your profile or session token you can see the list of active permissions based on your role."
+          },
+          {
+            "q": "What happens if a user tries to access without permission?",
+            "a": "The system returns a 403 – Insufficient permission error and blocks the operation."
+          }
+        ]
+      },
+      {
+        "category": "Multi-tenant and branches",
+        "questions": [
+          {
+            "q": "What does multi-tenant architecture mean?",
+            "a": "Each restaurant and branch runs in its own isolated data space. A user only sees the information of the business they belong to."
+          },
+          {
+            "q": "Can I manage several restaurants?",
+            "a": "Yes. Owners or users with global permissions can switch restaurants from the dashboard without signing out."
+          },
+          {
+            "q": "How does the app choose the active branch?",
+            "a": "Every request sends the “x-restaurant-id” and “x-sucursal-ids” headers. The backend uses these values to filter the information automatically."
+          },
+          {
+            "q": "What happens if I try to access another branch?",
+            "a": "The system blocks the request and logs the attempt as “TENANT_SUCURSAL_NOT_OWNED”."
+          },
+          {
+            "q": "Can I have different prices per branch?",
+            "a": "Yes, each branch can define different prices and availability without affecting the others."
+          },
+          {
+            "q": "How are changes synchronized?",
+            "a": "Any change to the restaurant or branch is replicated in real time to all connected apps through WebSocket events."
+          }
+        ]
+      },
+      {
+        "category": "Security and privacy",
+        "questions": [
+          {
+            "q": "How does easy order protect my data?",
+            "a": "It uses AES and TLS encryption, secure JWT tokens and HttpOnly cookies. All access is audited."
+          },
+          {
+            "q": "Who has access to my information?",
+            "a": "Only users with the corresponding permissions and the authorized support team under a confidentiality agreement."
+          },
+          {
+            "q": "Do you perform automatic backups?",
+            "a": "Yes, data is backed up daily on redundant servers."
+          },
+          {
+            "q": "Does it comply with the Data Protection Law?",
+            "a": "Yes, we follow the guidelines of the LFPDPPP (Mexico’s Federal Law on Protection of Personal Data) and the European GDPR regarding privacy."
+          },
+          {
+            "q": "Can I delete my account?",
+            "a": "Yes. You can request the complete deletion of your data at any time from the dashboard or by emailing support."
+          },
+          {
+            "q": "What happens if a token expires?",
+            "a": "The system requests an automatic renewal through the /api/auth/v2/refresh endpoint so you don’t have to sign in again."
+          },
+          {
+            "q": "What is error 401?",
+            "a": "It means your access token expired or is not valid. Simply sign in again to resolve it."
+          }
+        ]
+      },
+      {
+        "category": "Support and technical help",
+        "questions": [
+          {
+            "q": "How do I contact support?",
+            "a": "You can write to us from the “Help” button in the dashboard, email soporte@easyorder.mx or reach us through WhatsApp support if your plan includes it."
+          },
+          {
+            "q": "What are your support hours?",
+            "a": "Free plan: Monday to Friday 9 to 18 h. | Plus plan: Monday to Saturday 8 to 22 h. | Pro and Enterprise plans: 24/7."
+          },
+          {
+            "q": "Where can I find manuals and videos?",
+            "a": "In our online Help Center, with guides per module, short videos and configuration examples."
+          },
+          {
+            "q": "What should I do if I forgot my password?",
+            "a": "On the sign-in screen select “Forgot your password?” and follow the instructions. You will receive a reset link by email."
+          },
+          {
+            "q": "What happens if my Internet goes down?",
+            "a": "The system stores orders locally and syncs them when the connection returns. No order is lost."
+          },
+          {
+            "q": "How do I report a bug or a suggestion?",
+            "a": "From the dashboard choose “Support Center > Report an issue”. You can also send a screenshot and a step-by-step description."
+          },
+          {
+            "q": "How do I know if an update is available?",
+            "a": "The waiter and kitchen apps update automatically. A notice will appear in the dashboard when a new version is available."
+          },
+          {
+            "q": "Can I access a test environment?",
+            "a": "Yes, we offer a sandbox environment for training or for developing integrations."
+          }
+        ]
+      },
+      {
+        "category": "Administration: Dashboard and Branches",
+        "questions": [
+          {
+            "q": "How can I see the revenue of a specific branch?",
+            "a": "In the Dashboard, use the branch selector (top right). The indicators will show sales, revenue, orders and diners for that unit only."
+          },
+          {
+            "q": "How can I add a new branch?",
+            "a": "Go to “Administration > Branches > Add”. Fill in name, address, payment methods and type. On saving, its QR and base cash register are created."
+          },
+          {
+            "q": "What branch type do I select if my restaurant serves sushi?",
+            "a": "Select “Restaurant with tables”. It lets you create areas/tables and handle QR or counter orders."
+          },
+          {
+            "q": "How can I see my branch’s revenue for Saturday?",
+            "a": "In “Dashboard > Sales”, filter by date and choose the Saturday you want. You can export the result as CSV/XLSX."
+          },
+          {
+            "q": "How can I find out how many customers I currently have across my branches?",
+            "a": "In the “Table heat map” you will see active tables and diners per table; the total per branch appears at the top."
+          },
+          {
+            "q": "How do I assign a Cashier to my branch?",
+            "a": "In “Administration > Users”, edit the user, change their role to “Cashier” and assign the branch. Save to enable opening a cash register."
+          },
+          {
+            "q": "How can I see my branches’ cash movements in real time?",
+            "a": "In “Cash Register Management”, choose the branch. You will see sales, expenses, tips and openings/closings in real time."
+          },
+          {
+            "q": "How do I get the end-of-day movement report for the cash count?",
+            "a": "In the active register, use “Daily report” or “Export movements”. It includes income, expenses, sales and tips."
+          },
+          {
+            "q": "How do I close a cash register?",
+            "a": "In the active register, press “Close Register”. The difference between opening cash, sales and withdrawals is calculated and the report is generated."
+          },
+          {
+            "q": "How can I edit a cashier’s information?",
+            "a": "In “Administration > Users”, find the cashier, press “Edit” and adjust name, email, role or branch. Save the changes."
+          }
+        ]
+      },
+      {
+        "category": "Cash Register, Sales and Heat Map Management",
+        "questions": [
+          {
+            "q": "What do you mean by areas?",
+            "a": "They are physical areas of the branch (dining room, terrace, bar) used to organize tables on the heat map."
+          },
+          {
+            "q": "As an administrator, can I observe the status of each table across the different branches in real time?",
+            "a": "Yes. You will see the status, orders and diners of each table per branch in real time, with automatic updates."
+          },
+          {
+            "q": "Does it work for different cities in the same state (e.g. Mazatlán and Culiacán)?",
+            "a": "Yes. If the branches belong to the same restaurant, you can monitor them in real time from a single dashboard."
+          },
+          {
+            "q": "Does the heat map layout reflect the actual layout?",
+            "a": "Yes. You can drag and position tables in the area editor to mirror the real physical arrangement."
+          },
+          {
+            "q": "What is the point of knowing the number of diners per table?",
+            "a": "To measure occupancy, turnover and average ticket per diner, and thus optimize staffing and schedules."
+          },
+          {
+            "q": "What does the “Local” channel mean?",
+            "a": "It groups in-person sales (tables or counter). Other channels are Delivery, External QR or App, depending on configuration."
+          },
+          {
+            "q": "Do opening and closing have to be on the same day?",
+            "a": "No. If you operate until the early hours, closing can fall on a later date. The count spans from opening to manual closing."
+          },
+          {
+            "q": "Do daily and monthly reports only include the opening?",
+            "a": "They include opening, movements, sales, tips, expenses and closing. Filter by date range."
+          },
+          {
+            "q": "In movements, why are order charges listed as products?",
+            "a": "For traceability: each charge is tied to the detail sold, which is useful for control and auditing."
+          },
+          {
+            "q": "Why don’t total sales and the number of sales match?",
+            "a": "The total amount may include orders that are still pending; the sales count only considers closed/paid orders."
+          }
+        ]
+      },
+      {
+        "category": "Managing Staff, Tables and Product Statistics",
+        "questions": [
+          {
+            "q": "Can more job position options be added?",
+            "a": "Yes. Create custom roles in “Administration > Roles” with specific permissions."
+          },
+          {
+            "q": "Can I add a profile photo to the worker?",
+            "a": "Yes. When creating or editing the user, upload the image; it will be shown in assignments and reports."
+          },
+          {
+            "q": "What is the maximum number of workers I can add?",
+            "a": "It depends on the plan: Free (up to 5), Plus (up to 20), Pro/Enterprise (unlimited)."
+          },
+          {
+            "q": "Does deactivating a worker delete them?",
+            "a": "No. They only lose access. Their order/cash register history is kept for reports."
+          },
+          {
+            "q": "What is the maximum number of areas and tables I can have?",
+            "a": "There is no technical limit, although we recommend ≤200 tables per branch for the smoothest visual experience."
+          },
+          {
+            "q": "Can the color of the tables be changed?",
+            "a": "Yes, in the area editor you can assign colors by zone/status."
+          },
+          {
+            "q": "How do I delete a table?",
+            "a": "In “Tables”, select the table and choose “Delete” or “Deactivate”. If there are open orders, they must be closed first."
+          },
+          {
+            "q": "Can I compare sales between 2 branches?",
+            "a": "Yes. In “Product Statistics” select both branches in the filters to see comparisons and charts."
+          },
+          {
+            "q": "What does a product’s trend indicate?",
+            "a": "Whether its sales are rising or falling compared with the previous period; it is calculated using the average daily sales."
+          },
+          {
+            "q": "Can I compare sales from the current year vs. the previous one?",
+            "a": "Yes. In “Reports > Comparative” select both annual ranges to see variations by product/category/branch."
+          }
+        ]
+      },
+      {
+        "category": "Managing Menus and Branch Orders",
+        "questions": [
+          {
+            "q": "How do I create a new menu for a branch and set its schedule?",
+            "a": "In “Menus > Create”, choose the branch, assign a name and set hours per day (e.g. breakfast 8–12 h). Save to activate it."
+          },
+          {
+            "q": "How do I temporarily activate or deactivate a menu without deleting it?",
+            "a": "In the menu list use the status toggle. When deactivated it is not shown to the customer, but the configuration is preserved."
+          },
+          {
+            "q": "How do I edit the menu name and its availability by days/hours from \"View\"?",
+            "a": "In “Menus > View”, select “Edit” and adjust the name, description, days and time ranges."
+          },
+          {
+            "q": "How do I add categories to the menu and control their visibility?",
+            "a": "While editing the menu, use “Add Category” and define whether it will be visible (active) to diners or not."
+          },
+          {
+            "q": "How do I add existing products to the menu and assign them to a category (Products step)?",
+            "a": "In “Products” select items from the catalog and assign them to menu categories; you can adjust prices per branch."
+          },
+          {
+            "q": "What does the \"Average Price\" shown in Review mean and how is it calculated?",
+            "a": "It is the average price of the menu’s products (taking per-branch variations into account) and gives you a sense of the average ticket."
+          },
+          {
+            "q": "How do I filter orders by branch and by date range, and when should I use Reset?",
+            "a": "In “Orders”, use the filters at the top (branch/date) and “Apply”. “Reset” clears the filters and returns to the general view."
+          },
+          {
+            "q": "How does the search bar work and what fields does it accept?",
+            "a": "It searches by order #, table, customer or product using free text. It filters as you type, without reloading."
+          },
+          {
+            "q": "What do the statuses (Pending, Paid, Cancelled) mean and how are they updated?",
+            "a": "Pending: in progress; Paid: closed with a recorded payment; Cancelled: voided manually by recording the reason and the person responsible."
+          },
+          {
+            "q": "How do I view an order’s detail and understand its amounts and status?",
+            "a": "Open the order to see products, quantities, payment method, tips, taxes, totals and status. From there you can print or export."
+          }
+        ]
+      }
+    ],
+    "searchPlaceholder": "Search articles",
+    "whatsappMessage": "Hi, I have a question about easy order",
+    "roadmap": {
+      "r1": {
+        "title": "Inventory Control",
+        "desc": "Accurate inventory control with AI forecasting.",
+        "status": "In development"
+      },
+      "r2": {
+        "title": "Advanced reports",
+        "desc": "Cohorts, RFM and recurrence metrics by segment.",
+        "status": "In development"
+      },
+      "r3": {
+        "title": "App integrations",
+        "desc": "Get orders from your preferred platforms through easy order.",
+        "status": "In development"
+      },
+      "r4": {
+        "title": "API",
+        "desc": "Get access to our API to integrate easy order with your systems.",
+        "status": "In development"
+      },
+      "r5": {
+        "title": "AI Assistant",
+        "desc": "Answers to questions about your sales, plus recommendations.",
+        "status": "In development"
+      },
+      "r6": {
+        "title": "New waiter app",
+        "desc": "Faster interface, offline mode and UX improvements.",
+        "status": "In development"
+      }
+    },
+    "contactTitle": "Didn't find what you were looking for?",
+    "contactText": "Our team is ready to answer all your questions and help you digitize your restaurant.",
+    "contactCta": "Talk to an Advisor"
+  },
+  "status": {
+    "loading": "Loading system status...",
+    "uptime30": "uptime (30 days)",
+    "days90": "90 days ago",
+    "today": "Today",
+    "noData": "No data",
+    "lastIncident": "Last incident: {value}",
+    "allOperational": "All systems operational",
+    "withIncidents": "All systems with incidents",
+    "lastUpdated": "Last updated: {value}",
+    "servicesTitle": "Service status",
+    "performanceTitle": "System performance",
+    "avgAvailability": "Average availability (30 days)",
+    "activeIncidents": "Active incidents",
+    "avgResponseTime": "Average response time",
+    "noIncidents": "None recent",
+    "statusOperational": "Operational",
+    "statusDegraded": "Degraded",
+    "statusOffline": "Out of service",
+    "services": {
+      "api": "Core backend services and easy order API.",
+      "auth": "Sign-in service and user management.",
+      "admin": "Control panel for administrators and managers.",
+      "waiters": "Operational module for order taking and table management.",
+      "customers": "Customer interface and digital orders.",
+      "fallback": "easy order ecosystem service"
+    }
+  },
+  "accountDeletion": {
+    "title": "Account deletion — easy order",
+    "intro": "From this page you can request the permanent deletion of your account and personal data in the easy order application.",
+    "howItWorks": "How does the process work?",
+    "step1Title": "Enter your email",
+    "step1Desc": "Enter the email address you used to create your easy order account.",
+    "step2Title": "Verify your identity",
+    "step2Desc": "We will send a 6-digit code to that email. You have 10 minutes to use it.",
+    "step3Title": "Confirm deletion",
+    "step3Desc": "Enter the code you received and your account will be permanently and immediately deleted.",
+    "deletedTitle": "Deleted immediately",
+    "retainedTitle": "Retained temporarily",
+    "d1": "Name, email address and phone",
+    "d2": "Password and authentication data",
+    "d3": "Google, Facebook and WhatsApp links",
+    "d4": "Profile photo and preferences",
+    "d5": "Active sessions on all devices",
+    "d6": "Push notification tokens",
+    "r1": "Order and transaction records — 5 years due to tax obligations (SAT, Mexico)",
+    "r2": "Activity records for security audits — 90 days",
+    "r3": "Encrypted backups — deleted in the next purge cycle, at most 30 days",
+    "warning": "This action is irreversible. Once your account is deleted you cannot recover it or access the associated data. If you own or administer a restaurant, transfer administration before continuing.",
+    "requestDeletion": "Request deletion of my account",
+    "stepOneTitle": "Step 1 — Confirm your email",
+    "emailLabel": "Email address of your easy order account",
+    "confirmEmailLabel": "Confirm your email address",
+    "back": "← Back",
+    "sendingCode": "Sending code...",
+    "sendCode": "Send verification code",
+    "checkEmail": "Check your email",
+    "codeSentTo": "We sent a 6-digit code to",
+    "stepTwoTitle": "Step 2 — Enter your code",
+    "codeExpires": "The code expires in 10 minutes.",
+    "verifying": "Verifying...",
+    "confirmDelete": "Confirm and delete my account",
+    "backChangeEmail": "← Back and change email",
+    "goodbyeTitle": "See you soon 👋",
+    "goodbyeText": "Your easy order account has been successfully deleted and all your sessions have been closed.",
+    "goodbyeRetention": "Your personal data has been erased from our systems. Transaction records will be kept for the period required by Mexican tax law and deleted afterwards.",
+    "goodbyeWelcome": "If you ever decide to come back, you are always welcome.",
+    "backHome": "Back to home",
+    "contactSupport": "Contact support",
+    "needHelp": "Prefer help?",
+    "writeUs": "Write to us at soporte@easyorder.mx"
+  },
+  "forgotPassword": {
+    "badge": "Account Security",
+    "title": "Recover password",
+    "subtitle": "Enter the email of your owner account to continue.",
+    "emailLabel": "Email address",
+    "errorEmail": "Enter your email address.",
+    "errorGeneric": "The request could not be processed.",
+    "sending": "Sending link...",
+    "sendLink": "Send recovery link",
+    "checkEmail": "Check your email",
+    "sentHint": "If the email is registered as an owner, you will receive a recovery link valid for 30 minutes.",
+    "backToLogin": "Back to sign in"
+  },
+  "resetPassword": {
+    "loading": "Loading...",
+    "badge": "Account Security",
+    "title": "New password",
+    "subtitle": "Create a strong password to protect your operation.",
+    "expiresIn": "The link expires in {minutes} minute(s).",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm password",
+    "ruleUpper": "At least one uppercase letter",
+    "ruleNumber": "At least one number",
+    "ruleSpecial": "One special character (@$!%*?&)",
+    "closeSessions": "Sign out other devices for security.",
+    "saving": "Saving...",
+    "submit": "Reset password",
+    "verifying": "Verifying link...",
+    "verifyingHint": "Please wait while we validate your request.",
+    "invalidTitle": "Invalid link",
+    "invalidHint": "The link is not valid or was already used. Request a new one.",
+    "expiredTitle": "Expired link",
+    "expiredHint": "The recovery link expired. Request another one to continue.",
+    "successTitle": "Password updated",
+    "successHint": "Your account now has a new password. Redirecting you to sign in.",
+    "sessionsClosed": "{count} active session(s) were closed.",
+    "requestNew": "Request a new link",
+    "backToLogin": "Back to sign in",
+    "errorMin8": "Must be at least 8 characters.",
+    "errorUpper": "Must contain at least one uppercase letter.",
+    "errorNumber": "Must contain at least one number.",
+    "errorSpecial": "Must contain one special character (@$!%*?&).",
+    "errorBothFields": "Complete both fields.",
+    "errorMismatch": "Passwords do not match.",
+    "errorGeneric": "The password could not be reset."
+  },
+  "login": {
+    "valueProps": {
+      "v1": {
+        "title": "Control your restaurant",
+        "description": "Orders, tables and daily close in a single flow inside easy order."
+      },
+      "v2": {
+        "title": "Operations in the moment",
+        "description": "Your team signs in fast and keeps serving without pauses."
+      },
+      "v3": {
+        "title": "The easy order experience",
+        "description": "The same visual experience for admin, kitchen and waiters."
+      }
+    },
+    "panel": {
+      "badge": "Welcome to easy order",
+      "title": "Sign in",
+      "subtitle": "Sign in to continue with your day’s operation.",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "you@restaurant.com",
+      "passwordPlaceholder": "Your password",
+      "hidePassword": "Hide password",
+      "showPassword": "Show password",
+      "validating": "Validating credentials...",
+      "passwordLabel": "Password",
+      "forgotPassword": "Forgot password",
+      "backHome": "Back to home"
+    },
+    "sms": {
+      "enterNumber": "Enter your number",
+      "numberHint": "We will send a 6-digit code by SMS.",
+      "phonePlaceholder": "Phone number",
+      "sending": "Sending code...",
+      "enterCode": "Enter the code",
+      "codeSentTo": "We sent a 6-digit code to",
+      "expired": "The code has expired",
+      "verifying": "Verifying...",
+      "resend": "Resend code"
+    },
+    "oauth": {
+      "continueGoogle": "Continue with Google",
+      "continueFacebook": "Continue with Facebook",
+      "connectingGoogle": "Connecting with Google...",
+      "connectingFacebook": "Connecting with Facebook...",
+      "connectingSms": "Connecting with SMS..."
+    },
+    "errors": {
+      "noAccess": "Your account has no access configured. Contact support.",
+      "loginFailed": "Could not sign in.",
+      "popupBlocked": "The browser blocked the popup. Enable popups and try again.",
+      "authUrlMissing": "Authentication service URL is not configured.",
+      "googleUrlFailed": "Could not get the Google URL.",
+      "googleNoToken": "No Google token was received.",
+      "googleAuthFailed": "Could not authenticate with Google.",
+      "googleSignInError": "Google Sign-In error.",
+      "googleConnectError": "Error connecting with Google.",
+      "facebookAuthFailed": "Could not authenticate with Facebook.",
+      "facebookUrlFailed": "Could not get the Facebook URL.",
+      "facebookNoToken": "No Facebook token was received.",
+      "facebookSignInError": "Facebook Sign-In error.",
+      "facebookConnectError": "Error connecting with Facebook.",
+      "smsSendFailed": "Could not send the code.",
+      "smsVerifyFailed": "Could not verify the code."
+    }
+  },
+  "authLogin": {
+    "otp": {
+      "welcome": "Welcome",
+      "createAccount": "Create an account to start taking control.",
+      "enterCode": "Enter the code",
+      "codeSent": "We sent a 6-digit code to your phone",
+      "phonePlaceholder": "Phone number",
+      "emailPlaceholder": "Email address",
+      "sendingCode": "Sending code...",
+      "registering": "Signing up...",
+      "continueEmail": "Continue with Email",
+      "orContinueWith": "or continue with",
+      "connecting": "Connecting...",
+      "connectingGoogle": "Connecting with Google...",
+      "connectingFacebook": "Connecting with Facebook...",
+      "continueGoogle": "Continue with Google",
+      "continueFacebook": "Continue with Facebook",
+      "expired": "The code has expired",
+      "expiresIn": "The code expires in {time}",
+      "verifying": "Verifying...",
+      "verifyCode": "Verify code",
+      "resendCode": "Resend code",
+      "resendIn": "Resend in {seconds}s",
+      "changeNumber": "← Change number",
+      "pendingTitle": "Verification pending",
+      "pendingText": "An account with {email} already exists and is pending verification. Check your inbox or resend the email.",
+      "resendVerification": "Resend verification email",
+      "termsPrefix": "By continuing, you accept our",
+      "terms": "Terms",
+      "and": "and",
+      "privacy": "Privacy"
+    }
+  },
+  "verifyEmail": {
+    "hero": {
+      "lead": "Just one",
+      "tail": "step left.",
+      "subtitle": "Enter the 6-digit code we sent to your email to verify your account and start operating with easy order.",
+      "cardTitle": "Verify your identity",
+      "cardText": "The code was sent to the email you registered. Check your inbox and spam folder."
+    },
+    "success": {
+      "title": "Email verified",
+      "text": "Your email was confirmed successfully. Your account is ready to get started.",
+      "badge": "Activation complete",
+      "hint": "Use the temporary password we sent by email to sign in.",
+      "continue": "Continue to Sign in"
+    },
+    "form": {
+      "badge": "Account Verification",
+      "title": "Enter the code",
+      "checkEmail": "Check your email and enter the verification code.",
+      "codeLabel": "Verification code",
+      "digitLabel": "Digit {index}",
+      "verifying": "Verifying...",
+      "verify": "Verify account",
+      "notArrived": "Didn’t get it?",
+      "resend": "Resend code",
+      "resendIn": "Resend in {seconds}s",
+      "backToLogin": "Back to sign in"
+    },
+    "info": {
+      "resending": "Resending code…",
+      "resendOk": "New code sent! Check your email."
+    },
+    "errors": {
+      "authUrl": "The authentication service URL is not configured.",
+      "emailMissing": "Email address not found.",
+      "codeIncomplete": "Enter the full 6-digit code.",
+      "codeInvalid": "The code entered is incorrect or expired.",
+      "verifyFailed": "An error occurred while verifying.",
+      "emailMissingResend": "No email found to resend to.",
+      "resendFailed": "The code could not be resent.",
+      "resendError": "Error resending code."
+    }
+  },
+  "resendVerification": {
+    "authUrl": "The authentication service URL is not configured.",
+    "stillValid": "Your link/code is still valid. You can verify now.",
+    "resendFailed": "The code could not be resent.",
+    "resentOk": "We sent you a new verification email. Check your inbox.",
+    "enterEmail": "Enter your email to resend the verification code.",
+    "unexpectedError": "An unexpected error occurred.",
+    "resendError": "An error occurred while resending.",
+    "successTitle": "Email resent",
+    "resendTitle": "Resend verification",
+    "stillValidFor": "Your current code is still valid for {time} min. You can use it to",
+    "verifyEmailLink": "verify email",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@email.com",
+    "sending": "Sending…",
+    "resendCode": "Resend code"
+  },
+  "authCommon": {
+    "loadingVerification": "Loading verification...",
+    "loadingResend": "Loading resend..."
+  },
+  "authLayout": {
+    "title": "Sign In - easy order",
+    "description": "Sign in to your easy order account. Access with SMS, Google or Facebook."
   }
 }

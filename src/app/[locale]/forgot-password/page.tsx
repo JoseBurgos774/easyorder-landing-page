@@ -1,12 +1,15 @@
 "use client";
 
 import { requestPasswordRecovery } from "@/lib/api/auth";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { ArrowLeft, CheckCircle2, KeyRound, Mail } from "lucide-react";
 import { motion } from "framer-motion";
-import Link from "next/link";
 import { useState } from "react";
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations('forgotPassword')
+
   const [correo, setCorreo] = useState("");
   const [cargando, setCargando] = useState(false);
   const [enviado, setEnviado] = useState(false);
@@ -17,7 +20,7 @@ export default function ForgotPasswordPage() {
     setError(null);
 
     if (!correo.trim()) {
-      setError("Ingresa tu correo electronico.");
+      setError(t("errorEmail"));
       return;
     }
 
@@ -29,7 +32,7 @@ export default function ForgotPasswordPage() {
       const message =
         err instanceof Error
           ? err.message
-          : "No se pudo procesar la solicitud.";
+          : t("errorGeneric");
       setError(message);
     } finally {
       setCargando(false);
@@ -110,13 +113,13 @@ export default function ForgotPasswordPage() {
                 <>
                   <div className="mb-6">
                     <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-orange">
-                      Seguridad de Cuenta
+                      {t('badge')}
                     </p>
                     <h2 className="mt-2 text-3xl font-bold text-neutral-900">
-                      Recuperar contraseña
+                      {t('title')}
                     </h2>
                     <p className="mt-1 text-sm text-neutral-600">
-                      Ingresa el correo de tu cuenta de dueño para continuar.
+                      {t('subtitle')}
                     </p>
                   </div>
 
@@ -126,7 +129,7 @@ export default function ForgotPasswordPage() {
                         htmlFor="correo"
                         className="text-xs font-semibold uppercase tracking-wide text-neutral-600"
                       >
-                        Correo electronico
+                        {t('emailLabel')}
                       </label>
                       <div className="relative">
                         <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
@@ -155,8 +158,8 @@ export default function ForgotPasswordPage() {
                       className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {cargando
-                        ? "Enviando enlace..."
-                        : "Enviar enlace de recuperacion"}
+                        ? t("sending")
+                        : t("sendLink")}
                     </button>
                   </form>
                 </>
@@ -166,11 +169,10 @@ export default function ForgotPasswordPage() {
                     <CheckCircle2 className="h-7 w-7" />
                   </div>
                   <h2 className="text-3xl font-bold text-neutral-900">
-                    Revisa tu correo
+                    {t('checkEmail')}
                   </h2>
                   <p className="mt-3 text-sm text-neutral-600">
-                    Si el correo esta registrado como dueño, recibirás un enlace
-                    de recuperacion valido por 30 minutos.
+                    {t('sentHint')}
                   </p>
                   <p className="mt-2 text-sm font-semibold text-primary-orange">
                     {correo}
@@ -183,7 +185,7 @@ export default function ForgotPasswordPage() {
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-orange-600 transition hover:border-primary-orange hover:text-orange-700"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Volver al inicio de sesion
+                {t('backToLogin')}
               </Link>
             </div>
           </div>
