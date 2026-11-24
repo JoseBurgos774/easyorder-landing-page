@@ -4,6 +4,7 @@ import Footer from '@/components/shared/Footer'
 import Navbar from '@/components/shared/Navbar'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import {
     Download,
     LayoutGrid,
@@ -235,6 +236,7 @@ const featureCategories = [
 ]
 
 export default function DescargaPage() {
+    const t = useTranslations('download')
     return (
         <>
             <Navbar />
@@ -272,9 +274,9 @@ export default function DescargaPage() {
                             transition={{ duration: 0.6, delay: 0.1 }}
                             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-neutral-900 text-center mb-6 leading-[1.1] sm:leading-[1.05] tracking-tight px-4"
                         >
-                            Todo el control de tu restaurante,{' '}
+                            {t('heroTitleLead')}{' '}
                             <br className="hidden sm:block" />
-                            <span className="gradient-text">en tu bolsillo.</span>
+                            <span className="gradient-text">{t('heroTitleHighlight')}</span>
                         </motion.h1>
 
                         {/* Subtítulo */}
@@ -283,8 +285,7 @@ export default function DescargaPage() {
                             transition={{ duration: 0.6, delay: 0.2 }}
                             className="text-base sm:text-lg text-neutral-600 text-center mb-10 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-6"
                         >
-                            Gestiona mesas, analiza ventas y supervisa cortes de caja en tiempo real.
-                            Descarga easy order hoy y transforma la operación de tu restaurante.
+                            {t('heroSubtitle')}
                         </motion.p>
 
                         {/* Botones de descarga */}
@@ -307,7 +308,7 @@ export default function DescargaPage() {
                                     <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
                                 </svg>
                                 <div className="text-left">
-                                    <div className="text-[10px] leading-none text-white/50 mb-0.5 uppercase tracking-widest font-bold">Consíguelo en</div>
+                                    <div className="text-[10px] leading-none text-white/50 mb-0.5 uppercase tracking-widest font-bold">{t('getItOn')}</div>
                                     <div className="text-lg leading-tight">App Store</div>
                                 </div>
                                 <ChevronRight className="w-5 h-5 text-white/30 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -327,7 +328,7 @@ export default function DescargaPage() {
                                     <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-1.964l2.485 1.44c.672.39.672 1.244 0 1.634l-2.485 1.44-2.53-2.53 2.53-2.514zM5.864 2.658L16.8 8.99l-2.302 2.302-8.635-8.635z" />
                                 </svg>
                                 <div className="text-left">
-                                    <div className="text-[10px] leading-none text-neutral-400 mb-0.5 uppercase tracking-widest font-bold">Disponible en</div>
+                                    <div className="text-[10px] leading-none text-neutral-400 mb-0.5 uppercase tracking-widest font-bold">{t('availableOn')}</div>
                                     <div className="text-lg leading-tight">Google Play</div>
                                 </div>
                                 <ChevronRight className="w-5 h-5 text-neutral-300 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -376,10 +377,10 @@ export default function DescargaPage() {
                             className="text-center mb-20"
                         >
                             <h2 className="text-3xl md:text-5xl font-bold text-neutral-900 mb-6 tracking-tight">
-                                Una app <span className="gradient-text">diseñada para ti</span>
+                                {t('designedTitleLead')} <span className="gradient-text">{t('designedTitleHighlight')}</span>
                             </h2>
                             <p className="text-neutral-600 text-lg max-w-2xl mx-auto leading-relaxed">
-                                Cada pantalla pensada para optimizar la operación de tu restaurante con una interfaz moderna e intuitiva.
+                                {t('designedSubtitle')}
                             </p>
                         </motion.div>
 
@@ -404,7 +405,7 @@ export default function DescargaPage() {
                                     <div className="flex items-center justify-center gap-2 mt-6">
                                         <div className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 shadow-soft rounded-full">
                                             <BarChart3 className="w-3.5 h-3.5 text-primary-orange" />
-                                            <span className="text-xs text-neutral-800 font-bold uppercase tracking-wider">Dashboard Pro (iPad)</span>
+                                            <span className="text-xs text-neutral-800 font-bold uppercase tracking-wider">{t('labelDashboardPro')}</span>
                                         </div>
                                     </div>
                                 </motion.div>
@@ -445,7 +446,7 @@ export default function DescargaPage() {
                                     <div className="flex items-center justify-center gap-2 mt-6">
                                         <div className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 shadow-soft rounded-full">
                                             <PieChart className="w-3.5 h-3.5 text-primary-orange" />
-                                            <span className="text-xs text-neutral-800 font-bold uppercase tracking-wider">Estadísticas</span>
+                                            <span className="text-xs text-neutral-800 font-bold uppercase tracking-wider">{t('labelStats')}</span>
                                         </div>
                                     </div>
                                 </motion.div>
@@ -470,7 +471,7 @@ export default function DescargaPage() {
                                     <div className="flex items-center justify-center gap-2 mt-4">
                                         <div className="flex items-center gap-2 px-4 py-2 bg-white border border-neutral-200 shadow-soft rounded-full">
                                             <Wallet className="w-3.5 h-3.5 text-primary-orange" />
-                                            <span className="text-xs text-neutral-800 font-bold uppercase tracking-wider">Cortes de Caja</span>
+                                            <span className="text-xs text-neutral-800 font-bold uppercase tracking-wider">{t('labelCashCuts')}</span>
                                         </div>
                                     </div>
                                 </motion.div>
@@ -489,7 +490,7 @@ export default function DescargaPage() {
                                 <div className="flex items-center gap-2 mt-6">
                                     <div className="flex items-center gap-2 px-4 py-2 bg-neutral-100 rounded-full shadow-inner border border-neutral-200">
                                         <LayoutGrid className="w-4 h-4 text-primary-orange" />
-                                        <span className="text-xs text-neutral-800 font-bold uppercase tracking-widest">Control de Salas</span>
+                                        <span className="text-xs text-neutral-800 font-bold uppercase tracking-widest">{t('labelRooms')}</span>
                                     </div>
                                 </div>
                             </motion.div>
@@ -505,7 +506,7 @@ export default function DescargaPage() {
                                     <PortraitPhone src="/CapturasApp/18.png" alt="Estadísticas" size="sm" />
                                     <div className="flex items-center gap-2 mt-4">
                                         <PieChart className="w-4 h-4 text-primary-orange" />
-                                        <span className="text-[10px] text-neutral-800 font-bold uppercase tracking-widest">Ventas</span>
+                                        <span className="text-[10px] text-neutral-800 font-bold uppercase tracking-widest">{t('labelSales')}</span>
                                     </div>
                                 </motion.div>
 
@@ -519,7 +520,7 @@ export default function DescargaPage() {
                                     <PortraitPhone src="/CapturasApp/19.png" alt="Cortes de Caja" size="sm" />
                                     <div className="flex items-center gap-2 mt-4">
                                         <Wallet className="w-4 h-4 text-primary-orange" />
-                                        <span className="text-[10px] text-neutral-800 font-bold uppercase tracking-widest">Cortes</span>
+                                        <span className="text-[10px] text-neutral-800 font-bold uppercase tracking-widest">{t('labelCuts')}</span>
                                     </div>
                                 </motion.div>
                             </div>
@@ -542,13 +543,13 @@ export default function DescargaPage() {
                         >
                             <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary-yellow/10 text-primary-orange rounded-full text-sm font-semibold tracking-wide mb-6">
                                 <Zap className="w-4 h-4" />
-                                VENTAJAS
+                                {t('advantagesBadge')}
                             </span>
                             <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
-                                ¿Por qué descargar <span className="gradient-text">easy order</span>?
+                                {t('whyTitleLead')} <span className="gradient-text">easy order</span>?
                             </h2>
                             <p className="text-neutral-500 text-lg max-w-xl mx-auto">
-                                La herramienta más completa para administrar tu restaurante desde cualquier lugar.
+                                {t('whySubtitle')}
                             </p>
                         </motion.div>
 
@@ -556,29 +557,25 @@ export default function DescargaPage() {
                             {[
                                 {
                                     icon: Smartphone,
-                                    title: 'Acceso Móvil',
-                                    description: 'Supervisa tu negocio desde cualquier parte con la app en tu smartphone.',
+                                    key: 'benefit1',
                                     gradient: 'from-primary-yellow to-primary-orange',
                                     glow: 'group-hover:shadow-primary-orange/15',
                                 },
                                 {
                                     icon: Zap,
-                                    title: 'Tiempo Real',
-                                    description: 'Datos actualizados al instante: pedidos, ventas y estados de mesas.',
+                                    key: 'benefit2',
                                     gradient: 'from-primary-orange to-primary-red',
                                     glow: 'group-hover:shadow-primary-red/15',
                                 },
                                 {
                                     icon: Shield,
-                                    title: 'Seguro y Confiable',
-                                    description: 'Tu información protegida con encriptación de grado empresarial.',
+                                    key: 'benefit3',
                                     gradient: 'from-green-500 to-emerald-500',
                                     glow: 'group-hover:shadow-green-500/15',
                                 },
                                 {
                                     icon: Star,
-                                    title: 'Fácil de Usar',
-                                    description: 'Interfaz intuitiva diseñada para operaciones rápidas sin complicaciones.',
+                                    key: 'benefit4',
                                     gradient: 'from-amber-500 to-primary-orange',
                                     glow: 'group-hover:shadow-amber-500/15',
                                 },
@@ -586,7 +583,7 @@ export default function DescargaPage() {
                                 const Icon = feature.icon
                                 return (
                                     <motion.div
-                                        key={feature.title}
+                                        key={feature.key}
                                         {...fadeUp}
                                         transition={{ duration: 0.5, delay: index * 0.1 }}
                                         className={`relative bg-white rounded-2xl border border-neutral-200/80 p-7 shadow-soft hover:shadow-2xl ${feature.glow} transition-all duration-500 group hover:-translate-y-2 overflow-hidden`}
@@ -598,10 +595,10 @@ export default function DescargaPage() {
                                             <Icon className="w-7 h-7 text-white" />
                                         </div>
                                         <h3 className="text-neutral-900 font-bold mb-2 text-base">
-                                            {feature.title}
+                                            {t(`${feature.key}Title`)}
                                         </h3>
                                         <p className="text-neutral-500 text-sm leading-relaxed">
-                                            {feature.description}
+                                            {t(`${feature.key}Desc`)}
                                         </p>
                                     </motion.div>
                                 )
@@ -622,14 +619,13 @@ export default function DescargaPage() {
                         >
                             <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary-yellow/10 text-primary-orange rounded-full text-sm font-semibold tracking-wide mb-6">
                                 <Star className="w-4 h-4" />
-                                20 PANTALLAS
+                                {t('screensBadge')}
                             </span>
                             <h2 className="text-3xl md:text-4xl font-bold text-neutral-900 mb-4">
-                                Conoce <span className="gradient-text">cada pantalla</span>
+                                {t('screensTitleLead')} <span className="gradient-text">{t('screensTitleHighlight')}</span>
                             </h2>
                             <p className="text-neutral-600 text-lg max-w-2xl mx-auto">
-                                Cada funcionalidad diseñada para hacer tu operación más eficiente.
-                                Explora todas las vistas que easy order tiene para ti.
+                                {t('screensSubtitle')}
                             </p>
                         </motion.div>
 
@@ -660,10 +656,10 @@ export default function DescargaPage() {
                                             </div>
                                             <div className={`text-center ${isReversed ? 'md:text-right' : 'md:text-left'}`}>
                                                 <h3 className="text-2xl md:text-3xl font-bold text-neutral-900">
-                                                    {cat.title}
+                                                    {t(`${cat.id}.title`)}
                                                 </h3>
                                                 <p className="text-neutral-500 text-base mt-1">
-                                                    {cat.subtitle}
+                                                    {t(`${cat.id}.subtitle`)}
                                                 </p>
                                             </div>
                                         </div>
@@ -759,7 +755,7 @@ export default function DescargaPage() {
                                         transition={{ delay: 0.3 }}
                                         className="text-4xl md:text-5xl font-black text-neutral-900 mb-6 leading-tight tracking-tight"
                                     >
-                                        Lleva tu restaurante al <span className="gradient-text">siguiente nivel</span>
+                                        {t('finalTitleLead')} <span className="gradient-text">{t('finalTitleHighlight')}</span>
                                     </motion.h2>
 
                                     <motion.p
@@ -769,7 +765,7 @@ export default function DescargaPage() {
                                         transition={{ delay: 0.4 }}
                                         className="text-neutral-500 text-base sm:text-lg mb-8 sm:mb-10 max-w-lg mx-auto lg:mx-0 leading-relaxed px-4"
                                     >
-                                        Únete a los más de 50 restaurantes que ya están transformando su operación con easy order. Descarga gratis hoy mismo.
+                                        {t('finalSubtitle')}
                                     </motion.p>
 
                                     <motion.div
@@ -824,7 +820,7 @@ export default function DescargaPage() {
                                             className="absolute -top-4 -right-4 lg:-right-8 z-20 bg-primary-orange text-white px-5 py-2.5 rounded-2xl shadow-2xl font-black text-sm flex items-center gap-2"
                                         >
                                             <Star className="w-4 h-4 fill-white" />
-                                            GRATIS
+                                            {t('badgeFree')}
                                         </motion.div>
 
                                         <motion.div
@@ -832,7 +828,7 @@ export default function DescargaPage() {
                                             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
                                             className="absolute -bottom-4 -left-4 lg:-left-8 z-20 bg-white shadow-2xl text-neutral-800 px-5 py-2.5 rounded-2xl border border-neutral-100 text-[10px] font-black uppercase tracking-wider"
                                         >
-                                            Listo en 5 min
+                                            {t('badgeReady')}
                                         </motion.div>
 
                                         {/* Phone Case */}

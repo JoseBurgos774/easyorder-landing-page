@@ -403,5 +403,372 @@
         "feature7": "Connect your systems"
       }
     }
+  },
+  "features": {
+    "badge": "FEATURES",
+    "titleLead": "Everything you need",
+    "titleHighlight": "in one system",
+    "subtitle": "From point of sale to advanced reports, easyorder has every tool to run and grow your restaurant",
+    "cta": "Start Free",
+    "stat1": "Included modules",
+    "stat2": "Specific features",
+    "stat3": "Availability",
+    "stat4": "Fees",
+    "exploreTitle": "Explore by category",
+    "exploreSubtitle": "Our features are organized to cover every aspect of your operation",
+    "seeLess": "See less",
+    "seeFeatures": "See features",
+    "finalTitle": "Ready to transform your restaurant?",
+    "finalSubtitle": "Try every feature free for 14 days. No credit card required.",
+    "finalCta": "Start Free Trial",
+    "seePricing": "See Pricing",
+    "operaciones": {
+      "name": "Day-to-day Operations",
+      "description": "Essential tools for your restaurant's daily operation",
+      "pos": {
+        "name": "POS System",
+        "description": "Intuitive point of sale to take orders and process sales quickly",
+        "features": [
+          "Fast, intuitive order taking",
+          "Modifiers and custom notes",
+          "Check splitting",
+          "Discounts and promotions",
+          "Offline mode available"
+        ]
+      },
+      "mesas": {
+        "name": "Table Management",
+        "description": "Set up and manage your restaurant's table layout",
+        "features": [
+          "Visual layout editor",
+          "Real-time table status",
+          "Waiter assignment",
+          "Occupancy history",
+          "Integrated reservations"
+        ]
+      },
+      "kds": {
+        "name": "Kitchen Display (KDS)",
+        "description": "Digital kitchen screen that replaces paper tickets",
+        "features": [
+          "Live kitchen tickets",
+          "Item-level status tracking",
+          "Preparation timers",
+          "Station-based routing",
+          "Automatic ticket printing"
+        ]
+      },
+      "cortes-caja": {
+        "name": "Cash Reconciliation",
+        "description": "Close the register with automatic, error-free counts",
+        "features": [
+          "Automatic daily close",
+          "Cash count and differences",
+          "Shift handover",
+          "Audit trail",
+          "Automatic WhatsApp report"
+        ]
+      },
+      "pagos": {
+        "name": "Payment Processing",
+        "description": "Accept card, cash and digital payments in one place",
+        "features": [
+          "Card payments",
+          "Cash handling",
+          "Split payments",
+          "Digital receipts",
+          "Multi-provider support"
+        ]
+      }
+    },
+    "gestion": {
+      "name": "Business Management",
+      "description": "Everything to run and grow your operation",
+      "menu-digital": {
+        "name": "Digital Menu",
+        "description": "Manage your menu and publish it instantly",
+        "features": [
+          "Real-time menu updates",
+          "Categories and modifiers",
+          "Product photos",
+          "Prices by location",
+          "Instant publishing"
+        ]
+      },
+      "inventario": {
+        "name": "Inventory Control",
+        "description": "Track stock, waste and costs in real time",
+        "features": [
+          "Real-time stock levels",
+          "Low inventory alerts",
+          "Waste tracking",
+          "Recipe costing",
+          "Multi-warehouse support"
+        ]
+      },
+      "personal": {
+        "name": "Staff Management",
+        "description": "Manage roles, permissions and shifts for your team",
+        "features": [
+          "Roles and permissions",
+          "Shift scheduling",
+          "NIP access codes",
+          "Activity log",
+          "Per-user performance"
+        ]
+      },
+      "multi-sucursal": {
+        "name": "Multi-location",
+        "description": "Operate several locations from a single panel",
+        "features": [
+          "Unified dashboard",
+          "Per-location reports",
+          "Shared or separate menus",
+          "Consolidated inventory",
+          "Cross-location comparison"
+        ]
+      },
+      "reportes": {
+        "name": "Reports and Analytics",
+        "description": "Understand your business with clear, timely numbers",
+        "features": [
+          "Sales reports",
+          "Top products",
+          "Payment method breakdown",
+          "Occupancy analysis",
+          "CSV/PDF export"
+        ]
+      }
+    },
+    "canales": {
+      "name": "Channels and Automation",
+      "description": "Expand your reach and automate processes with smart integrations",
+      "whatsapp-bot": {
+        "name": "WhatsApp Bot",
+        "description": "Receive automated orders via WhatsApp 24/7",
+        "features": [
+          "Interactive WhatsApp menu",
+          "Automated orders",
+          "Automatic confirmations",
+          "Customer history",
+          "Personalized promotions"
+        ]
+      },
+      "qr-codes": {
+        "name": "QR Codes",
+        "description": "Generate custom QR codes for tables and delivery",
+        "features": [
+          "QR per table",
+          "QR for digital menu",
+          "Design customization",
+          "Scan tracking",
+          "High-resolution download"
+        ]
+      }
+    }
+  },
+  "download": {
+    "heroTitleLead": "All your restaurant control,",
+    "heroTitleHighlight": "in your pocket.",
+    "heroSubtitle": "Manage tables, analyze sales and monitor cash reconciliation in real time. Download easy order today and transform how your restaurant operates.",
+    "getItOn": "Get it on",
+    "availableOn": "Available on",
+    "designedTitleLead": "An app",
+    "designedTitleHighlight": "designed for you",
+    "designedSubtitle": "Every screen built to streamline your restaurant operation with a modern, intuitive interface.",
+    "whyTitleLead": "Why download",
+    "whySubtitle": "The most complete tool to manage your restaurant from anywhere.",
+    "advantagesBadge": "ADVANTAGES",
+    "screensBadge": "20 SCREENS",
+    "screensTitleLead": "Discover",
+    "screensTitleHighlight": "every screen",
+    "screensSubtitle": "Every feature designed to make your operation more efficient. Explore all the views easy order has for you.",
+    "finalTitleLead": "Take your restaurant to the",
+    "finalTitleHighlight": "next level",
+    "finalSubtitle": "Join the 50+ restaurants already transforming their operation with easy order. Download free today.",
+    "benefit1Title": "Mobile Access",
+    "benefit1Desc": "Monitor your business from anywhere with the app on your phone.",
+    "benefit2Title": "Real Time",
+    "benefit2Desc": "Data updated instantly: orders, sales and table status.",
+    "benefit3Title": "Safe and Reliable",
+    "benefit3Desc": "Your information protected with enterprise-grade encryption.",
+    "benefit4Title": "Easy to Use",
+    "benefit4Desc": "Intuitive interface designed for fast operations without complications.",
+    "labelDashboardPro": "Dashboard Pro (iPad)",
+    "labelStats": "Analytics",
+    "labelCashCuts": "Cash Reconciliation",
+    "labelRooms": "Table Control",
+    "labelSales": "Sales",
+    "labelCuts": "Cuts",
+    "badgeFree": "FREE",
+    "badgeReady": "Ready in 5 min",
+    "dashboard": {
+      "title": "Dashboard and Analytics",
+      "subtitle": "See your business performance in real time"
+    },
+    "tables": {
+      "title": "Table Control",
+      "subtitle": "Manage tables, status and assignments from a single view"
+    },
+    "payments": {
+      "title": "Orders and Finance",
+      "subtitle": "Cash movements, orders and reconciliation in detail"
+    },
+    "menu": {
+      "title": "Menu and Products",
+      "subtitle": "Manage categories, products and spec sheets"
+    },
+    "staff": {
+      "title": "Staff and Locations",
+      "subtitle": "Control employees, roles and multiple locations"
+    },
+    "settings": {
+      "title": "Profile and Settings",
+      "subtitle": "Your account, subscription plan and general settings"
+    }
+  },
+  "pricingPage": {
+    "badge": "PLANS AND PRICING",
+    "heroTitleLead": "Everything you need to run",
+    "heroTitleHighlight": "your restaurant",
+    "heroSubtitle": "From day one to national scale",
+    "processing": "Processing...",
+    "unitLocations": "locations",
+    "unitEmployees": "employees",
+    "comparisonTitle": "Full feature comparison",
+    "comparisonSubtitle": "Every feature in detail",
+    "colFeature": "Feature",
+    "modulesTitleLead": "Functional modules",
+    "modulesTitleHighlight": "included",
+    "detailTitleLead": "Feature detail",
+    "detailTitleHighlight": "by plan",
+    "faqTitleLead": "Frequently asked",
+    "faqTitleHighlight": "questions",
+    "helpTitle": "Not sure which plan to pick?",
+    "help1": "Cancel anytime",
+    "help2": "No forced contracts",
+    "help3": "Free migration",
+    "help4": "Support included",
+    "paymentSuccess": "Payment Successful!",
+    "paymentCancelled": "Payment Cancelled",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "description": "Perfect to get started",
+        "cta": "Start Free",
+        "ctaTooltip": "No credit card required"
+      },
+      "plus": {
+        "name": "Plus",
+        "description": "Restaurants' favorite",
+        "cta": "Start 14-day Trial",
+        "ctaTooltip": "Cancel anytime, no commitment",
+        "badge": "MOST POPULAR"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "For growing businesses",
+        "cta": "Start 14-day Trial",
+        "ctaTooltip": "All Pro features, unlimited",
+        "badge": "RECOMMENDED"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "Tailored solutions",
+        "cta": "Contact Sales",
+        "ctaTooltip": "Custom quote for your company"
+      }
+    },
+    "comparison": {
+      "general": "General",
+      "management": "Management",
+      "automation": "Automation"
+    },
+    "cmp": {
+      "sucursales": {
+        "name": "Locations",
+        "tooltip": "Number of locations you can manage"
+      },
+      "empleados": {
+        "name": "Employees",
+        "tooltip": "Team users who can use the system"
+      },
+      "pos": {
+        "name": "POS",
+        "tooltip": "Point of sale system to process orders"
+      },
+      "ordenes": {
+        "name": "Orders/day",
+        "tooltip": "Order limit you can process daily"
+      },
+      "inventario": {
+        "name": "Inventory",
+        "tooltip": "Stock and product control"
+      },
+      "reportes": {
+        "name": "Reports",
+        "tooltip": "Analysis and metrics for your business"
+      },
+      "whatsapp": {
+        "name": "WhatsApp Bot",
+        "tooltip": "Automated bot for WhatsApp orders"
+      },
+      "api": {
+        "name": "External API",
+        "tooltip": "Programmatic access to the platform"
+      },
+      "soporte": {
+        "name": "Support",
+        "tooltip": "Available support channel"
+      },
+      "sla": {
+        "name": "SLA",
+        "tooltip": "Service availability guarantee"
+      },
+      "empleadoex": {
+        "name": "Extra employees",
+        "tooltip": "Additional employees per purchase"
+      },
+      "sucursalex": {
+        "name": "Extra locations",
+        "tooltip": "Additional locations per purchase"
+      }
+    },
+    "modules": {
+      "comensal": {
+        "title": "Diner Module"
+      },
+      "mesero": {
+        "title": "Waiter Module"
+      },
+      "cocina": {
+        "title": "Kitchen Module (KDS on Pro+)"
+      },
+      "gestion": {
+        "title": "Administrative Management Module"
+      }
+    },
+    "faqs": {
+      "q1": {
+        "question": "Can I change plans at any time?",
+        "answer": "Yes. Upgrades apply immediately (prorated where applicable). Downgrades apply on the next cycle."
+      },
+      "q2": {
+        "question": "How does the 14-day trial work?",
+        "answer": "Full access to the selected plan with reasonable usage limits. A payment method may be required. If you do not continue, cancel before the trial ends to avoid charges."
+      },
+      "q3": {
+        "question": "Do you offer refunds?",
+        "answer": "Generally, no. SLA credits may be granted on plans with a guarantee (see Terms and Conditions)."
+      },
+      "q4": {
+        "question": "Do prices include taxes?",
+        "answer": "Prices are shown in MXN and do not include VAT, unless otherwise stated in the purchase order."
+      },
+      "q5": {
+        "question": "How do I export my data if I cancel?",
+        "answer": "From the panel you can request an export. We retain/anonymize data in accordance with the Privacy Policy and applicable law."
+      }
+    }
   }
 }

@@ -24,6 +24,8 @@ import {
   Zap,
 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 
 const categorias = [
   {
@@ -221,6 +223,7 @@ const categorias = [
 ]
 
 export default function FuncionesPage() {
+  const t = useTranslations('features')
   const { openModal } = useAuthModal()
   const [selectedCategoria, setSelectedCategoria] = useState<string | null>(null)
   const [selectedFuncion, setSelectedFuncion] = useState<string | null>(null)
@@ -244,21 +247,20 @@ export default function FuncionesPage() {
               className="text-center max-w-4xl mx-auto mb-12"
             >
               <span className="inline-block px-4 py-2 bg-primary-yellow/10 text-primary-orange rounded-full text-sm font-semibold mb-4">
-                FUNCIONES
+                {t('badge')}
               </span>
               <h1 className="text-4xl md:text-6xl font-bold mb-6">
-                Todo lo que necesitas
+                {t('titleLead')}
                 <br />
-                <span className="gradient-text">en un solo sistema</span>
+                <span className="gradient-text">{t('titleHighlight')}</span>
               </h1>
               <p className="text-xl text-neutral-700 mb-8">
-                Desde el punto de venta hasta reportes avanzados, easyorder tiene
-                todas las herramientas para operar y hacer crecer tu restaurante
+                {t('subtitle')}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="xl" onClick={openModal} className="group">
-                  Comenzar Gratis
+                  {t('cta')}
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
                 {/* <Button variant="secondary" size="xl" asChild>
@@ -275,17 +277,17 @@ export default function FuncionesPage() {
               className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-3xl mx-auto"
             >
               {[
-                { value: '13+', label: 'Módulos incluidos' },
-                { value: '50+', label: 'Funciones específicas' },
-                { value: '24/7', label: 'Disponibilidad' },
-                { value: '0%', label: 'Comisiones' },
+                { value: '13+', key: 'stat1' },
+                { value: '50+', key: 'stat2' },
+                { value: '24/7', key: 'stat3' },
+                { value: '0%', key: 'stat4' },
               ].map((stat, index) => (
                 <div
                   key={index}
                   className="bg-white rounded-2xl p-4 text-center shadow-soft"
                 >
                   <p className="text-2xl font-bold gradient-text">{stat.value}</p>
-                  <p className="text-sm text-neutral-600">{stat.label}</p>
+                  <p className="text-sm text-neutral-600">{t(stat.key)}</p>
                 </div>
               ))}
             </motion.div>
@@ -297,10 +299,10 @@ export default function FuncionesPage() {
           <div className="container-custom">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                Explora por categoría
+                {t('exploreTitle')}
               </h2>
               <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-                Nuestras funciones están organizadas para cubrir cada aspecto de tu operación
+                {t('exploreSubtitle')}
               </p>
             </div>
 
@@ -320,9 +322,9 @@ export default function FuncionesPage() {
                       `bg-gradient-to-r ${categoria.color}`
                     )}>
                       <Zap className="w-4 h-4" />
-                      {categoria.nombre}
+                      {t(`${categoria.id}.name`)}
                     </div>
-                    <p className="text-neutral-600 text-lg">{categoria.descripcion}</p>
+                    <p className="text-neutral-600 text-lg">{t(`${categoria.id}.description`)}</p>
                   </div>
 
                   {/* Funciones Grid */}
@@ -351,8 +353,8 @@ export default function FuncionesPage() {
                             <Icon className="w-7 h-7 text-white" />
                           </div>
 
-                          <h3 className="font-bold text-lg mb-2">{funcion.nombre}</h3>
-                          <p className="text-sm text-neutral-600 mb-4">{funcion.descripcion}</p>
+                          <h3 className="font-bold text-lg mb-2">{t(`${categoria.id}.${funcion.id}.name`)}</h3>
+                          <p className="text-sm text-neutral-600 mb-4">{t(`${categoria.id}.${funcion.id}.description`)}</p>
 
                           {/* Características (expandidas si está seleccionada) */}
                           {isSelected && (
@@ -361,7 +363,7 @@ export default function FuncionesPage() {
                               animate={{ opacity: 1, height: 'auto' }}
                               className="space-y-2 pt-4 border-t"
                             >
-                              {funcion.caracteristicas.map((caract, i) => (
+                              {t.raw(`${categoria.id}.${funcion.id}.features`).map((caract: string, i: number) => (
                                 <li key={i} className="flex items-start gap-2 text-sm text-neutral-700">
                                   <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
                                   {caract}
@@ -371,7 +373,7 @@ export default function FuncionesPage() {
                           )}
 
                           <button className="mt-4 text-sm font-medium text-primary-orange hover:underline">
-                            {isSelected ? 'Ver menos' : 'Ver características'}
+                            {isSelected ? t('seeLess') : t('seeFeatures')}
                           </button>
                         </motion.div>
                       )
@@ -393,17 +395,17 @@ export default function FuncionesPage() {
               className="text-center max-w-3xl mx-auto"
             >
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                ¿Listo para transformar tu restaurante?
+                {t('finalTitle')}
               </h2>
               <p className="text-lg text-neutral-700 mb-8">
-                Prueba todas las funciones gratis por 14 días. Sin tarjeta de crédito.
+                {t('finalSubtitle')}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="xl" onClick={openModal}>
-                  Comenzar Trial Gratis
+                  {t('finalCta')}
                 </Button>
                 <Button variant="outline" size="xl" asChild>
-                  <a href="/precios">Ver Precios</a>
+                  <Link href="/precios">{t('seePricing')}</Link>
                 </Button>
               </div>
             </motion.div>

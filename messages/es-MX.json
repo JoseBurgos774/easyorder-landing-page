@@ -403,5 +403,372 @@
         "feature7": "Conexión con tus sistemas"
       }
     }
+  },
+  "features": {
+    "badge": "FUNCIONES",
+    "titleLead": "Todo lo que necesitas",
+    "titleHighlight": "en un solo sistema",
+    "subtitle": "Desde el punto de venta hasta reportes avanzados, easyorder tiene todas las herramientas para operar y hacer crecer tu restaurante",
+    "cta": "Comenzar Gratis",
+    "stat1": "Módulos incluidos",
+    "stat2": "Funciones específicas",
+    "stat3": "Disponibilidad",
+    "stat4": "Comisiones",
+    "exploreTitle": "Explora por categoría",
+    "exploreSubtitle": "Nuestras funciones están organizadas para cubrir cada aspecto de tu operación",
+    "seeLess": "Ver menos",
+    "seeFeatures": "Ver características",
+    "finalTitle": "¿Listo para transformar tu restaurante?",
+    "finalSubtitle": "Prueba todas las funciones gratis por 14 días. Sin tarjeta de crédito.",
+    "finalCta": "Comenzar Trial Gratis",
+    "seePricing": "Ver Precios",
+    "operaciones": {
+      "name": "Operaciones del Día a Día",
+      "description": "Herramientas esenciales para la operación diaria de tu restaurante",
+      "pos": {
+        "name": "Sistema POS",
+        "description": "Punto de venta intuitivo para tomar pedidos y procesar ventas rápidamente",
+        "features": [
+          "Toma de pedidos rápida e intuitiva",
+          "Modificadores y notas personalizadas",
+          "División de cuentas",
+          "Descuentos y promociones",
+          "Modo offline disponible"
+        ]
+      },
+      "mesas": {
+        "name": "Gestión de Mesas",
+        "description": "Configura y administra el layout de mesas de tu restaurante",
+        "features": [
+          "Editor visual de layout",
+          "Estados de mesa en tiempo real",
+          "Asignación de meseros",
+          "Historial de ocupación",
+          "Reservaciones integradas"
+        ]
+      },
+      "kds": {
+        "name": "Kitchen Display (KDS)",
+        "description": "Pantalla de cocina para gestionar pedidos sin tickets de papel",
+        "features": [
+          "Visualización clara de pedidos",
+          "Priorización automática",
+          "Tiempos de preparación",
+          "Alertas de pedidos retrasados",
+          "Múltiples estaciones"
+        ]
+      },
+      "cortes-caja": {
+        "name": "Cortes de Caja",
+        "description": "Apertura, cierre y arqueos de caja simplificados",
+        "features": [
+          "Apertura de caja con fondo inicial",
+          "Cierre en 3 clics",
+          "Arqueo de efectivo",
+          "Reportes automáticos",
+          "Historial de movimientos"
+        ]
+      },
+      "pagos": {
+        "name": "Procesamiento de Pagos",
+        "description": "Acepta todos los métodos de pago que tus clientes prefieren",
+        "features": [
+          "Efectivo y tarjetas",
+          "Pagos con QR",
+          "Propinas integradas",
+          "Facturación automática",
+          "Conciliación diaria"
+        ]
+      }
+    },
+    "gestion": {
+      "name": "Gestión del Negocio",
+      "description": "Control total sobre tu menú, inventario, personal y múltiples ubicaciones",
+      "menu-digital": {
+        "name": "Menú Digital",
+        "description": "Crea y gestiona tu menú digital con código QR",
+        "features": [
+          "Editor visual de menú",
+          "Fotos y descripciones",
+          "Precios y variantes",
+          "Disponibilidad por horario",
+          "Actualización en tiempo real"
+        ]
+      },
+      "inventario": {
+        "name": "Control de Inventario",
+        "description": "Gestiona stock con alertas automáticas de reorden",
+        "features": [
+          "Control de stock en tiempo real",
+          "Alertas de bajo inventario",
+          "Recetas y costos",
+          "Merma y ajustes",
+          "Proveedores y compras"
+        ]
+      },
+      "personal": {
+        "name": "Gestión de Personal",
+        "description": "Administra empleados, roles y permisos",
+        "features": [
+          "Roles y permisos granulares",
+          "Control de asistencia",
+          "Desempeño por empleado",
+          "Propinas y comisiones",
+          "Turnos y horarios"
+        ]
+      },
+      "multi-sucursal": {
+        "name": "Multi-sucursal",
+        "description": "Gestión centralizada de múltiples ubicaciones",
+        "features": [
+          "Dashboard consolidado",
+          "Menús sincronizados",
+          "Comparativa entre sucursales",
+          "Transferencias de inventario",
+          "Reportes por ubicación"
+        ]
+      },
+      "reportes": {
+        "name": "Reportes y Analytics",
+        "description": "Métricas y análisis para tomar mejores decisiones",
+        "features": [
+          "Ventas en tiempo real",
+          "Productos más vendidos",
+          "Horarios pico",
+          "Ticket promedio",
+          "Exportación a Excel"
+        ]
+      }
+    },
+    "canales": {
+      "name": "Canales y Automatización",
+      "description": "Expande tu alcance y automatiza procesos con integraciones inteligentes",
+      "whatsapp-bot": {
+        "name": "WhatsApp Bot",
+        "description": "Recibe pedidos automatizados por WhatsApp 24/7",
+        "features": [
+          "Menú interactivo en WhatsApp",
+          "Pedidos automatizados",
+          "Confirmaciones automáticas",
+          "Historial de clientes",
+          "Promociones personalizadas"
+        ]
+      },
+      "qr-codes": {
+        "name": "Códigos QR",
+        "description": "Genera códigos QR personalizados para mesas y delivery",
+        "features": [
+          "QR por mesa",
+          "QR para menú digital",
+          "Personalización de diseño",
+          "Tracking de escaneos",
+          "Descarga en alta resolución"
+        ]
+      }
+    }
+  },
+  "download": {
+    "heroTitleLead": "Todo el control de tu restaurante,",
+    "heroTitleHighlight": "en tu bolsillo.",
+    "heroSubtitle": "Gestiona mesas, analiza ventas y supervisa cortes de caja en tiempo real. Descarga easy order hoy y transforma la operación de tu restaurante.",
+    "getItOn": "Consíguelo en",
+    "availableOn": "Disponible en",
+    "designedTitleLead": "Una app",
+    "designedTitleHighlight": "diseñada para ti",
+    "designedSubtitle": "Cada pantalla pensada para optimizar la operación de tu restaurante con una interfaz moderna e intuitiva.",
+    "whyTitleLead": "¿Por qué descargar",
+    "whySubtitle": "La herramienta más completa para administrar tu restaurante desde cualquier lugar.",
+    "advantagesBadge": "VENTAJAS",
+    "screensBadge": "20 PANTALLAS",
+    "screensTitleLead": "Conoce",
+    "screensTitleHighlight": "cada pantalla",
+    "screensSubtitle": "Cada funcionalidad diseñada para hacer tu operación más eficiente. Explora todas las vistas que easy order tiene para ti.",
+    "finalTitleLead": "Lleva tu restaurante al",
+    "finalTitleHighlight": "siguiente nivel",
+    "finalSubtitle": "Únete a los más de 50 restaurantes que ya están transformando su operación con easy order. Descarga gratis hoy mismo.",
+    "benefit1Title": "Acceso Móvil",
+    "benefit1Desc": "Supervisa tu negocio desde cualquier parte con la app en tu smartphone.",
+    "benefit2Title": "Tiempo Real",
+    "benefit2Desc": "Datos actualizados al instante: pedidos, ventas y estados de mesas.",
+    "benefit3Title": "Seguro y Confiable",
+    "benefit3Desc": "Tu información protegida con encriptación de grado empresarial.",
+    "benefit4Title": "Fácil de Usar",
+    "benefit4Desc": "Interfaz intuitiva diseñada para operaciones rápidas sin complicaciones.",
+    "labelDashboardPro": "Dashboard Pro (iPad)",
+    "labelStats": "Estadísticas",
+    "labelCashCuts": "Cortes de Caja",
+    "labelRooms": "Control de Salas",
+    "labelSales": "Ventas",
+    "labelCuts": "Cortes",
+    "badgeFree": "GRATIS",
+    "badgeReady": "Listo en 5 min",
+    "dashboard": {
+      "title": "Dashboard y Análisis",
+      "subtitle": "Visualiza el rendimiento de tu negocio en tiempo real"
+    },
+    "tables": {
+      "title": "Control de Salas",
+      "subtitle": "Gestiona mesas, estados y asignaciones desde una sola vista"
+    },
+    "payments": {
+      "title": "Pedidos y Finanzas",
+      "subtitle": "Movimientos de caja, pedidos y cortes al detalle"
+    },
+    "menu": {
+      "title": "Menú y Productos",
+      "subtitle": "Administra categorías, productos y fichas técnicas"
+    },
+    "staff": {
+      "title": "Personal y Sucursales",
+      "subtitle": "Controla empleados, roles y múltiples ubicaciones"
+    },
+    "settings": {
+      "title": "Perfil y Configuración",
+      "subtitle": "Tu cuenta, plan de suscripción y ajustes generales"
+    }
+  },
+  "pricingPage": {
+    "badge": "PLANES Y PRECIOS",
+    "heroTitleLead": "Todo lo que necesitas para operar",
+    "heroTitleHighlight": "tu restaurante",
+    "heroSubtitle": "Desde el primer día hasta escala nacional",
+    "processing": "Procesando...",
+    "unitLocations": "sucursales",
+    "unitEmployees": "empleados",
+    "comparisonTitle": "Comparador completo de funciones",
+    "comparisonSubtitle": "Todas las características en detalle",
+    "colFeature": "Característica",
+    "modulesTitleLead": "Módulos funcionales",
+    "modulesTitleHighlight": "incluidos",
+    "detailTitleLead": "Detalle de funciones",
+    "detailTitleHighlight": "por plan",
+    "faqTitleLead": "Preguntas",
+    "faqTitleHighlight": "frecuentes",
+    "helpTitle": "¿No estás seguro qué plan elegir?",
+    "help1": "Cancela cuando quieras",
+    "help2": "Sin contratos forzosos",
+    "help3": "Migración gratuita",
+    "help4": "Soporte incluido",
+    "paymentSuccess": "¡Pago Exitoso!",
+    "paymentCancelled": "Pago Cancelado",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "description": "Perfecto para empezar",
+        "cta": "Comenzar Gratis",
+        "ctaTooltip": "Sin tarjeta de crédito requerida"
+      },
+      "plus": {
+        "name": "Plus",
+        "description": "El favorito de los restaurantes",
+        "cta": "Empezar Prueba de 14 días",
+        "ctaTooltip": "Cancela cuando quieras, sin compromisos",
+        "badge": "MÁS POPULAR"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Para negocios en crecimiento",
+        "cta": "Empezar Prueba de 14 días",
+        "ctaTooltip": "Todas las funciones Pro sin límites",
+        "badge": "RECOMENDADO"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "Soluciones a medida",
+        "cta": "Contactar Ventas",
+        "ctaTooltip": "Cotización personalizada para tu empresa"
+      }
+    },
+    "comparison": {
+      "general": "General",
+      "management": "Gestión",
+      "automation": "Automatización"
+    },
+    "cmp": {
+      "sucursales": {
+        "name": "Sucursales",
+        "tooltip": "Número de ubicaciones que puedes gestionar"
+      },
+      "empleados": {
+        "name": "Empleados",
+        "tooltip": "Usuarios del equipo que pueden usar el sistema"
+      },
+      "pos": {
+        "name": "POS",
+        "tooltip": "Sistema punto de venta para procesar pedidos"
+      },
+      "ordenes": {
+        "name": "Órdenes/día",
+        "tooltip": "Límite de pedidos que puedes procesar diariamente"
+      },
+      "inventario": {
+        "name": "Inventario",
+        "tooltip": "Control de stock y productos"
+      },
+      "reportes": {
+        "name": "Reportes",
+        "tooltip": "Análisis y métricas de tu negocio"
+      },
+      "whatsapp": {
+        "name": "WhatsApp Bot",
+        "tooltip": "Bot automatizado para pedidos por WhatsApp"
+      },
+      "api": {
+        "name": "API externa",
+        "tooltip": "Acceso programático a la plataforma"
+      },
+      "soporte": {
+        "name": "Soporte",
+        "tooltip": "Canal de atención disponible"
+      },
+      "sla": {
+        "name": "SLA",
+        "tooltip": "Garantía de disponibilidad del servicio"
+      },
+      "empleadoex": {
+        "name": "Empleados extra",
+        "tooltip": "Empleados adicionales por compra"
+      },
+      "sucursalex": {
+        "name": "Sucursales extra",
+        "tooltip": "Sucursales adicionales por compra"
+      }
+    },
+    "modules": {
+      "comensal": {
+        "title": "Módulo Comensal"
+      },
+      "mesero": {
+        "title": "Módulo Mesero"
+      },
+      "cocina": {
+        "title": "Módulo Cocina (KDS en Pro+)"
+      },
+      "gestion": {
+        "title": "Módulo de Gestión Administrativa"
+      }
+    },
+    "faqs": {
+      "q1": {
+        "question": "¿Puedo cambiar de plan en cualquier momento?",
+        "answer": "Sí. Los upgrades aplican de inmediato (prorrateo cuando corresponda). Los downgrades aplican al siguiente ciclo."
+      },
+      "q2": {
+        "question": "¿Cómo funciona la prueba de 14 días?",
+        "answer": "Acceso completo al plan seleccionado con límites razonables de uso. Puede requerir método de pago. Si no continúas, cancela antes del final de la prueba para evitar cargos."
+      },
+      "q3": {
+        "question": "¿Ofrecen reembolsos?",
+        "answer": "En general, no. Podrían otorgarse créditos por SLA en planes con garantía (ver Términos y Condiciones)."
+      },
+      "q4": {
+        "question": "¿Los precios incluyen impuestos?",
+        "answer": "Los precios se muestran en MXN y no incluyen IVA, salvo que se indique lo contrario en la orden de compra."
+      },
+      "q5": {
+        "question": "¿Cómo exporto mis datos si cancelo?",
+        "answer": "Desde el panel puedes solicitar exportación. Conservamos/anonimizamos datos conforme a la Política de Privacidad y a la ley aplicable."
+      }
+    }
   }
 }
