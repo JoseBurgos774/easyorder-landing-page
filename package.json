@@ -10,7 +10,7 @@
     "start": "next start -p 3002",
     "lint": "next lint",
     "analyze": "cross-env ANALYZE=true next build",
-    "postbuild": "next-sitemap --config next-sitemap.config.cjs",
+    "postbuild": "node scripts/generate-sitemap.mjs",
     "test": "node scripts/verify-landing-integrity.mjs && node scripts/verify-brand-consistency.mjs",
     "type-check": "tsc --noEmit",
     "verify-landing": "node scripts/verify-landing-integrity.mjs",
