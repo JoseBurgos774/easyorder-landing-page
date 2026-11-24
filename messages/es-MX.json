@@ -656,33 +656,85 @@
         "name": "Free",
         "description": "Perfecto para empezar",
         "cta": "Comenzar Gratis",
-        "ctaTooltip": "Sin tarjeta de crédito requerida"
+        "ctaTooltip": "Sin tarjeta de crédito requerida",
+        "f": {
+          "sucursales": "1",
+          "empleados": "3",
+          "pos": "Básico",
+          "ordenes": "1,000/mes",
+          "inventario": "Básico",
+          "reportes": "Básicos",
+          "soporte": "Email",
+          "empleadoex": "No",
+          "sucursalex": "No"
+        }
       },
       "plus": {
         "name": "Plus",
         "description": "El favorito de los restaurantes",
         "cta": "Empezar Prueba de 14 días",
         "ctaTooltip": "Cancela cuando quieras, sin compromisos",
-        "badge": "MÁS POPULAR"
+        "badge": "MÁS POPULAR",
+        "f": {
+          "sucursales": "2",
+          "empleados": "10",
+          "pos": "Completo",
+          "ordenes": "Ilimitadas",
+          "inventario": "Avanzado",
+          "reportes": "Diarios",
+          "whatsapp": "Incluido",
+          "soporte": "Prioritario",
+          "empleadoex": "3 x Compra",
+          "sucursalex": "1 x Compra"
+        }
       },
       "pro": {
         "name": "Pro",
         "description": "Para negocios en crecimiento",
         "cta": "Empezar Prueba de 14 días",
         "ctaTooltip": "Todas las funciones Pro sin límites",
-        "badge": "RECOMENDADO"
+        "badge": "RECOMENDADO",
+        "f": {
+          "sucursales": "3",
+          "empleados": "30",
+          "pos": "POS + KDS",
+          "ordenes": "Ilimitadas",
+          "inventario": "Predicción",
+          "reportes": "Analytics avanzado",
+          "whatsapp": "Bot + IA",
+          "api": "Incluida",
+          "soporte": "Prioritario",
+          "empleadoex": "3 x Compra",
+          "sucursalex": "1 x Compra"
+        }
       },
       "enterprise": {
         "name": "Enterprise",
         "description": "Soluciones a medida",
         "cta": "Contactar Ventas",
-        "ctaTooltip": "Cotización personalizada para tu empresa"
+        "ctaTooltip": "Cotización personalizada para tu empresa",
+        "f": {
+          "sucursales": "Ilimitadas",
+          "empleados": "Ilimitados",
+          "pos": "Todas las funciones",
+          "ordenes": "Ilimitadas",
+          "inventario": "Predicción + Custom",
+          "reportes": "Analytics + BI",
+          "whatsapp": "Personalizado",
+          "api": "Prioritaria",
+          "soporte": "Dedicado 24/7",
+          "sla": "99.9% garantizado",
+          "empleadoex": "Ilimitados",
+          "sucursalex": "Ilimitados"
+        }
       }
     },
     "comparison": {
       "general": "General",
       "management": "Gestión",
-      "automation": "Automatización"
+      "automation": "Automatización",
+      "support": "Soporte",
+      "extra": "Extra"
     },
     "cmp": {
       "sucursales": {
@@ -736,19 +788,61 @@
     },
     "modules": {
       "comensal": {
-        "title": "Módulo Comensal"
+        "title": "Módulo Comensal",
+        "features": [
+          "Escaneo de QR para acceder al menú",
+          "Sesión individual por comensal",
+          "Menú digital en tiempo real",
+          "Pedidos desde el móvil con instrucciones por producto",
+          "Solicitud de asistencia al mesero",
+          "Llamado para pago desde el dispositivo"
+        ]
       },
       "mesero": {
-        "title": "Módulo Mesero"
+        "title": "Módulo Mesero",
+        "features": [
+          "Vista de mesas disponibles/ocupadas",
+          "Asignación (ocupar/liberar)",
+          "Creación y gestión de pedidos por mesa",
+          "Notas y comentarios en los pedidos",
+          "Actualización (modificar, cancelar, confirmar)",
+          "Ventas de mostrador (sin mesa)",
+          "Cierre individual o grupal",
+          "Liberación automática de mesa al pagar",
+          "Corte de caja (resumen diario)",
+          "Roles de cajero/mesero con permisos",
+          "Notificaciones en tiempo real"
+        ]
       },
       "cocina": {
-        "title": "Módulo Cocina (KDS en Pro+)"
+        "title": "Módulo Cocina (KDS en Pro+)",
+        "features": [
+          "Vista de pedidos activos (meseros/comensales)",
+          "Estados: pendiente / en preparación / listo",
+          "Impresión automática de comandas por pedido o producto"
+        ]
       },
       "gestion": {
-        "title": "Módulo de Gestión Administrativa"
+        "title": "Módulo de Gestión Administrativa",
+        "features": [
+          "Métricas por sucursal: ingresos, pedidos por periodo, ticket promedio",
+          "Tabla de ingresos, clientes, ticket promedio por hora",
+          "Ingresos por categoría, métodos de pago",
+          "Productos más vendidos",
+          "Pedidos en tiempo real para monitoreo",
+          "Gestión de salas y mesas con mapa visual",
+          "Estadísticas de uso de mesas",
+          "Descarga de QR por mesa o sucursal",
+          "Cajas y cortes de caja con reportes",
+          "Asignación de cajas a cajeros",
+          "Empleados y roles (altas, bajas, permisos)",
+          "Menús: creación/edición completa",
+          "Estadísticas avanzadas de productos por fecha"
+        ]
       }
     },
     "faqs": {
+      "enterpriseWhatsapp": "Hola, me interesa el plan Enterprise",
       "q1": {
         "question": "¿Puedo cambiar de plan en cualquier momento?",
         "answer": "Sí. Los upgrades aplican de inmediato (prorrateo cuando corresponda). Los downgrades aplican al siguiente ciclo."
@@ -768,6 +862,47 @@
       "q5": {
         "question": "¿Cómo exporto mis datos si cancelo?",
         "answer": "Desde el panel puedes solicitar exportación. Conservamos/anonimizamos datos conforme a la Política de Privacidad y a la ley aplicable."
+      }
+    },
+    "monthly": "Mensual",
+    "annual": "Anual",
+    "save20": "Ahorra 20%",
+    "toggleAria": "Cambiar a facturación {cycle}",
+    "disclaimer": "Los precios y funciones pueden cambiar. Ver detalles en",
+    "termsLink": "Términos y Condiciones",
+    "perMonth": "/mes",
+    "savePerYear": "Ahorras ${amount}/año",
+    "billedAnnually": "${amount} facturado anualmente",
+    "custom": "Custom",
+    "seeTerms": "Ver Términos y Condiciones",
+    "detail": {
+      "inventario": {
+        "title": "Inventario",
+        "free": "Básico (altas/bajas manuales)",
+        "plus": "Avanzado (alertas, mermas, costos)",
+        "pro": "Predicción de stock, reposición sugerida"
+      },
+      "reportes": {
+        "title": "Reportes & Analytics",
+        "free": "Reportes básicos",
+        "plus": "Reportes diarios",
+        "pro": "Analytics avanzado (cohortes, comparativas, picos horarios)",
+        "ent": "BI y tableros personalizados"
+      },
+      "mensajeria": {
+        "title": "Mensajería & Automatización",
+        "plus": "WhatsApp Bot para pedidos/seguimiento",
+        "pro": "WhatsApp Bot + IA (respuestas automáticas, promociones)",
+        "ent": "Flujos custom y plantillas aprobadas"
+      },
+      "soporte": {
+        "title": "Soporte",
+        "free": "Email en horario laboral",
+        "plus": "Soporte prioritario"
+      },
+      "disponibilidad": {
+        "title": "Disponibilidad",
+        "ent": "SLA 99.9% garantizado con créditos de servicio como remedio exclusivo"
       }
     }
   }

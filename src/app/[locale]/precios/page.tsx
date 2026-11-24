@@ -52,18 +52,18 @@ const buildPlans = (t: (k: string) => string) => [
     cta: t('plans.free.cta'),
     ctaTooltip: t('plans.free.ctaTooltip'),
     features: {
-      sucursales: '1',
-      empleados: '3',
-      pos: 'Básico',
-      ordenes: '1,000/mes',
-      inventario: 'Básico',
-      reportes: 'Básicos',
+      sucursales: t('plans.free.f.sucursales'),
+      empleados: t('plans.free.f.empleados'),
+      pos: t('plans.free.f.pos'),
+      ordenes: t('plans.free.f.ordenes'),
+      inventario: t('plans.free.f.inventario'),
+      reportes: t('plans.free.f.reportes'),
       whatsapp: false,
       api: false,
-      soporte: 'Email',
+      soporte: t('plans.free.f.soporte'),
       sla: false,
-      empleadoex: 'No',
-      sucursalex: 'No',
+      empleadoex: t('plans.free.f.empleadoex'),
+      sucursalex: t('plans.free.f.sucursalex'),
     },
   },
   {
@@ -79,18 +79,18 @@ const buildPlans = (t: (k: string) => string) => [
     cta: t('plans.plus.cta'),
     ctaTooltip: t('plans.plus.ctaTooltip'),
     features: {
-      sucursales: '2',
-      empleados: '10',
-      pos: 'Completo',
-      ordenes: 'Ilimitadas',
-      inventario: 'Avanzado',
-      reportes: 'Diarios',
-      whatsapp: 'Incluido',
+      sucursales: t('plans.plus.f.sucursales'),
+      empleados: t('plans.plus.f.empleados'),
+      pos: t('plans.plus.f.pos'),
+      ordenes: t('plans.plus.f.ordenes'),
+      inventario: t('plans.plus.f.inventario'),
+      reportes: t('plans.plus.f.reportes'),
+      whatsapp: t('plans.plus.f.whatsapp'),
       api: false,
-      soporte: 'Prioritario',
+      soporte: t('plans.plus.f.soporte'),
       sla: false,
-      empleadoex: '3 x Compra',
-      sucursalex: '1 x Compra',
+      empleadoex: t('plans.plus.f.empleadoex'),
+      sucursalex: t('plans.plus.f.sucursalex'),
     },
   },
   {
@@ -106,18 +106,18 @@ const buildPlans = (t: (k: string) => string) => [
     cta: t('plans.pro.cta'),
     ctaTooltip: t('plans.pro.ctaTooltip'),
     features: {
-      sucursales: '3',
-      empleados: '30',
-      pos: 'POS + KDS',
-      ordenes: 'Ilimitadas',
-      inventario: 'Predicción',
-      reportes: 'Analytics avanzado',
-      whatsapp: 'Bot + IA',
-      api: 'Incluida',
-      soporte: 'Prioritario',
+      sucursales: t('plans.pro.f.sucursales'),
+      empleados: t('plans.pro.f.empleados'),
+      pos: t('plans.pro.f.pos'),
+      ordenes: t('plans.pro.f.ordenes'),
+      inventario: t('plans.pro.f.inventario'),
+      reportes: t('plans.pro.f.reportes'),
+      whatsapp: t('plans.pro.f.whatsapp'),
+      api: t('plans.pro.f.api'),
+      soporte: t('plans.plus.f.soporte'),
       sla: false,
-      empleadoex: '3 x Compra',
-      sucursalex: '1 x Compra',
+      empleadoex: t('plans.pro.f.empleadoex'),
+      sucursalex: t('plans.pro.f.sucursalex'),
     },
   },
   {
@@ -133,18 +133,18 @@ const buildPlans = (t: (k: string) => string) => [
     cta: t('plans.enterprise.cta'),
     ctaTooltip: t('plans.enterprise.ctaTooltip'),
     features: {
-      sucursales: 'Ilimitadas',
-      empleados: 'Ilimitados',
-      pos: 'Todas las funciones',
-      ordenes: 'Ilimitadas',
-      inventario: 'Predicción + Custom',
-      reportes: 'Analytics + BI',
-      whatsapp: 'Personalizado',
-      api: 'Prioritaria',
-      soporte: 'Dedicado 24/7',
-      sla: '99.9% garantizado',
-      empleadoex: 'Ilimitados',
-      sucursalex: 'Ilimitados',
+      sucursales: t('plans.enterprise.f.sucursales'),
+      empleados: t('plans.enterprise.f.empleados'),
+      pos: t('plans.enterprise.f.pos'),
+      ordenes: t('plans.enterprise.f.ordenes'),
+      inventario: t('plans.enterprise.f.inventario'),
+      reportes: t('plans.enterprise.f.reportes'),
+      whatsapp: t('plans.enterprise.f.whatsapp'),
+      api: t('plans.enterprise.f.api'),
+      soporte: t('plans.enterprise.f.soporte'),
+      sla: t('plans.enterprise.f.sla'),
+      empleadoex: t('plans.enterprise.f.empleadoex'),
+      sucursalex: t('plans.enterprise.f.sucursalex'),
     },
   },
 ];
@@ -177,7 +177,7 @@ const buildComparisonFeatures = (t: (k: string) => string) => [
     ],
   },
   {
-    category: 'Soporte',
+    category: t('comparison.support'),
     icon: Shield,
     features: [
       { name: t('cmp.soporte.name'), key: 'soporte', tooltip: t('cmp.soporte.tooltip') },
@@ -185,7 +185,7 @@ const buildComparisonFeatures = (t: (k: string) => string) => [
     ],
   },
   {
-    category:'Extra',
+    category: t('comparison.extra'),
     icon: Plus,
     features: [
       { name: t('cmp.empleadoex.name'), key: 'empleadoex', tooltip: t('cmp.empleadoex.tooltip') },
@@ -195,94 +195,53 @@ const buildComparisonFeatures = (t: (k: string) => string) => [
   }
 ];
 
-const buildModules = (t: (k: string) => string) => [
+const buildModules = (t: ReturnType<typeof useTranslations>) => [
   {
     title: t('modules.comensal.title'),
     icon: Users,
     color: 'from-blue-500 to-cyan-500',
-    features: [
-      'Escaneo de QR para acceder al menú',
-      'Sesión individual por comensal',
-      'Menú digital en tiempo real',
-      'Pedidos desde el móvil con instrucciones por producto',
-      'Solicitud de asistencia al mesero',
-      'Llamado para pago desde el dispositivo',
-    ],
+    features: t.raw('modules.comensal.features') as string[],
   },
   {
     title: t('modules.mesero.title'),
     icon: Utensils,
     color: 'from-orange-500 to-red-500',
-    features: [
-      'Vista de mesas disponibles/ocupadas',
-      'Asignación (ocupar/liberar)',
-      'Creación y gestión de pedidos por mesa',
-      'Notas y comentarios en los pedidos',
-      'Actualización (modificar, cancelar, confirmar)',
-      'Ventas de mostrador (sin mesa)',
-      'Cierre individual o grupal',
-      'Liberación automática de mesa al pagar',
-      'Corte de caja (resumen diario)',
-      'Roles de cajero/mesero con permisos',
-      'Notificaciones en tiempo real',
-    ],
+    features: t.raw('modules.mesero.features') as string[],
   },
   {
     title: t('modules.cocina.title'),
     icon: ChefHat,
     color: 'from-purple-500 to-pink-500',
-    features: [
-      'Vista de pedidos activos (meseros/comensales)',
-      'Estados: pendiente / en preparación / listo',
-      'Impresión automática de comandas por pedido o producto',
-    ],
+    features: t.raw('modules.cocina.features') as string[],
   },
   {
     title: t('modules.gestion.title'),
     icon: BarChart3,
     color: 'from-green-500 to-emerald-500',
-    features: [
-      'Métricas por sucursal: ingresos, pedidos por periodo, ticket promedio',
-      'Tabla de ingresos, clientes, ticket promedio por hora',
-      'Ingresos por categoría, métodos de pago',
-      'Productos más vendidos',
-      'Pedidos en tiempo real para monitoreo',
-      'Gestión de salas y mesas con mapa visual',
-      'Estadísticas de uso de mesas',
-      'Descarga de QR por mesa o sucursal',
-      'Cajas y cortes de caja con reportes',
-      'Asignación de cajas a cajeros',
-      'Empleados y roles (altas, bajas, permisos)',
-      'Menús: creación/edición completa',
-      'Estadísticas avanzadas de productos por fecha',
-    ],
+    features: t.raw('modules.gestion.features') as string[],
   },
 ];
 
 const buildFaqs = (t: (k: string) => string) => [
   {
-    question: '¿Puedo cambiar de plan en cualquier momento?',
-    answer:
-      'Sí. Los upgrades aplican de inmediato (prorrateo cuando corresponda). Los downgrades aplican al siguiente ciclo.',
+    question: t('faqs.q1.question'),
+    answer: t('faqs.q1.answer'),
   },
   {
-    question: '¿Cómo funciona la prueba de 14 días?',
-    answer:
-      'Acceso completo al plan seleccionado con límites razonables de uso. Puede requerir método de pago. Si no continúas, cancela antes del final de la prueba para evitar cargos.',
+    question: t('faqs.q2.question'),
+    answer: t('faqs.q2.answer'),
   },
   {
-    question: '¿Ofrecen reembolsos?',
-    answer:
-      'En general, no. Podrían otorgarse créditos por SLA en planes con garantía (ver Términos y Condiciones).',
+    question: t('faqs.q3.question'),
+    answer: t('faqs.q3.answer'),
   },
   {
-    question: '¿Los precios incluyen impuestos?',
-    answer: 'Los precios se muestran en MXN y no incluyen IVA, salvo que se indique lo contrario en la orden de compra.',
+    question: t('faqs.q4.question'),
+    answer: t('faqs.q4.answer'),
   },
   {
-    question: '¿Cómo exporto mis datos si cancelo?',
-    answer:
-      'Desde el panel puedes solicitar exportación. Conservamos/anonimizamos datos conforme a la Política de Privacidad y a la ley aplicable.',
+    question: t('faqs.q5.question'),
+    answer: t('faqs.q5.answer'),
   },
 ];
 
@@ -291,7 +250,7 @@ export default function PlanesPage() {
   const tt = (k: string) => t(k)
   const plans = buildPlans(tt)
   const comparisonFeatures = buildComparisonFeatures(tt)
-  const modules = buildModules(tt)
+  const modules = buildModules(t)
   const faqs = buildFaqs(tt)
   const { openModal } = useAuthModal()
   const router = useRouter()
@@ -324,7 +283,7 @@ export default function PlanesPage() {
   }, [])
 
   const getPrice = (plan: typeof plans[0]) => {
-    if (plan.price === null) return 'Custom'
+    if (plan.price === null) return t('custom')
     if (plan.price === 0) return '$0'
     const price = billingCycle === 'annual' ? plan.annualPrice : plan.price
     return `$${price}`
@@ -354,7 +313,7 @@ export default function PlanesPage() {
       // Mensaje con Ref EO (fuente/intencion/campana) + evento Contact del pixel.
       openWhatsApp({
         intent: 'plan_enterprise',
-        text: 'Hola, me interesa el plan Enterprise',
+        text: t('enterpriseWhatsapp'),
         source: 'precios_enterprise',
       })
       return
@@ -472,7 +431,7 @@ export default function PlanesPage() {
                     billingCycle === 'monthly' ? 'text-neutral-900' : 'text-neutral-400'
                   )}
                 >
-                  Mensual
+                  {t('monthly')}
                 </span>
                 <button
                   onClick={() => {
@@ -486,7 +445,7 @@ export default function PlanesPage() {
                   }}
                   className="relative w-16 h-8 bg-neutral-200 rounded-full transition-colors data-[checked=true]:bg-gradient-primary"
                   data-checked={billingCycle === 'annual'}
-                  aria-label={`Cambiar a facturación ${billingCycle === 'monthly' ? 'anual' : 'mensual'}`}
+                  aria-label={t('toggleAria', { cycle: billingCycle === 'monthly' ? t('annual') : t('monthly') })}
                 >
                   <motion.div
                     animate={{ x: billingCycle === 'annual' ? 32 : 0 }}
@@ -500,17 +459,17 @@ export default function PlanesPage() {
                     billingCycle === 'annual' ? 'text-neutral-900' : 'text-neutral-400'
                   )}
                 >
-                  Anual
+                  {t('annual')}
                   <span className="ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-bold bg-success/10 text-success">
                     <Zap className="w-3 h-3 mr-1" />
-                    Ahorra 20%
+                    {t('save20')}
                   </span>
                 </span>
               </div>
               <p className="text-sm text-neutral-600">
-                Los precios y funciones pueden cambiar. Ver detalles en{' '}
+                {t('disclaimer')}{' '}
                 <Link href="/terminos-condiciones" className="text-primary-orange hover:underline font-semibold">
-                  Términos y Condiciones
+                  {t('termsLink')}
                 </Link>
               </p>
             </motion.div>
@@ -564,15 +523,15 @@ export default function PlanesPage() {
                       <div className="mb-6">
                         <div className="flex items-baseline gap-1 mb-1">
                           <span className="text-4xl font-bold">{getPrice(plan)}</span>
-                          {plan.price !== null && plan.price > 0 && <span className="text-neutral-600">/mes</span>}
+                          {plan.price !== null && plan.price > 0 && <span className="text-neutral-600">{t('perMonth')}</span>}
                         </div>
                         {billingCycle === 'annual' && plan.price !== null && plan.price > 0 && (
                           <div className="space-y-1">
                             <p className="text-sm text-success font-semibold">
-                              Ahorras ${getSavings(plan)}/año
+                              {t('savePerYear', { amount: getSavings(plan) })}
                             </p>
                             <p className="text-xs text-neutral-500">
-                              ${plan.annualPrice * 12} facturado anualmente
+                              {t('billedAnnually', { amount: plan.annualPrice * 12 })}
                             </p>
                           </div>
                         )}
@@ -804,20 +763,20 @@ export default function PlanesPage() {
               >
                 <div className="flex items-center gap-3 mb-4">
                   <Package className="w-6 h-6 text-primary-orange" />
-                  <h3 className="text-xl font-bold">Inventario</h3>
+                  <h3 className="text-xl font-bold">{t('detail.inventario.title')}</h3>
                 </div>
                 <ul className="space-y-3 text-neutral-700">
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-green-600 min-w-[80px]">Free:</span>
-                    <span>Básico (altas/bajas manuales)</span>
+                    <span>{t('detail.inventario.free')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-primary-orange min-w-[80px]">Plus:</span>
-                    <span>Avanzado (alertas, mermas, costos)</span>
+                    <span>{t('detail.inventario.plus')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-purple-600 min-w-[80px]">Pro/Ent:</span>
-                    <span>Predicción de stock, reposición sugerida</span>
+                    <span>{t('detail.inventario.pro')}</span>
                   </li>
                 </ul>
               </motion.div>
@@ -830,24 +789,24 @@ export default function PlanesPage() {
               >
                 <div className="flex items-center gap-3 mb-4">
                   <BarChart3 className="w-6 h-6 text-primary-orange" />
-                  <h3 className="text-xl font-bold">Reportes & Analytics</h3>
+                  <h3 className="text-xl font-bold">{t('detail.reportes.title')}</h3>
                 </div>
                 <ul className="space-y-3 text-neutral-700">
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-green-600 min-w-[80px]">Free:</span>
-                    <span>Reportes básicos</span>
+                    <span>{t('detail.reportes.free')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-primary-orange min-w-[80px]">Plus:</span>
-                    <span>Reportes diarios</span>
+                    <span>{t('detail.reportes.plus')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-purple-600 min-w-[80px]">Pro:</span>
-                    <span>Analytics avanzado (cohortes, comparativas, picos horarios)</span>
+                    <span>{t('detail.reportes.pro')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
-                    <span>BI y tableros personalizados</span>
+                    <span>{t('detail.reportes.ent')}</span>
                   </li>
                 </ul>
               </motion.div>
@@ -860,20 +819,20 @@ export default function PlanesPage() {
               >
                 <div className="flex items-center gap-3 mb-4">
                   <MessageCircle className="w-6 h-6 text-primary-orange" />
-                  <h3 className="text-xl font-bold">Mensajería & Automatización</h3>
+                  <h3 className="text-xl font-bold">{t('detail.mensajeria.title')}</h3>
                 </div>
                 <ul className="space-y-3 text-neutral-700">
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-primary-orange min-w-[80px]">Plus:</span>
-                    <span>WhatsApp Bot para pedidos/seguimiento</span>
+                    <span>{t('detail.mensajeria.plus')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-purple-600 min-w-[80px]">Pro:</span>
-                    <span>WhatsApp Bot + IA (respuestas automáticas, promociones)</span>
+                    <span>{t('detail.mensajeria.pro')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
-                    <span>Flujos custom y plantillas aprobadas</span>
+                    <span>{t('detail.mensajeria.ent')}</span>
                   </li>
                 </ul>
               </motion.div>
@@ -886,16 +845,16 @@ export default function PlanesPage() {
               >
                 <div className="flex items-center gap-3 mb-4">
                   <Shield className="w-6 h-6 text-primary-orange" />
-                  <h3 className="text-xl font-bold">Soporte</h3>
+                  <h3 className="text-xl font-bold">{t('detail.soporte.title')}</h3>
                 </div>
                 <ul className="space-y-3 text-neutral-700">
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-green-600 min-w-[80px]">Free:</span>
-                    <span>Email en horario laboral</span>
+                    <span>{t('detail.soporte.free')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-primary-orange min-w-[80px]">Plus/Pro:</span>
-                    <span>Soporte prioritario</span>
+                    <span>{t('detail.soporte.plus')}</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
@@ -912,12 +871,12 @@ export default function PlanesPage() {
               >
                 <div className="flex items-center gap-3 mb-4">
                   <Server className="w-6 h-6 text-primary-orange" />
-                  <h3 className="text-xl font-bold">Disponibilidad</h3>
+                  <h3 className="text-xl font-bold">{t('detail.disponibilidad.title')}</h3>
                 </div>
                 <ul className="space-y-3 text-neutral-700">
                   <li className="flex items-start gap-2">
                     <span className="font-semibold text-neutral-700 min-w-[80px]">Enterprise:</span>
-                    <span>SLA 99.9% garantizado con créditos de servicio como remedio exclusivo</span>
+                    <span>{t('detail.disponibilidad.ent')}</span>
                   </li>
                 </ul>
               </motion.div>
@@ -1016,7 +975,7 @@ export default function PlanesPage() {
                 </WhatsAppLink>
                 <Link href="/terminos-condiciones">
                   <Button variant="outline" size="lg" className="border-white text-white hover:bg-white/10 w-full sm:w-auto">
-                    Ver Términos y Condiciones
+                    {t('seeTerms')}
                   </Button>
                 </Link>
               </div>
