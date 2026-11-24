@@ -1,0 +1,1831 @@
+{
+  "metadata": {
+    "titleDefault": "easy order | Cierra el día con control y tranquilidad",
+    "titleTemplate": "%s | easy order",
+    "description": "Todo bajo control para que cierres tranquilo: pedidos, cocina, caja e inventario con reporte claro. Empieza ahora: crea tu cuenta.",
+    "ogTitle": "easy order - Digitaliza tu Restaurante en Minutos",
+    "ogDescription": "Sistema POS moderno con IA para restaurantes. Menú QR, pedidos automáticos, gestión completa. Sin comisiones ocultas.",
+    "ogAlt": "easy order - Sistema POS para Restaurantes",
+    "twitterDescription": "Digitaliza tu restaurante con easy order. 0% comisiones, setup en 24h.",
+    "applicationName": "easy order",
+    "category": "technology",
+    "classification": "Business Software"
+  },
+  "nav": {
+    "features": "Funciones",
+    "pricing": "Planes",
+    "help": "Ayuda",
+    "download": "Descarga",
+    "downloadCta": "Descargar",
+    "login": "Ingresar",
+    "loggingIn": "Ingresando...",
+    "loginMobile": "Iniciar Sesión",
+    "start": "Comenzar Gratis",
+    "logoAlt": "easy order Logo"
+  },
+  "footer": {
+    "tagline": "Digitaliza tu restaurante con el sistema POS más moderno de México. Gestión integral con IA, sin comisiones excesivas.",
+    "location": "Culiacán, Sinaloa, México",
+    "whatsappMessage": "Hola, me interesa easy order. ¿Me dan más información?",
+    "sections": {
+      "product": "Producto",
+      "company": "Empresa",
+      "selfService": "Autoservicio"
+    },
+    "links": {
+      "features": "Características",
+      "pricing": "Precios",
+      "functions": "Funciones",
+      "comingSoon": "Próximamente",
+      "integrations": "Integraciones",
+      "api": "API",
+      "about": "Acerca de",
+      "blog": "Blog",
+      "careers": "Carreras",
+      "contact": "Contacto",
+      "partners": "Partners",
+      "helpCenter": "Centro de Ayuda",
+      "documentation": "Documentación",
+      "status": "Status",
+      "terms": "Términos y Condiciones",
+      "privacy": "Política de Privacidad"
+    },
+    "rights": "Todos los derechos reservados."
+  },
+  "common": {
+    "loading": "Cargando...",
+    "error": "Ocurrió un error. Inténtalo de nuevo.",
+    "close": "Cerrar",
+    "back": "Volver",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "save": "Guardar",
+    "cancel": "Cancelar"
+  },
+  "languageSwitcher": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "home": {
+    "finalCta": {
+      "badge": "500+ restaurantes ya cierran el día con easy order",
+      "headline1": "¿Listo para cerrar el día",
+      "headline2": "en 10 minutos?",
+      "subheadline1": "Empieza tu prueba gratis hoy. Sin tarjeta, sin compromiso.",
+      "subheadline2": "Tu primer reporte puede estar en tu WhatsApp esta noche.",
+      "benefit1": "14 días gratis",
+      "benefit2": "Sin tarjeta requerida",
+      "benefit3": "Configuración en 24h",
+      "benefit4": "Primer cierre hoy",
+      "cta": "Probar easy order ahora",
+      "rating": "4.9/5 de 500+ restaurantes",
+      "guarantee": "Si en 14 días no te convence, no pagas. Así de simple."
+    },
+    "faq": {
+      "badge": "PREGUNTAS FRECUENTES",
+      "title": "Resolvemos tus",
+      "titleHighlight": "dudas",
+      "subtitle": "Todo lo que necesitas saber antes de empezar tu prueba gratis.",
+      "ctaTitle": "¿Listo para empezar?",
+      "ctaSubtitle": "Prueba easy order gratis y descubre lo fácil que es cerrar el día tranquilo.",
+      "ctaButton": "Comenzar Gratis Ahora",
+      "q1": {
+        "q": "¿Qué pasa después de la prueba de 14 días?",
+        "a": "Al finalizar la prueba, tú decides cómo continuar. Puedes elegir un plan Plus o Pro, o seguir usando el plan Free sin costo. Tu información siempre se conserva y puedes cambiar de plan cuando quieras."
+      },
+      "q2": {
+        "q": "¿Necesito tarjeta de crédito para la prueba de 14 días?",
+        "a": "Puedes empezar sin tarjeta de crédito. Prueba todo durante 14 días, y si te funciona, eliges el plan que mejor se adapte a tu negocio."
+      },
+      "q3": {
+        "q": "¿Cuánto tiempo toma configurar easy order?",
+        "a": "No te preocupes, es más rápido de lo que imaginas. En unos 20 - 30 minutos puedes tener tu cuenta lista. Te guiamos en cada paso para que empieces a vender el mismo día."
+      },
+      "q4": {
+        "q": "¿easy order funciona sin internet?",
+        "a": "Sí. Si se va el internet, puedes seguir tomando pedidos sin problema. Cuando la conexión regresa, todo se actualiza automáticamente. Así no pierdes ventas, incluso en zonas con señal inestable."
+      },
+      "q5": {
+        "q": "¿Mis empleados necesitan capacitación?",
+        "a": "No es necesario. easy order es muy fácil de usar y la mayoría aprende en menos de una hora. Además, tienes tutoriales en video y nuestro equipo está disponible por WhatsApp si necesitan ayuda."
+      },
+      "q6": {
+        "q": "¿Puedo cambiar de plan en cualquier momento?",
+        "a": "Claro que sí. Puedes cambiar de plan en cualquier momento. Los cambios a un plan superior son inmediatos, y si decides bajar, se ajusta en tu próximo pago."
+      },
+      "q7": {
+        "q": "¿Qué incluye el plan Free?",
+        "a": "Con el plan Free puedes empezar sin costo. Incluye una sucursal, hasta 30 órdenes por día, control básico de ventas, 2 usuarios y reportes semanales. Puedes usarlo el tiempo que necesites."
+      },
+      "q8": {
+        "q": "¿Cómo recibo el reporte diario?",
+        "a": "Con los planes Plus o Pro, recibes un resumen automático en tu WhatsApp al cerrar el día. Incluye tus ventas, métodos de pago, productos más vendidos y alertas importantes. Para que cierres el día con tranquilidad."
+      },
+      "q9": {
+        "q": "¿Qué pasa con mis datos si cancelo?",
+        "a": "Tu información siempre está segura. Si pasas al plan Free, mantienes acceso a tus datos. Si decides cancelar, puedes exportar todos tus datos. Nunca perdemos tu información sin tu consentimiento."
+      }
+    },
+    "problemSolution": {
+      "badge": "EL PROBLEMA",
+      "title": "¿Te suena familiar?",
+      "subtitle": "El día a día de un restaurante es caótico. Hoy puedes cerrar con control y tranquilidad.",
+      "beforeTitle": "ANTES",
+      "beforeSubtitle": "Sin easy order",
+      "beforeResult": "😓 Resultado: Estrés, errores y dinero perdido",
+      "afterTitle": "DESPUÉS",
+      "afterSubtitle": "Con easy order",
+      "afterResult": "😌 Resultado: Control, claridad y paz mental",
+      "closingLead": "La diferencia es",
+      "closingHighlight": "el sistema correcto",
+      "closingText": "Deja de apagar fuegos. Empieza a controlar tu negocio.",
+      "cta": "Comprúébalo tú mismo",
+      "before1": {
+        "text": "Cierre manual que toma 2+ horas",
+        "detail": "Cuadrar caja, contar efectivo, revisar comandas..."
+      },
+      "before2": {
+        "text": "Sin saber qué se vendió realmente",
+        "detail": "Los números no cuadran y no sabes por qué"
+      },
+      "before3": {
+        "text": "Pedidos perdidos en WhatsApp",
+        "detail": "Mensajes sin contestar, órdenes olvidadas"
+      },
+      "before4": {
+        "text": "Control de inventario en Excel",
+        "detail": "Hojas desactualizadas, merma sin registrar"
+      },
+      "before5": {
+        "text": "\"Mañana lo reviso\"",
+        "detail": "Problemas que se acumulan día con día"
+      },
+      "before6": {
+        "text": "Esperas que desesperan",
+        "detail": "Se tardan en tomar la orden y en traer la cuenta"
+      },
+      "after1": {
+        "text": "Cierre en 10 minutos",
+        "detail": "Corte de caja automático con 3 clics"
+      },
+      "after2": {
+        "text": "Reporte automático al instante",
+        "detail": "Ventas, productos top, método de pago"
+      },
+      "after3": {
+        "text": "Todo centralizado",
+        "detail": "QR, WhatsApp, mostrador: un solo lugar"
+      },
+      "after4": {
+        "text": "Alertas automáticas",
+        "detail": "Inventario bajo, anomalías, faltantes"
+      },
+      "after5": {
+        "text": "Paz mental hoy",
+        "detail": "Reporte al WhatsApp antes de dormir"
+      },
+      "after6": {
+        "text": "Orden y cuenta desde el celular",
+        "detail": "Tus clientes ordenan y piden la cuenta sin esperar al mesero"
+      }
+    },
+    "downloadSection": {
+      "titleLead": "Todo el control de tu restaurante,",
+      "titleHighlight": "en tu bolsillo.",
+      "subtitle": "Gestiona mesas, analiza ventas y supervisa cortes de caja en tiempo real. Descarga EasyOrder hoy.",
+      "rooms": "Control de Salas",
+      "roomsIpad": "Control de Salas (iPad)",
+      "stats": "Estadísticas",
+      "statsAlt": "Estadísticas de Ventas",
+      "cashCuts": "Cortes de Caja"
+    },
+    "howItWorks": {
+      "badge": "ASÍ FUNCIONA",
+      "titleLead": "De caos a control en",
+      "titleHighlight": "3 pasos",
+      "subtitle": "Configuración completa en menos de 24 horas. Tu primer cierre del día, hoy mismo.",
+      "setupLabel": "Setup:",
+      "setupValue": "20-30 min",
+      "firstCloseLabel": "Primer cierre:",
+      "firstCloseValue": "Hoy mismo",
+      "cta": "Comenzar Gratis",
+      "step1": {
+        "title": "Crea tu menú",
+        "subtitle": "En minutos",
+        "description": "Elige tu tipo de negocio y carga tu menú con plantillas pre-diseñadas. Listo para recibir pedidos.",
+        "details": [
+          "Plantilla por giro",
+          "Menú pre-cargado",
+          "Personaliza precios"
+        ]
+      },
+      "step2": {
+        "title": "Comparte tu link",
+        "subtitle": "QR o WhatsApp",
+        "description": "Genera tu código QR o link de WhatsApp. Compártelo con tus clientes.",
+        "details": [
+          "Código QR por mesa",
+          "Link de WhatsApp",
+          "Compártelo en redes"
+        ]
+      },
+      "step3": {
+        "title": "Recibe pedidos",
+        "subtitle": "Y cierra tranquilo",
+        "description": "Los pedidos llegan automáticamente. Cierra el día con 3 clics y recibe tu reporte.",
+        "details": [
+          "Pedidos en tiempo real",
+          "Cierre automático",
+          "Reporte al WhatsApp"
+        ]
+      }
+    },
+    "segmentTabs": {
+      "badge": "FUNCIONES IDEALES PARA TU NEGOCIO",
+      "titleLead": "Hecho para",
+      "titleHighlight": "tu restaurante",
+      "subtitle": "Acciones simples que te dan control desde el día 1.",
+      "perfectFor": "Perfecto para",
+      "statOrders": "pedidos/día",
+      "statClose": "cierre promedio",
+      "statHappy": "satisfacción",
+      "cta": "Probar con menú de ejemplo",
+      "taqueria": {
+        "name": "Pedidos con QR",
+        "title": "Tus clientes ordenan desde su celular",
+        "badge": "Perfecto para tus clientes",
+        "tagline": "Alto volumen, máxima velocidad",
+        "description": "Procesa decenas de pedidos por hora sin perder ninguno. Ideal para negocios con flujo constante y menú rápido.",
+        "benefit1": "Pedidos en segundos con QR",
+        "benefit2": "Comandas instantáneas a plancha",
+        "benefit3": "Cierre automático al final del turno",
+        "testimonial": "\"Antes perdía pedidos en las horas pico. Ahora todo fluye automático.\""
+      },
+      "fonda": {
+        "name": "Menú actualizado",
+        "title": "Menú siempre actualizado",
+        "badge": "Menú siempre al día",
+        "tagline": "Menú diario, control total",
+        "description": "Cambia tu menú diario en segundos, controla costos por platillo y lleva el registro de comidas vendidas.",
+        "benefit1": "Menú diario fácil de actualizar",
+        "benefit2": "Control de porciones y costos",
+        "benefit3": "Reporte de ventas por platillo",
+        "testimonial": "\"Ahora sé exactamente cuánto gano con cada guisado.\""
+      },
+      "mariscos": {
+        "name": "Inventario",
+        "title": "Inventario bajo tu control",
+        "badge": "Inventario claro",
+        "tagline": "Inventario perecedero bajo control",
+        "description": "Monitorea tu inventario en tiempo real, con alertas de stock bajo y registro de merma.",
+        "benefit1": "Alertas de inventario bajo",
+        "benefit2": "Registro de merma y frescura",
+        "benefit3": "Comandas detalladas a cocina",
+        "testimonial": "\"El control de inventario me salvó de tirar mercancía.\""
+      },
+      "cafeteria": {
+        "name": "Mesas",
+        "title": "Mesas bajo tu control",
+        "badge": "Mesas ordenadas",
+        "tagline": "Mesas, propinas y turnos",
+        "description": "Gestiona mesas, divide cuentas, registra propinas y controla turnos de baristas sin complicaciones.",
+        "benefit1": "Asignación de mesas visual",
+        "benefit2": "División de cuentas fácil",
+        "benefit3": "Control de turnos y propinas",
+        "testimonial": "\"Mis clientes aman pagar desde su mesa. Y yo amo el cierre rápido.\""
+      }
+    },
+    "hero": {
+      "headlineLead": "Tu restaurante",
+      "headlineHighlight": "funcionando",
+      "headlineTail": "en 10 minutos",
+      "subheadline1": "Pedidos, operación, cierre y reporte en un solo lugar.",
+      "subheadline2": "Configura tu menú y recibe tu primer pedido hoy mismo.",
+      "cta": "Comenzar Gratis",
+      "processing": "Procesando...",
+      "useFullSignup": "O usa el registro completo",
+      "seePlans": "Ver planes y precios",
+      "emailPlaceholder": "tucorreo@ejemplo.com",
+      "signupSuccessTitle": "¡Registro exitoso!",
+      "signupSuccessText": "Revisa tu correo para verificar tu cuenta y comenzar a usar easy order.",
+      "mockCloseDone": "Cierre del día completado",
+      "mockAgo": "Hace 2 min",
+      "mockReportSent": "Reporte enviado",
+      "mockCloseTime": "Tiempo de cierre",
+      "trust1": "Sin tarjeta de crédito",
+      "trust2": "Configuración en 5 min",
+      "trust3": "Cancela cuando quieras",
+      "benefit1": "QR para menú digital",
+      "benefit2": "Control de pagos",
+      "benefit3": "Gestión de stock",
+      "benefit4": "Reportes en tiempo real",
+      "stat1": "Restaurantes activos",
+      "stat2": "Cierre promedio",
+      "stat3": "Comisiones ocultas",
+      "stat4": "Trial gratis"
+    },
+    "pricing": {
+      "badge": "Prueba gratis de 14 días",
+      "titleLead": "Prueba",
+      "titleHighlight": "sin compromiso",
+      "subtitle": "Disfruta 14 días con todas las funciones. Al finalizar la prueba, puedes seguir en el plan Free sin costo.",
+      "monthly": "Plan mensual",
+      "annual": "Plan anual",
+      "save20": "Ahorra 20%",
+      "perMonth": "/mes",
+      "savePerYear": "Ahorras ${amount}/año",
+      "processing": "Procesando...",
+      "afterTitle": "¿Qué pasa después de la prueba?",
+      "afterText": "Al finalizar los 14 días, tu cuenta continúa en el plan Free sin costo. Puedes cambiar a Plus o Pro en cualquier momento.",
+      "trust1": "Sin tarjeta para trial",
+      "trust2": "Cancela cuando quieras",
+      "trust3": "Configuración en 24h",
+      "trust4": "Migración gratis",
+      "free": {
+        "name": "Free",
+        "description": "Empieza ahora, sin compromiso",
+        "badge": "EMPIEZA GRATIS",
+        "cta": "Comenzar Ahora",
+        "note": "Es Gratis, para siempre",
+        "feature1": "1 sucursal",
+        "feature2": "1000 órdenes/mes",
+        "feature3": "Sistema de punto de venta básico",
+        "feature4": "Reporte semanal",
+        "feature5": "2 usuarios",
+        "feature6": "Control de inventario basico",
+        "feature7": "Metricas diarias",
+        "feature8": "Alertas automáticas",
+        "feature9": "WhatsApp Bot"
+      },
+      "plus": {
+        "name": "Plus",
+        "description": "Para negocios en crecimiento",
+        "badge": "14 DÍAS GRATIS",
+        "cta": "Comenzar prueba gratis",
+        "note": "Todas las funciones que necesitas para controlar tu negocio",
+        "feature1": "2 sucursales",
+        "feature2": "Órdenes ilimitadas",
+        "feature3": "Sistema de punto de venta completo",
+        "feature4": "Cierre diario + reporte",
+        "feature5": "10 usuarios",
+        "feature6": "Alertas automáticas",
+        "feature7": "WhatsApp Bot",
+        "feature8": "Soporte prioritario"
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Para operaciones exigentes",
+        "badge": "7 DÍAS GRATIS",
+        "cta": "Comenzar prueba gratis",
+        "note": "Todo lo de Plus + herramientas avanzadas",
+        "feature1": "3 sucursales",
+        "feature2": "Órdenes ilimitadas",
+        "feature3": "Control de cocina en tiempo real",
+        "feature4": "Reportes y métricas avanzados",
+        "feature5": "30 usuarios",
+        "feature6": "Detección de irregularidades",
+        "feature7": "WhatsApp Bot + IA",
+        "feature8": "Soporte dedicado"
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "Solución personalizada",
+        "badge": "",
+        "cta": "Contactar Ventas",
+        "note": "Para cadenas y franquicias",
+        "feature1": "Sucursales ilimitadas",
+        "feature2": "Todo ilimitado",
+        "feature3": "Sistema con disponibilidad garantizada",
+        "feature4": "Soporte 24/7 dedicado",
+        "feature5": "Te dejamos listo para operar",
+        "feature6": "Servidor dedicado",
+        "feature7": "Conexión con tus sistemas"
+      }
+    }
+  },
+  "features": {
+    "badge": "FUNCIONES",
+    "titleLead": "Todo lo que necesitas",
+    "titleHighlight": "en un solo sistema",
+    "subtitle": "Desde el punto de venta hasta reportes avanzados, easyorder tiene todas las herramientas para operar y hacer crecer tu restaurante",
+    "cta": "Comenzar Gratis",
+    "stat1": "Módulos incluidos",
+    "stat2": "Funciones específicas",
+    "stat3": "Disponibilidad",
+    "stat4": "Comisiones",
+    "exploreTitle": "Explora por categoría",
+    "exploreSubtitle": "Nuestras funciones están organizadas para cubrir cada aspecto de tu operación",
+    "seeLess": "Ver menos",
+    "seeFeatures": "Ver características",
+    "finalTitle": "¿Listo para transformar tu restaurante?",
+    "finalSubtitle": "Prueba todas las funciones gratis por 14 días. Sin tarjeta de crédito.",
+    "finalCta": "Comenzar Trial Gratis",
+    "seePricing": "Ver Precios",
+    "operaciones": {
+      "name": "Operaciones del Día a Día",
+      "description": "Herramientas esenciales para la operación diaria de tu restaurante",
+      "pos": {
+        "name": "Sistema POS",
+        "description": "Punto de venta intuitivo para tomar pedidos y procesar ventas rápidamente",
+        "features": [
+          "Toma de pedidos rápida e intuitiva",
+          "Modificadores y notas personalizadas",
+          "División de cuentas",
+          "Descuentos y promociones",
+          "Modo offline disponible"
+        ]
+      },
+      "mesas": {
+        "name": "Gestión de Mesas",
+        "description": "Configura y administra el layout de mesas de tu restaurante",
+        "features": [
+          "Editor visual de layout",
+          "Estados de mesa en tiempo real",
+          "Asignación de meseros",
+          "Historial de ocupación",
+          "Reservaciones integradas"
+        ]
+      },
+      "kds": {
+        "name": "Kitchen Display (KDS)",
+        "description": "Pantalla de cocina para gestionar pedidos sin tickets de papel",
+        "features": [
+          "Visualización clara de pedidos",
+          "Priorización automática",
+          "Tiempos de preparación",
+          "Alertas de pedidos retrasados",
+          "Múltiples estaciones"
+        ]
+      },
+      "cortes-caja": {
+        "name": "Cortes de Caja",
+        "description": "Apertura, cierre y arqueos de caja simplificados",
+        "features": [
+          "Apertura de caja con fondo inicial",
+          "Cierre en 3 clics",
+          "Arqueo de efectivo",
+          "Reportes automáticos",
+          "Historial de movimientos"
+        ]
+      },
+      "pagos": {
+        "name": "Procesamiento de Pagos",
+        "description": "Acepta todos los métodos de pago que tus clientes prefieren",
+        "features": [
+          "Efectivo y tarjetas",
+          "Pagos con QR",
+          "Propinas integradas",
+          "Facturación automática",
+          "Conciliación diaria"
+        ]
+      }
+    },
+    "gestion": {
+      "name": "Gestión del Negocio",
+      "description": "Control total sobre tu menú, inventario, personal y múltiples ubicaciones",
+      "menu-digital": {
+        "name": "Menú Digital",
+        "description": "Crea y gestiona tu menú digital con código QR",
+        "features": [
+          "Editor visual de menú",
+          "Fotos y descripciones",
+          "Precios y variantes",
+          "Disponibilidad por horario",
+          "Actualización en tiempo real"
+        ]
+      },
+      "inventario": {
+        "name": "Control de Inventario",
+        "description": "Gestiona stock con alertas automáticas de reorden",
+        "features": [
+          "Control de stock en tiempo real",
+          "Alertas de bajo inventario",
+          "Recetas y costos",
+          "Merma y ajustes",
+          "Proveedores y compras"
+        ]
+      },
+      "personal": {
+        "name": "Gestión de Personal",
+        "description": "Administra empleados, roles y permisos",
+        "features": [
+          "Roles y permisos granulares",
+          "Control de asistencia",
+          "Desempeño por empleado",
+          "Propinas y comisiones",
+          "Turnos y horarios"
+        ]
+      },
+      "multi-sucursal": {
+        "name": "Multi-sucursal",
+        "description": "Gestión centralizada de múltiples ubicaciones",
+        "features": [
+          "Dashboard consolidado",
+          "Menús sincronizados",
+          "Comparativa entre sucursales",
+          "Transferencias de inventario",
+          "Reportes por ubicación"
+        ]
+      },
+      "reportes": {
+        "name": "Reportes y Analytics",
+        "description": "Métricas y análisis para tomar mejores decisiones",
+        "features": [
+          "Ventas en tiempo real",
+          "Productos más vendidos",
+          "Horarios pico",
+          "Ticket promedio",
+          "Exportación a Excel"
+        ]
+      }
+    },
+    "canales": {
+      "name": "Canales y Automatización",
+      "description": "Expande tu alcance y automatiza procesos con integraciones inteligentes",
+      "whatsapp-bot": {
+        "name": "WhatsApp Bot",
+        "description": "Recibe pedidos automatizados por WhatsApp 24/7",
+        "features": [
+          "Menú interactivo en WhatsApp",
+          "Pedidos automatizados",
+          "Confirmaciones automáticas",
+          "Historial de clientes",
+          "Promociones personalizadas"
+        ]
+      },
+      "qr-codes": {
+        "name": "Códigos QR",
+        "description": "Genera códigos QR personalizados para mesas y delivery",
+        "features": [
+          "QR por mesa",
+          "QR para menú digital",
+          "Personalización de diseño",
+          "Tracking de escaneos",
+          "Descarga en alta resolución"
+        ]
+      }
+    }
+  },
+  "download": {
+    "heroTitleLead": "Todo el control de tu restaurante,",
+    "heroTitleHighlight": "en tu bolsillo.",
+    "heroSubtitle": "Gestiona mesas, analiza ventas y supervisa cortes de caja en tiempo real. Descarga easy order hoy y transforma la operación de tu restaurante.",
+    "getItOn": "Consíguelo en",
+    "availableOn": "Disponible en",
+    "designedTitleLead": "Una app",
+    "designedTitleHighlight": "diseñada para ti",
+    "designedSubtitle": "Cada pantalla pensada para optimizar la operación de tu restaurante con una interfaz moderna e intuitiva.",
+    "whyTitleLead": "¿Por qué descargar",
+    "whySubtitle": "La herramienta más completa para administrar tu restaurante desde cualquier lugar.",
+    "advantagesBadge": "VENTAJAS",
+    "screensBadge": "20 PANTALLAS",
+    "screensTitleLead": "Conoce",
+    "screensTitleHighlight": "cada pantalla",
+    "screensSubtitle": "Cada funcionalidad diseñada para hacer tu operación más eficiente. Explora todas las vistas que easy order tiene para ti.",
+    "finalTitleLead": "Lleva tu restaurante al",
+    "finalTitleHighlight": "siguiente nivel",
+    "finalSubtitle": "Únete a los más de 50 restaurantes que ya están transformando su operación con easy order. Descarga gratis hoy mismo.",
+    "benefit1Title": "Acceso Móvil",
+    "benefit1Desc": "Supervisa tu negocio desde cualquier parte con la app en tu smartphone.",
+    "benefit2Title": "Tiempo Real",
+    "benefit2Desc": "Datos actualizados al instante: pedidos, ventas y estados de mesas.",
+    "benefit3Title": "Seguro y Confiable",
+    "benefit3Desc": "Tu información protegida con encriptación de grado empresarial.",
+    "benefit4Title": "Fácil de Usar",
+    "benefit4Desc": "Interfaz intuitiva diseñada para operaciones rápidas sin complicaciones.",
+    "labelDashboardPro": "Dashboard Pro (iPad)",
+    "labelStats": "Estadísticas",
+    "labelCashCuts": "Cortes de Caja",
+    "labelRooms": "Control de Salas",
+    "labelSales": "Ventas",
+    "labelCuts": "Cortes",
+    "badgeFree": "GRATIS",
+    "badgeReady": "Listo en 5 min",
+    "dashboard": {
+      "title": "Dashboard y Análisis",
+      "subtitle": "Visualiza el rendimiento de tu negocio en tiempo real"
+    },
+    "tables": {
+      "title": "Control de Salas",
+      "subtitle": "Gestiona mesas, estados y asignaciones desde una sola vista"
+    },
+    "payments": {
+      "title": "Pedidos y Finanzas",
+      "subtitle": "Movimientos de caja, pedidos y cortes al detalle"
+    },
+    "menu": {
+      "title": "Menú y Productos",
+      "subtitle": "Administra categorías, productos y fichas técnicas"
+    },
+    "staff": {
+      "title": "Personal y Sucursales",
+      "subtitle": "Controla empleados, roles y múltiples ubicaciones"
+    },
+    "settings": {
+      "title": "Perfil y Configuración",
+      "subtitle": "Tu cuenta, plan de suscripción y ajustes generales"
+    }
+  },
+  "pricingPage": {
+    "badge": "PLANES Y PRECIOS",
+    "heroTitleLead": "Todo lo que necesitas para operar",
+    "heroTitleHighlight": "tu restaurante",
+    "heroSubtitle": "Desde el primer día hasta escala nacional",
+    "processing": "Procesando...",
+    "unitLocations": "sucursales",
+    "unitEmployees": "empleados",
+    "comparisonTitle": "Comparador completo de funciones",
+    "comparisonSubtitle": "Todas las características en detalle",
+    "colFeature": "Característica",
+    "modulesTitleLead": "Módulos funcionales",
+    "modulesTitleHighlight": "incluidos",
+    "detailTitleLead": "Detalle de funciones",
+    "detailTitleHighlight": "por plan",
+    "faqTitleLead": "Preguntas",
+    "faqTitleHighlight": "frecuentes",
+    "helpTitle": "¿No estás seguro qué plan elegir?",
+    "help1": "Cancela cuando quieras",
+    "help2": "Sin contratos forzosos",
+    "help3": "Migración gratuita",
+    "help4": "Soporte incluido",
+    "paymentSuccess": "¡Pago Exitoso!",
+    "paymentCancelled": "Pago Cancelado",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "description": "Perfecto para empezar",
+        "cta": "Comenzar Gratis",
+        "ctaTooltip": "Sin tarjeta de crédito requerida",
+        "f": {
+          "sucursales": "1",
+          "empleados": "3",
+          "pos": "Básico",
+          "ordenes": "1,000/mes",
+          "inventario": "Básico",
+          "reportes": "Básicos",
+          "soporte": "Email",
+          "empleadoex": "No",
+          "sucursalex": "No"
+        }
+      },
+      "plus": {
+        "name": "Plus",
+        "description": "El favorito de los restaurantes",
+        "cta": "Empezar Prueba de 14 días",
+        "ctaTooltip": "Cancela cuando quieras, sin compromisos",
+        "badge": "MÁS POPULAR",
+        "f": {
+          "sucursales": "2",
+          "empleados": "10",
+          "pos": "Completo",
+          "ordenes": "Ilimitadas",
+          "inventario": "Avanzado",
+          "reportes": "Diarios",
+          "whatsapp": "Incluido",
+          "soporte": "Prioritario",
+          "empleadoex": "3 x Compra",
+          "sucursalex": "1 x Compra"
+        }
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Para negocios en crecimiento",
+        "cta": "Empezar Prueba de 14 días",
+        "ctaTooltip": "Todas las funciones Pro sin límites",
+        "badge": "RECOMENDADO",
+        "f": {
+          "sucursales": "3",
+          "empleados": "30",
+          "pos": "POS + KDS",
+          "ordenes": "Ilimitadas",
+          "inventario": "Predicción",
+          "reportes": "Analytics avanzado",
+          "whatsapp": "Bot + IA",
+          "api": "Incluida",
+          "soporte": "Prioritario",
+          "empleadoex": "3 x Compra",
+          "sucursalex": "1 x Compra"
+        }
+      },
+      "enterprise": {
+        "name": "Enterprise",
+        "description": "Soluciones a medida",
+        "cta": "Contactar Ventas",
+        "ctaTooltip": "Cotización personalizada para tu empresa",
+        "f": {
+          "sucursales": "Ilimitadas",
+          "empleados": "Ilimitados",
+          "pos": "Todas las funciones",
+          "ordenes": "Ilimitadas",
+          "inventario": "Predicción + Custom",
+          "reportes": "Analytics + BI",
+          "whatsapp": "Personalizado",
+          "api": "Prioritaria",
+          "soporte": "Dedicado 24/7",
+          "sla": "99.9% garantizado",
+          "empleadoex": "Ilimitados",
+          "sucursalex": "Ilimitados"
+        }
+      }
+    },
+    "comparison": {
+      "general": "General",
+      "management": "Gestión",
+      "automation": "Automatización",
+      "support": "Soporte",
+      "extra": "Extra"
+    },
+    "cmp": {
+      "sucursales": {
+        "name": "Sucursales",
+        "tooltip": "Número de ubicaciones que puedes gestionar"
+      },
+      "empleados": {
+        "name": "Empleados",
+        "tooltip": "Usuarios del equipo que pueden usar el sistema"
+      },
+      "pos": {
+        "name": "POS",
+        "tooltip": "Sistema punto de venta para procesar pedidos"
+      },
+      "ordenes": {
+        "name": "Órdenes/día",
+        "tooltip": "Límite de pedidos que puedes procesar diariamente"
+      },
+      "inventario": {
+        "name": "Inventario",
+        "tooltip": "Control de stock y productos"
+      },
+      "reportes": {
+        "name": "Reportes",
+        "tooltip": "Análisis y métricas de tu negocio"
+      },
+      "whatsapp": {
+        "name": "WhatsApp Bot",
+        "tooltip": "Bot automatizado para pedidos por WhatsApp"
+      },
+      "api": {
+        "name": "API externa",
+        "tooltip": "Acceso programático a la plataforma"
+      },
+      "soporte": {
+        "name": "Soporte",
+        "tooltip": "Canal de atención disponible"
+      },
+      "sla": {
+        "name": "SLA",
+        "tooltip": "Garantía de disponibilidad del servicio"
+      },
+      "empleadoex": {
+        "name": "Empleados extra",
+        "tooltip": "Empleados adicionales por compra"
+      },
+      "sucursalex": {
+        "name": "Sucursales extra",
+        "tooltip": "Sucursales adicionales por compra"
+      }
+    },
+    "modules": {
+      "comensal": {
+        "title": "Módulo Comensal",
+        "features": [
+          "Escaneo de QR para acceder al menú",
+          "Sesión individual por comensal",
+          "Menú digital en tiempo real",
+          "Pedidos desde el móvil con instrucciones por producto",
+          "Solicitud de asistencia al mesero",
+          "Llamado para pago desde el dispositivo"
+        ]
+      },
+      "mesero": {
+        "title": "Módulo Mesero",
+        "features": [
+          "Vista de mesas disponibles/ocupadas",
+          "Asignación (ocupar/liberar)",
+          "Creación y gestión de pedidos por mesa",
+          "Notas y comentarios en los pedidos",
+          "Actualización (modificar, cancelar, confirmar)",
+          "Ventas de mostrador (sin mesa)",
+          "Cierre individual o grupal",
+          "Liberación automática de mesa al pagar",
+          "Corte de caja (resumen diario)",
+          "Roles de cajero/mesero con permisos",
+          "Notificaciones en tiempo real"
+        ]
+      },
+      "cocina": {
+        "title": "Módulo Cocina (KDS en Pro+)",
+        "features": [
+          "Vista de pedidos activos (meseros/comensales)",
+          "Estados: pendiente / en preparación / listo",
+          "Impresión automática de comandas por pedido o producto"
+        ]
+      },
+      "gestion": {
+        "title": "Módulo de Gestión Administrativa",
+        "features": [
+          "Métricas por sucursal: ingresos, pedidos por periodo, ticket promedio",
+          "Tabla de ingresos, clientes, ticket promedio por hora",
+          "Ingresos por categoría, métodos de pago",
+          "Productos más vendidos",
+          "Pedidos en tiempo real para monitoreo",
+          "Gestión de salas y mesas con mapa visual",
+          "Estadísticas de uso de mesas",
+          "Descarga de QR por mesa o sucursal",
+          "Cajas y cortes de caja con reportes",
+          "Asignación de cajas a cajeros",
+          "Empleados y roles (altas, bajas, permisos)",
+          "Menús: creación/edición completa",
+          "Estadísticas avanzadas de productos por fecha"
+        ]
+      }
+    },
+    "faqs": {
+      "enterpriseWhatsapp": "Hola, me interesa el plan Enterprise",
+      "q1": {
+        "question": "¿Puedo cambiar de plan en cualquier momento?",
+        "answer": "Sí. Los upgrades aplican de inmediato (prorrateo cuando corresponda). Los downgrades aplican al siguiente ciclo."
+      },
+      "q2": {
+        "question": "¿Cómo funciona la prueba de 14 días?",
+        "answer": "Acceso completo al plan seleccionado con límites razonables de uso. Puede requerir método de pago. Si no continúas, cancela antes del final de la prueba para evitar cargos."
+      },
+      "q3": {
+        "question": "¿Ofrecen reembolsos?",
+        "answer": "En general, no. Podrían otorgarse créditos por SLA en planes con garantía (ver Términos y Condiciones)."
+      },
+      "q4": {
+        "question": "¿Los precios incluyen impuestos?",
+        "answer": "Los precios se muestran en MXN y no incluyen IVA, salvo que se indique lo contrario en la orden de compra."
+      },
+      "q5": {
+        "question": "¿Cómo exporto mis datos si cancelo?",
+        "answer": "Desde el panel puedes solicitar exportación. Conservamos/anonimizamos datos conforme a la Política de Privacidad y a la ley aplicable."
+      }
+    },
+    "monthly": "Mensual",
+    "annual": "Anual",
+    "save20": "Ahorra 20%",
+    "toggleAria": "Cambiar a facturación {cycle}",
+    "disclaimer": "Los precios y funciones pueden cambiar. Ver detalles en",
+    "termsLink": "Términos y Condiciones",
+    "perMonth": "/mes",
+    "savePerYear": "Ahorras {amount}/año",
+    "billedAnnually": "{amount} facturado anualmente",
+    "custom": "Custom",
+    "seeTerms": "Ver Términos y Condiciones",
+    "detail": {
+      "inventario": {
+        "title": "Inventario",
+        "free": "Básico (altas/bajas manuales)",
+        "plus": "Avanzado (alertas, mermas, costos)",
+        "pro": "Predicción de stock, reposición sugerida"
+      },
+      "reportes": {
+        "title": "Reportes & Analytics",
+        "free": "Reportes básicos",
+        "plus": "Reportes diarios",
+        "pro": "Analytics avanzado (cohortes, comparativas, picos horarios)",
+        "ent": "BI y tableros personalizados"
+      },
+      "mensajeria": {
+        "title": "Mensajería & Automatización",
+        "plus": "WhatsApp Bot para pedidos/seguimiento",
+        "pro": "WhatsApp Bot + IA (respuestas automáticas, promociones)",
+        "ent": "Flujos custom y plantillas aprobadas"
+      },
+      "soporte": {
+        "title": "Soporte",
+        "free": "Email en horario laboral",
+        "plus": "Soporte prioritario",
+        "ent": "24/7 con gerente técnico asignado"
+      },
+      "disponibilidad": {
+        "title": "Disponibilidad",
+        "ent": "SLA 99.9% garantizado con créditos de servicio como remedio exclusivo"
+      }
+    },
+    "postPay": {
+      "confirmedTitle": "¡Pago confirmado!",
+      "confirmedText": "Tu suscripción ha sido procesada correctamente. Entra a la app con la contraseña temporal que te enviamos por correo.",
+      "trialTitle": "Tu prueba ya empezó",
+      "trialText": "Tu prueba ya empezó. No se te cobró nada hoy. Entra a la app con la contraseña temporal que te enviamos por correo.",
+      "trialTextDays": "Tu prueba de {days} días ya empezó. No se te cobró nada hoy. Entra a la app con la contraseña temporal que te enviamos por correo.",
+      "notFoundTitle": "No encontramos esa compra",
+      "notFoundText": "No encontramos una compra con ese identificador. No se te cobró nada. Si acabas de pagar, revisa el correo de confirmación o escríbenos.",
+      "failedTitle": "No pudimos confirmar el pago",
+      "failedText": "El cobro no se completó. No se realizó ningún cargo; puedes intentarlo de nuevo cuando quieras.",
+      "pendingTitle": "Estamos confirmando tu pago",
+      "pendingText": "En cuanto el banco nos confirme el cobro te avisaremos por correo. No necesitas hacer nada más."
+    },
+    "catalogError": "No pudimos consultar el precio en este momento. Recarga la página o intenta más tarde.",
+    "noCharge": "No te preocupes, no se realizó ningún cargo. Puedes intentar de nuevo cuando estés listo.",
+    "expandHint": "Haz clic en cada categoría para ver todas las características en detalle"
+  },
+  "helpCenter": {
+    "heroTitleLead": "Encuentra la solución",
+    "heroTitleHighlight": "en segundos",
+    "heroSubtitle": "Busque en nuestros conocimientos, o contacte con nuestro equipo de soporte.",
+    "selectCategory": "Seleccionar categoría",
+    "upcomingLead": "Próximas",
+    "upcomingHighlight": "mejoras",
+    "categories": [
+      {
+        "category": "General",
+        "questions": [
+          {
+            "q": "¿Qué es easy order y cómo funciona?",
+            "a": "easy order es un ecosistema de gestión para restaurantes que centraliza pedidos, pagos, inventario, personal y reportes. Los comensales ordenan mediante código QR o WhatsApp y el restaurante controla todo desde un panel único."
+          },
+          {
+            "q": "¿Qué ventajas tiene frente a otros sistemas POS?",
+            "a": "A diferencia de otros POS, easy order conecta todas las áreas: cocina, meseros, cajas y administración. Ofrece reportes en tiempo real, permisos granulares y experiencia directa para el comensal sin intermediarios."
+          },
+          {
+            "q": "¿Necesito instalar algo?",
+            "a": "No. easy order funciona 100 % en la nube. Puedes acceder desde cualquier navegador, tableta o teléfono. Las apps móviles para meseros y cocina están disponibles en Android."
+          },
+          {
+            "q": "¿Puedo usarlo en más de un dispositivo?",
+            "a": "Sí. Cada usuario puede iniciar sesión desde múltiples dispositivos según sus permisos. Las acciones se sincronizan en tiempo real entre todos los puntos."
+          },
+          {
+            "q": "¿Cuánto tarda la implementación?",
+            "a": "El alta básica se completa en menos de 24 horas. Configuramos tu menú, usuarios y sucursales y realizamos capacitación remota o presencial según tu plan."
+          },
+          {
+            "q": "¿Qué requisitos técnicos necesito?",
+            "a": "Solo conexión estable a Internet y un navegador moderno. Para la app de cocina o meseros se recomienda Android 10 o superior."
+          },
+          {
+            "q": "¿Puedo migrar desde otro sistema?",
+            "a": "Sí. Nuestro equipo puede importar tus productos, menús, clientes y configuraciones desde Excel o CSV sin costo adicional."
+          },
+          {
+            "q": "¿Qué idiomas soporta?",
+            "a": "Actualmente español e inglés. En planes Enterprise se puede personalizar la localización completa del sistema."
+          },
+          {
+            "q": "¿Funciona con propinas o servicio incluido?",
+            "a": "Sí. Puedes configurar propinas manuales, automáticas o por porcentaje; también cargos por servicio o delivery."
+          },
+          {
+            "q": "¿Puedo mostrar fotos y descripciones en el menú digital?",
+            "a": "Sí, cada producto puede tener imágenes, descripciones y etiquetas de alérgenos o ingredientes destacados."
+          }
+        ]
+      },
+      {
+        "category": "Planes, precios y facturación",
+        "questions": [
+          {
+            "q": "¿Cuáles son los planes disponibles?",
+            "a": "Plan Free (básico), Plan Plus (multi-sucursal), Plan Pro (incluye integraciones y CRM) y Enterprise (personalizado). Todos permiten pedidos por QR y administración centralizada."
+          },
+          {
+            "q": "¿Cómo se realiza el pago de la suscripción?",
+            "a": "Aceptamos tarjeta de crédito, débito o transferencia bancaria. La factura se emite automáticamente cada mes."
+          },
+          {
+            "q": "¿Puedo cambiar de plan cuando quiera?",
+            "a": "Sí. Puedes subir o bajar de plan sin penalización; los cambios se aplican en tu siguiente ciclo de facturación."
+          },
+          {
+            "q": "¿Ofrecen periodo de prueba?",
+            "a": "Sí. Todos los planes pagos incluyen 14 días gratuitos sin tarjeta requerida."
+          },
+          {
+            "q": "¿Hay comisiones por transacción?",
+            "a": "No cobramos comisiones sobre tus ventas. Solo aplican las tarifas del procesador de pagos que elijas (ej. Stripe)."
+          },
+          {
+            "q": "¿Qué incluye el plan Free?",
+            "a": "Incluye un restaurante y una sucursal, pedidos por QR ilimitados, reportes básicos y soporte por correo electrónico."
+          },
+          {
+            "q": "¿Puedo solicitar facturas fiscales?",
+            "a": "Sí, el sistema genera facturas electrónicas (CFDI 4.0 en México) y las envía automáticamente al correo del cliente."
+          },
+          {
+            "q": "¿Puedo pagar anualmente?",
+            "a": "Sí. Los planes anuales tienen 15 % de descuento y soporte prioritario."
+          }
+        ]
+      },
+      {
+        "category": "Configuración inicial",
+        "questions": [
+          {
+            "q": "¿Cómo doy de alta mi restaurante?",
+            "a": "Desde el panel de administración elige “Restaurantes > Nuevo”. Completa los datos básicos, logotipo y portada. El sistema creará automáticamente la primera sucursal."
+          },
+          {
+            "q": "¿Cómo agrego una sucursal?",
+            "a": "En el módulo “Sucursales” selecciona “Agregar sucursal”, define su dirección, métodos de pago y precios locales. Cada sucursal puede tener horarios propios."
+          },
+          {
+            "q": "¿Cómo configuro métodos de pago?",
+            "a": "Desde Configuración > Pagos puedes activar efectivo, terminal o integración con Stripe. También puedes habilitar propinas automáticas."
+          },
+          {
+            "q": "¿Cómo agrego usuarios y roles?",
+            "a": "Ve a Administración > Usuarios > Agregar. Asigna un rol (mesero, cajero, gerente, etc.) y opcionalmente una sucursal. El rol define sus permisos."
+          },
+          {
+            "q": "¿Puedo personalizar el diseño del menú digital?",
+            "a": "Sí. Puedes elegir colores, logotipo, fotos de portada y banners. Los cambios se aplican en tiempo real al menú visible por QR."
+          },
+          {
+            "q": "¿Cómo imprimo los códigos QR?",
+            "a": "Desde el módulo “Mesas” elige la opción “Descargar QR” individual o masivo. Cada QR identifica la mesa y sucursal correspondiente."
+          },
+          {
+            "q": "¿Qué hago si necesito más mesas o salas?",
+            "a": "Desde Mesas > Agregar > selecciona la sala correspondiente. Puedes crear, editar o desactivar mesas según la capacidad actual del restaurante."
+          },
+          {
+            "q": "¿Cómo asigno meseros a mesas?",
+            "a": "Desde “Asignar Mesas” elige el mesero y las mesas correspondientes. Esto define qué pedidos verá cada uno en su app."
+          },
+          {
+            "q": "¿Puedo cargar mi menú desde Excel?",
+            "a": "Sí. En Productos > Importar puedes subir un archivo .csv o .xlsx con nombre, precio, categoría e imagen."
+          },
+          {
+            "q": "¿Qué permisos debo otorgar para que un usuario vea todo?",
+            "a": "El rol AdminSistema (ID 1) tiene acceso total sin restricciones. No requiere filtros de restaurante ni sucursal."
+          }
+        ]
+      },
+      {
+        "category": "Pedidos y mesas",
+        "questions": [
+          {
+            "q": "¿Cómo crea un mesero un pedido?",
+            "a": "Desde su app selecciona la mesa, añade productos del menú y confirma el pedido. Este se envía automáticamente a cocina y aparece en el panel de caja."
+          },
+          {
+            "q": "¿Cómo edita o cancela un pedido?",
+            "a": "Los meseros o cajeros con permiso “pedidos:actualizar” pueden modificar o cancelar pedidos siempre que no estén cerrados ni pagados."
+          },
+          {
+            "q": "¿Cómo se gestionan los pedidos por QR?",
+            "a": "Cuando un cliente escanea el QR, se genera una sesión de mesa y pedido temporal. El comensal puede agregar productos y pagar; el pedido aparece asignado a esa mesa."
+          },
+          {
+            "q": "¿Puedo dividir cuentas?",
+            "a": "Sí. Puedes dividir el total por personas o productos antes de cobrar. El sistema genera múltiples comprobantes de pago si es necesario."
+          },
+          {
+            "q": "¿Cómo se trasladan pedidos entre mesas?",
+            "a": "Desde el pedido activo elige “Trasladar Pedido” y selecciona la mesa destino. Se conserva todo el historial y productos."
+          },
+          {
+            "q": "¿Qué estados puede tener un pedido?",
+            "a": "Pendiente, en preparación, listo, entregado y cerrado. Cada cambio genera una notificación en los módulos correspondientes."
+          },
+          {
+            "q": "¿Cómo se notifica a cocina?",
+            "a": "Cada pedido o modificación se envía automáticamente a la pantalla de cocina con sonido y alerta visual."
+          },
+          {
+            "q": "¿Qué pasa si se apaga la tableta?",
+            "a": "Al reconectarse, la app recupera todos los pedidos abiertos gracias a la sincronización en la nube."
+          }
+        ]
+      },
+      {
+        "category": "Cajas y pagos",
+        "questions": [
+          {
+            "q": "¿Cómo abro una caja?",
+            "a": "Desde el módulo “Cajas” selecciona “Abrir caja”. Define el monto inicial y el cajero responsable. El sistema registrará todos los movimientos hasta el cierre."
+          },
+          {
+            "q": "¿Qué movimientos se registran?",
+            "a": "Ingresos, egresos, propinas, ventas y cierres. Cada acción queda asociada al usuario y sucursal correspondiente."
+          },
+          {
+            "q": "¿Puedo hacer cortes parciales?",
+            "a": "Sí, puedes realizar cortes intermedios sin cerrar la caja; el sistema mostrará el balance actualizado."
+          },
+          {
+            "q": "¿Cómo cierro una caja?",
+            "a": "Selecciona “Cerrar caja” y el sistema genera automáticamente el reporte de diferencias, totales y propinas. Este puede exportarse o imprimirse."
+          },
+          {
+            "q": "¿Puedo usar varias cajas en una sucursal?",
+            "a": "Sí. Cada cajero puede tener su caja independiente para facilitar control y auditoría."
+          },
+          {
+            "q": "¿Se pueden registrar egresos manuales?",
+            "a": "Sí, por ejemplo para compras menores o devoluciones. El sistema los resta automáticamente del balance."
+          },
+          {
+            "q": "¿Puedo usar terminal de pago físico?",
+            "a": "Sí. Integraciones con Stripe Terminal permiten registrar pagos automáticos en la caja."
+          },
+          {
+            "q": "¿Cómo gestiono propinas?",
+            "a": "Las propinas se pueden distribuir automáticamente entre personal o registrar manualmente por caja o por ticket."
+          }
+        ]
+      },
+      {
+        "category": "Módulo Cocina",
+        "questions": [
+          {
+            "q": "¿Cómo ve el cocinero los pedidos?",
+            "a": "En la pantalla de Cocina aparecen en tiempo real todas las comandas pendientes ordenadas por hora y mesa."
+          },
+          {
+            "q": "¿Puede cambiar el estado de un pedido?",
+            "a": "Sí, puede marcarlo como “en preparación”, “listo” o “entregado”. Estos cambios se reflejan automáticamente en la vista del mesero."
+          },
+          {
+            "q": "¿Puedo asignar pedidos a estaciones específicas?",
+            "a": "Sí, puedes dividir el flujo por estaciones (bar, cocina fría, parrilla, postres, etc.). Cada estación ve solo los productos que le corresponden."
+          },
+          {
+            "q": "¿Se pueden imprimir tickets de cocina?",
+            "a": "Sí. Puedes conectar impresoras Bluetooth o LAN y configurar un formato de impresión por estación."
+          },
+          {
+            "q": "¿Qué pasa si un pedido se cancela?",
+            "a": "El pedido desaparece de la pantalla de cocina y se registra como cancelado en el historial con motivo y responsable."
+          }
+        ]
+      },
+      {
+        "category": "Reportes y métricas",
+        "questions": [
+          {
+            "q": "¿Qué tipos de reportes existen?",
+            "a": "Ventas, pedidos, sesiones, gastos, propinas, desempeño de meseros, productos más vendidos y métricas por hora o día."
+          },
+          {
+            "q": "¿Puedo filtrar por sucursal o fecha?",
+            "a": "Sí. Todos los reportes incluyen filtros por rango de fechas, usuario, sucursal y tipo de pedido."
+          },
+          {
+            "q": "¿Se pueden exportar los datos?",
+            "a": "Sí, en formato CSV o XLSX para análisis externo o importación contable."
+          },
+          {
+            "q": "¿Puedo ver métricas en tiempo real?",
+            "a": "Sí. El panel muestra totales y gráficos actualizados sin necesidad de recargar la página."
+          },
+          {
+            "q": "¿Qué es el mapa de calor de mesas?",
+            "a": "Es una vista visual que muestra cuáles mesas generan más ventas, propinas y ocupación a lo largo del día."
+          },
+          {
+            "q": "¿Cómo puedo controlar el rendimiento del personal?",
+            "a": "Los reportes de desempeño muestran ventas por mesero, tiempos de atención y propinas promedio."
+          },
+          {
+            "q": "¿Puedo recibir reportes automáticos por correo?",
+            "a": "Sí, los usuarios con permisos pueden programar reportes diarios o semanales enviados automáticamente al correo registrado."
+          }
+        ]
+      },
+      {
+        "category": "Roles y permisos avanzados",
+        "questions": [
+          {
+            "q": "¿Qué es un permiso en easy order?",
+            "a": "Es una clave que habilita o restringe una acción específica, como “menus:crear” o “pedidos:actualizar_estado”."
+          },
+          {
+            "q": "¿Cómo asigno permisos a un rol?",
+            "a": "Solo el AdminSistema puede hacerlo desde /admin/permisos. Selecciona el rol, alcance (global, restaurante o sucursal) y los permisos deseados."
+          },
+          {
+            "q": "¿Qué significa alcance global, restaurante o sucursal?",
+            "a": "Global aplica a todo el sistema, restaurante a un negocio específico y sucursal a una unidad concreta. Los permisos se combinan sumando todos los alcances."
+          },
+          {
+            "q": "¿Qué pasa si un usuario cambia de rol?",
+            "a": "Debe cerrar sesión y volver a entrar para que se recalculen sus permisos efectivos."
+          },
+          {
+            "q": "¿Cómo saber qué permisos tengo?",
+            "a": "En tu perfil o token de sesión puedes ver la lista de permisos activos según tu rol."
+          },
+          {
+            "q": "¿Qué pasa si un usuario intenta acceder sin permiso?",
+            "a": "El sistema devuelve un error 403 – Permiso insuficiente y bloquea la operación."
+          }
+        ]
+      },
+      {
+        "category": "Multi-tenant y sucursales",
+        "questions": [
+          {
+            "q": "¿Qué significa arquitectura multi-tenant?",
+            "a": "Cada restaurante y sucursal funciona en su propio espacio de datos aislado. Un usuario solo ve la información del negocio al que pertenece."
+          },
+          {
+            "q": "¿Puedo administrar varios restaurantes?",
+            "a": "Sí. Los dueños o usuarios con permisos globales pueden cambiar de restaurante desde el panel sin cerrar sesión."
+          },
+          {
+            "q": "¿Cómo selecciona la app la sucursal activa?",
+            "a": "Cada request envía los encabezados “x-restaurant-id” y “x-sucursal-ids”. El backend usa estos valores para filtrar la información automáticamente."
+          },
+          {
+            "q": "¿Qué pasa si intento acceder a otra sucursal?",
+            "a": "El sistema bloquea la solicitud y registra el intento como “TENANT_SUCURSAL_NOT_OWNED”."
+          },
+          {
+            "q": "¿Puedo tener diferentes precios por sucursal?",
+            "a": "Sí, cada sucursal puede definir precios y disponibilidad distintos sin afectar a las demás."
+          },
+          {
+            "q": "¿Cómo se sincronizan los cambios?",
+            "a": "Cualquier modificación en el restaurante o sucursal se replica en tiempo real a todas las apps conectadas mediante eventos WebSocket."
+          }
+        ]
+      },
+      {
+        "category": "Seguridad y privacidad",
+        "questions": [
+          {
+            "q": "¿Cómo protege easy order mis datos?",
+            "a": "Utiliza cifrado AES y TLS, tokens JWT seguros y cookies HttpOnly. Todos los accesos quedan auditados."
+          },
+          {
+            "q": "¿Quién tiene acceso a mi información?",
+            "a": "Solo los usuarios con los permisos correspondientes y el equipo de soporte autorizado bajo acuerdo de confidencialidad."
+          },
+          {
+            "q": "¿Realizan respaldos automáticos?",
+            "a": "Sí, los datos se respaldan diariamente en servidores redundantes."
+          },
+          {
+            "q": "¿Cumple con la Ley de Protección de Datos?",
+            "a": "Sí, seguimos los lineamientos de la LFPDPPP y el RGPD europeo en materia de privacidad."
+          },
+          {
+            "q": "¿Puedo eliminar mi cuenta?",
+            "a": "Sí. Puedes solicitar la eliminación completa de tus datos en cualquier momento desde el panel o por correo a soporte."
+          },
+          {
+            "q": "¿Qué sucede si un token expira?",
+            "a": "El sistema solicita renovación automática mediante el endpoint /api/auth/v2/refresh sin que tengas que volver a iniciar sesión."
+          },
+          {
+            "q": "¿Qué es el error 401?",
+            "a": "Indica que tu token de acceso expiró o no es válido. Solo inicia sesión nuevamente para resolverlo."
+          }
+        ]
+      },
+      {
+        "category": "Soporte y ayuda técnica",
+        "questions": [
+          {
+            "q": "¿Cómo contacto al soporte?",
+            "a": "Puedes escribirnos desde el botón “Ayuda” en el panel, enviar correo a soporte@easyorder.mx o vía WhatsApp de soporte si tu plan lo incluye."
+          },
+          {
+            "q": "¿En qué horario atienden?",
+            "a": "Plan Free: lunes a viernes 9 a 18 h. | Plan Plus: lunes a sábado 8 a 22 h. | Plan Pro y Enterprise: 24/7."
+          },
+          {
+            "q": "¿Dónde encuentro manuales y videos?",
+            "a": "En nuestro Centro de Ayuda en línea con guías por módulo, videos cortos y ejemplos de configuración."
+          },
+          {
+            "q": "¿Qué hago si olvidé mi contraseña?",
+            "a": "En la pantalla de inicio de sesión selecciona “¿Olvidaste tu contraseña?” y sigue las instrucciones. Recibirás un enlace de restablecimiento por correo."
+          },
+          {
+            "q": "¿Qué pasa si se cae mi Internet?",
+            "a": "El sistema guarda los pedidos localmente y los sincroniza cuando vuelve la conexión. Ningún pedido se pierde."
+          },
+          {
+            "q": "¿Cómo reporto un error o sugerencia?",
+            "a": "Desde el panel elige “Centro de soporte > Reportar problema”. También puedes enviar captura de pantalla y descripción del paso a paso."
+          },
+          {
+            "q": "¿Cómo sé si hay una actualización disponible?",
+            "a": "Las apps de meseros y cocina se actualizan automáticamente. En el panel aparecerá un aviso cuando haya una nueva versión."
+          },
+          {
+            "q": "¿Puedo acceder a un ambiente de pruebas?",
+            "a": "Sí, ofrecemos un entorno sandbox para entrenamiento o desarrollo de integraciones."
+          }
+        ]
+      },
+      {
+        "category": "Administración: Dashboard y Sucursales",
+        "questions": [
+          {
+            "q": "¿Cómo puedo ver los ingresos de una sucursal específica?",
+            "a": "En el Dashboard, usa el selector de sucursal (arriba a la derecha). Los indicadores mostrarán ventas, ingresos, pedidos y comensales solo de esa unidad."
+          },
+          {
+            "q": "¿Cómo puedo agregar una nueva sucursal?",
+            "a": "Ve a “Administración > Sucursales > Agregar”. Completa nombre, dirección, métodos de pago y tipo. Al guardar, se crean su QR y caja base."
+          },
+          {
+            "q": "¿Qué tipo de sucursal selecciono si mi restaurante es de sushis?",
+            "a": "Selecciona “Restaurante con mesas”. Te permite crear salas/mesas y manejar pedidos por QR o mostrador."
+          },
+          {
+            "q": "¿Cómo puedo saber los ingresos de mi sucursal del día sábado?",
+            "a": "En “Dashboard > Ventas”, filtra por fecha y elige el sábado deseado. Puedes exportar el resultado en CSV/XLSX."
+          },
+          {
+            "q": "¿Cómo puedo saber cuántos clientes tengo actualmente en mis sucursales?",
+            "a": "En “Mapa de calor de mesas” verás mesas activas y comensales por mesa; arriba aparece el total por sucursal."
+          },
+          {
+            "q": "¿Cómo asigno un Cajero a mi sucursal?",
+            "a": "En “Administración > Usuarios”, edita al usuario, cambia su rol a “Cajero” y asígnale la sucursal. Guarda para habilitar apertura de caja."
+          },
+          {
+            "q": "¿Cómo puedo ver los movimientos de caja en tiempo real de mis sucursales?",
+            "a": "En “Gestión de Cajas”, elige la sucursal. Verás ventas, egresos, propinas, aperturas/cierres en tiempo real."
+          },
+          {
+            "q": "¿Cómo obtengo el reporte final de movimientos del día para el corte de caja?",
+            "a": "En Caja activa, usa “Reporte del día” o “Exportar movimientos”. Incluye ingresos, egresos, ventas y propinas."
+          },
+          {
+            "q": "¿Cómo hago el cierre de una caja?",
+            "a": "En la caja activa, pulsa “Cerrar Caja”. Se calcula diferencia entre efectivo inicial, ventas y retiros, y se genera el reporte."
+          },
+          {
+            "q": "¿Cómo puedo editar la información de un cajero?",
+            "a": "En “Administración > Usuarios”, busca al cajero, pulsa “Editar” y ajusta nombre, correo, rol o sucursal. Guarda los cambios."
+          }
+        ]
+      },
+      {
+        "category": "Gestión de Cajas, Ventas y Mapa de Calor",
+        "questions": [
+          {
+            "q": "¿A qué se refiere con salas?",
+            "a": "Son áreas físicas de la sucursal (comedor, terraza, barra) para organizar mesas en el mapa de calor."
+          },
+          {
+            "q": "Como administrador ¿puedo observar en tiempo real el estado de cada mesa en las diferentes sucursales?",
+            "a": "Sí. Verás estado, pedidos y comensales de cada mesa por sucursal en tiempo real, con actualización automática."
+          },
+          {
+            "q": "¿Aplica para diferentes ciudades del mismo estado (p. ej., Mazatlán y Culiacán)?",
+            "a": "Sí. Si las sucursales pertenecen al mismo restaurante, puedes monitorearlas en tiempo real desde un solo panel."
+          },
+          {
+            "q": "¿La distribución del mapa de calor refleja la distribución real?",
+            "a": "Sí. Puedes arrastrar/posicionar mesas en el editor de salas para reflejar la disposición física real."
+          },
+          {
+            "q": "¿Para qué me sirve saber la cantidad de comensales por mesa?",
+            "a": "Para medir ocupación, rotación y ticket promedio por comensal, y así optimizar personal y horarios."
+          },
+          {
+            "q": "El canal “Local”, ¿qué significa?",
+            "a": "Agrupa ventas presenciales (mesas o mostrador). Otros canales: Delivery, QR externo o App, según configuración."
+          },
+          {
+            "q": "¿Apertura y cierre deben ser el mismo día?",
+            "a": "No. Si operas hasta madrugada, el cierre puede ser en fecha posterior. El corte abarca desde apertura hasta el cierre manual."
+          },
+          {
+            "q": "¿Los reportes diarios y mensuales solo tienen la apertura?",
+            "a": "Incluyen apertura, movimientos, ventas, propinas, egresos y cierre. Filtra por rango de fechas."
+          },
+          {
+            "q": "En movimientos, ¿por qué los cobros de pedido se listan como productos?",
+            "a": "Para trazabilidad: cada cobro se asocia al detalle vendido, útil para control y auditoría."
+          },
+          {
+            "q": "¿Por qué ventas totales y número de ventas no coinciden?",
+            "a": "El monto total puede incluir pedidos todavía pendientes; el conteo de ventas solo considera pedidos cerrados/pagados."
+          }
+        ]
+      },
+      {
+        "category": "Gestión de Trabajadores, Mesas y Estadísticas de Productos",
+        "questions": [
+          {
+            "q": "¿Se pueden agregar más opciones de puestos de trabajo?",
+            "a": "Sí. Crea roles personalizados en “Administración > Roles” con permisos específicos."
+          },
+          {
+            "q": "¿Puedo añadir una foto de perfil al trabajador?",
+            "a": "Sí. Al crear/editar el usuario, sube la imagen; se mostrará en asignaciones y reportes."
+          },
+          {
+            "q": "¿Cuál es el máximo número de trabajadores que puedo añadir?",
+            "a": "Depende del plan: Free (hasta 5), Plus (hasta 20), Pro/Enterprise (ilimitados)."
+          },
+          {
+            "q": "¿Al desactivar un trabajador queda eliminado?",
+            "a": "No. Solo pierde el acceso. Su historial de pedidos/caja permanece para reportes."
+          },
+          {
+            "q": "¿Cuál es el máximo número de salas y mesas que puedo tener?",
+            "a": "No hay límite técnico, aunque recomendamos ≤200 mesas por sucursal para máxima fluidez visual."
+          },
+          {
+            "q": "¿Se puede cambiar el color de las mesas?",
+            "a": "Sí, en el editor de salas puedes asignar colores por zona/estado."
+          },
+          {
+            "q": "¿Cómo elimino una mesa?",
+            "a": "En “Mesas”, selecciona la mesa y elige “Eliminar” o “Desactivar”. Si hay pedidos abiertos, primero deben cerrarse."
+          },
+          {
+            "q": "¿Puedo comparar las ventas entre 2 sucursales?",
+            "a": "Sí. En “Estadísticas de Productos” elige ambas sucursales en filtros para ver comparativos y gráficos."
+          },
+          {
+            "q": "¿Qué indica la tendencia de un producto?",
+            "a": "Si sus ventas suben o bajan respecto al periodo anterior; se calcula con promedio de ventas diarias."
+          },
+          {
+            "q": "¿Se puede comparar ventas del año actual vs. anterior?",
+            "a": "Sí. En “Reportes > Comparativos” selecciona ambos rangos anuales para ver variaciones por producto/categoría/sucursal."
+          }
+        ]
+      },
+      {
+        "category": "Gestión de Menús y Pedidos de Sucursales",
+        "questions": [
+          {
+            "q": "¿Cómo creo un nuevo menú para una sucursal y defino su horario?",
+            "a": "En “Menús > Crear”, elige sucursal, asigna nombre y horarios por día (ej. desayuno 8–12 h). Guarda para activarlo."
+          },
+          {
+            "q": "¿Cómo activo o desactivo temporalmente un menú sin eliminarlo?",
+            "a": "En la lista de menús usa el interruptor de estado. Desactivado no se muestra al cliente, pero se conserva la configuración."
+          },
+          {
+            "q": "¿Cómo edito el nombre del menú y su disponibilidad por días/horas desde \"Ver\"?",
+            "a": "En “Menús > Ver”, selecciona “Editar” y ajusta nombre, descripción, días y rangos horarios."
+          },
+          {
+            "q": "¿Cómo agrego categorías al menú y controlo su visibilidad?",
+            "a": "En la edición del menú, “Agregar Categoría” y define si estará visible (activa) o no para comensales."
+          },
+          {
+            "q": "¿Cómo agrego productos existentes al menú y los asigno a una categoría (paso Productos)?",
+            "a": "En “Productos” selecciona artículos del catálogo y asígnalos a categorías del menú; puedes ajustar precios por sucursal."
+          },
+          {
+            "q": "¿Qué significa el \"Precio Promedio\" que aparece en Revisión y cómo se calcula?",
+            "a": "Es el promedio de precios de los productos del menú (considerando variaciones por sucursal) y orienta sobre el ticket medio."
+          },
+          {
+            "q": "¿Cómo filtro los pedidos por sucursal y por rango de fechas y cuándo usar Reset?",
+            "a": "En “Pedidos”, usa filtros superiores (sucursal/fecha) y “Aplicar”. “Reset” limpia filtros y vuelve a la vista general."
+          },
+          {
+            "q": "¿Cómo funciona el buscador y qué campos acepta?",
+            "a": "Busca por # de pedido, mesa, cliente o producto con texto libre. Filtra al escribir, sin recargar."
+          },
+          {
+            "q": "¿Qué significan los estados (Pendiente, Pagado, Cancelado) y cómo se actualizan?",
+            "a": "Pendiente: en curso; Pagado: cerrado con pago registrado; Cancelado: anulado manualmente registrando motivo y responsable."
+          },
+          {
+            "q": "¿Cómo ver el detalle de un pedido y entender sus montos y estado?",
+            "a": "Abre el pedido para ver productos, cantidades, método de pago, propinas, impuestos, totales y estado. Desde ahí puedes imprimir o exportar."
+          }
+        ]
+      }
+    ],
+    "searchPlaceholder": "Buscar artículos",
+    "whatsappMessage": "Hola, tengo una pregunta sobre easy order",
+    "roadmap": {
+      "r1": {
+        "title": "Control de Inventarios",
+        "desc": "Control de inventario precisos y predicción con IA.",
+        "status": "En desarrollo"
+      },
+      "r2": {
+        "title": "Reportes avanzados",
+        "desc": "Cohortes, RFM y métricas de recurrencia por segmento.",
+        "status": "En desarrollo"
+      },
+      "r3": {
+        "title": "Integración con apps",
+        "desc": "Obtén los pedidos de tus plataformas preferidas mediante easy order.",
+        "status": "En desarrollo"
+      },
+      "r4": {
+        "title": "API",
+        "desc": "Obtén acceso a nuestra API para integrar easy order con tus sistemas.",
+        "status": "En desarrollo"
+      },
+      "r5": {
+        "title": "Asistente con IA",
+        "desc": "Respuestas a preguntas sobre tus ventas y recomendaciones.",
+        "status": "En desarrollo"
+      },
+      "r6": {
+        "title": "Nueva app de meseros",
+        "desc": "Interfaz más rápida, modo offline y mejoras de UX.",
+        "status": "En desarrollo"
+      }
+    },
+    "contactTitle": "¿No encontraste lo que buscabas?",
+    "contactText": "Nuestro equipo está listo para responder todas tus preguntas y ayudarte a digitalizar tu restaurante.",
+    "contactCta": "Hablar con un Asesor"
+  },
+  "status": {
+    "loading": "Cargando estado del sistema...",
+    "uptime30": "uptime (30 días)",
+    "days90": "Hace 90 días",
+    "today": "Hoy",
+    "noData": "Sin datos",
+    "lastIncident": "Último incidente: {value}",
+    "allOperational": "Todos los sistemas operativos",
+    "withIncidents": "Todos los sistemas con incidencias",
+    "lastUpdated": "Última actualización: {value}",
+    "servicesTitle": "Estado de los servicios",
+    "performanceTitle": "Rendimiento del sistema",
+    "avgAvailability": "Disponibilidad promedio (30 días)",
+    "activeIncidents": "Incidentes activos",
+    "avgResponseTime": "Tiempo de respuesta promedio",
+    "noIncidents": "Ninguno reciente",
+    "statusOperational": "Operativo",
+    "statusDegraded": "Degradado",
+    "statusOffline": "Fuera de servicio",
+    "services": {
+      "api": "Servicios backend principales y API de easy order.",
+      "auth": "Servicio de inicio de sesión y gestión de usuarios.",
+      "admin": "Panel de control para administradores y gerentes.",
+      "waiters": "Módulo operativo para toma de pedidos y gestión en mesas.",
+      "customers": "Interfaz para clientes y pedidos digitales.",
+      "fallback": "Servicio del ecosistema easy order"
+    }
+  },
+  "accountDeletion": {
+    "title": "Eliminación de cuenta — easy order",
+    "intro": "Desde esta página puedes solicitar la eliminación permanente de tu cuenta y tus datos personales en la aplicación easy order.",
+    "howItWorks": "¿Cómo funciona el proceso?",
+    "step1Title": "Ingresa tu correo",
+    "step1Desc": "Escribe el correo electrónico con el que creaste tu cuenta en easy order.",
+    "step2Title": "Verifica tu identidad",
+    "step2Desc": "Te enviaremos un código de 6 dígitos a ese correo. Tienes 10 minutos para usarlo.",
+    "step3Title": "Confirma la eliminación",
+    "step3Desc": "Ingresa el código recibido y tu cuenta quedará eliminada de forma permanente e inmediata.",
+    "deletedTitle": "Se elimina de forma inmediata",
+    "retainedTitle": "Se retiene temporalmente",
+    "d1": "Nombre, correo electrónico y teléfono",
+    "d2": "Contraseña y datos de autenticación",
+    "d3": "Vinculación con Google, Facebook y WhatsApp",
+    "d4": "Foto de perfil y preferencias",
+    "d5": "Sesiones activas en todos los dispositivos",
+    "d6": "Tokens de notificaciones push",
+    "r1": "Registros de pedidos y transacciones — 5 años por obligación fiscal (SAT México)",
+    "r2": "Registros de actividad para auditorías de seguridad — 90 días",
+    "r3": "Copias de seguridad cifradas — eliminadas en el siguiente ciclo de purga, máximo 30 días",
+    "warning": "Esta acción es irreversible. Una vez eliminada tu cuenta no podrás recuperarla ni acceder a los datos asociados. Si eres dueño o administrador de un restaurante, transfiere la administración antes de continuar.",
+    "requestDeletion": "Solicitar eliminación de mi cuenta",
+    "stepOneTitle": "Paso 1 — Confirma tu correo",
+    "emailLabel": "Correo electrónico de tu cuenta easy order",
+    "confirmEmailLabel": "Confirma tu correo electrónico",
+    "back": "← Volver",
+    "sendingCode": "Enviando código...",
+    "sendCode": "Enviar código de verificación",
+    "checkEmail": "Revisa tu correo",
+    "codeSentTo": "Enviamos un código de 6 dígitos a",
+    "stepTwoTitle": "Paso 2 — Ingresa tu código",
+    "codeExpires": "El código expira en 10 minutos.",
+    "verifying": "Verificando...",
+    "confirmDelete": "Confirmar y eliminar mi cuenta",
+    "backChangeEmail": "← Volver y cambiar correo",
+    "goodbyeTitle": "Hasta pronto 👋",
+    "goodbyeText": "Tu cuenta de easy order ha sido eliminada exitosamente y todas tus sesiones han sido cerradas.",
+    "goodbyeRetention": "Tus datos personales han sido borrados de nuestros sistemas. Los registros de transacciones se conservarán el tiempo requerido por la legislación fiscal mexicana y serán eliminados posteriormente.",
+    "goodbyeWelcome": "Si en algún momento decides volver, siempre serás bienvenido.",
+    "backHome": "Volver al inicio",
+    "contactSupport": "Contactar soporte",
+    "needHelp": "¿Prefieres ayuda?",
+    "writeUs": "Escríbenos a soporte@easyorder.mx"
+  },
+  "forgotPassword": {
+    "badge": "Seguridad de Cuenta",
+    "title": "Recuperar contraseña",
+    "subtitle": "Ingresa el correo de tu cuenta de dueño para continuar.",
+    "emailLabel": "Correo electronico",
+    "errorEmail": "Ingresa tu correo electronico.",
+    "errorGeneric": "No se pudo procesar la solicitud.",
+    "sending": "Enviando enlace...",
+    "sendLink": "Enviar enlace de recuperacion",
+    "checkEmail": "Revisa tu correo",
+    "sentHint": "Si el correo esta registrado como dueño, recibirás un enlace de recuperacion valido por 30 minutos.",
+    "backToLogin": "Volver al inicio de sesion"
+  },
+  "resetPassword": {
+    "loading": "Cargando...",
+    "badge": "Seguridad de Cuenta",
+    "title": "Nueva contrasena",
+    "subtitle": "Crea una contrasena robusta para proteger tu operacion.",
+    "expiresIn": "El enlace expira en {minutes} minuto(s).",
+    "newPassword": "Nueva contrasena",
+    "confirmPassword": "Confirmar contrasena",
+    "ruleUpper": "Al menos una mayuscula",
+    "ruleNumber": "Al menos un numero",
+    "ruleSpecial": "Un caracter especial (@$!%*?&)",
+    "closeSessions": "Cerrar sesiones en otros dispositivos por seguridad.",
+    "saving": "Guardando...",
+    "submit": "Restablecer contrasena",
+    "verifying": "Verificando enlace...",
+    "verifyingHint": "Espera un momento mientras validamos tu solicitud.",
+    "invalidTitle": "Enlace invalido",
+    "invalidHint": "El enlace no es valido o ya fue utilizado. Solicita uno nuevo.",
+    "expiredTitle": "Enlace expirado",
+    "expiredHint": "El enlace de recuperacion vencio. Solicita otro para continuar.",
+    "successTitle": "Contrasena actualizada",
+    "successHint": "Tu cuenta ya tiene una nueva contrasena. Te redirigimos al login.",
+    "sessionsClosed": "Se cerraron {count} sesion(es) activa(s).",
+    "requestNew": "Solicitar nuevo enlace",
+    "backToLogin": "Volver al inicio de sesion",
+    "errorMin8": "Debe tener al menos 8 caracteres.",
+    "errorUpper": "Debe contener al menos una mayuscula.",
+    "errorNumber": "Debe contener al menos un numero.",
+    "errorSpecial": "Debe contener un caracter especial (@$!%*?&).",
+    "errorBothFields": "Completa ambos campos.",
+    "errorMismatch": "Las contrasenas no coinciden.",
+    "errorGeneric": "No se pudo restablecer la contrasena."
+  },
+  "login": {
+    "valueProps": {
+      "v1": {
+        "title": "Control de tu restaurante",
+        "description": "Pedidos, mesas y cierre del día en un solo flujo dentro de easy order."
+      },
+      "v2": {
+        "title": "Operación al momento",
+        "description": "Tu equipo entra rapido para seguir atendiendo sin pausas."
+      },
+      "v3": {
+        "title": "Experiencia easy order",
+        "description": "Misma experiencia visual para administración, cocina y meseros."
+      }
+    },
+    "panel": {
+      "badge": "Bienvenido a easy order",
+      "title": "Iniciar sesión",
+      "subtitle": "Ingresa para continuar con tu operación del día.",
+      "emailLabel": "Correo electrónico",
+      "emailPlaceholder": "tu@restaurante.com",
+      "passwordPlaceholder": "Tu contraseña",
+      "hidePassword": "Ocultar contraseña",
+      "showPassword": "Mostrar contraseña",
+      "validating": "Validando credenciales...",
+      "passwordLabel": "Contraseña",
+      "forgotPassword": "Recuperar contraseña",
+      "backHome": "Volver al inicio"
+    },
+    "sms": {
+      "enterNumber": "Ingresa tu número",
+      "numberHint": "Te enviaremos un código de 6 dígitos por SMS.",
+      "phonePlaceholder": "Número de teléfono",
+      "sending": "Enviando código...",
+      "enterCode": "Ingresa el código",
+      "codeSentTo": "Enviamos un código de 6 dígitos a",
+      "expired": "El código ha expirado",
+      "verifying": "Verificando...",
+      "resend": "Reenviar código"
+    },
+    "oauth": {
+      "continueGoogle": "Continuar con Google",
+      "continueFacebook": "Continuar con Facebook",
+      "connectingGoogle": "Conectando con Google...",
+      "connectingFacebook": "Conectando con Facebook...",
+      "connectingSms": "Conectando con SMS..."
+    },
+    "errors": {
+      "noAccess": "Tu cuenta no tiene acceso configurado. Contacta soporte.",
+      "loginFailed": "No se pudo iniciar sesion.",
+      "popupBlocked": "El navegador bloqueó la ventana emergente. Habilita los popups e intenta de nuevo.",
+      "authUrlMissing": "URL del servicio de autenticación no configurada.",
+      "googleUrlFailed": "No se pudo obtener la URL de Google.",
+      "googleNoToken": "No se recibió el token de Google.",
+      "googleAuthFailed": "No se pudo autenticar con Google.",
+      "googleSignInError": "Error en Google Sign-In.",
+      "googleConnectError": "Error al conectar con Google.",
+      "facebookAuthFailed": "No se pudo autenticar con Facebook.",
+      "facebookUrlFailed": "No se pudo obtener la URL de Facebook.",
+      "facebookNoToken": "No se recibió el token de Facebook.",
+      "facebookSignInError": "Error en Facebook Sign-In.",
+      "facebookConnectError": "Error al conectar con Facebook.",
+      "smsSendFailed": "No se pudo enviar el código.",
+      "smsVerifyFailed": "No se pudo verificar el código."
+    }
+  },
+  "authLogin": {
+    "otp": {
+      "welcome": "Bienvenido",
+      "createAccount": "Crea una cuenta para comenzar a tomar el control.",
+      "enterCode": "Ingresa el código",
+      "codeSent": "Enviamos un código de 6 dígitos a tu teléfono",
+      "phonePlaceholder": "Número de teléfono",
+      "emailPlaceholder": "Correo electrónico",
+      "sendingCode": "Enviando código...",
+      "registering": "Registrando...",
+      "continueEmail": "Continuar con Correo",
+      "orContinueWith": "o continúa con",
+      "connecting": "Conectando...",
+      "connectingGoogle": "Conectando con Google...",
+      "connectingFacebook": "Conectando con Facebook...",
+      "continueGoogle": "Continuar con Google",
+      "continueFacebook": "Continuar con Facebook",
+      "expired": "El código ha expirado",
+      "expiresIn": "El código expira en {time}",
+      "verifying": "Verificando...",
+      "verifyCode": "Verificar código",
+      "resendCode": "Reenviar código",
+      "resendIn": "Reenviar en {seconds}s",
+      "changeNumber": "← Cambiar número",
+      "pendingTitle": "Verificación pendiente",
+      "pendingText": "Ya existe una cuenta con {email} pendiente de verificación. Revisa tu bandeja de entrada o reenvía el correo.",
+      "resendVerification": "Reenviar correo de verificación",
+      "termsPrefix": "Al continuar, aceptas nuestros",
+      "terms": "Términos",
+      "and": "y",
+      "privacy": "Privacidad"
+    }
+  },
+  "verifyEmail": {
+    "hero": {
+      "lead": "Solo falta un",
+      "tail": "paso más.",
+      "subtitle": "Ingresa el código de 6 dígitos que enviamos a tu correo para verificar tu cuenta y comenzar a operar con easy order.",
+      "cardTitle": "Verifica tu identidad",
+      "cardText": "El código fue enviado al correo que registraste. Revisa tu bandeja de entrada y la carpeta de spam."
+    },
+    "success": {
+      "title": "Correo verificado",
+      "text": "Tu correo fue confirmado correctamente. Tu cuenta está lista para comenzar.",
+      "badge": "Activación completada",
+      "hint": "Usa la contraseña temporal que te enviamos por correo para iniciar sesión.",
+      "continue": "Continuar a Iniciar sesión",
+      "textCheckout": "Tu correo fue confirmado. Falta solo el pago para activar tu plan.",
+      "hintCheckout": "Al continuar volverás a la pasarela con tu plan ya elegido.",
+      "continueCheckout": "Continuar con tu compra"
+    },
+    "form": {
+      "badge": "Verificación de Cuenta",
+      "title": "Ingresa el código",
+      "checkEmail": "Revisa tu correo e ingresa el código de verificación.",
+      "codeLabel": "Código de verificación",
+      "digitLabel": "Dígito {index}",
+      "verifying": "Verificando...",
+      "verify": "Verificar cuenta",
+      "notArrived": "¿No llegó?",
+      "resend": "Reenviar código",
+      "resendIn": "Reenviar en {seconds}s",
+      "backToLogin": "Volver al inicio de sesión"
+    },
+    "info": {
+      "resending": "Reenviando código…",
+      "resendOk": "¡Nuevo código enviado! Revisa tu correo."
+    },
+    "errors": {
+      "authUrl": "No está configurada la URL del servicio de autenticación.",
+      "emailMissing": "No se encontró el correo electrónico.",
+      "codeIncomplete": "Ingresa el código completo de 6 dígitos.",
+      "codeInvalid": "El código ingresado es incorrecto o expiró.",
+      "verifyFailed": "Ocurrió un error al verificar.",
+      "emailMissingResend": "No se encontró el correo para reenviar.",
+      "resendFailed": "No fue posible reenviar el código.",
+      "resendError": "Error reenviando código.",
+      "emailRequired": "Escribe el correo con el que te registraste para verificar la cuenta.",
+      "emailInvalid": "Ese correo no parece válido. Revísalo e intenta de nuevo."
+    }
+  },
+  "resendVerification": {
+    "authUrl": "No está configurada la URL del servicio de autenticación.",
+    "stillValid": "Tu enlace/código todavía es válido. Puedes verificar ahora.",
+    "resendFailed": "No fue posible reenviar el código.",
+    "resentOk": "Te enviamos un nuevo correo de verificación. Revisa tu bandeja de entrada.",
+    "enterEmail": "Ingresa tu correo para reenviar el código de verificación.",
+    "unexpectedError": "Ocurrió un error inesperado.",
+    "resendError": "Ocurrió un error al reenviar.",
+    "successTitle": "Correo reenviado",
+    "resendTitle": "Reenviar verificación",
+    "stillValidFor": "Tu código actual todavía es válido por {time} min. Puedes usarlo en",
+    "verifyEmailLink": "verificar correo",
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "tu@correo.com",
+    "sending": "Enviando…",
+    "resendCode": "Reenviar código"
+  },
+  "authCommon": {
+    "loadingVerification": "Cargando verificación...",
+    "loadingResend": "Cargando reenvío..."
+  },
+  "authLayout": {
+    "title": "Iniciar Sesión - easy order",
+    "description": "Inicia sesión en tu cuenta de easy order. Accede con SMS, Google o Facebook."
+  }
+}

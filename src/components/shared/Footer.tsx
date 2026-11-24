@@ -8,35 +8,47 @@ import {
 } from '@/lib/signals-gateway'
 import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Twitter } from 'lucide-react'
 import Image from 'next/image'
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { Link } from '@/i18n/navigation'
 
-const footerSections = {
-  producto: {
-    title: 'Producto',
+/**
+ * El href es la ruta interna (sin prefijo de mercado): `Link` de i18n la
+ * resuelve al pathname publico del locale activo. Los enlaces externos
+ * (WhatsApp) se dejan tal cual y se renderizan con <a>.
+ */
+const footerSections: Array<{
+  key: string
+  titleKey: string
+  links: Array<{ labelKey: string; href: string }>
+}> = [
+  {
+    key: 'product',
+    titleKey: 'sections.product',
     links: [
-      { label: 'Características', href: '/#caracteristicas' },
-      { label: 'Precios', href: '/precios' },
-      { label: 'Funciones', href: '/funciones' },
+      { labelKey: 'links.features', href: '/#caracteristicas' },
+      { labelKey: 'links.pricing', href: '/precios' },
+      { labelKey: 'links.functions', href: '/funciones' },
     ],
   },
-  empresa: {
-    title: 'Empresa',
+  {
+    key: 'company',
+    titleKey: 'sections.company',
     links: [
-      { label: 'Contacto', href: 'https://wa.me/526672729302' },
+      { labelKey: 'links.contact', href: 'https://wa.me/526672729302' },
     ],
   },
-  recursos: {
-    title: 'Autoservicio',
+  {
+    key: 'selfService',
+    titleKey: 'sections.selfService',
     links: [
-      { label: 'Centro de Ayuda', href: '/centro-de-ayuda' },
-      { label: 'Documentación', href: '/docs' },
-      // { label: 'Centro de Capacitación', href: '/capacitacion' },
-      { label: 'Status', href: '/status' },
-      { label: 'Términos y Condiciones', href: '/terminos-condiciones' },
-      { label: 'Política de Privacidad', href: '/politica-privacidad' },
+      { labelKey: 'links.helpCenter', href: '/centro-de-ayuda' },
+      { labelKey: 'links.documentation', href: '/docs' },
+      { labelKey: 'links.status', href: '/status' },
+      { labelKey: 'links.terms', href: '/terminos-condiciones' },
+      { labelKey: 'links.privacy', href: '/politica-privacidad' },
     ],
   },
-}
+] as const
 
 const socialLinks = [
   { icon: Facebook, href: 'https://www.facebook.com/EasyOrderhub/', label: 'Facebook' },
@@ -46,6 +58,7 @@ const socialLinks = [
 ]
 
 export default function Footer() {
+  const t = useTranslations('footer')
   const handleFooterLinkClick = (section: string, label: string, href: string) => {
     trackCBQFooterNavigation({
       section,
@@ -88,15 +101,14 @@ export default function Footer() {
               <span className="font-bold text-xl">easy order</span>
             </div>
             <p className="text-neutral-100/80 mb-6 max-w-sm">
-              Digitaliza tu restaurante con el sistema POS más moderno de México.
-              Gestión integral con IA, sin comisiones excesivas.
+              {t('tagline')}
             </p>
 
             {/* Contact Info */}
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-sm">
                 <MapPin size={18} className="text-primary-yellow" />
-                <span className="text-neutral-100/80">Culiacán, Sinaloa, México</span>
+                <span className="text-neutral-100/80">{t('location')}</span>
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Phone size={18} className="text-primary-yellow" />
@@ -112,7 +124,7 @@ export default function Footer() {
                 <Mail size={18} className="text-primary-yellow" />
                 <WhatsAppLink
                   intent="contacto_footer"
-                  text="Hola, me interesa easy order. ¿Me dan más información?"
+                  text={t('whatsappMessage')}
                   source="footer_contacto"
                   className="py-2 -my-2 text-neutral-100/80 hover:text-white transition-colors inline-block"
                   onClick={() => handleContactClick('WhatsApp')}
@@ -144,35 +156,48 @@ export default function Footer() {
           </div>
 
           {/* Footer Links */}
-          {Object.values(footerSections).map((section) => (
-            <div key={section.title}>
-              <h3 className="font-semibold text-lg mb-4">{section.title}</h3>
+          {footerSections.map((section) => (
+            <div key={section.key}>
+              <h3 className="font-semibold text-lg mb-4">{t(section.titleKey)}</h3>
               <ul className="space-y-3">
-                {section.links.map((link) => (
-                  <li key={link.label}>
-                    {link.href.startsWith('https://wa.me/') ? (
-                      // Los links de WhatsApp pasan por WhatsAppLink para no perder
-                      // la atribucion de campana (Ref EO + evento Contact).
-                      <WhatsAppLink
-                        intent="contacto_footer"
-                        text="Hola, me interesa easy order. ¿Me dan más información?"
-                        source={`footer_${link.label.toLowerCase()}`}
-                        onClick={() => handleFooterLinkClick(section.title, link.label, link.href)}
-                        className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
-                      >
-                        {link.label}
-                      </WhatsAppLink>
-                    ) : (
-                      <Link
-                        href={link.href}
-                        onClick={() => handleFooterLinkClick(section.title, link.label, link.href)}
-                        className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
-                      >
-                        {link.label}
-                      </Link>
-                    )}
-                  </li>
-                ))}
+                {section.links.map((link) => {
+                  const label = t(link.labelKey)
+                  return (
+                    <li key={link.labelKey}>
+                      {link.href.startsWith('https://wa.me/') ? (
+                        // Los links de WhatsApp pasan por WhatsAppLink para no perder
+                        // la atribucion de campana (Ref EO + evento Contact).
+                        <WhatsAppLink
+                          intent="contacto_footer"
+                          text={t('whatsappMessage')}
+                          source={`footer_${link.labelKey}`}
+                          onClick={() => handleFooterLinkClick(t(section.titleKey), label, link.href)}
+                          className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
+                        >
+                          {label}
+                        </WhatsAppLink>
+                      ) : link.href.startsWith('/#') ? (
+                        // Anclas a una seccion de la home: no son rutas del
+                        // mapa de pathnames, asi que no pasan por el Link tipado.
+                        <a
+                          href={link.href}
+                          onClick={() => handleFooterLinkClick(t(section.titleKey), label, link.href)}
+                          className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
+                        >
+                          {label}
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href as Parameters<typeof Link>[0]['href']}
+                          onClick={() => handleFooterLinkClick(t(section.titleKey), label, link.href)}
+                          className="py-2 -my-2 text-neutral-100/70 hover:text-white transition-colors text-sm inline-block"
+                        >
+                          {label}
+                        </Link>
+                      )}
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           ))}
@@ -182,26 +207,26 @@ export default function Footer() {
         <div className="border-t border-white/10 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-neutral-100/60 text-sm text-center md:text-left">
-              © {new Date().getFullYear()} easy order. Todos los derechos reservados.
+              © {new Date().getFullYear()} easy order. {t('rights')}
             </p>
             <div className="flex gap-6">
               <Link
                 href="/politica-privacidad"
                 className="text-neutral-100/60 hover:text-white text-sm transition-colors"
               >
-                Privacidad
+                {t('links.privacy')}
               </Link>
               <Link
                 href="/terminos-condiciones"
                 className="text-neutral-100/60 hover:text-white text-sm transition-colors"
               >
-                Términos
+                {t('links.terms')}
               </Link>
               <Link
                 href="/precios"
                 className="text-neutral-100/60 hover:text-white text-sm transition-colors"
               >
-                Precios
+                {t('links.pricing')}
               </Link>
               <Link
                 href="/cookies"

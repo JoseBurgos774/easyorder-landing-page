@@ -15,6 +15,7 @@ import {
   trackRegistrationPendingVerification,
 } from "@/lib/rybbit-tracking";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import {
   ArrowRight,
   Calendar,
@@ -35,27 +36,28 @@ import { useAuthModal } from "@/contexts/AuthModalContext";
 import { useEffect, useRef, useState } from "react";
 import { registerOwnerEmail } from "@/lib/api/auth";
 
-const trustBadges = [
-  { icon: CreditCard, text: "Sin tarjeta de crédito" },
-  { icon: Clock, text: "Configuración en 5 min" },
-  { icon: Calendar, text: "Cancela cuando quieras" },
-];
+const trustBadgeDefs = [
+  { icon: CreditCard, key: "trust1" },
+  { icon: Clock, key: "trust2" },
+  { icon: Calendar, key: "trust3" },
+] as const;
 
-const benefits = [
-  { icon: QrCode, text: "QR para menú digital" },
-  { icon: Wallet, text: "Control de pagos" },
-  { icon: Package, text: "Gestión de stock" },
-  { icon: BarChart3, text: "Reportes en tiempo real" },
-];
+const benefitDefs = [
+  { icon: QrCode, key: "benefit1" },
+  { icon: Wallet, key: "benefit2" },
+  { icon: Package, key: "benefit3" },
+  { icon: BarChart3, key: "benefit4" },
+] as const;
 
-const stats = [
-  { value: "500+", label: "Restaurantes activos" },
-  { value: "10 min", label: "Cierre promedio" },
-  { value: "0%", label: "Comisiones ocultas" },
-  { value: "14 días", label: "Trial gratis" },
-];
+const statDefs = [
+  { value: "500+", key: "stat1" },
+  { value: "10 min", key: "stat2" },
+  { value: "0%", key: "stat3" },
+  { value: "14 días", key: "stat4" },
+] as const;
 
 export default function HeroPLG() {
+  const t = useTranslations('home.hero');
   const { openModal } = useAuthModal();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hasTrackedVideoRef = useRef(false);
@@ -259,9 +261,9 @@ export default function HeroPLG() {
               transition={{ delay: 0.3 }}
               className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
             >
-              Tu restaurante <span className="gradient-text">funcionando</span>
+              {t('headlineLead')} <span className="gradient-text">{t('headlineHighlight')}</span>
               <br />
-              en 10 minutos
+              {t('headlineTail')}
             </motion.h1>
 
             {/* Subheadline */}
@@ -271,7 +273,7 @@ export default function HeroPLG() {
               transition={{ delay: 0.4 }}
               className="text-lg md:text-xl text-neutral-700 mb-4 leading-relaxed"
             >
-              Pedidos, operación, cierre y reporte en un solo lugar.
+              {t('subheadline1')}
             </motion.p>
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -279,7 +281,7 @@ export default function HeroPLG() {
               transition={{ delay: 0.45 }}
               className="text-lg md:text-xl font-semibold text-neutral-900 mb-8 leading-relaxed"
             >
-              Configura tu menú y recibe tu primer pedido hoy mismo.
+              {t('subheadline2')}
             </motion.p>
 
             {/* Benefits List */}
@@ -289,7 +291,7 @@ export default function HeroPLG() {
               transition={{ delay: 0.6 }}
               className="grid grid-cols-2 gap-x-8 gap-y-3 mb-8 p-4 rounded-lg"
             >
-              {benefits.map((benefit, index) => {
+              {benefitDefs.map((benefit, index) => {
                 const Icon = benefit.icon;
                 return (
                   <div
@@ -297,7 +299,7 @@ export default function HeroPLG() {
                     className="flex items-center gap-2 text-neutral-700"
                   >
                     <Icon className="w-5 h-5 text-[#4d9863]" />
-                    <span className="text-sm font-medium">{benefit.text}</span>
+                    <span className="text-sm font-medium">{t(benefit.key)}</span>
                   </div>
                 );
               })}
@@ -314,11 +316,10 @@ export default function HeroPLG() {
                 <div className="bg-[#eaf6ee] border-2 border-[#4d9863] rounded-2xl p-6 text-center">
                   <CheckCircle className="w-12 h-12 text-[#4d9863] mx-auto mb-3" />
                   <h3 className="text-xl font-bold text-neutral-900 mb-2">
-                    ¡Registro exitoso!
+                    {t('signupSuccessTitle')}
                   </h3>
                   <p className="text-neutral-700">
-                    Revisa tu correo para verificar tu cuenta y comenzar a usar
-                    easy order.
+                    {t('signupSuccessText')}
                   </p>
                 </div>
               ) : (
@@ -328,7 +329,7 @@ export default function HeroPLG() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="tucorreo@ejemplo.com"
+                      placeholder={t('emailPlaceholder')}
                       required
                       disabled={isSubmitting}
                       className="flex-1 px-6 py-4 text-base rounded-xl border-2 border-neutral-200 focus:border-primary-orange focus:outline-none focus:ring-2 focus:ring-primary-orange/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
@@ -342,11 +343,11 @@ export default function HeroPLG() {
                       {isSubmitting ? (
                         <>
                           <Loader2 className="mr-2 w-5 h-5 animate-spin" />
-                          Procesando...
+                          {t('processing')}
                         </>
                       ) : (
                         <>
-                          Comenzar Gratis
+                          {t('cta')}
                           <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                         </>
                       )}
@@ -374,14 +375,14 @@ export default function HeroPLG() {
                   onClick={handleTrialCTA}
                   className="text-sm text-neutral-600 hover:text-primary-orange transition-colors underline"
                 >
-                  O usa el registro completo
+                  {t('useFullSignup')}
                 </button>
                 <span className="hidden sm:inline text-neutral-300">|</span>
                 <a
                   href="/precios"
                   className="text-sm text-neutral-600 hover:text-primary-orange transition-colors underline"
                 >
-                  Ver planes y precios
+                  {t('seePlans')}
                 </a>
               </motion.div>
             )}
@@ -393,7 +394,7 @@ export default function HeroPLG() {
               transition={{ delay: 0.5 }}
               className="flex flex-wrap gap-x-6 gap-y-3 mb-6"
             >
-              {trustBadges.map((badge, index) => {
+              {trustBadgeDefs.map((badge, index) => {
                 const Icon = badge.icon;
                 return (
                   <div
@@ -401,7 +402,7 @@ export default function HeroPLG() {
                     className="flex items-center gap-2 text-neutral-600"
                   >
                     <Icon className="w-5 h-5 text-[#4d9863]" />
-                    <span className="text-sm font-medium">{badge.text}</span>
+                    <span className="text-sm font-medium">{t(badge.key)}</span>
                   </div>
                 );
               })}
@@ -506,10 +507,10 @@ export default function HeroPLG() {
                     <div className="flex items-center gap-2">
                       <CheckCircle className="w-5 h-5 text-[#4d9863]" />
                       <span className="text-sm font-medium text-neutral-700">
-                        Cierre del día completado
+                        {t('mockCloseDone')}
                       </span>
                     </div>
-                    <span className="text-xs text-neutral-500">Hace 2 min</span>
+                    <span className="text-xs text-neutral-500">{t('mockAgo')}</span>
                   </div>
                 </div>
               </div>
@@ -530,7 +531,7 @@ export default function HeroPLG() {
                   <CheckCircle className="w-6 h-6 text-[#4d9863]" />
                 </div>
                 <div>
-                  <p className="text-xs text-neutral-500">Reporte enviado</p>
+                  <p className="text-xs text-neutral-500">{t('mockReportSent')}</p>
                   <p className="text-sm font-bold text-neutral-900">WhatsApp</p>
                 </div>
               </motion.div>
@@ -549,7 +550,7 @@ export default function HeroPLG() {
                   <Clock className="w-6 h-6 text-[#4d9863]" />
                 </div>
                 <div>
-                  <p className="text-xs text-neutral-500">Tiempo de cierre</p>
+                  <p className="text-xs text-neutral-500">{t('mockCloseTime')}</p>
                   <p className="text-sm font-bold text-neutral-900">10 min</p>
                 </div>
               </motion.div>
@@ -564,12 +565,12 @@ export default function HeroPLG() {
           transition={{ delay: 0.8 }}
           className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 p-8 bg-white rounded-2xl shadow-soft"
         >
-          {stats.map((stat, index) => (
+          {statDefs.map((stat, index) => (
             <div key={index} className="text-center">
               <p className="text-3xl md:text-4xl font-bold gradient-text mb-2">
                 {stat.value}
               </p>
-              <p className="text-sm text-neutral-600">{stat.label}</p>
+              <p className="text-sm text-neutral-600">{t(stat.key)}</p>
             </div>
           ))}
         </motion.div>

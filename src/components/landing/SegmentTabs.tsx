@@ -18,90 +18,65 @@ import Image from 'next/image'
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useState } from 'react'
 import SvgIcon, { type SvgIconId } from '@/components/shared/SvgIcon'
+import { useTranslations } from 'next-intl'
 
-const segments = [
+const segmentDefs = [
   {
     id: 'taqueria',
-    name: 'Pedidos con QR',
-    title: 'Tus clientes ordenan desde su celular',
     icon: Flame,
     customIcon: 'icon-qr' as SvgIconId,
     iconBg: '#e95730',
-    badge: 'Perfecto para tus clientes',
-    tagline: 'Alto volumen, máxima velocidad',
-    description:
-      'Procesa decenas de pedidos por hora sin perder ninguno. Ideal para negocios con flujo constante y menú rápido.',
-    benefits: [
-      { icon: Zap, text: 'Pedidos en segundos con QR' },
-      { icon: Clock, text: 'Comandas instantáneas a plancha' },
-      { icon: CheckCircle, text: 'Cierre automático al final del turno' },
-    ],
+    benefitIcons: [Zap, Clock, CheckCircle],
     stats: { orders: '150+', time: '8 min', happy: '98%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/MENU%CC%81+INTERACTIVO+LP+CS.mp4',
   },
   {
     id: 'fonda',
-    name: 'Menú actualizado',
-    title: 'Menú siempre actualizado',
     icon: Utensils,
     customIcon: 'icon-menu' as SvgIconId,
     iconBg: '#e97a1d',
-    badge: 'Menú siempre al día',
-    tagline: 'Menú diario, control total',
-    description:
-      'Cambia tu menú diario en segundos, controla costos por platillo y lleva el registro de comidas vendidas.',
-    benefits: [
-      { icon: Utensils, text: 'Menú diario fácil de actualizar' },
-      { icon: CheckCircle, text: 'Control de porciones y costos' },
-      { icon: Clock, text: 'Reporte de ventas por platillo' },
-    ],
+    benefitIcons: [Utensils, CheckCircle, Clock],
     stats: { orders: '80+', time: '10 min', happy: '97%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ACTUALIZA+EL+MENU%CC%81+LP+CS.mp4',
   },
   {
     id: 'mariscos',
-    name: 'Inventario',
-    title: 'Inventario bajo tu control',
     icon: Fish,
     customIcon: 'icon-inventory' as SvgIconId,
     iconBg: '#ffc107',
-    badge: 'Inventario claro',
-    tagline: 'Inventario perecedero bajo control',
-    description:
-      'Monitorea tu inventario en tiempo real, con alertas de stock bajo y registro de merma.',
-    benefits: [
-      { icon: CheckCircle, text: 'Alertas de inventario bajo' },
-      { icon: Clock, text: 'Registro de merma y frescura' },
-      { icon: Zap, text: 'Comandas detalladas a cocina' },
-    ],
+    benefitIcons: [CheckCircle, Clock, Zap],
     stats: { orders: '60+', time: '12 min', happy: '96%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/INSUMOS+LP+CS.mp4',
   },
   {
     id: 'cafeteria',
-    name: 'Mesas',
-    title: 'Mesas bajo tu control',
     icon: Coffee,
     customIcon: 'icon-tables' as SvgIconId,
     iconBg: '#4d9863',
-    badge: 'Mesas ordenadas',
-    tagline: 'Mesas, propinas y turnos',
-    description:
-      'Gestiona mesas, divide cuentas, registra propinas y controla turnos de baristas sin complicaciones.',
-    benefits: [
-      { icon: Utensils, text: 'Asignación de mesas visual' },
-      { icon: CheckCircle, text: 'División de cuentas fácil' },
-      { icon: Clock, text: 'Control de turnos y propinas' },
-    ],
+    benefitIcons: [Utensils, CheckCircle, Clock],
     stats: { orders: '100+', time: '9 min', happy: '99%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ASIGNACIO%CC%81N+DE+MESAS+LP+CS.mp4',
   },
 ]
 
 export default function SegmentTabs() {
+  const t = useTranslations('home.segmentTabs')
   const { openModal } = useAuthModal()
-  const [activeSegment, setActiveSegment] = useState(segments[0].id)
-  const currentSegment = segments.find((s) => s.id === activeSegment)!
+  const [activeSegment, setActiveSegment] = useState<string>(segmentDefs[0].id)
+  const currentDef = segmentDefs.find((s) => s.id === activeSegment)!
+  const currentSegment = {
+    ...currentDef,
+    name: t(`${currentDef.id}.name`),
+    title: t(`${currentDef.id}.title`),
+    badge: t(`${currentDef.id}.badge`),
+    tagline: t(`${currentDef.id}.tagline`),
+    description: t(`${currentDef.id}.description`),
+    testimonial: t(`${currentDef.id}.testimonial`),
+    benefits: currentDef.benefitIcons.map((icon, i) => ({
+      icon,
+      text: t(`${currentDef.id}.benefit${i + 1}`),
+    })),
+  }
 
   const handleTabClick = (segmentId: string) => {
     setActiveSegment(segmentId)
@@ -126,14 +101,14 @@ export default function SegmentTabs() {
           className="text-center mb-8 md:mb-12"
         >
           <span className="inline-block px-4 py-2 bg-primary-yellow/10 text-primary-orange rounded-full text-sm font-semibold mb-4">
-            FUNCIONES IDEALES PARA TU NEGOCIO
+            {t('badge')}
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
-            Hecho para{' '}
-            <span className="gradient-text">tu restaurante</span>
+            {t('titleLead')}{' '}
+            <span className="gradient-text">{t('titleHighlight')}</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
-            Acciones simples que te dan control desde el día 1.
+            {t('subtitle')}
           </p>
         </motion.div>
 
@@ -151,7 +126,7 @@ export default function SegmentTabs() {
            * DESKTOP → fila centrada con flex-wrap normal (igual que antes).
            */}
           <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap md:justify-center md:gap-3">
-            {segments.map((segment) => {
+            {segmentDefs.map((segment) => {
               const isActive = segment.id === activeSegment
               return (
                 <button
@@ -173,7 +148,7 @@ export default function SegmentTabs() {
                   <div className="w-5 h-5 flex-shrink-0">
                     <SvgIcon id={segment.customIcon} className="w-5 h-5" />
                   </div>
-                  <span className="text-sm leading-tight">{segment.name}</span>
+                  <span className="text-sm leading-tight">{t(`${segment.id}.name`)}</span>
                 </button>
               )
             })}
@@ -262,7 +237,7 @@ export default function SegmentTabs() {
                   <CheckCircle className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-neutral-500">Perfecto para</p>
+                  <p className="text-xs text-neutral-500">{t('perfectFor')}</p>
                   <p className="text-sm font-bold text-neutral-900">{currentSegment.badge}</p>
                 </div>
               </motion.div>
@@ -299,21 +274,21 @@ export default function SegmentTabs() {
               <div className="grid grid-cols-3 gap-3 md:gap-4 mb-6 md:mb-8">
                 <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
                   <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.orders}</p>
-                  <p className="text-xs text-neutral-500">pedidos/día</p>
+                  <p className="text-xs text-neutral-500">{t('statOrders')}</p>
                 </div>
                 <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
                   <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.time}</p>
-                  <p className="text-xs text-neutral-500">cierre promedio</p>
+                  <p className="text-xs text-neutral-500">{t('statClose')}</p>
                 </div>
                 <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
                   <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.happy}</p>
-                  <p className="text-xs text-neutral-500">satisfacción</p>
+                  <p className="text-xs text-neutral-500">{t('statHappy')}</p>
                 </div>
               </div>
 
               <Button asChild size="lg" className="group w-full sm:w-auto">
                 <a href="/auth" onClick={(e) => { e.preventDefault(); handleCTAClick() }}>
-                  Probar con menú de ejemplo
+                  {t('cta')}
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </a>
               </Button>

@@ -16,15 +16,17 @@ import {
 } from 'lucide-react'
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useEffect, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 
-const benefits = [
-  { icon: Gift, text: '14 días gratis' },
-  { icon: Shield, text: 'Sin tarjeta requerida' },
-  { icon: Clock, text: 'Configuración en 24h' },
-  { icon: Moon, text: 'Primer cierre hoy' },
-]
+const benefitKeys = [
+  { icon: Gift, key: 'benefit1' },
+  { icon: Shield, key: 'benefit2' },
+  { icon: Clock, key: 'benefit3' },
+  { icon: Moon, key: 'benefit4' },
+] as const
 
 export default function FinalCTA() {
+  const t = useTranslations('home.finalCta')
   const { openModal } = useAuthModal()
   const sectionRef = useRef<HTMLElement | null>(null)
   const hasTrackedSectionRef = useRef(false)
@@ -108,22 +110,22 @@ export default function FinalCTA() {
           >
             <CheckCircle className="w-5 h-5 text-[#4d9863]" />
             <span className="font-semibold">
-              500+ restaurantes ya cierran el día con easy order
+              {t('badge')}
             </span>
           </motion.div>
 
           {/* Headline */}
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
-            ¿Listo para cerrar el día
+            {t('headline1')}
             <br />
-            <span className="text-primary-yellow">en 10 minutos?</span>
+            <span className="text-primary-yellow">{t('headline2')}</span>
           </h2>
 
           {/* Subheadline */}
           <p className="text-lg md:text-xl text-white/80 mb-8 max-w-2xl mx-auto">
-            Empieza tu prueba gratis hoy. Sin tarjeta, sin compromiso.
+            {t('subheadline1')}
             <br />
-            Tu primer reporte puede estar en tu WhatsApp esta noche.
+            {t('subheadline2')}
           </p>
 
           {/* Benefits row */}
@@ -134,12 +136,12 @@ export default function FinalCTA() {
             transition={{ delay: 0.3 }}
             className="flex flex-wrap justify-center gap-6 mb-10"
           >
-            {benefits.map((benefit, index) => {
+            {benefitKeys.map((benefit) => {
               const Icon = benefit.icon
               return (
-                <div key={index} className="flex items-center gap-2 text-white/90">
+                <div key={benefit.key} className="flex items-center gap-2 text-white/90">
                   <Icon className="w-5 h-5 text-primary-yellow" />
-                  <span className="text-sm font-medium">{benefit.text}</span>
+                  <span className="text-sm font-medium">{t(benefit.key)}</span>
                 </div>
               )
             })}
@@ -160,7 +162,7 @@ export default function FinalCTA() {
             >
               <a href="/auth" onClick={(e) => { e.preventDefault(); handleMainCTA(); }}>
                 <Play className="mr-2 w-5 h-5 text-neutral-900" />
-                Probar easy order ahora
+                {t('cta')}
                 <ArrowRight className="ml-2 w-5 h-5 text-neutral-900 group-hover:translate-x-1 transition-transform" />
               </a>
             </Button>
@@ -181,12 +183,12 @@ export default function FinalCTA() {
                   <Star key={i} className="w-5 h-5 fill-primary-yellow text-primary-yellow" />
                 ))}
               </div>
-              <span className="text-white/80 text-sm">4.9/5 de 500+ restaurantes</span>
+              <span className="text-white/80 text-sm">{t('rating')}</span>
             </div>
 
             {/* Guarantee */}
             <p className="text-sm text-white/60">
-              Si en 14 días no te convence, no pagas. Así de simple.
+              {t('guarantee')}
             </p>
           </motion.div>
         </motion.div>
