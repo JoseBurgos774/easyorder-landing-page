@@ -17,24 +17,30 @@ import { trackSignupStarted } from "@/lib/rybbit-tracking";
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import LanguageSwitcher from "@/components/shared/LanguageSwitcher";
 
-const navItems = [
-  { label: "Funciones", href: "/funciones", isAnchor: false },
-  { label: "Planes", href: "/precios", isAnchor: false },
-  // { label: "Documentación", href: "/docs", isAnchor: false },
-  // { label: "Capacitación", href: "/capacitacion", isAnchor: false },
-  { label: "Ayuda", href: "/centro-de-ayuda", isAnchor: false },
-];
+const navItemKeys = [
+  { labelKey: "features", href: "/funciones", isAnchor: false },
+  { labelKey: "pricing", href: "/precios", isAnchor: false },
+  { labelKey: "help", href: "/centro-de-ayuda", isAnchor: false },
+] as const;
 
 export default function Navbar() {
+  const t = useTranslations("nav");
   const authModal = useAuthModalSafe();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isResolvingLogin, setIsResolvingLogin] = useState(false);
   const pathname = usePathname();
+
+  const navItems = navItemKeys.map((item) => ({
+    ...item,
+    label: t(item.labelKey),
+  }));
 
   useEffect(() => {
     const handleScroll = () => {
@@ -177,7 +183,7 @@ export default function Navbar() {
             <div className="relative w-16 h-16">
               <Image
                 src="/EasyOrder.png"
-                alt="easyorder Logo"
+                alt={t("logoAlt")}
                 fill
                 className="object-contain"
                 priority
@@ -186,7 +192,7 @@ export default function Navbar() {
             <div className="relative w-38 h-38 ml-2">
               <Image
                 src="/easy-order-text.png"
-                alt="easyorder Logo"
+                alt={t("logoAlt")}
                 fill
                 className="object-contain"
                 priority
@@ -206,12 +212,8 @@ export default function Navbar() {
                   onClick={(e) => handleNavClick(e, item.href, item.label)}
                   className={cn(
                     "text-sm font-medium transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300 min-h-[44px] inline-flex items-center",
-                    item.label === "Descarga"
-                      ? "text-[#F7A42C] after:w-full after:bg-[#F7A42C]"
-                      : cn(
-                        "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
-                        isScrolled ? "text-neutral-800" : "text-neutral-800",
-                      ),
+                    "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
+                    isScrolled ? "text-neutral-800" : "text-neutral-800",
                   )}
                 >
                   {item.label}
@@ -223,12 +225,8 @@ export default function Navbar() {
                   onClick={() => handleLinkClick(item.label, item.href)}
                   className={cn(
                     "text-sm font-semibold transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:transition-all after:duration-300 min-h-[44px] inline-flex items-center px-6",
-                    item.label === "Descarga"
-                      ? "text-[#F7A42C] after:w-full after:bg-[#F7A42C]"
-                      : cn(
-                        "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
-                        isScrolled ? "text-neutral-800" : "text-neutral-800",
-                      ),
+                    "hover:text-primary-orange after:w-0 after:bg-primary-orange hover:after:w-full",
+                    isScrolled ? "text-neutral-800" : "text-neutral-800",
                   )}
                 >
                   {item.label}
@@ -239,12 +237,13 @@ export default function Navbar() {
 
           {/* Desktop CTA Buttons */}
           <div className="hidden lg:flex items-center gap-3">
+            <LanguageSwitcher />
             <Link
               href="/descarga"
-              onClick={() => handleLinkClick("Descargar", "/descarga")}
+              onClick={() => handleLinkClick(t("downloadCta"), "/descarga")}
               className="inline-flex items-center justify-center min-h-[44px] px-12 text-sm font-semibold text-primary-orange bg-white border border-primary-orange rounded-full hover:bg-primary-orange hover:text-white hover:border-primary-orange hover:shadow-md transition-all duration-300"
             >
-              Descargar
+              {t("downloadCta")}
             </Link>
 
             <Link
@@ -252,7 +251,7 @@ export default function Navbar() {
               onClick={handleLoginClick}
               className="inline-flex items-center justify-center min-h-[44px] px-12 text-sm font-semibold text-black-700 bg-white border border-black/30 shadow-sm rounded-full hover:text-primary-orange hover:border-primary-orange/30 hover:bg-orange-50/50 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
             >
-              {isResolvingLogin ? "Ingresando..." : "Ingresar"}
+              {isResolvingLogin ? t("loggingIn") : t("login")}
             </Link>
 
             <a
@@ -260,7 +259,7 @@ export default function Navbar() {
               onClick={handleStartClick}
               className="inline-flex items-center justify-center min-h-[44px] px-6 text-sm font-bold text-white bg-gradient-primary rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300"
             >
-              Comenzar Gratis
+              {t("start")}
             </a>
           </div>
 
@@ -320,10 +319,10 @@ export default function Navbar() {
               <div className="pt-4 space-y-3 border-t border-neutral-100">
                 <Link
                   href="/descarga"
-                  onClick={() => handleLinkClick("Descargar", "/descarga")}
+                  onClick={() => handleLinkClick(t("downloadCta"), "/descarga")}
                   className="w-full inline-flex items-center justify-center h-12 px-6 text-base font-semibold text-primary-orange bg-orange-50/50 border border-primary-orange/30 rounded-xl active:bg-orange-100 transition-colors"
                 >
-                  Descargar
+                  {t("downloadCta")}
                 </Link>
 
                 <Link
@@ -331,7 +330,7 @@ export default function Navbar() {
                   onClick={handleLoginClick}
                   className="w-full inline-flex items-center justify-center h-12 px-6 text-base font-bold text-neutral-700 bg-white border border-neutral-200 shadow-sm rounded-xl hover:text-primary-orange hover:border-primary-orange/30 hover:bg-orange-50/50 transition-all duration-300"
                 >
-                  {isResolvingLogin ? "Ingresando..." : "Iniciar Sesión"}
+                  {isResolvingLogin ? t("loggingIn") : t("loginMobile")}
                 </Link>
 
                 <a
@@ -339,7 +338,7 @@ export default function Navbar() {
                   onClick={handleStartClick}
                   className="w-full inline-flex items-center justify-center h-12 px-6 text-base font-bold text-white bg-gradient-primary rounded-xl shadow-md active:shadow-inner transition-all"
                 >
-                  Comenzar Gratis
+                  {t("start")}
                 </a>
               </div>
             </div>
