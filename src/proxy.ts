@@ -1,23 +1,22 @@
 import createMiddleware from "next-intl/middleware";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
 
 /**
- * Dominio -> mercado.
+ * Idioma de entrada por dominio.
  *
- * El locale se decide por el host de la request, no por la URL. Asi un mismo
- * build sirve los dos mercados: .mx en espanol y .app en ingles.
+ * El dominio decide CON QUE idioma llega el visitante, no en cual se queda: los
+ * dos idiomas viven en los dos dominios y se cambia con el prefijo de la URL.
  *
- * Los hosts de desarrollo y preview (localhost, 127.0.0.1, *.vercel.app,
- * *.amplifyapp.com y cualquier host que no sea easyorder.*) caen en el locale
- * por defecto para no alterar el flujo local ni las vistas previas.
+ *   easyorder.mx   -> es-MX (Mexico)   |  easyorder.mx/en/pricing
+ *   easyorder.app  -> en    (global)   |  easyorder.app/precios
+ *
+ * Stage replica el esquema con el prefijo `stage.`.
  */
-const DOMINIO_MERCADO_EN = [
+const DOMINIOS_GLOBAL = [
   "easyorder.app",
-  // Stage del mercado global. Sin esta entrada stage.easyorder.app servia
-  // espanol, y el selector de idioma no tenia a donde mandar el ingles.
   "stage.easyorder.app",
   "www.easyorder.app",
   "app.easyorder.app",
@@ -27,37 +26,113 @@ const DOMINIO_MERCADO_EN = [
   "mesero.easyorder.app",
 ];
 
-function resolverLocalePorHost(hostname: string): string | null {
-  const host = hostname.toLowerCase().split(":")[0];
+const DOMINIOS_MEXICO = ["easyorder.mx", "www.easyorder.mx", "stage.easyorder.mx"];
 
-  if (DOMINIO_MERCADO_EN.includes(host)) {
-    return "en";
+type MapaPathnames = Record<string, string | Record<string, string>>;
+
+/**
+ * Mapa inverso: pathname publico (en cualquier idioma) -> pathname interno.
+ * El interno es la clave del mapa en routing.ts (ej. "/precios").
+ */
+const INTERNO_POR_PUBLICO: Record<string, string> = (() => {
+  const mapa = routing.pathnames as MapaPathnames;
+  const inverso: Record<string, string> = {};
+
+  for (const [interno, valor] of Object.entries(mapa)) {
+    if (typeof valor === "string") {
+      inverso[valor] = interno;
+      continue;
+    }
+    for (const publico of Object.values(valor)) {
+      inverso[publico] = interno;
+    }
   }
 
-  // Mercado por defecto (Mexico y desarrollo local).
-  if (host === "easyorder.mx" || host === "www.easyorder.mx") {
-    return "es-MX";
-  }
+  return inverso;
+})();
 
-  return null;
+/**
+ * Traduce la ruta recibida al pathname publico del idioma pedido.
+ * Acepta tanto la forma en espanol (/precios) como la inglesa (/pricing).
+ */
+function traducirRuta(pathname: string, locale: string): string {
+  const interno = INTERNO_POR_PUBLICO[pathname] ?? pathname;
+  const entrada = (routing.pathnames as MapaPathnames)[interno];
+
+  if (typeof entrada === "string") return entrada;
+  if (entrada && typeof entrada === "object") {
+    const valor = entrada[locale];
+    if (valor) return valor;
+  }
+  return pathname;
+}
+
+/**
+ * Quita el prefijo de locale de la URL, si lo trae.
+ *
+ * `as-needed` solo agrega prefijo al idioma NO default, asi que la forma
+ * explicita del espanol es `/es` (no `/es-MX`). Se aceptan las dos por si una
+ * URL vieja trae el codigo completo.
+ */
+function separarPrefijo(pathname: string): { locale: string | null; resto: string } {
+  // Se acepta "/es" como alias corto de "/es-MX": el codigo del locale es
+  // es-MX y es el que emite next-intl, pero /es es la forma natural en una URL.
+  const alias: Record<string, string> = { es: "es-MX", "es-MX": "es-MX", en: "en" };
+
+  for (const [corto, locale] of Object.entries(alias)) {
+    if (pathname === `/${corto}`) return { locale, resto: "/" };
+    if (pathname.startsWith(`/${corto}/`)) {
+      return { locale, resto: pathname.slice(corto.length + 1) };
+    }
+  }
+  return { locale: null, resto: pathname };
 }
 
 export default function proxy(request: NextRequest) {
-  const locale = resolverLocalePorHost(request.headers.get("host") ?? "");
+  const host = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  const { pathname, search } = request.nextUrl;
+  const { locale: localeEnUrl, resto } = separarPrefijo(pathname);
 
-  if (!locale) {
-    return handleI18nRouting(request);
+  const esGlobal = DOMINIOS_GLOBAL.includes(host);
+  const esMexico = DOMINIOS_MEXICO.includes(host);
+
+  // En el dominio global el idioma de entrada es ingles. `as-needed` deja el
+  // default global (es-MX) sin prefijo, asi que aqui hay que llevar la URL a
+  // /en para que no arranque en espanol.
+  if (esGlobal && !localeEnUrl) {
+    const destino = request.nextUrl.clone();
+    destino.pathname = `/en${traducirRuta(resto, "en")}`;
+    destino.search = search;
+    return NextResponse.redirect(destino);
   }
 
-  // next-intl resuelve el locale desde esta cookie cuando `localePrefix` es
-  // "never" y no hay segmento en la URL.
-  request.cookies.set("NEXT_LOCALE", locale);
+  // El codigo del locale es "es-MX" y es lo que emite next-intl en la URL.
+  // Si alguien escribe /es/... (forma corta) se normaliza a /es-MX/... para que
+  // la URL canonica coincida con el locale real.
+  if (pathname === "/es" || pathname.startsWith("/es/")) {
+    const destino = request.nextUrl.clone();
+    destino.pathname = `/es-MX${resto === "/" ? "" : resto}`;
+    destino.search = search;
+    return NextResponse.redirect(destino);
+  }
+
+  // En el dominio de Mexico el idioma de entrada es es-MX (sin prefijo). Si el
+  // visitante pidio /en explicitamente, se respeta: es un cambio de idioma
+  // valido dentro del mismo dominio.
+  const localeDeEntrada = esGlobal ? "en" : esMexico ? "es-MX" : null;
+
+  if (localeDeEntrada) {
+    request.cookies.set("NEXT_LOCALE", localeEnUrl ?? localeDeEntrada);
+  }
 
   const response = handleI18nRouting(request);
-  response.cookies.set("NEXT_LOCALE", locale, {
-    path: "/",
-    sameSite: "lax",
-  });
+
+  if (localeDeEntrada) {
+    response.cookies.set("NEXT_LOCALE", localeEnUrl ?? localeDeEntrada, {
+      path: "/",
+      sameSite: "lax",
+    });
+  }
 
   return response;
 }
