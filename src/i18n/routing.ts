@@ -1,23 +1,27 @@
 import { defineRouting } from "next-intl/routing";
 
 /**
- * Configuracion de mercados de la landing.
+ * Configuracion de idiomas de la landing.
  *
- * El idioma NO se resuelve por prefijo en la URL ni por el Accept-Language del
- * navegador: se resuelve por el dominio con el que entra el visitante. Cada
- * mercado tiene su propio dominio para que el SEO no compita entre si.
+ * El DOMINIO define con que idioma arranca el visitante, pero NO encierra el
+ * sitio en ese idioma: los dos idiomas viven en los dos dominios y se cambia
+ * con el prefijo de la URL, sin salir del dominio.
  *
- *   easyorder.mx   -> es-MX
- *   easyorder.app  -> en
+ *   easyorder.mx          -> es-MX (por defecto)   |  easyorder.mx/en/pricing
+ *   easyorder.app/en/...  -> en    (por defecto)   |  easyorder.app/precios
+ *
+ * `localePrefix: "as-needed"` deja el idioma por defecto sin prefijo (conserva
+ * las URLs ya indexadas de .mx) y marca el otro idioma con /en. El proxy es
+ * quien decide cual es el idioma por defecto de cada dominio.
  *
  * Los pathnames traducen la ruta publica, no el archivo: el mismo componente
- * sirve /precios en .mx y /pricing en .app. Esto es lo que permite posicionar
- * en ingles sin duplicar paginas.
+ * sirve /precios en espanol y /pricing en ingles, en cualquiera de los dos
+ * dominios.
  */
 export const routing = defineRouting({
   locales: ["es-MX", "en"],
   defaultLocale: "es-MX",
-  localePrefix: "never",
+  localePrefix: "as-needed",
   pathnames: {
     "/": "/",
 
