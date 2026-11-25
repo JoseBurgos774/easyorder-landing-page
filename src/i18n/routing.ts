@@ -10,9 +10,15 @@ import { defineRouting } from "next-intl/routing";
  *   easyorder.mx          -> es-MX (por defecto)   |  easyorder.mx/en/pricing
  *   easyorder.app/en/...  -> en    (por defecto)   |  easyorder.app/precios
  *
- * `localePrefix: "as-needed"` deja el idioma por defecto sin prefijo (conserva
- * las URLs ya indexadas de .mx) y marca el otro idioma con /en. El proxy es
- * quien decide cual es el idioma por defecto de cada dominio.
+ * `localePrefix: "always"` marca SIEMPRE el idioma en la URL. Es la unica
+ * forma de que los dos idiomas convivan en el mismo dominio sin ambiguedad:
+ * con "as-needed" el idioma por defecto (es-MX) se normaliza a la forma sin
+ * prefijo, y en el dominio global eso hacia que elegir espanol devolviera al
+ * ingles en bucle.
+ *
+ * Coste: las URLs de easyorder.mx pasan a /es-MX/precios. El proxy redirige
+ * las rutas viejas sin prefijo (/precios) a su forma con idioma, asi que los
+ * enlaces ya indexados siguen llegando a la pagina correcta.
  *
  * Los pathnames traducen la ruta publica, no el archivo: el mismo componente
  * sirve /precios en espanol y /pricing en ingles, en cualquiera de los dos
@@ -21,7 +27,7 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["es-MX", "en"],
   defaultLocale: "es-MX",
-  localePrefix: "as-needed",
+  localePrefix: "always",
   pathnames: {
     "/": "/",
 

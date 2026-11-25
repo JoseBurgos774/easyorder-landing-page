@@ -11,7 +11,7 @@ const handleI18nRouting = createMiddleware(routing);
  * dos idiomas viven en los dos dominios y se cambia con el prefijo de la URL.
  *
  *   easyorder.mx   -> es-MX (Mexico)   |  easyorder.mx/en/pricing
- *   easyorder.app  -> en    (global)   |  easyorder.app/precios
+ *   easyorder.app  -> en    (global)   |  easyorder.app/es-MX/precios
  *
  * Stage replica el esquema con el prefijo `stage.`.
  */
@@ -67,72 +67,56 @@ function traducirRuta(pathname: string, locale: string): string {
   return pathname;
 }
 
-/**
- * Quita el prefijo de locale de la URL, si lo trae.
- *
- * `as-needed` solo agrega prefijo al idioma NO default, asi que la forma
- * explicita del espanol es `/es` (no `/es-MX`). Se aceptan las dos por si una
- * URL vieja trae el codigo completo.
- */
-function separarPrefijo(pathname: string): { locale: string | null; resto: string } {
-  // Se acepta "/es" como alias corto de "/es-MX": el codigo del locale es
-  // es-MX y es el que emite next-intl, pero /es es la forma natural en una URL.
-  const alias: Record<string, string> = { es: "es-MX", "es-MX": "es-MX", en: "en" };
-
-  for (const [corto, locale] of Object.entries(alias)) {
-    if (pathname === `/${corto}`) return { locale, resto: "/" };
-    if (pathname.startsWith(`/${corto}/`)) {
-      return { locale, resto: pathname.slice(corto.length + 1) };
+/** Devuelve el locale del prefijo de la URL, si lo trae. */
+function localeEnUrl(pathname: string): string | null {
+  for (const locale of routing.locales) {
+    if (pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)) {
+      return locale;
     }
   }
-  return { locale: null, resto: pathname };
+  return null;
+}
+
+/** Quita el prefijo de locale de la URL. */
+function sinPrefijo(pathname: string, locale: string): string {
+  const resto = pathname.slice(locale.length + 1);
+  return resto === "" ? "/" : resto;
 }
 
 export default function proxy(request: NextRequest) {
   const host = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
   const { pathname, search } = request.nextUrl;
-  const { locale: localeEnUrl, resto } = separarPrefijo(pathname);
 
   const esGlobal = DOMINIOS_GLOBAL.includes(host);
   const esMexico = DOMINIOS_MEXICO.includes(host);
-
-  // En el dominio global el idioma de entrada es ingles. `as-needed` deja el
-  // default global (es-MX) sin prefijo, asi que aqui hay que llevar la URL a
-  // /en para que no arranque en espanol.
-  if (esGlobal && !localeEnUrl) {
-    const destino = request.nextUrl.clone();
-    destino.pathname = `/en${traducirRuta(resto, "en")}`;
-    destino.search = search;
-    return NextResponse.redirect(destino);
-  }
-
-  // El codigo del locale es "es-MX" y es lo que emite next-intl en la URL.
-  // Si alguien escribe /es/... (forma corta) se normaliza a /es-MX/... para que
-  // la URL canonica coincida con el locale real.
-  if (pathname === "/es" || pathname.startsWith("/es/")) {
-    const destino = request.nextUrl.clone();
-    destino.pathname = `/es-MX${resto === "/" ? "" : resto}`;
-    destino.search = search;
-    return NextResponse.redirect(destino);
-  }
-
-  // En el dominio de Mexico el idioma de entrada es es-MX (sin prefijo). Si el
-  // visitante pidio /en explicitamente, se respeta: es un cambio de idioma
-  // valido dentro del mismo dominio.
   const localeDeEntrada = esGlobal ? "en" : esMexico ? "es-MX" : null;
 
-  if (localeDeEntrada) {
-    request.cookies.set("NEXT_LOCALE", localeEnUrl ?? localeDeEntrada);
+  // Host desconocido (localhost, previews): next-intl resuelve solo.
+  if (!localeDeEntrada) {
+    return handleI18nRouting(request);
   }
+
+  const locale = localeEnUrl(pathname);
+
+  // URL sin idioma: se redirige a la forma con prefijo del idioma de entrada.
+  // Esto cubre tanto las rutas viejas (/precios) como la raiz (/).
+  if (!locale) {
+    const destino = request.nextUrl.clone();
+    const ruta = traducirRuta(pathname, localeDeEntrada);
+    destino.pathname = `/${localeDeEntrada}${ruta === "/" ? "" : ruta}`;
+    destino.search = search;
+    return NextResponse.redirect(destino);
+  }
+
+  // URL con idioma: se deja pasar. Aqui NO se fuerza nada, porque es
+  // precisamente lo que permite cambiar de idioma sin salir del dominio.
+  request.cookies.set("NEXT_LOCALE", locale);
 
   const response = handleI18nRouting(request);
-
-  if (localeDeEntrada) {
-    response.cookies.set("NEXT_LOCALE", localeEnUrl ?? localeDeEntrada, {
-      path: "/",
-      sameSite: "lax",
-    });
-  }
+  response.cookies.set("NEXT_LOCALE", locale, {
+    path: "/",
+    sameSite: "lax",
+  });
 
   return response;
 }
