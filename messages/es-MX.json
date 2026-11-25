@@ -627,7 +627,108 @@
     "settings": {
       "title": "Perfil y Configuración",
       "subtitle": "Tu cuenta, plan de suscripción y ajustes generales"
-    }
+    },
+    "screens": {
+      "s1": {
+        "title": "Bienvenida",
+        "desc": "Pantalla de inicio y acceso al sistema"
+      },
+      "s2": {
+        "title": "Tu tranquilidad es nuestra prioridad",
+        "desc": "Configuración y detalles de tu cuenta con la seguridad que se merece"
+      },
+      "s3": {
+        "title": "Revisa la venta general de tu Negocio",
+        "desc": "Conoce el rendimiento de tu negocio"
+      },
+      "s4": {
+        "title": "Dashboard iPad",
+        "desc": "Panel de control con vista completa de la operación"
+      },
+      "s5": {
+        "title": "Flujo de Ventas",
+        "desc": "Gestión detallada de pedidos y transacciones en iPad"
+      },
+      "s6": {
+        "title": "Operación Pro",
+        "desc": "Control avanzado de sucursal y finanzas desde tablet"
+      },
+      "s7": {
+        "title": "Centro de Trabajadores",
+        "desc": "Organiza y gestiona a tu equipo de trabajo"
+      },
+      "s8": {
+        "title": "Maneja tu plan desde tu celular",
+        "desc": "Controla tu plan desde tu celular"
+      },
+      "s9": {
+        "title": "Ingresos por Caja",
+        "desc": "Visualiza tus ingresos por caja"
+      },
+      "s10": {
+        "title": "Menús Activas",
+        "desc": "Gestión de menús"
+      },
+      "s11": {
+        "title": "Categorias para tus productos",
+        "desc": "Organiza tus productos por categorias"
+      },
+      "s12": {
+        "title": "Gestión Inventario",
+        "desc": "Control de stock y suministros"
+      },
+      "s13": {
+        "title": "Detalle Producto",
+        "desc": "Vista de producto con gestión de estado"
+      },
+      "s14": {
+        "title": "Ficha de Producto",
+        "desc": "Detalle completo con imagen y precio"
+      },
+      "s15": {
+        "title": "Mira la venta de cada Producto",
+        "desc": "Conoce el rendimiento de cada uno de tus productos"
+      },
+      "s16": {
+        "title": "Detalle Pedido",
+        "desc": "Pedido pagado con información completa"
+      },
+      "s17": {
+        "title": "Información de tu Restaurante",
+        "desc": "Información completa de tu restaurante"
+      },
+      "s18": {
+        "title": "Graficas con la información de tu negocio",
+        "desc": "Conoce el rendimiento de tu negocio"
+      },
+      "s19": {
+        "title": "Pagos internos",
+        "desc": "Realiza pagos internos desde la app"
+      },
+      "s20": {
+        "title": "Venta de mesas",
+        "desc": "Tendencia de venta y desglose por hora"
+      },
+      "s21": {
+        "title": "Detalles de Sucursales",
+        "desc": "Información completa de la sucursal"
+      },
+      "s22": {
+        "title": "Agregar tus Sucursales",
+        "desc": "Agrega tus sucursales para gestionar tus ventas"
+      },
+      "s23": {
+        "title": "Notificaciones",
+        "desc": "Alertas en tiempo real del negocio"
+      },
+      "s24": {
+        "title": "Centro de Ayuda",
+        "desc": "Soporte y tutoriales integrados"
+      }
+    },
+    "statRestaurants": "Restaurantes",
+    "statOrders": "Pedidos",
+    "statRating": "Calificación"
   },
   "pricingPage": {
     "badge": "PLANES Y PRECIOS",

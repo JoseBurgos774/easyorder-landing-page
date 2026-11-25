@@ -150,36 +150,35 @@ type ScreenshotOrientation = 'portrait' | 'landscape' | 'tablet'
 interface Screenshot {
     id: number
     src: string
-    title: string
-    desc: string
+    /** El texto vive en messages/*.json bajo `download.screens.s<id>`. */
     orientation: ScreenshotOrientation
 }
 
 const allScreenshots: Screenshot[] = [
-    { id: 1, src: '/CapturasApp/1.png', title: 'Bienvenida', desc: 'Pantalla de inicio y acceso al sistema', orientation: 'portrait' },
-    { id: 2, src: '/CapturasApp/2.png', title: 'Tu tranquilidad es nuestra prioridad', desc: 'Configuración y detalles de tu cuenta con la seguridad que se merece', orientation: 'portrait' },
-    { id: 3, src: '/CapturasApp/3.png', title: 'Revisa la venta general de tu Negocio', desc: 'Conoce el rendimiento de tu negocio', orientation: 'portrait' },
-    { id: 4, src: '/CapturasApp/4.png', title: 'Dashboard iPad', desc: 'Panel de control con vista completa de la operación', orientation: 'tablet' },
-    { id: 5, src: '/CapturasApp/5.png', title: 'Flujo de Ventas', desc: 'Gestión detallada de pedidos y transacciones en iPad', orientation: 'tablet' },
-    { id: 6, src: '/CapturasApp/6.png', title: 'Operación Pro', desc: 'Control avanzado de sucursal y finanzas desde tablet', orientation: 'tablet' },
-    { id: 7, src: '/CapturasApp/7.png', title: 'Centro de Trabajadores', desc: 'Organiza y gestiona a tu equipo de trabajo', orientation: 'portrait' },
-    { id: 8, src: '/CapturasApp/8.png', title: 'Maneja tu plan desde tu celular', desc: 'Controla tu plan desde tu celular', orientation: 'portrait' },
-    { id: 9, src: '/CapturasApp/9.png', title: 'Ingresos por Caja', desc: 'Visualiza tus ingresos por caja', orientation: 'portrait' },
-    { id: 10, src: '/CapturasApp/10.png', title: 'Menús Activas', desc: 'Gestión de menús', orientation: 'portrait' },
-    { id: 11, src: '/CapturasApp/11.png', title: 'Categorias para tus productos', desc: 'Organiza tus productos por categorias', orientation: 'portrait' },
-    { id: 12, src: '/CapturasApp/12.png', title: 'Gestión Inventario', desc: 'Control de stock y suministros', orientation: 'portrait' },
-    { id: 13, src: '/CapturasApp/13.png', title: 'Detalle Producto', desc: 'Vista de producto con gestión de estado', orientation: 'portrait' },
-    { id: 14, src: '/CapturasApp/14.png', title: 'Ficha de Producto', desc: 'Detalle completo con imagen y precio', orientation: 'portrait' },
-    { id: 15, src: '/CapturasApp/15.png', title: 'Mira la venta de cada Producto', desc: 'Conoce el rendimiento de cada uno de tus productos', orientation: 'portrait' },
-    { id: 16, src: '/CapturasApp/16.png', title: 'Detalle Pedido', desc: 'Pedido pagado con información completa', orientation: 'portrait' },
-    { id: 17, src: '/CapturasApp/17.png', title: 'Información de tu Restaurante', desc: 'Información completa de tu restaurante', orientation: 'portrait' },
-    { id: 18, src: '/CapturasApp/18.png', title: 'Graficas con la información de tu negocio', desc: 'Conoce el rendimiento de tu negocio', orientation: 'portrait' },
-    { id: 19, src: '/CapturasApp/19.png', title: 'Pagos internos', desc: 'Realiza pagos internos desde la app', orientation: 'portrait' },
-    { id: 20, src: '/CapturasApp/20.png', title: 'Venta de mesas', desc: 'Tendencia de venta y desglose por hora', orientation: 'portrait' },
-    { id: 21, src: '/CapturasApp/21.png', title: 'Detalles de Sucursales', desc: 'Información completa de la sucursal', orientation: 'portrait' },
-    { id: 22, src: '/CapturasApp/22.png', title: 'Agregar tus Sucursales', desc: 'Agrega tus sucursales para gestionar tus ventas', orientation: 'portrait' },
-    { id: 23, src: '/CapturasApp/24.png', title: 'Notificaciones', desc: 'Alertas en tiempo real del negocio', orientation: 'portrait' },
-    { id: 24, src: '/CapturasApp/23.png', title: 'Centro de Ayuda', desc: 'Soporte y tutoriales integrados', orientation: 'portrait' },
+    { id: 1, src: '/CapturasApp/1.png', orientation: 'portrait' },
+    { id: 2, src: '/CapturasApp/2.png', orientation: 'portrait' },
+    { id: 3, src: '/CapturasApp/3.png', orientation: 'portrait' },
+    { id: 4, src: '/CapturasApp/4.png', orientation: 'tablet' },
+    { id: 5, src: '/CapturasApp/5.png', orientation: 'tablet' },
+    { id: 6, src: '/CapturasApp/6.png', orientation: 'tablet' },
+    { id: 7, src: '/CapturasApp/7.png', orientation: 'portrait' },
+    { id: 8, src: '/CapturasApp/8.png', orientation: 'portrait' },
+    { id: 9, src: '/CapturasApp/9.png', orientation: 'portrait' },
+    { id: 10, src: '/CapturasApp/10.png', orientation: 'portrait' },
+    { id: 11, src: '/CapturasApp/11.png', orientation: 'portrait' },
+    { id: 12, src: '/CapturasApp/12.png', orientation: 'portrait' },
+    { id: 13, src: '/CapturasApp/13.png', orientation: 'portrait' },
+    { id: 14, src: '/CapturasApp/14.png', orientation: 'portrait' },
+    { id: 15, src: '/CapturasApp/15.png', orientation: 'portrait' },
+    { id: 16, src: '/CapturasApp/16.png', orientation: 'portrait' },
+    { id: 17, src: '/CapturasApp/17.png', orientation: 'portrait' },
+    { id: 18, src: '/CapturasApp/18.png', orientation: 'portrait' },
+    { id: 19, src: '/CapturasApp/19.png', orientation: 'portrait' },
+    { id: 20, src: '/CapturasApp/20.png', orientation: 'portrait' },
+    { id: 21, src: '/CapturasApp/21.png', orientation: 'portrait' },
+    { id: 22, src: '/CapturasApp/22.png', orientation: 'portrait' },
+    { id: 23, src: '/CapturasApp/24.png', orientation: 'portrait' },
+    { id: 24, src: '/CapturasApp/23.png', orientation: 'portrait' },
 ]
 
 /* ─── Feature categories with their screenshot IDs ─── */
@@ -342,16 +341,16 @@ export default function DescargaPage() {
                             className="flex flex-wrap justify-center items-center gap-12 sm:gap-20"
                         >
                             {[
-                                { value: '50+', label: 'Restaurantes' },
-                                { value: '10K+', label: 'Pedidos' },
-                                { value: '4.8', label: 'Calificación', suffix: '★' },
+                                { value: '50+', key: 'statRestaurants' },
+                                { value: '10K+', key: 'statOrders' },
+                                { value: '4.8', key: 'statRating', suffix: '★' },
                             ].map((stat) => (
-                                <div key={stat.label} className="text-center">
+                                <div key={stat.key} className="text-center">
                                     <div className="text-3xl sm:text-4xl font-black text-neutral-900">
                                         {stat.value}
                                         {stat.suffix && <span className="text-primary-orange ml-1">{stat.suffix}</span>}
                                     </div>
-                                    <div className="text-[10px] text-neutral-400 mt-2 uppercase tracking-[0.2em] font-bold">{stat.label}</div>
+                                    <div className="text-[10px] text-neutral-400 mt-2 uppercase tracking-[0.2em] font-bold">{t(stat.key)}</div>
                                 </div>
                             ))}
                         </motion.div>
@@ -684,28 +683,28 @@ export default function DescargaPage() {
                                                         {screen.orientation === 'tablet' ? (
                                                             <TabletFrame
                                                                 src={screen.src}
-                                                                alt={screen.title}
+                                                                alt={t(`screens.s${screen.id}.title`)}
                                                             />
                                                         ) : screen.orientation === 'landscape' ? (
                                                             <LandscapePhone
                                                                 src={screen.src}
-                                                                alt={screen.title}
+                                                                alt={t(`screens.s${screen.id}.title`)}
                                                                 width="lg:w-[30rem] w-full"
                                                             />
                                                         ) : (
                                                             <PortraitPhone
                                                                 src={screen.src}
-                                                                alt={screen.title}
+                                                                alt={t(`screens.s${screen.id}.title`)}
                                                                 size="md"
                                                             />
                                                         )}
                                                     </div>
                                                     <div className="text-center mt-4">
                                                         <p className="text-neutral-900 font-semibold text-sm">
-                                                            {screen.title}
+                                                            {t(`screens.s${screen.id}.title`)}
                                                         </p>
                                                         <p className="text-neutral-500 text-xs mt-1 max-w-[200px] mx-auto">
-                                                            {screen.desc}
+                                                            {t(`screens.s${screen.id}.desc`)}
                                                         </p>
                                                     </div>
                                                 </motion.div>
