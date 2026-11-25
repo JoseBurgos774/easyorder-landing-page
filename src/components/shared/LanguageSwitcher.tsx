@@ -30,6 +30,35 @@ const DOMINIO_POR_LOCALE: Record<string, string> = {
 };
 
 /**
+ * Resuelve el dominio destino respetando el entorno.
+ *
+ * El mismo build corre en produccion y en stage, asi que el salto no puede
+ * apuntar siempre a produccion: desde stage.easyorder.mx el boton debe llevar a
+ * stage.easyorder.app, no a easyorder.app. Se conserva el prefijo de entorno
+ * (todo lo que va antes de "easyorder.") y se cambia solo el TLD.
+ *
+ * En local (localhost) el salto entre mercados no aplica: se devuelve el dominio
+ * de produccion del mercado destino para no romper la vista previa.
+ */
+function dominioEnMercado(destino: string, hostActual: string): string {
+  const base = DOMINIO_POR_LOCALE[destino] ?? DOMINIO_POR_LOCALE[routing.defaultLocale];
+  const host = hostActual.toLowerCase().split(":")[0];
+
+  // Host de produccion o preview de plataforma: no hay entorno que preservar.
+  if (!host.endsWith("easyorder.mx") && !host.endsWith("easyorder.app")) {
+    return base;
+  }
+
+  // Prefijo de entorno: "" en produccion, "stage." en stage, "dev." en dev...
+  // `www.` NO se propaga: www.easyorder.app esta parkeado en un registrador y no
+  // sirve el sitio, asi que el salto va al apex.
+  const prefijo = host.startsWith("www.") ? "" : host.slice(0, host.indexOf("easyorder."));
+  const tld = destino === "en" ? "easyorder.app" : "easyorder.mx";
+
+  return `https://${prefijo}${tld}`;
+}
+
+/**
  * Traduce el pathname interno al publico del mercado destino.
  * Si la ruta no esta en el mapa (dinamicas como /docs/[...slug]), va a la home.
  */
@@ -54,11 +83,10 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
   if (!destino) return null;
 
   const etiqueta = destino === "en" ? "English" : "Español";
-  const dominioDestino =
-    DOMINIO_POR_LOCALE[destino] ?? DOMINIO_POR_LOCALE[routing.defaultLocale];
 
   const cambiarMercado = () => {
     const ruta = rutaEnMercado(pathname, destino);
+    const dominioDestino = dominioEnMercado(destino, window.location.hostname);
     // Navegacion completa (no router.push): el destino es otro origen, y ademas
     // asi se refresca la cookie NEXT_LOCALE que resuelve el proxy.
     window.location.href = `${dominioDestino}${ruta}`;
