@@ -16,6 +16,9 @@ const handleI18nRouting = createMiddleware(routing);
  */
 const DOMINIO_MERCADO_EN = [
   "easyorder.app",
+  // Stage del mercado global. Sin esta entrada stage.easyorder.app servia
+  // espanol, y el selector de idioma no tenia a donde mandar el ingles.
+  "stage.easyorder.app",
   "www.easyorder.app",
   "app.easyorder.app",
   "admin.easyorder.app",
