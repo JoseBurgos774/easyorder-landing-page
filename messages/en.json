@@ -323,7 +323,9 @@
       "stat1": "Active restaurants",
       "stat2": "Average close",
       "stat3": "Hidden fees",
-      "stat4": "Free trial"
+      "stat4": "Free trial",
+      "socialProof": "500+ restaurants close their day with easy order",
+      "stat4Value": "14 days"
     },
     "pricing": {
       "badge": "14-day free trial",
@@ -1683,7 +1685,8 @@
       "validating": "Validating credentials...",
       "passwordLabel": "Password",
       "forgotPassword": "Forgot password",
-      "backHome": "Back to home"
+      "backHome": "Back to home",
+      "continue": "Continue"
     },
     "sms": {
       "enterNumber": "Enter your number",
@@ -1694,14 +1697,18 @@
       "codeSentTo": "We sent a 6-digit code to",
       "expired": "The code has expired",
       "verifying": "Verifying...",
-      "resend": "Resend code"
+      "resend": "Resend code",
+      "send": "Send code",
+      "verify": "Verify code",
+      "resendIn": "Resend in {seconds}s"
     },
     "oauth": {
       "continueGoogle": "Continue with Google",
       "continueFacebook": "Continue with Facebook",
       "connectingGoogle": "Connecting with Google...",
       "connectingFacebook": "Connecting with Facebook...",
-      "connectingSms": "Connecting with SMS..."
+      "connectingSms": "Connecting with SMS...",
+      "continueSms": "Continue with SMS"
     },
     "errors": {
       "noAccess": "Your account has no access configured. Contact support.",

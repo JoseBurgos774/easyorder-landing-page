@@ -323,7 +323,9 @@
       "stat1": "Restaurantes activos",
       "stat2": "Cierre promedio",
       "stat3": "Comisiones ocultas",
-      "stat4": "Trial gratis"
+      "stat4": "Trial gratis",
+      "socialProof": "500+ restaurantes cierran el día con easy order",
+      "stat4Value": "14 días"
     },
     "pricing": {
       "badge": "Prueba gratis de 14 días",
@@ -1683,7 +1685,8 @@
       "validating": "Validando credenciales...",
       "passwordLabel": "Contraseña",
       "forgotPassword": "Recuperar contraseña",
-      "backHome": "Volver al inicio"
+      "backHome": "Volver al inicio",
+      "continue": "Continuar"
     },
     "sms": {
       "enterNumber": "Ingresa tu número",
@@ -1694,14 +1697,18 @@
       "codeSentTo": "Enviamos un código de 6 dígitos a",
       "expired": "El código ha expirado",
       "verifying": "Verificando...",
-      "resend": "Reenviar código"
+      "resend": "Reenviar código",
+      "send": "Enviar código",
+      "verify": "Verificar código",
+      "resendIn": "Reenviar en {seconds}s"
     },
     "oauth": {
       "continueGoogle": "Continuar con Google",
       "continueFacebook": "Continuar con Facebook",
       "connectingGoogle": "Conectando con Google...",
       "connectingFacebook": "Conectando con Facebook...",
-      "connectingSms": "Conectando con SMS..."
+      "connectingSms": "Conectando con SMS...",
+      "continueSms": "Continuar con SMS"
     },
     "errors": {
       "noAccess": "Tu cuenta no tiene acceso configurado. Contacta soporte.",
