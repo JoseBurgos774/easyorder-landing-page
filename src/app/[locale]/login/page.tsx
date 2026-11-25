@@ -769,13 +769,13 @@ export default function LoginPage() {
                       disabled={!!usuarioPendiente}
                       aria-label={
                         mostrarContrasenia
-                          ? "{t('panel.hidePassword')}"
-                          : "{t('panel.showPassword')}"
+                          ? t('panel.hidePassword')
+                          : t('panel.showPassword')
                       }
                       title={
                         mostrarContrasenia
-                          ? "{t('panel.hidePassword')}"
-                          : "{t('panel.showPassword')}"
+                          ? t('panel.hidePassword')
+                          : t('panel.showPassword')
                       }
                       className="absolute right-2 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-neutral-600 transition hover:bg-neutral-100"
                     >
@@ -820,7 +820,7 @@ export default function LoginPage() {
                   disabled={cargando || !!usuarioPendiente}
                   className="h-12 w-full rounded-xl bg-gradient-primary text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  {cargando ? "{t('panel.validating')}" : "Continuar"}
+                  {cargando ? t('panel.validating') : t('panel.continue')}
                 </button>
               </form>
 
@@ -857,8 +857,8 @@ export default function LoginPage() {
                   />
                 </svg>
                 {cargandoGoogle
-                  ? "{t('oauth.connectingGoogle')}"
-                  : "{t('oauth.continueGoogle')}"}
+                  ? t('oauth.connectingGoogle')
+                  : t('oauth.continueGoogle')}
               </button>
 
               <button
@@ -879,8 +879,8 @@ export default function LoginPage() {
                   <path d="M24 12.073c0-6.627-5.373-12-12-12S0 5.446 0 12.073c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                 </svg>
                 {cargandoFacebook
-                  ? "{t('oauth.connectingFacebook')}"
-                  : "{t('oauth.continueFacebook')}"}
+                  ? t('oauth.connectingFacebook')
+                  : t('oauth.continueFacebook')}
               </button>
               {WHATSAPP_REGISTRO_HABILITADO && (
                 <button
@@ -896,7 +896,7 @@ export default function LoginPage() {
                     {/* El OTP viaja por SMS: el icono de mensajeria generico y el
                         copy deben decir SMS, no atribuir el codigo a WhatsApp. */}
                     <MessageSquare className="h-5 w-5" aria-hidden />
-                    {cargandoWhatsapp ? "{t('oauth.connectingSms')}" : "Continuar con SMS"}
+                    {cargandoWhatsapp ? t('oauth.connectingSms') : t('oauth.continueSms')}
                 </button>
               )}
               <Link
@@ -957,7 +957,7 @@ export default function LoginPage() {
                           disabled={cargandoWhatsapp || !whatsappPhone || !isValidPhoneNumber(whatsappPhone)}
                           className="h-12 w-full rounded-xl bg-[#059669] text-sm font-bold text-white transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-70"
                         >
-                          {cargandoWhatsapp ? "{t('sms.sending')}" : "Enviar código"}
+                          {cargandoWhatsapp ? t('sms.sending') : t('sms.send')}
                         </button>
                         <button
                           type="button"
@@ -1017,7 +1017,7 @@ export default function LoginPage() {
                           disabled={otpCode.length !== 6 || cargandoWhatsapp || otpExpireTimer === 0}
                           className="h-12 w-full rounded-xl bg-[#059669] text-sm font-bold text-white transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-70"
                         >
-                          {cargandoWhatsapp ? "{t('sms.verifying')}" : "Verificar código"}
+                          {cargandoWhatsapp ? t('sms.verifying') : t('sms.verify')}
                         </button>
                         <div className="flex items-center justify-between">
                           <button
@@ -1033,7 +1033,7 @@ export default function LoginPage() {
                             disabled={cargandoWhatsapp || whatsappResendCooldown > 0}
                             className="text-sm font-medium text-[#059669] hover:text-[#047857] transition disabled:opacity-50"
                           >
-                            {whatsappResendCooldown > 0 ? `Reenviar en ${whatsappResendCooldown}s` : "{t('sms.resend')}"}
+                            {whatsappResendCooldown > 0 ? t('sms.resendIn', { seconds: whatsappResendCooldown }) : t('sms.resend')}
                           </button>
                         </div>
                       </div>

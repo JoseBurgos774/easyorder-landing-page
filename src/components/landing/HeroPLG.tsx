@@ -49,11 +49,13 @@ const benefitDefs = [
   { icon: BarChart3, key: "benefit4" },
 ] as const;
 
+// El VALOR de la cuarta estadistica lleva texto ("14 dias" / "14 days"), asi
+// que sale del diccionario; los otros tres son cifras neutras al idioma.
 const statDefs = [
-  { value: "500+", key: "stat1" },
-  { value: "10 min", key: "stat2" },
-  { value: "0%", key: "stat3" },
-  { value: "14 días", key: "stat4" },
+  { value: "500+", key: "stat1", valorKey: null },
+  { value: "10 min", key: "stat2", valorKey: null },
+  { value: "0%", key: "stat3", valorKey: null },
+  { value: "", key: "stat4", valorKey: "stat4Value" },
 ] as const;
 
 export default function HeroPLG() {
@@ -448,8 +450,7 @@ export default function HeroPLG() {
                   ))}
                 </div>
                 <p className="text-sm text-neutral-600">
-                  <span className="font-semibold">500+ restaurantes</span>{" "}
-                  cierran el día con easy order
+                  {t('socialProof')}
                 </p>
               </div>
             </motion.div>
@@ -568,7 +569,7 @@ export default function HeroPLG() {
           {statDefs.map((stat, index) => (
             <div key={index} className="text-center">
               <p className="text-3xl md:text-4xl font-bold gradient-text mb-2">
-                {stat.value}
+                {stat.valorKey ? t(stat.valorKey) : stat.value}
               </p>
               <p className="text-sm text-neutral-600">{t(stat.key)}</p>
             </div>
