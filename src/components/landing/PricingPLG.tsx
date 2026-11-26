@@ -400,13 +400,13 @@ export default function PricingPLG() {
           className="text-center mb-12"
         >
           <span className="inline-block px-4 py-2 bg-[#eaf6ee] text-[#4d9863] rounded-full text-sm font-semibold mb-4">
-            Prueba gratis de 14 días
+            {t('badge')}
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
-            Prueba <span className="gradient-text">sin compromiso</span>
+            {t('titleLead')} <span className="gradient-text">{t('titleHighlight')}</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto mb-8">
-            Disfruta 14 días con todas las funciones. Al finalizar la prueba, puedes seguir en el plan Free sin costo.
+            {t('subtitle')}
           </p>
 
           {/* Billing Toggle */}
@@ -600,9 +600,9 @@ export default function PricingPLG() {
           className="mt-12 max-w-2xl mx-auto"
         >
           <div className="bg-neutral-50 rounded-xl p-6 text-center">
-            <h4 className="font-semibold text-neutral-900 mb-2">¿Qué pasa después de la prueba?</h4>
+            <h4 className="font-semibold text-neutral-900 mb-2">{t('afterTitle')}</h4>
             <p className="text-neutral-600 text-sm">
-              Al finalizar los 14 días, tu cuenta continúa en el plan Free sin costo. Puedes cambiar a Plus o Pro en cualquier momento.
+              {t('afterText')}
             </p>
           </div>
         </motion.div>

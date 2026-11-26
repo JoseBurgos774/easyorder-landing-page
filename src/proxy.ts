@@ -1,23 +1,22 @@
 import createMiddleware from "next-intl/middleware";
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
 
 const handleI18nRouting = createMiddleware(routing);
 
 /**
- * Dominio -> mercado.
+ * Idioma de entrada por dominio.
  *
- * El locale se decide por el host de la request, no por la URL. Asi un mismo
- * build sirve los dos mercados: .mx en espanol y .app en ingles.
+ * El dominio decide CON QUE idioma llega el visitante, no en cual se queda: los
+ * dos idiomas viven en los dos dominios y se cambia con el prefijo de la URL.
  *
- * Los hosts de desarrollo y preview (localhost, 127.0.0.1, *.vercel.app,
- * *.amplifyapp.com y cualquier host que no sea easyorder.*) caen en el locale
- * por defecto para no alterar el flujo local ni las vistas previas.
+ *   easyorder.mx   -> es-MX (Mexico)   |  easyorder.mx/en/pricing
+ *   easyorder.app  -> en    (global)   |  easyorder.app/es-MX/precios
+ *
+ * Stage replica el esquema con el prefijo `stage.`.
  */
-const DOMINIO_MERCADO_EN = [
+const DOMINIOS_GLOBAL = [
   "easyorder.app",
-  // Stage del mercado global. Sin esta entrada stage.easyorder.app servia
-  // espanol, y el selector de idioma no tenia a donde mandar el ingles.
   "stage.easyorder.app",
   "www.easyorder.app",
   "app.easyorder.app",
@@ -27,30 +26,90 @@ const DOMINIO_MERCADO_EN = [
   "mesero.easyorder.app",
 ];
 
-function resolverLocalePorHost(hostname: string): string | null {
-  const host = hostname.toLowerCase().split(":")[0];
+const DOMINIOS_MEXICO = ["easyorder.mx", "www.easyorder.mx", "stage.easyorder.mx"];
 
-  if (DOMINIO_MERCADO_EN.includes(host)) {
-    return "en";
+type MapaPathnames = Record<string, string | Record<string, string>>;
+
+/**
+ * Mapa inverso: pathname publico (en cualquier idioma) -> pathname interno.
+ * El interno es la clave del mapa en routing.ts (ej. "/precios").
+ */
+const INTERNO_POR_PUBLICO: Record<string, string> = (() => {
+  const mapa = routing.pathnames as MapaPathnames;
+  const inverso: Record<string, string> = {};
+
+  for (const [interno, valor] of Object.entries(mapa)) {
+    if (typeof valor === "string") {
+      inverso[valor] = interno;
+      continue;
+    }
+    for (const publico of Object.values(valor)) {
+      inverso[publico] = interno;
+    }
   }
 
-  // Mercado por defecto (Mexico y desarrollo local).
-  if (host === "easyorder.mx" || host === "www.easyorder.mx") {
-    return "es-MX";
-  }
+  return inverso;
+})();
 
+/**
+ * Traduce la ruta recibida al pathname publico del idioma pedido.
+ * Acepta tanto la forma en espanol (/precios) como la inglesa (/pricing).
+ */
+function traducirRuta(pathname: string, locale: string): string {
+  const interno = INTERNO_POR_PUBLICO[pathname] ?? pathname;
+  const entrada = (routing.pathnames as MapaPathnames)[interno];
+
+  if (typeof entrada === "string") return entrada;
+  if (entrada && typeof entrada === "object") {
+    const valor = entrada[locale];
+    if (valor) return valor;
+  }
+  return pathname;
+}
+
+/** Devuelve el locale del prefijo de la URL, si lo trae. */
+function localeEnUrl(pathname: string): string | null {
+  for (const locale of routing.locales) {
+    if (pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)) {
+      return locale;
+    }
+  }
   return null;
 }
 
-export default function proxy(request: NextRequest) {
-  const locale = resolverLocalePorHost(request.headers.get("host") ?? "");
+/** Quita el prefijo de locale de la URL. */
+function sinPrefijo(pathname: string, locale: string): string {
+  const resto = pathname.slice(locale.length + 1);
+  return resto === "" ? "/" : resto;
+}
 
-  if (!locale) {
+export default function proxy(request: NextRequest) {
+  const host = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
+  const { pathname, search } = request.nextUrl;
+
+  const esGlobal = DOMINIOS_GLOBAL.includes(host);
+  const esMexico = DOMINIOS_MEXICO.includes(host);
+  const localeDeEntrada = esGlobal ? "en" : esMexico ? "es-MX" : null;
+
+  // Host desconocido (localhost, previews): next-intl resuelve solo.
+  if (!localeDeEntrada) {
     return handleI18nRouting(request);
   }
 
-  // next-intl resuelve el locale desde esta cookie cuando `localePrefix` es
-  // "never" y no hay segmento en la URL.
+  const locale = localeEnUrl(pathname);
+
+  // URL sin idioma: se redirige a la forma con prefijo del idioma de entrada.
+  // Esto cubre tanto las rutas viejas (/precios) como la raiz (/).
+  if (!locale) {
+    const destino = request.nextUrl.clone();
+    const ruta = traducirRuta(pathname, localeDeEntrada);
+    destino.pathname = `/${localeDeEntrada}${ruta === "/" ? "" : ruta}`;
+    destino.search = search;
+    return NextResponse.redirect(destino);
+  }
+
+  // URL con idioma: se deja pasar. Aqui NO se fuerza nada, porque es
+  // precisamente lo que permite cambiar de idioma sin salir del dominio.
   request.cookies.set("NEXT_LOCALE", locale);
 
   const response = handleI18nRouting(request);

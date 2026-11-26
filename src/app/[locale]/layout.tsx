@@ -13,6 +13,7 @@ import { Poppins } from 'next/font/google'
 import { Suspense } from 'react'
 import { NextIntlClientProvider } from 'next-intl'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
+import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { routing } from '@/i18n/routing'
 import '../globals.css'
@@ -29,14 +30,21 @@ const poppins = Poppins({
 });
 
 /**
- * Dominio publico de cada mercado. La metadata (canonical, hreflang, og:url)
- * se emite con el dominio del locale activo, para que .mx y .app no compitan
- * entre si en los buscadores.
+ * Host publico de la request. Los dos idiomas viven en los dos dominios, asi
+ * que la metadata (canonical, hreflang, og:url) se emite con el dominio por el
+ * que entro el visitante, no con uno fijo por idioma.
  */
-const DOMINIO_POR_LOCALE: Record<string, string> = {
-  "es-MX": "https://easyorder.mx",
-  en: "https://easyorder.app",
-};
+async function hostPublico(): Promise<string> {
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'easyorder.mx';
+  const proto = h.get('x-forwarded-proto') ?? 'https';
+  return `${proto}://${host}`;
+}
+
+/** Prefijo de URL del locale: es-MX es el default y va sin prefijo. */
+function prefijo(locale: string): string {
+  return locale === routing.defaultLocale ? '' : `/${locale}`;
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -49,7 +57,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'metadata' });
-  const base = DOMINIO_POR_LOCALE[locale] ?? DOMINIO_POR_LOCALE[routing.defaultLocale];
+  const base = await hostPublico();
 
   return {
     metadataBase: new URL(base),
@@ -139,12 +147,14 @@ export async function generateMetadata({
         process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
         'ja1gGj8ZMgo5bP75AJNpo9hjAjb1cT0xsXxIOCAy4U4',
     },
+    // Ambos idiomas en el MISMO dominio: el cambio de idioma no saca al
+    // visitante del sitio, solo agrega o quita el prefijo /en.
     alternates: {
-      canonical: base,
+      canonical: `${base}${prefijo(locale)}`,
       languages: {
-        'es-MX': DOMINIO_POR_LOCALE['es-MX'],
-        en: DOMINIO_POR_LOCALE.en,
-        'x-default': DOMINIO_POR_LOCALE.en,
+        'es-MX': `${base}/`,
+        en: `${base}/en`,
+        'x-default': `${base}/en`,
       },
     },
     category: t('category'),
@@ -169,7 +179,7 @@ export default async function RootLayout({
   // Habilita el render estatico de las paginas que usan traducciones.
   setRequestLocale(locale);
 
-  const base = DOMINIO_POR_LOCALE[locale] ?? DOMINIO_POR_LOCALE[routing.defaultLocale];
+  const base = await hostPublico();
 
   return (
     <html lang={locale} className={poppins.variable}>

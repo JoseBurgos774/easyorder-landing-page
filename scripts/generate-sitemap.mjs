@@ -45,11 +45,28 @@ function escapar(valor) {
  * x-default apunta al sitio global (.app), que es el que debe servirse a quien
  * no coincida con ninguno de los dos idiomas.
  */
+/**
+ * Los dos idiomas viven en los DOS dominios y el prefijo de la URL es
+ * obligatorio (localePrefix "always"), asi que cada pagina tiene cuatro URLs:
+ * espanol e ingles en cada mercado. Se declaran las cuatro para que Google
+ * no tenga que descubrir el cambio de idioma por su cuenta.
+ */
+function urlsDe(pagina) {
+  const mx = DOMINIOS["es-MX"];
+  const app = DOMINIOS.en;
+  return [
+    { loc: `${mx}/es-MX${pagina.es === "/" ? "" : pagina.es}`, mercado: "es-MX" },
+    { loc: `${mx}/en${pagina.en === "/" ? "" : pagina.en}`, mercado: "en" },
+    { loc: `${app}/es-MX${pagina.es === "/" ? "" : pagina.es}`, mercado: "es-MX" },
+    { loc: `${app}/en${pagina.en === "/" ? "" : pagina.en}`, mercado: "en" },
+  ];
+}
+
 function alternatesDe(pagina) {
   return [
-    { hreflang: "es-MX", href: `${DOMINIOS["es-MX"]}${pagina.es}` },
-    { hreflang: "en", href: `${DOMINIOS.en}${pagina.en}` },
-    { hreflang: "x-default", href: `${DOMINIOS.en}${pagina.en}` },
+    { hreflang: "es-MX", href: `${DOMINIOS["es-MX"]}/es-MX${pagina.es === "/" ? "" : pagina.es}` },
+    { hreflang: "en", href: `${DOMINIOS["es-MX"]}/en${pagina.en === "/" ? "" : pagina.en}` },
+    { hreflang: "x-default", href: `${DOMINIOS.en}/en${pagina.en === "/" ? "" : pagina.en}` },
   ];
 }
 
@@ -75,9 +92,8 @@ function entradaUrl(loc, pagina) {
 const entradas = [];
 
 for (const pagina of PAGINAS) {
-  for (const locale of ["es-MX", "en"]) {
-    const pathname = locale === "en" ? pagina.en : pagina.es;
-    entradas.push(entradaUrl(`${DOMINIOS[locale]}${pathname}`, pagina));
+  for (const { loc } of urlsDe(pagina)) {
+    entradas.push(entradaUrl(loc, pagina));
   }
 }
 

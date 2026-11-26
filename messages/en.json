@@ -323,7 +323,9 @@
       "stat1": "Active restaurants",
       "stat2": "Average close",
       "stat3": "Hidden fees",
-      "stat4": "Free trial"
+      "stat4": "Free trial",
+      "socialProof": "500+ restaurants close their day with easy order",
+      "stat4Value": "14 days"
     },
     "pricing": {
       "badge": "14-day free trial",
@@ -625,7 +627,108 @@
     "settings": {
       "title": "Profile and Settings",
       "subtitle": "Your account, subscription plan and general settings"
-    }
+    },
+    "screens": {
+      "s1": {
+        "title": "Welcome",
+        "desc": "Start screen and sign-in to the system"
+      },
+      "s2": {
+        "title": "Your peace of mind comes first",
+        "desc": "Account settings and details, with the security they deserve"
+      },
+      "s3": {
+        "title": "Track your overall sales",
+        "desc": "See how your business is performing"
+      },
+      "s4": {
+        "title": "iPad Dashboard",
+        "desc": "Control panel with a full view of your operation"
+      },
+      "s5": {
+        "title": "Sales Flow",
+        "desc": "Detailed order and transaction management on iPad"
+      },
+      "s6": {
+        "title": "Pro Operations",
+        "desc": "Advanced branch and finance control from your tablet"
+      },
+      "s7": {
+        "title": "Staff Center",
+        "desc": "Organize and manage your team"
+      },
+      "s8": {
+        "title": "Manage your plan on mobile",
+        "desc": "Control your plan from your phone"
+      },
+      "s9": {
+        "title": "Revenue by Register",
+        "desc": "See revenue for each register"
+      },
+      "s10": {
+        "title": "Active Menus",
+        "desc": "Menu management"
+      },
+      "s11": {
+        "title": "Categories for your products",
+        "desc": "Organize your products by category"
+      },
+      "s12": {
+        "title": "Inventory Management",
+        "desc": "Stock and supply control"
+      },
+      "s13": {
+        "title": "Product Detail",
+        "desc": "Product view with status management"
+      },
+      "s14": {
+        "title": "Product Card",
+        "desc": "Full detail with image and price"
+      },
+      "s15": {
+        "title": "See sales for every product",
+        "desc": "See how each of your products is performing"
+      },
+      "s16": {
+        "title": "Order Detail",
+        "desc": "Paid order with complete information"
+      },
+      "s17": {
+        "title": "Your Restaurant Information",
+        "desc": "Complete information about your restaurant"
+      },
+      "s18": {
+        "title": "Charts with your business data",
+        "desc": "See how your business is performing"
+      },
+      "s19": {
+        "title": "Internal Payments",
+        "desc": "Make internal payments from the app"
+      },
+      "s20": {
+        "title": "Table Sales",
+        "desc": "Sales trend and hourly breakdown"
+      },
+      "s21": {
+        "title": "Branch Details",
+        "desc": "Complete information about the branch"
+      },
+      "s22": {
+        "title": "Add your Branches",
+        "desc": "Add your branches to manage your sales"
+      },
+      "s23": {
+        "title": "Notifications",
+        "desc": "Real-time business alerts"
+      },
+      "s24": {
+        "title": "Help Center",
+        "desc": "Built-in support and tutorials"
+      }
+    },
+    "statRestaurants": "Restaurants",
+    "statOrders": "Orders",
+    "statRating": "Rating"
   },
   "pricingPage": {
     "badge": "PLANS AND PRICING",
@@ -1683,7 +1786,8 @@
       "validating": "Validating credentials...",
       "passwordLabel": "Password",
       "forgotPassword": "Forgot password",
-      "backHome": "Back to home"
+      "backHome": "Back to home",
+      "continue": "Continue"
     },
     "sms": {
       "enterNumber": "Enter your number",
@@ -1694,14 +1798,18 @@
       "codeSentTo": "We sent a 6-digit code to",
       "expired": "The code has expired",
       "verifying": "Verifying...",
-      "resend": "Resend code"
+      "resend": "Resend code",
+      "send": "Send code",
+      "verify": "Verify code",
+      "resendIn": "Resend in {seconds}s"
     },
     "oauth": {
       "continueGoogle": "Continue with Google",
       "continueFacebook": "Continue with Facebook",
       "connectingGoogle": "Connecting with Google...",
       "connectingFacebook": "Connecting with Facebook...",
-      "connectingSms": "Connecting with SMS..."
+      "connectingSms": "Connecting with SMS...",
+      "continueSms": "Continue with SMS"
     },
     "errors": {
       "noAccess": "Your account has no access configured. Contact support.",
