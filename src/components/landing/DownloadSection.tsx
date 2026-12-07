@@ -2,8 +2,10 @@
 
 import { motion } from 'framer-motion'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 
 export default function DownloadSection() {
+    const t = useTranslations('home.downloadSection')
     return (
         <section id="descarga" className="relative py-24 bg-neutral-50 overflow-hidden">
             {/* Subtle radial glow */}
@@ -18,8 +20,8 @@ export default function DownloadSection() {
                         viewport={{ once: true }}
                         className="text-4xl md:text-5xl font-bold text-neutral-900 mb-6 leading-tight"
                     >
-                        Todo el control de tu restaurante,{' '}
-                        <span className="gradient-text">en tu bolsillo.</span>
+                        {t('titleLead')}{' '}
+                        <span className="gradient-text">{t('titleHighlight')}</span>
                     </motion.h2>
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
@@ -28,8 +30,7 @@ export default function DownloadSection() {
                         transition={{ delay: 0.1 }}
                         className="text-lg text-neutral-600 mb-10"
                     >
-                        Gestiona mesas, analiza ventas y supervisa cortes de caja en tiempo real.
-                        Descarga EasyOrder hoy.
+                        {t('subtitle')}
                     </motion.p>
 
                     <div className="flex flex-wrap justify-center gap-4">
@@ -121,7 +122,7 @@ export default function DownloadSection() {
                                     </div>
                                 </div>
                             </div>
-                            <p className="text-center text-xs text-neutral-600 font-medium mt-3">Control de Salas</p>
+                            <p className="text-center text-xs text-neutral-600 font-medium mt-3">{t('rooms')}</p>
                         </motion.div>
                     </motion.div>
 
@@ -141,7 +142,7 @@ export default function DownloadSection() {
                                     <div className="relative rounded-[23px] overflow-hidden aspect-[9/19.5] bg-black">
                                         <Image
                                             src="/CapturasApp/9.png"
-                                            alt="Estadísticas de Ventas"
+                                            alt={t('statsAlt')}
                                             width={1206}
                                             height={2622}
                                             className="object-cover w-full h-full"
@@ -152,7 +153,7 @@ export default function DownloadSection() {
                                     <div className="absolute bottom-[4px] left-1/2 -translate-x-1/2 w-[42px] h-[3px] bg-white/30 rounded-full z-30" />
                                 </div>
                             </div>
-                            <p className="text-center text-xs text-neutral-600 font-medium mt-3">Estadísticas</p>
+                            <p className="text-center text-xs text-neutral-600 font-medium mt-3">{t('stats')}</p>
                         </motion.div>
                     </motion.div>
 
@@ -183,7 +184,7 @@ export default function DownloadSection() {
                                     <div className="absolute bottom-[3px] left-1/2 -translate-x-1/2 w-[36px] h-[3px] bg-white/30 rounded-full z-30" />
                                 </div>
                             </div>
-                            <p className="text-center text-xs text-neutral-600 font-medium mt-3">Cortes de Caja</p>
+                            <p className="text-center text-xs text-neutral-600 font-medium mt-3">{t('cashCuts')}</p>
                         </motion.div>
                     </motion.div>
                 </div>
@@ -199,7 +200,7 @@ export default function DownloadSection() {
                                 </div>
                             </div>
                         </div>
-                        <p className="text-xs text-neutral-600 font-medium mt-3">Control de Salas (iPad)</p>
+                        <p className="text-xs text-neutral-600 font-medium mt-3">{t('roomsIpad')}</p>
                     </div>
 
                     {/* Portrait phones grid */}
@@ -208,11 +209,11 @@ export default function DownloadSection() {
                             <div className="relative w-[140px]">
                                 <div className="relative bg-neutral-900 rounded-[24px] p-[4px] shadow-xl ring-1 ring-neutral-700/50">
                                     <div className="relative rounded-[20px] overflow-hidden aspect-[9/19.5] bg-black">
-                                        <Image src="/CapturasApp/9.png" alt="Estadísticas" width={1206} height={2622} className="object-cover w-full h-full" quality={100} unoptimized />
+                                        <Image src="/CapturasApp/9.png" alt={t('stats')} width={1206} height={2622} className="object-cover w-full h-full" quality={100} unoptimized />
                                     </div>
                                 </div>
                             </div>
-                            <p className="text-xs text-neutral-600 font-medium mt-3">Estadísticas</p>
+                            <p className="text-xs text-neutral-600 font-medium mt-3">{t('stats')}</p>
                         </div>
                         <div className="flex flex-col items-center">
                             <div className="relative w-[140px]">
@@ -222,7 +223,7 @@ export default function DownloadSection() {
                                     </div>
                                 </div>
                             </div>
-                            <p className="text-xs text-neutral-600 font-medium mt-3">Cortes de Caja</p>
+                            <p className="text-xs text-neutral-600 font-medium mt-3">{t('cashCuts')}</p>
                         </div>
                     </div>
                 </div>
