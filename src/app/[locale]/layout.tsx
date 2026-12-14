@@ -139,13 +139,16 @@ export async function generateMetadata({
         'max-snippet': -1,
       },
     },
-    // Verificacion de Google Search Console. El token es publico por diseno
-    // (asi lo entrega Search Console en la meta tag), por lo que se hardcodea
-    // con fallback a variable de entorno si se rotara el token.
+    // Verificacion de Google Search Console. Los tokens son publicos por diseno
+    // (asi los entrega Search Console en la meta tag), por lo que se hardcodean
+    // con fallback a variable de entorno si se rotaran. Se emiten todos: Google
+    // acepta varias meta tags y cada una mantiene su propiedad verificada.
     verification: {
-      google:
+      google: [
         process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+          'DTDBVP7-4xVt-4HWSk3CIysQZvViRLCg16x6BIdetPE',
         'ja1gGj8ZMgo5bP75AJNpo9hjAjb1cT0xsXxIOCAy4U4',
+      ],
     },
     // Ambos idiomas en el MISMO dominio: el cambio de idioma no saca al
     // visitante del sitio, solo agrega o quita el prefijo /en.
