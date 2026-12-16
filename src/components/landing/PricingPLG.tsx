@@ -37,108 +37,72 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAuthModal } from '@/contexts/AuthModalContext'
+import { useTranslations } from 'next-intl'
 import { useState, useEffect, useRef } from 'react'
 
 // Los montos ya no viven aquí (C3, 2026-10-26): salen del catálogo de core vía
 // /api/planes. Este arreglo describe la tarjeta (funciones, badges, CTA).
-const plans = [
+// Los montos ya no viven aquí (C3, 2026-10-26): salen del catálogo de core vía
+// /api/planes. Este arreglo describe la tarjeta (funciones, badges, CTA).
+// El texto sale de messages/*.json bajo `home.pricing.<plan>`.
+/**
+ * Qué features de cada plan van marcadas como incluidas (check) y cuáles no
+ * (tache). El texto vive en messages/*.json bajo `home.pricing.<plan>.featureN`.
+ */
+const INCLUDED: Record<string, number[]> = {
+  free: [0, 1, 2, 3, 4, 5],
+  plus: [0, 1, 2, 3, 4, 5, 6],
+  pro: [0, 1, 2, 3, 4, 5],
+  enterprise: [0, 1, 2, 3, 4, 5, 6],
+};
+
+const planDefs = [
   {
     id: 'free',
-    name: 'Free',
-    description: 'Empieza ahora, sin compromiso',
     icon: Sparkles,
     color: 'from-[#4d9863] to-[#4d9863]',
     popular: true,
-    badge: 'EMPIEZA GRATIS',
     badgePrueba: false,
-    cta: 'Comenzar Ahora',
-    features: [
-      { text: '1 sucursal', included: true },
-      { text: '1000 órdenes/mes', included: true },
-      { text: 'Sistema de punto de venta básico', included: true },
-      { text: 'Reporte semanal', included: true },
-      { text: '2 usuarios', included: true },
-      { text: 'Control de inventario basico', included: true },
-      { text: 'Metricas diarias', included: false },
-      { text: 'Alertas automáticas', included: false },
-    ],
-    note: 'Es Gratis, para siempre',
+    featureCount: 8,
   },
   {
     id: 'plus',
-    name: 'Plus',
-    description: 'El favorito de los restaurantes',
     icon: TrendingUp,
     color: 'from-[#ffc107] to-[#ffc107]',
     popular: true,
     // El badge de prueba sale de trial_days del catálogo, no de un texto fijo.
-    badge: null,
     badgePrueba: true,
-    cta: 'Comenzar prueba gratis',
-    features: [
-      { text: '2 sucursales', included: true },
-      { text: 'Órdenes ilimitadas', included: true },
-      { text: 'Sistema de punto de venta completo', included: true },
-      { text: 'Cierre diario + reporte', included: true },
-      { text: '10 usuarios', included: true },
-      { text: 'Alertas automáticas', included: true },
-      { text: 'Soporte prioritario', included: true },
-    ],
-    note: 'Todas las funciones que necesitas para controlar tu negocio',
+    featureCount: 7,
   },
   {
     id: 'pro',
-    name: 'Pro',
-    description: 'Para negocios en crecimiento',
     icon: Rocket,
     color: 'from-[#e97a1d] to-[#e97a1d]',
     popular: false,
-    badge: null,
     badgePrueba: true,
-    cta: 'Comenzar prueba gratis',
-    features: [
-      { text: '3 sucursales', included: true },
-      { text: 'Órdenes ilimitadas', included: true },
-      { text: 'Control de cocina en tiempo real', included: true },
-      { text: 'Reportes y métricas avanzados', included: true },
-      { text: '30 usuarios', included: true },
-      { text: 'Detección de irregularidades', included: true },
-    ],
-    note: 'Todo lo de Plus + herramientas avanzadas',
+    featureCount: 6,
   },
   {
     id: 'enterprise',
-    name: 'Enterprise',
-    description: 'Solución personalizada',
     // Precio a medida: se cotiza con ventas, no se compra en línea.
     cotizacion: true,
     icon: Crown,
     color: 'from-[#e95730] to-[#e95730]',
     popular: false,
-    badge: null,
     badgePrueba: false,
-    cta: 'Contactar Ventas',
-    features: [
-      { text: 'Sucursales ilimitadas', included: true },
-      { text: 'Todo ilimitado', included: true },
-      { text: 'Sistema con disponibilidad garantizada', included: true },
-      { text: 'Soporte 24/7 dedicado', included: true },
-      { text: 'Te dejamos listo para operar', included: true },
-      { text: 'Servidor dedicado', included: true },
-      { text: 'Conexión con tus sistemas', included: true },
-    ],
-    note: 'Para cadenas y franquicias',
+    featureCount: 7,
   },
-]
+] as const
 
-const trustElements = [
-  { icon: Shield, text: 'Sin tarjeta para trial' },
-  { icon: Clock, text: 'Cancela cuando quieras' },
-  { icon: Zap, text: 'Configuración en 24h' },
-  { icon: Gift, text: 'Migración gratis' },
-]
+const trustDefs = [
+  { icon: Shield, key: 'trust1' },
+  { icon: Clock, key: 'trust2' },
+  { icon: Zap, key: 'trust3' },
+  { icon: Gift, key: 'trust4' },
+] as const
 
 export default function PricingPLG() {
+  const t = useTranslations('home.pricing')
   const { openModal } = useAuthModal()
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('annual')
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null)
@@ -187,7 +151,7 @@ export default function PricingPLG() {
     return billingCycle === 'annual' ? plan.ciclos.anual : plan.ciclos.mensual
   }
 
-  const esCotizacion = (plan: (typeof plans)[number]) =>
+  const esCotizacion = (plan: (typeof planDefs)[number]) =>
     'cotizacion' in plan && Boolean(plan.cotizacion)
 
   const cicloDisponible = (planId: string) => Boolean(cicloCatalogo(planId)?.disponible)
@@ -218,7 +182,7 @@ export default function PricingPLG() {
     return () => observer.disconnect()
   }, [])
 
-  const getPrice = (plan: (typeof plans)[number]) => {
+  const getPrice = (plan: (typeof planDefs)[number]) => {
     if (esCotizacion(plan)) return 'Custom'
     if (cargandoCatalogo) return '...'
     if (catalogoError) return 'No disponible'
@@ -232,7 +196,7 @@ export default function PricingPLG() {
     return formatearPrecio(Math.round(equivalente), catalogoMoneda)
   }
 
-  const getSavings = (plan: (typeof plans)[number]) => {
+  const getSavings = (plan: (typeof planDefs)[number]) => {
     const planCat = planCatalogo(plan.id)
     if (!planCat) return 0
     return Math.max(0, Math.round(planCat.ciclos.mensual.precio * 12 - planCat.ciclos.anual.precio))
@@ -246,8 +210,8 @@ export default function PricingPLG() {
     return `${dias} DÍAS GRATIS`
   }
 
-  const badgeDelPlan = (plan: (typeof plans)[number]): string | null =>
-    plan.badgePrueba ? badgePruebaDe(plan.id) : plan.badge
+  const badgeDelPlan = (plan: (typeof planDefs)[number]): string | null =>
+    plan.badgePrueba ? badgePruebaDe(plan.id) : t(`${plan.id}.badge`)
 
   // Ahorro del ciclo anual según el catálogo (no un 20% escrito a mano). Solo cuenta
   // si ambos precios están disponibles; el chip de la cabecera usa el menor de los
@@ -263,7 +227,7 @@ export default function PricingPLG() {
   }
 
   const ahorroAnual = (): number | null => {
-    const porcentajes = plans
+    const porcentajes = planDefs
       .map((plan) => porcentajeAhorro(plan.id))
       .filter((porcentaje): porcentaje is number => porcentaje !== null)
     if (porcentajes.length === 0) return null
@@ -279,7 +243,7 @@ export default function PricingPLG() {
     return ciclo.disponible ? ciclo.precio : null
   }
 
-  const mostrarPeriodo = (plan: (typeof plans)[number]) => {
+  const mostrarPeriodo = (plan: (typeof planDefs)[number]) => {
     if (esCotizacion(plan)) return false
     const monto = precioMostrable(plan.id)
     return monto !== null && monto > 0
@@ -299,11 +263,11 @@ export default function PricingPLG() {
   }
 
   const handlePlanHover = (planId: string) => {
-    const plan = plans.find((p) => p.id === planId)
+    const plan = planDefs.find((p) => p.id === planId)
     const precio = precioCiclo(planId)
     if (plan && precio) {
       trackCBQViewContent({
-        contentName: `Plan ${plan.name}`,
+        contentName: `Plan ${t(`${plan.id}.name`)}`,
         contentCategory: 'Pricing Plan PLG',
         contentType: 'product',
         value: precio,
@@ -319,7 +283,7 @@ export default function PricingPLG() {
   }
 
   const handlePlanClick = async (planId: string) => {
-    const plan = plans.find((p) => p.id === planId)
+    const plan = planDefs.find((p) => p.id === planId)
     if (!plan) return
 
     // Free plan → Demo
@@ -366,12 +330,12 @@ export default function PricingPLG() {
       }
 
       trackCBQStartTrial({
-        contentName: `Plan ${plan.name} Trial PLG`,
+        contentName: `Plan ${t(`${plan.id}.name`)} Trial PLG`,
         predictedLtv: 4188,
       })
 
       trackCBQInitiateCheckout({
-        contentName: `Plan ${plan.name}`,
+        contentName: `Plan ${t(`${plan.id}.name`)}`,
         value: finalPrice,
         contentIds: [planId],
         numItems: 1,
@@ -387,7 +351,7 @@ export default function PricingPLG() {
     const planId = planPendiente
     if (!planId) return
 
-    const plan = plans.find((p) => p.id === planId)
+    const plan = planDefs.find((p) => p.id === planId)
     const finalPrice = precioCiclo(planId) || 0
 
     setCreandoSesion(true)
@@ -396,7 +360,7 @@ export default function PricingPLG() {
     setCorreoComprador(correo)
 
     trackCBQAddPaymentInfo({
-      contentName: `Plan ${plan?.name || planId} Checkout PLG`,
+      contentName: `Plan ${(plan && t(`${plan.id}.name`)) || planId} Checkout PLG`,
       value: finalPrice,
     })
 
@@ -436,13 +400,13 @@ export default function PricingPLG() {
           className="text-center mb-12"
         >
           <span className="inline-block px-4 py-2 bg-[#eaf6ee] text-[#4d9863] rounded-full text-sm font-semibold mb-4">
-            Prueba gratis de 14 días
+            {t('badge')}
           </span>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
-            Prueba <span className="gradient-text">sin compromiso</span>
+            {t('titleLead')} <span className="gradient-text">{t('titleHighlight')}</span>
           </h2>
           <p className="text-lg text-neutral-600 max-w-2xl mx-auto mb-8">
-            Disfruta 14 días con todas las funciones. Al finalizar la prueba, puedes seguir en el plan Free sin costo.
+            {t('subtitle')}
           </p>
 
           {/* Billing Toggle */}
@@ -487,7 +451,7 @@ export default function PricingPLG() {
 
         {/* Pricing Cards */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {plans.map((plan, index) => {
+          {planDefs.map((plan, index) => {
             const Icon = plan.icon
             const badge = badgeDelPlan(plan)
             return (
@@ -525,8 +489,8 @@ export default function PricingPLG() {
                       <Icon className="w-5 h-5 text-white" />
                     </div>
                     <div>
-                      <h3 className="text-lg font-bold text-neutral-900">{plan.name}</h3>
-                      <p className="text-xs text-neutral-500">{plan.description}</p>
+                      <h3 className="text-lg font-bold text-neutral-900">{t(`${plan.id}.name`)}</h3>
+                      <p className="text-xs text-neutral-500">{t(`${plan.id}.description`)}</p>
                     </div>
                   </div>
 
@@ -550,9 +514,9 @@ export default function PricingPLG() {
 
                   {/* Features */}
                   <ul className="space-y-2 mb-6 flex-1">
-                    {plan.features.map((feature, idx) => (
+                    {Array.from({ length: plan.featureCount }, (_, idx) => (
                       <li key={idx} className="flex items-start gap-2">
-                        {feature.included ? (
+                        {INCLUDED[plan.id]?.includes(idx) ?? false ? (
                           <Check className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
                         ) : (
                           <X className="w-4 h-4 text-neutral-300 flex-shrink-0 mt-0.5" />
@@ -560,10 +524,10 @@ export default function PricingPLG() {
                         <span
                           className={cn(
                             'text-sm',
-                            feature.included ? 'text-neutral-700' : 'text-neutral-400'
+                            (INCLUDED[plan.id]?.includes(idx) ?? false) ? 'text-neutral-700' : 'text-neutral-400'
                           )}
                         >
-                          {feature.text}
+                          {t(`${plan.id}.feature${idx + 1}`)}
                         </span>
                       </li>
                     ))}
@@ -592,15 +556,15 @@ export default function PricingPLG() {
                         onClick={(e) => { e.preventDefault(); handlePlanClick(plan.id); }}
                         {...(plan.id === 'enterprise' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                       >
-                        {plan.cta}
+                        {t(`${plan.id}.cta`)}
                         <ArrowRight className="ml-2 w-4 h-4" />
                       </a>
                     </Button>
                   )}
 
                   {/* Note */}
-                  {plan.note && (
-                    <p className="text-xs text-neutral-500 text-center mt-3">{plan.note}</p>
+                  {t.has(`${plan.id}.note`) && (
+                    <p className="text-xs text-neutral-500 text-center mt-3">{t(`${plan.id}.note`)}</p>
                   )}
                 </div>
               </motion.div>
@@ -616,12 +580,12 @@ export default function PricingPLG() {
           transition={{ delay: 0.5 }}
           className="flex flex-wrap justify-center items-center gap-6 md:gap-10"
         >
-          {trustElements.map((element, index) => {
+          {trustDefs.map((element, index) => {
             const Icon = element.icon
             return (
               <div key={index} className="flex items-center gap-2 text-neutral-600">
                 <Icon className="w-5 h-5 text-[#4d9863]" />
-                <span className="text-sm font-medium">{element.text}</span>
+                <span className="text-sm font-medium">{t(element.key)}</span>
               </div>
             )
           })}
@@ -636,9 +600,9 @@ export default function PricingPLG() {
           className="mt-12 max-w-2xl mx-auto"
         >
           <div className="bg-neutral-50 rounded-xl p-6 text-center">
-            <h4 className="font-semibold text-neutral-900 mb-2">¿Qué pasa después de la prueba?</h4>
+            <h4 className="font-semibold text-neutral-900 mb-2">{t('afterTitle')}</h4>
             <p className="text-neutral-600 text-sm">
-              Al finalizar los 14 días, tu cuenta continúa en el plan Free sin costo. Puedes cambiar a Plus o Pro en cualquier momento.
+              {t('afterText')}
             </p>
           </div>
         </motion.div>
@@ -646,7 +610,7 @@ export default function PricingPLG() {
 
       <CheckoutEmailModal
         abierto={planPendiente !== null}
-        planNombre={plans.find((plan) => plan.id === planPendiente)?.name || 'Plus'}
+        planNombre={(planPendiente && t(`${planPendiente}.name`)) || t('plus.name')}
         cargando={creandoSesion}
         error={errorCheckout}
         correoInicial={correoComprador}

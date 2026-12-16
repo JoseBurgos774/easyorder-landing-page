@@ -22,8 +22,10 @@ Allow: /
 Crawl-delay: 1
 
 # Sitemap locations
+# Un solo sitemap cubre los dos mercados (easyorder.mx en es-MX y
+# easyorder.app en en), con el hreflang cruzado en cada URL.
 Sitemap: https://easyorder.mx/sitemap.xml
-Sitemap: https://easyorder.mx/sitemap-0.xml
+Sitemap: https://easyorder.app/sitemap.xml
 
 # Allow social media crawlers
 User-agent: facebookexternalhit

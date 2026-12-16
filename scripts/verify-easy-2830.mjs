@@ -31,7 +31,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-const PRECIOS = 'src/app/precios/page.tsx'
+// La landing vive bajo [locale] desde el i18n (next-intl, localePrefix "never").
+const PRECIOS = 'src/app/[locale]/precios/page.tsx'
 const POST_PAGO = 'src/lib/postPago.ts'
 const STRIPE = 'src/lib/stripe.ts'
 const FORMULARIO = 'src/components/verify/verify-email-form.tsx'

@@ -1,4 +1,6 @@
-"use client";
+"use client"
+
+import { useTranslations } from "next-intl";
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -7,6 +9,8 @@ import { MailCheck, Clock, MailWarning } from "lucide-react";
 const AUTH_URL = process.env.NEXT_PUBLIC_AUTH_SERVICE_URL;
 
 export default function ResendVerificationPage() {
+  const t = useTranslations('resendVerification')
+
   const params = useSearchParams();
   const token = params.get("token");
   const emailParam = params.get("email") || params.get("correo");
@@ -22,7 +26,7 @@ export default function ResendVerificationPage() {
     const run = async () => {
       if (!AUTH_URL) {
         setStatus("error");
-        setMessage("No está configurada la URL del servicio de autenticación.");
+        setMessage(t("authUrl"));
         return;
       }
 
@@ -44,7 +48,7 @@ export default function ResendVerificationPage() {
               // Token aún válido: no reenviamos, invitamos a verificar directamente
               setStatus("idle");
               setMessage(
-                "Tu enlace/código todavía es válido. Puedes verificar ahora."
+                t("stillValid")
               );
               return;
             }
@@ -60,12 +64,12 @@ export default function ResendVerificationPage() {
           const resendData = await resendResp.json().catch(() => ({}));
           if (!resendResp.ok) {
             throw new Error(
-              resendData?.mensaje || "No fue posible reenviar el código."
+              resendData?.mensaje || t("resendFailed")
             );
           }
           setStatus("success");
           setMessage(
-            "Te enviamos un nuevo correo de verificación. Revisa tu bandeja de entrada."
+            t("resentOk")
           );
           return;
         }
@@ -82,25 +86,25 @@ export default function ResendVerificationPage() {
           const resendData = await resendResp.json().catch(() => ({}));
           if (!resendResp.ok) {
             throw new Error(
-              resendData?.mensaje || "No fue posible reenviar el código."
+              resendData?.mensaje || t("resendFailed")
             );
           }
           setEmail(correo);
           setStatus("success");
           setMessage(
-            "Te enviamos un nuevo correo de verificación. Revisa tu bandeja de entrada."
+            t("resentOk")
           );
           return;
         }
 
         // Ni token ni correo: pedimos el correo para continuar manualmente.
         setStatus("idle");
-        setMessage("Ingresa tu correo para reenviar el código de verificación.");
+        setMessage(t("enterEmail"));
       } catch (err) {
         const msg =
           err instanceof Error
             ? err.message
-            : "Ocurrió un error inesperado.";
+            : t("unexpectedError");
         setStatus("error");
         setMessage(msg);
       }
@@ -113,7 +117,7 @@ export default function ResendVerificationPage() {
     e.preventDefault();
     if (!AUTH_URL) {
       setStatus("error");
-      setMessage("No está configurada la URL del servicio de autenticación.");
+      setMessage(t("authUrl"));
       return;
     }
     if (!email) {
@@ -134,13 +138,13 @@ export default function ResendVerificationPage() {
         throw new Error(data?.mensaje || "No fue posible reenviar el código.");
       setStatus("success");
       setMessage(
-        "Te enviamos un nuevo correo de verificación. Revisa tu bandeja de entrada."
+        t("resentOk")
       );
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
-          : "Ocurrió un error al reenviar.";
+          : t("resendError");
       setStatus("error");
       setMessage(msg);
     }
@@ -161,21 +165,19 @@ export default function ResendVerificationPage() {
               )}
             </div>
             <h1 className="text-3xl leading-tight font-bold text-gray-900 mb-2">
-              {status === "success" ? "Correo reenviado" : "Reenviar verificación"}
+              {status === "success" ? t("successTitle") : t("resendTitle")}
             </h1>
             {typeof restante === "number" && restante > 0 && (
               <p className="text-gray-600 text-sm flex items-center justify-center gap-2">
                 <Clock className="w-4 h-4" />
-                Tu código actual todavía es válido por{" "}
-                {Math.floor(restante / 60)}:
-                {(restante % 60).toString().padStart(2, "0")} min. Puedes usarlo en
+                {t("stillValidFor", { time: `${Math.floor(restante / 60)}:${(restante % 60).toString().padStart(2, "0")}` })}
                 <a
                   className="text-orange-600 font-semibold ml-1"
                   href={`/verify-email${
                     token ? `?token=${encodeURIComponent(token)}` : ""
                   }`}
                 >
-                  verificar correo
+                  {t('verifyEmailLink')}
                 </a>
               </p>
             )}
@@ -203,14 +205,14 @@ export default function ResendVerificationPage() {
                   htmlFor="email"
                   className="block text-sm font-semibold text-gray-900"
                 >
-                  Correo electrónico
+                  {t('emailLabel')}
                 </label>
                 <input
                   id="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="tu@correo.com"
+                  placeholder={t("emailPlaceholder")}
                   className="w-full h-12 px-4 border border-gray-200 rounded-xl text-base placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
                   disabled={isBusy}
                   autoComplete="email"
@@ -221,7 +223,7 @@ export default function ResendVerificationPage() {
                 disabled={isBusy || !email}
                 className="w-full h-12 px-4 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-colors"
               >
-                {isBusy ? "Enviando…" : "Reenviar código"}
+                {isBusy ? t("sending") : t("resendCode")}
               </button>
             </form>
           )}
