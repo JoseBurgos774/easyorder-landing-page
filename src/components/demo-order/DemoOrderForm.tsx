@@ -5,6 +5,7 @@ import { Building2, Phone, UtensilsCrossed } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import * as z from 'zod'
+import { FEATURES } from '@/config/featureFlags'
 import DemoOrderWidget from './DemoOrderWidget'
 
 // Mismo enum que order-demo-requests.validators.js en easyorder-demo-form-service.
@@ -75,7 +76,7 @@ export default function DemoOrderForm() {
     }
   }
 
-  if (session) {
+  if (session && FEATURES.asistenteIa) {
     return (
       <DemoOrderWidget
         businessName={session.businessName}
@@ -87,14 +88,46 @@ export default function DemoOrderForm() {
     )
   }
 
+  if (session) {
+    return (
+      <section id="demo-pedido" className="section-padding bg-gradient-dark text-white">
+        <div className="container-custom">
+          <div className="max-w-xl mx-auto">
+            <div
+              className="bg-white/10 backdrop-blur-sm rounded-3xl p-8 text-center space-y-4"
+              role="status"
+            >
+              <h2 className="text-3xl font-bold">Recibimos tus datos</h2>
+              <p className="text-lg text-neutral-100/80">
+                Gracias, {session.businessName}. Nuestro equipo te contactará al {session.phone}{' '}
+                para mostrarte la demo a mano y resolver tus dudas.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSession(null)}
+                className="w-full py-3 px-4 bg-gradient-primary hover:opacity-90 text-white font-semibold rounded-lg transition-all"
+              >
+                Enviar otra solicitud
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section id="demo-pedido" className="section-padding bg-gradient-dark text-white">
       <div className="container-custom">
         <div className="max-w-xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-4xl font-bold mb-4">Prueba un Pedido en Vivo</h2>
+            <h2 className="text-4xl font-bold mb-4">
+              {FEATURES.asistenteIa ? 'Prueba un Pedido en Vivo' : 'Agenda una demostración'}
+            </h2>
             <p className="text-lg text-neutral-100/80">
-              Dinos tu negocio y habla ahora mismo con nuestro agente de voz, como si fuera tu propio restaurante.
+              {FEATURES.asistenteIa
+                ? 'Dinos tu negocio y habla ahora mismo con nuestro agente de voz, como si fuera tu propio restaurante.'
+                : 'Dinos tu negocio y nuestro equipo te contactará para mostrarte easy order a mano.'}
             </p>
           </div>
 
@@ -179,7 +212,11 @@ export default function DemoOrderForm() {
               disabled={isSubmitting}
               className="w-full py-3 px-4 bg-gradient-primary hover:opacity-90 text-white font-semibold rounded-lg transition-all disabled:opacity-60"
             >
-              {isSubmitting ? 'Conectando...' : 'Hablar con el agente ahora'}
+              {isSubmitting
+                ? 'Conectando...'
+                : FEATURES.asistenteIa
+                  ? 'Hablar con el agente ahora'
+                  : 'Quiero que me contacten'}
             </button>
           </form>
         </div>
