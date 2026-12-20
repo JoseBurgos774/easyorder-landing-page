@@ -8,7 +8,8 @@ name: Deploy to Railway (dev)
 # Gitea solo lee workflows de `.gitea/workflows/` (los de `.github/workflows/`
 # los ignora), por eso este archivo vive aqui y no en `.github`.
 on:
-  push:
+  # desactivado 2026-12-20 E10-T02: desplegaba en Railway (migracion a easyorder-vps)
+  # push:
     branches:
       - dev
   # Permite re-desplegar a mano desde la pestana Actions sin tocar la rama.
