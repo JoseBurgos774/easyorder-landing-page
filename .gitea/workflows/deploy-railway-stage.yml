@@ -21,7 +21,8 @@ name: Deploy to Railway (stage)
 #   RAILWAY_SERVICE       nombre o ID del servicio en Railway (opcional; default
 #                         easyorder-landing-page-stage)
 on:
-  push:
+  # desactivado 2026-12-20 E10-T02: desplegaba en Railway (migracion a easyorder-vps)
+  # push:
     branches:
       - stage
   # Permite re-desplegar a mano desde la pestana Actions sin tocar la rama.
