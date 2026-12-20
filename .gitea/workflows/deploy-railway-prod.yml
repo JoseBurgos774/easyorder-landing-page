@@ -17,7 +17,8 @@ name: Deploy to Railway (produccion)
 #                        por un nombre adivinado. Sugerido: easyorder-landing-page
 # Mientras falte el token o la variable, el job falla con ::error:: a proposito.
 on:
-  push:
+  # desactivado 2026-12-20 E10-T02: desplegaba en Railway (migracion a easyorder-vps)
+  # push:
     branches:
       - main
   workflow_dispatch:
