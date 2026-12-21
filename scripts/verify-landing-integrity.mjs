@@ -172,6 +172,11 @@ const FORBIDDEN_UNSOURCED_NUMBERS = [
   { label: '"50+" restaurantes', re: /\b50\s*\++\s+restaurantes/i },
   { label: 'logos de restaurantes como prueba social', re: /\/restaurantes\// },
   { label: 'aggregateRating inventado en JSON-LD', re: /\baggregateRating\b/ },
+  // La barra de stats del hero (cierre promedio, comisiones ocultas, trial
+  // gratis) se retiro: son cifras de promesa comercial sin medicion. Solo se
+  // prohibe la etiqueta que delataba esa barra: "comisiones ocultas" y "trial
+  // gratis" son copy de producto legitimo y viven en otras paginas.
+  { label: 'barra de stats del hero (cierre promedio)', re: /Cierre promedio|Average close/ },
 ]
 
 // /proximamente ya no debe enlazarse desde el sitio: el redirect de
