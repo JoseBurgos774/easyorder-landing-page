@@ -48,7 +48,7 @@ El agente debe hablar en el idioma del cliente. Cada tipo de restaurante tiene d
 
 | Dolor | Frase que diria el dueno | Frase del agente |
 |-------|--------------------------|-----------------|
-| Merma de producto perecedero | "Tiro marisco cada semana" | "Restaurantes como el tuyo redujeron merma un 68% con control de inventario" |
+| Merma de producto perecedero | "Tiro marisco cada semana" | "Con control de inventario recibes alertas cuando algo esta bajo, antes de que se acabe" |
 | Picos de fin de semana | "Viernes y sabado es un caos total" | "En los picos es donde mas pedidos se pierden. EasyOrder los captura todos" |
 | Inventario descontrolado | "No se cuanto camaron me queda hasta que voy a ver" | "Recibes alertas cuando algo esta bajo, antes de que se acabe" |
 | Rotacion de mesas lenta | "Las mesas tardan mucho en liberar" | "Tus clientes piden la cuenta desde su celular, la mesa gira mas rapido" |

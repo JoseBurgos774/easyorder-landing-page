@@ -26,9 +26,9 @@ Despues de cada llamada, el agente debe registrar:
 
 | Campo | Descripcion | Ejemplo |
 |-------|-------------|---------|
-| **Nombre del contacto** | Nombre de la persona con quien hablaste | "Roberto Sanchez" |
+| **Nombre del contacto** | Nombre de la persona con quien hablaste | "Juan" |
 | **Rol** | Dueno, gerente, chef, cajero, otro | "Dueno" |
-| **Nombre del restaurante** | Nombre del negocio | "Mariscos El Puerto" |
+| **Nombre del restaurante** | Nombre del negocio | "Nombre del negocio" |
 | **Tipo de restaurante** | Taqueria, fonda, marisqueria, etc. | "Marisqueria" |
 | **Ciudad / Zona** | Ubicacion | "Mazatlan" |
 | **Clasificacion** | Caliente / Tibio / Frio / Descartado | "Caliente" |
@@ -55,31 +55,31 @@ Resultado: [Que paso en la llamada]
 Siguiente paso: [Que hacer y cuando]
 ```
 
-### Ejemplo real — Contacto Caliente
+### Ejemplo — Contacto Caliente
 
 ```
- CALIENTE - Marisqueria - Mazatlan
-Contacto: Roberto Sanchez (Dueno)
-Restaurante: Mariscos El Puerto
-Dolor: Pierde marisco cada semana por falta de control. Inventario en Excel.
+ CALIENTE - Marisqueria - [ciudad]
+Contacto: [nombre] (Dueno)
+Restaurante: [nombre del negocio]
+Dolor: Pierde producto cada semana por falta de control. Inventario en Excel.
 Objecion: Pregunto si las apps no fallan.
 Resultado: Escucho completo. Pidio info. Interesado en control de inventario.
-Siguiente paso: Envie resumen por WhatsApp. Llamar viernes 21/03 11am.
+Siguiente paso: Envie resumen por WhatsApp. Llamar [dia] [hora].
 ```
 
-### Ejemplo real — Contacto Tibio
+### Ejemplo — Contacto Tibio
 
 ```
- TIBIO - Fonda - Guadalajara
-Contacto: Maria (Gerente)
-Restaurante: Fonda Dona Mary
+ TIBIO - Fonda - [ciudad]
+Contacto: [nombre] (Gerente)
+Restaurante: [nombre del negocio]
 Dolor: No expreso dolor directo, pero dijo "todo es manual".
 Objecion: "Mandame info y ya veo".
 Resultado: Escucho pero sin entusiasmo. Dijo que el dueno es su esposo.
-Siguiente paso: Envie resumen por WhatsApp. Follow-up miercoles 26/03. Pedir contacto del esposo.
+Siguiente paso: Envie resumen por WhatsApp. Follow-up [dia] [hora]. Pedir contacto del esposo.
 ```
 
-### Ejemplo real — Contacto Frio
+### Ejemplo — Contacto Frio
 
 ```
  FRIO - Taqueria - CDMX

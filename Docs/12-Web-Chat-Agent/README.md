@@ -39,7 +39,7 @@ Informacion para resolver dudas y generar confianza.
 | Documento | Descripcion |
 |-----------|-------------|
 | [Preguntas Frecuentes](02-Comercial/Preguntas-Frecuentes.md) | Top 20 preguntas que haria un visitante web |
-| [Casos de Exito](02-Comercial/Casos-de-Exito.md) | Historias reales con metricas de restaurantes usando EasyOrder |
+| [Casos de Exito](02-Comercial/Casos-de-Exito.md) | Por que no hay casos verificables y que si se puede responder |
 | [Garantias y Confianza](02-Comercial/Garantias-y-Confianza.md) | Sin tarjeta, cancela cuando quieras, datos seguros, empresa mexicana |
 
 ---

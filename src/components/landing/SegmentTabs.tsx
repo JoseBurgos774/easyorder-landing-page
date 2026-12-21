@@ -27,7 +27,6 @@ const segmentDefs = [
     customIcon: 'icon-qr' as SvgIconId,
     iconBg: '#e95730',
     benefitIcons: [Zap, Clock, CheckCircle],
-    stats: { orders: '150+', time: '8 min', happy: '98%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/MENU%CC%81+INTERACTIVO+LP+CS.mp4',
   },
   {
@@ -36,7 +35,6 @@ const segmentDefs = [
     customIcon: 'icon-menu' as SvgIconId,
     iconBg: '#e97a1d',
     benefitIcons: [Utensils, CheckCircle, Clock],
-    stats: { orders: '80+', time: '10 min', happy: '97%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ACTUALIZA+EL+MENU%CC%81+LP+CS.mp4',
   },
   {
@@ -45,7 +43,6 @@ const segmentDefs = [
     customIcon: 'icon-inventory' as SvgIconId,
     iconBg: '#ffc107',
     benefitIcons: [CheckCircle, Clock, Zap],
-    stats: { orders: '60+', time: '12 min', happy: '96%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/INSUMOS+LP+CS.mp4',
   },
   {
@@ -54,7 +51,6 @@ const segmentDefs = [
     customIcon: 'icon-tables' as SvgIconId,
     iconBg: '#4d9863',
     benefitIcons: [Utensils, CheckCircle, Clock],
-    stats: { orders: '100+', time: '9 min', happy: '99%' },
     video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ASIGNACIO%CC%81N+DE+MESAS+LP+CS.mp4',
   },
 ]
@@ -71,7 +67,6 @@ export default function SegmentTabs() {
     badge: t(`${currentDef.id}.badge`),
     tagline: t(`${currentDef.id}.tagline`),
     description: t(`${currentDef.id}.description`),
-    testimonial: t(`${currentDef.id}.testimonial`),
     benefits: currentDef.benefitIcons.map((icon, i) => ({
       icon,
       text: t(`${currentDef.id}.benefit${i + 1}`),
@@ -269,21 +264,6 @@ export default function SegmentTabs() {
                     </div>
                   )
                 })}
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 md:gap-4 mb-6 md:mb-8">
-                <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
-                  <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.orders}</p>
-                  <p className="text-xs text-neutral-500">{t('statOrders')}</p>
-                </div>
-                <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
-                  <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.time}</p>
-                  <p className="text-xs text-neutral-500">{t('statClose')}</p>
-                </div>
-                <div className="bg-neutral-50 rounded-xl p-3 md:p-4 text-center">
-                  <p className="text-xl md:text-2xl font-bold gradient-text">{currentSegment.stats.happy}</p>
-                  <p className="text-xs text-neutral-500">{t('statHappy')}</p>
-                </div>
               </div>
 
               <Button asChild size="lg" className="group w-full sm:w-auto">
