@@ -14,18 +14,14 @@ import {
   CheckCircle,
   Clock,
   Sparkles,
-  Star,
   TrendingUp,
 } from 'lucide-react'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
 const stats = [
-  { value: '500+', label: 'Restaurantes activos' },
   { value: '0%', label: 'Comisiones ocultas' },
   { value: '24h', label: 'Setup completo' },
-  { value: '4.9/5', label: 'Calificación promedio' },
 ]
 
 const features = [
@@ -171,31 +167,6 @@ export default function Hero() {
               </Button>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="flex items-center gap-6">
-              <div className="flex -space-x-2">
-                {[
-                  { name: 'Lilou', src: '/restaurantes/Lilou.png' },
-                  { name: 'San Lucero', src: '/restaurantes/San Lucero.jpg' },
-                  { name: 'Taberna del León', src: '/restaurantes/Taberna del Leon.png' },
-                  { name: 'Trastevere', src: '/restaurantes/Trastevere.png' },
-                  { name: 'Yoru', src: '/restaurantes/Yoru.jpg' },
-                ].map((restaurant, i) => (
-                  <div key={i} className="w-10 h-10 rounded-full border-2 border-white overflow-hidden bg-white shadow-sm">
-                    <Image src={restaurant.src} alt={restaurant.name} width={40} height={40} className="w-full h-full object-cover" />
-                  </div>
-                ))}
-              </div>
-              <div>
-                <div className="flex items-center gap-1 mb-1">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star key={i} className="w-4 h-4 fill-primary-yellow text-primary-yellow" />
-                  ))}
-                </div>
-                <p className="text-sm text-neutral-600">
-                  <span className="font-semibold">500+</span> restaurantes confían en nosotros
-                </p>
-              </div>
-            </motion.div>
           </motion.div>
 
           {/* Right Content - Phone Mockup (video full dentro, sin borde rojo) */}
