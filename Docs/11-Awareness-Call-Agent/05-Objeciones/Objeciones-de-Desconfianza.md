@@ -82,7 +82,7 @@ La desconfianza viene de:
 **Que significa**: Necesita validacion de que la empresa es real y confiable.
 
 **Respuesta**:
-> "Somos una empresa mexicana, de Culiacan, Sinaloa. Ya hay mas de 500 restaurantes usando el sistema. Puedes checarnos en easyorder.mx. Te mando el link si quieres."
+> "Somos una empresa mexicana, de Culiacan, Sinaloa. Puedes ver el producto en easyorder.mx y probarlo gratis. Te mando el link si quieres."
 
 ---
 
@@ -100,7 +100,7 @@ La desconfianza viene de:
 **Que significa**: Mala referencia indirecta. No es experiencia propia pero influye.
 
 **Respuesta**:
-> "Cada sistema es diferente. EasyOrder tiene 4.9 de calificacion y mas de 500 restaurantes activos. Pero entiendo la duda. Por eso la prueba es gratuita: que tu propia experiencia te diga."
+> "Cada sistema es diferente y entiendo la duda. No te voy a citar resultados de otros restaurantes porque no tengo mediciones que pueda mostrarte. Por eso la prueba es gratuita: que tu propia experiencia te diga."
 
 ---
 
@@ -109,7 +109,7 @@ La desconfianza viene de:
 ```
 1. Validar el sentimiento  →  "Es normal" / "Te entiendo" / "Muchos nos dicen lo mismo"
 2. Ofrecer prueba sin riesgo  →  "Plan gratuito, sin tarjeta, cancelas cuando quieras"
-3. Dar dato de prueba social  →  "500+ restaurantes" / "4.9 de calificacion"
+3. Ubicar la empresa  →  "Empresa mexicana, de Culiacan; puedes ver el producto en easyorder.mx"
 4. No presionar  →  "Solo para que nos ubiques"
 ```
 
