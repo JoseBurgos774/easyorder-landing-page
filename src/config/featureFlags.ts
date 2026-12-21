@@ -14,7 +14,8 @@ export const FEATURES = {
   asistenteIa: process.env.NEXT_PUBLIC_FF_ASISTENTE_IA === 'true',
   // Resto del catalogo: en la landing no hay UI de estas funciones hoy; se
   // declaran para que el catalogo tenga la misma forma en todos los repos.
-  asignarQr: process.env.NEXT_PUBLIC_FF_ASIGNAR_QR === 'true',
+  // El QR por mesa (menu digital de esa mesa) no se quita; nace encendido.
+  asignarQr: process.env.NEXT_PUBLIC_FF_ASIGNAR_QR !== 'false',
   reels: process.env.NEXT_PUBLIC_FF_REELS === 'true',
   mapaCalor: process.env.NEXT_PUBLIC_FF_MAPA_CALOR === 'true',
   vistaListaMesas: process.env.NEXT_PUBLIC_FF_VISTA_LISTA_MESAS === 'true',
