@@ -311,7 +311,11 @@
       "benefit1": "QR para menú digital",
       "benefit2": "Control de pagos",
       "benefit3": "Gestión de stock",
-      "benefit4": "Reportes en tiempo real"
+      "benefit4": "Reportes en tiempo real",
+      "stat2": "Cierre promedio",
+      "stat3": "Comisiones ocultas",
+      "stat4": "Trial gratis",
+      "stat4Value": "14 días"
     },
     "pricing": {
       "badge": "Prueba gratis de 14 días",

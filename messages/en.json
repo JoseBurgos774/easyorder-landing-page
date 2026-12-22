@@ -311,7 +311,11 @@
       "benefit1": "QR digital menu",
       "benefit2": "Payment control",
       "benefit3": "Stock management",
-      "benefit4": "Real-time reports"
+      "benefit4": "Real-time reports",
+      "stat2": "Average close",
+      "stat3": "Hidden fees",
+      "stat4": "Free trial",
+      "stat4Value": "14 days"
     },
     "pricing": {
       "badge": "14-day free trial",

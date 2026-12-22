@@ -12,11 +12,9 @@ de restaurantes del hero. Se retiran ahora, junto con las cuatro citas
 inventadas de `SegmentTabs`, que el trabajo de i18n reintrodujo en los
 diccionarios al salir de una rama anterior al retiro.
 
-- **Hero** (`HeroPLG.tsx`): fuera la barra de stats completa (`500+ restaurantes
-  activos`, `10 min de cierre promedio`, `0% comisiones ocultas` y `14 dias de
-  trial gratis`) y el bloque de prueba social (logos de Lilou, San Lucero,
-  Taberna del Leon, Trastevere, cinco estrellas y "500+ restaurantes cierran el
-  dia").
+- **Hero** (`HeroPLG.tsx`): fuera la cifra `500+` de la barra de stats y el
+  bloque de prueba social (logos de Lilou, San Lucero, Taberna del Leon,
+  Trastevere, cinco estrellas y "500+ restaurantes cierran el dia").
 - **CTA final** (`FinalCTA.tsx`): fuera el bloque de estrellas y "4.9/5 de 500+
   restaurantes"; el badge pasa a describir la prueba gratis, sin cifras.
 - **Segmentos** (`SegmentTabs.tsx`): fuera los tres stats por segmento
@@ -37,19 +35,16 @@ diccionarios al salir de una rama anterior al retiro.
   nombres inventados pasan a marcadores de posicion.
 - **Diccionarios** (`messages/es-MX.json`, `messages/en.json`): fuera las cuatro
   claves `testimonial`, las etiquetas de stats por segmento, `socialProof`,
-  `stat1`, `rating`, la fila de stats de descarga y las claves de la barra del
-  hero (`stat2`, `stat3`, `stat4`, `stat4Value`).
+  `stat1`, `rating` y la fila de stats de descarga.
 - **Guard** (`verify-landing-integrity.mjs`): se suma `FORBIDDEN_UNSOURCED_NUMBERS`
   (`500+`, `4.9/5`, `4.8/5`, `97%`, `10K+`, `50+ restaurantes`, `/restaurantes/`,
-  `aggregateRating`, y la etiqueta "cierre promedio" de la barra retirada) y el
-  escaneo cubre ahora `messages/`, `src/components/capacitacion`,
+  `aggregateRating`) y el escaneo cubre ahora `messages/`, `src/components/capacitacion`,
   `src/content/docs/producto` y los guiones de los agentes.
 
 #### Verificación
 - `npm test` (los tres guards) en verde y `npm run build` completo.
 - Servida la build de produccion, la home, `/capacitacion` y `/descarga` no
-  contienen `500+`, `4.9/5`, `4.8`, `10K+`, los logos de restaurantes ni la
-  barra de stats del hero (`10 min` / `0%` / `14 dias`).
+  contienen `500+`, `4.9/5`, `4.8`, `10K+` ni los logos de restaurantes.
 
 ## [Sin versión] - RETIRO-TESTIMONIOS
 
