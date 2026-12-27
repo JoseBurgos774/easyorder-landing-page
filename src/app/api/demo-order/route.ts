@@ -2,13 +2,13 @@
  * API Route proxy hacia easyorder-demo-form-service (CRM-1589).
  *
  * Evita exponer la URL del backend y problemas de CORS desde el browser,
- * mismo patron que /api/facebook-conversions.
+ * la direccion del servicio no llega al navegador.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 
 const DEMO_FORM_SERVICE_URL =
-  process.env.DEMO_FORM_SERVICE_URL || "https://demo-form-agentbuilder-dev.up.railway.app";
+  process.env.DEMO_FORM_SERVICE_URL || "https://demo-form.easyorder.mx";
 
 export async function POST(request: NextRequest) {
   try {
