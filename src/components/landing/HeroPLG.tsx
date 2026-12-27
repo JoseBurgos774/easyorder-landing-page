@@ -487,7 +487,7 @@ export default function HeroPLG() {
                 <div className="aspect-[4/3] relative bg-[#FFF8E7]">
                   <video
                     ref={videoRef}
-                    src="https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/CORTE+DE+CAJA+LP+CS.mp4"
+                    src="/videos/corte-de-caja-lp-cs.mp4"
                     //poster="/video-poster.jpg"
                     className="w-full h-full object-cover"
                     autoPlay

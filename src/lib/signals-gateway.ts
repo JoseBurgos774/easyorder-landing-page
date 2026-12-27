@@ -1,7 +1,6 @@
-// Signals Gateway Pixel Configuration for EasyOrder.mx
-// Este archivo maneja todos los eventos de Signals Gateway (cbq)
+// Eventos con nombre de las secciones de EasyOrder.mx
 
-import { getSessionId, getUserId } from "./user-session";
+import { trackFBCustomEvent, trackFBEvent } from "./facebook-pixel";
 
 // Tipos de TypeScript para eventos
 export interface SignalsEventParams {
@@ -18,87 +17,21 @@ export interface SignalsEventParams {
   [key: string]: any;
 }
 
-// Extender Window interface para Signals Gateway
-declare global {
-  interface Window {
-    cbq?: (
-      track: "track" | "trackCustom" | "init" | "setHost" | "set",
-      event: string,
-      params?: SignalsEventParams,
-      options?: { eventID?: string }
-    ) => void;
-    _cbq?: any;
-  }
-}
-
 /**
- * Función base para enviar eventos a Signals Gateway
+ * La pasarela de conversiones de AWS (cbq) se retiró el 2026-12-27. Las funciones de
+ * este fichero conservan su nombre y envían por el píxel y la API de conversiones.
  */
 export const trackCBQEvent = (
-  event: string,
+  event: Parameters<typeof trackFBEvent>[0],
   params?: SignalsEventParams,
   eventId?: string
-) => {
-  if (typeof window !== "undefined" && window.cbq) {
-    const userId = getUserId();
-    const sessionId = getSessionId();
+) => trackFBEvent(event, params, eventId, "gateway");
 
-    // IMPORTANTE: NO incluir email/phone aquí para evitar duplicados
-    // Los datos de usuario se envían SOLO en la inicialización del pixel (Advanced Matching)
-    // Esto evita el error de "correos/teléfonos duplicados" en Meta
-    const enhancedParams = {
-      ...params,
-      user_id: userId,
-      session_id: sessionId,
-    };
-
-    const finalEventId = eventId || userId;
-
-    window.cbq("track", event, enhancedParams, { eventID: finalEventId });
-    console.log(
-      "📊 Signals Gateway Event:",
-      event,
-      enhancedParams,
-      "| Event ID:",
-      finalEventId
-    );
-  }
-};
-
-/**
- * Función para eventos personalizados de Signals Gateway
- */
 export const trackCBQCustomEvent = (
   eventName: string,
   params?: SignalsEventParams,
   eventId?: string
-) => {
-  if (typeof window !== "undefined" && window.cbq) {
-    const userId = getUserId();
-    const sessionId = getSessionId();
-
-    // IMPORTANTE: NO incluir email/phone aquí para evitar duplicados
-    // Los datos de usuario se envían SOLO en la inicialización del pixel (Advanced Matching)
-    const enhancedParams = {
-      ...params,
-      user_id: userId,
-      session_id: sessionId,
-    };
-
-    const finalEventId = eventId || userId;
-
-    window.cbq("trackCustom", eventName, enhancedParams, {
-      eventID: finalEventId,
-    });
-    console.log(
-      "📊 Signals Gateway Custom Event:",
-      eventName,
-      enhancedParams,
-      "| Event ID:",
-      finalEventId
-    );
-  }
-};
+) => trackFBCustomEvent(eventName, params, eventId, "gateway");
 
 /**
  * EVENTOS ESTÁNDAR DE SIGNALS GATEWAY

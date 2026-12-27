@@ -120,14 +120,12 @@ async function sendToConversionsAPI(
 
     const result = await response.json();
 
-    if (result.success) {
-      console.log("✅ Evento enviado a Conversions API:", eventName);
-    } else {
-      console.warn("⚠️ Error en Conversions API:", result.error);
+    if (!result.success) {
+      console.warn("⚠️ Conversions API no aceptó el evento:", eventName);
     }
-  } catch (error) {
+  } catch {
     // No bloquear si falla el servidor
-    console.warn("⚠️ No se pudo enviar a Conversions API:", error);
+    console.warn("⚠️ No se pudo enviar a Conversions API");
   }
 }
 
@@ -187,6 +185,28 @@ export const initFacebookPixel = () => {
   }
 };
 
+/** Identificador único de un evento (randomUUID solo existe en páginas HTTPS). */
+export const nuevoEventId = (): string =>
+  typeof crypto !== "undefined" && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+type Canal = "pixel" | "gateway";
+const ultimos = new Map<string, { canal: Canal; momento: number }>();
+
+/**
+ * Muchos componentes anuncian la misma acción dos veces: por aquí y por
+ * signals-gateway.ts, que antes iba a otro destino. Ahora los dos llegan a Meta, así
+ * que el segundo aviso de la misma acción se descarta.
+ */
+const yaAnunciado = (evento: string, canal: Canal): boolean => {
+  const ahora = Date.now();
+  const previo = ultimos.get(evento);
+  if (previo && previo.canal !== canal && ahora - previo.momento < 1000) return true;
+  ultimos.set(evento, { canal, momento: ahora });
+  return false;
+};
+
 /**
  * Rastrear evento estándar de Facebook
  */
@@ -206,11 +226,15 @@ export const trackFBEvent = (
     | "Schedule"
     | "SubmitApplication"
     | "StartTrial"
-    | "Subscribe",
+    | "Subscribe"
+    | "CustomizeProduct"
+    | "ActivateApp",
   params?: FacebookEventParams,
-  eventId?: string
+  eventId?: string,
+  canal: Canal = "pixel"
 ) => {
   if (typeof window !== "undefined" && window.fbq) {
+    if (yaAnunciado(event, canal)) return;
     // Obtener User ID y Session ID para vincular eventos del mismo usuario
     const userId = getUserId();
     const sessionId = getSessionId();
@@ -228,21 +252,12 @@ export const trackFBEvent = (
       // Esto evita el error de "correos/teléfonos duplicados" en Meta
     };
 
-    // Si se proporciona eventId específico, usarlo (para formularios multi-paso)
-    // Si no, usar el userId como eventId para vincular todos los eventos del usuario
-    const finalEventId = eventId || userId;
+    // Un identificador por evento, el mismo en el navegador y en el servidor. El
+    // del usuario no sirve: Meta descarta como repetidos los eventos que lo comparten.
+    const finalEventId = eventId || nuevoEventId();
 
     // @ts-ignore - Facebook Pixel acepta eventID como tercer parámetro
     window.fbq("track", event, enhancedParams, { eventID: finalEventId });
-    console.log(
-      "📊 FB Pixel Event:",
-      event,
-      enhancedParams,
-      "| Event ID:",
-      finalEventId,
-      "| User ID:",
-      userId
-    );
 
     // Enviar también a Conversions API (server-side)
     sendToConversionsAPI(event, finalEventId, enhancedParams, userData).catch(
@@ -259,9 +274,11 @@ export const trackFBEvent = (
 export const trackFBCustomEvent = (
   eventName: string,
   params?: FacebookEventParams,
-  eventId?: string
+  eventId?: string,
+  canal: Canal = "pixel"
 ) => {
   if (typeof window !== "undefined" && window.fbq) {
+    if (yaAnunciado(eventName, canal)) return;
     // Obtener User ID y Session ID para vincular eventos
     const userId = getUserId();
     const sessionId = getSessionId();
@@ -279,22 +296,12 @@ export const trackFBCustomEvent = (
       // Esto evita el error de "correos/teléfonos duplicados" en Meta
     };
 
-    // Usar eventId específico si se proporciona, si no usar userId
-    const finalEventId = eventId || userId;
+    const finalEventId = eventId || nuevoEventId();
 
     // @ts-ignore - Facebook Pixel acepta eventID como tercer parámetro
     window.fbq("trackCustom", eventName, enhancedParams, {
       eventID: finalEventId,
     });
-    console.log(
-      "📊 FB Custom Event:",
-      eventName,
-      enhancedParams,
-      "| Event ID:",
-      finalEventId,
-      "| User ID:",
-      userId
-    );
 
     // Enviar también a Conversions API (server-side)
     sendToConversionsAPI(
