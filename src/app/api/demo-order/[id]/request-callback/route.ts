@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const DEMO_FORM_SERVICE_URL =
-  process.env.DEMO_FORM_SERVICE_URL || "https://demo-form-agentbuilder-dev.up.railway.app";
+  process.env.DEMO_FORM_SERVICE_URL || "https://demo-form.easyorder.mx";
 
 export async function POST(
   request: NextRequest,

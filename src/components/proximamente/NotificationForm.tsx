@@ -26,7 +26,6 @@ export default function NotificationForm() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     // Aquí iría la lógica para enviar los datos
-    console.log('Form submitted:', formData)
     setSubmitted(true)
     setTimeout(() => setSubmitted(false), 5000)
   }
