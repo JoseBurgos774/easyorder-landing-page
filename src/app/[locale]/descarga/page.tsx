@@ -334,26 +334,6 @@ export default function DescargaPage() {
                             </motion.a>
                         </motion.div>
 
-                        {/* Stats row */}
-                        <motion.div
-                            {...fadeUp}
-                            transition={{ duration: 0.6, delay: 0.45 }}
-                            className="flex flex-wrap justify-center items-center gap-12 sm:gap-20"
-                        >
-                            {[
-                                { value: '50+', key: 'statRestaurants' },
-                                { value: '10K+', key: 'statOrders' },
-                                { value: '4.8', key: 'statRating', suffix: '★' },
-                            ].map((stat) => (
-                                <div key={stat.key} className="text-center">
-                                    <div className="text-3xl sm:text-4xl font-black text-neutral-900">
-                                        {stat.value}
-                                        {stat.suffix && <span className="text-primary-orange ml-1">{stat.suffix}</span>}
-                                    </div>
-                                    <div className="text-[10px] text-neutral-400 mt-2 uppercase tracking-[0.2em] font-bold">{t(stat.key)}</div>
-                                </div>
-                            ))}
-                        </motion.div>
                     </div>
                 </section>
 

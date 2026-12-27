@@ -23,7 +23,6 @@ import {
   Clock,
   CreditCard,
   Play,
-  Star,
   QrCode,
   Wallet,
   Package,
@@ -31,7 +30,6 @@ import {
   HelpCircle,
   Loader2,
 } from "lucide-react";
-import Image from "next/image";
 import { useAuthModal } from "@/contexts/AuthModalContext";
 import { useEffect, useRef, useState } from "react";
 import { registerOwnerEmail } from "@/lib/api/auth";
@@ -49,10 +47,10 @@ const benefitDefs = [
   { icon: BarChart3, key: "benefit4" },
 ] as const;
 
-// El VALOR de la cuarta estadistica lleva texto ("14 dias" / "14 days"), asi
-// que sale del diccionario; los otros tres son cifras neutras al idioma.
+// El VALOR de la ultima estadistica lleva texto ("14 dias" / "14 days"), asi
+// que sale del diccionario; las otras dos son cifras neutras al idioma. La
+// cifra "500+ restaurantes activos" se retiro: no hay forma de verificarla.
 const statDefs = [
-  { value: "500+", key: "stat1", valorKey: null },
   { value: "10 min", key: "stat2", valorKey: null },
   { value: "0%", key: "stat3", valorKey: null },
   { value: "", key: "stat4", valorKey: "stat4Value" },
@@ -409,51 +407,6 @@ export default function HeroPLG() {
                 );
               })}
             </motion.div>
-            {/* Social Proof */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7 }}
-              className="flex items-center gap-6"
-            >
-              <div className="flex -space-x-2">
-                {[
-                  { name: "Lilou", src: "/restaurantes/Lilou.png" },
-                  { name: "San Lucero", src: "/restaurantes/San Lucero.jpg" },
-                  {
-                    name: "Taberna del León",
-                    src: "/restaurantes/Taberna del Leon.png",
-                  },
-                  { name: "Trastevere", src: "/restaurantes/Trastevere.png" },
-                ].map((restaurant, i) => (
-                  <div
-                    key={i}
-                    className="w-10 h-10 rounded-full border-2 border-white overflow-hidden bg-white shadow-sm"
-                  >
-                    <Image
-                      src={restaurant.src}
-                      alt={restaurant.name}
-                      width={40}
-                      height={40}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-              <div>
-                <div className="flex items-center gap-1 mb-1">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <Star
-                      key={i}
-                      className="w-4 h-4 fill-primary-yellow text-primary-yellow"
-                    />
-                  ))}
-                </div>
-                <p className="text-sm text-neutral-600">
-                  {t('socialProof')}
-                </p>
-              </div>
-            </motion.div>
           </motion.div>
 
           {/* Right Content - Video/Demo Visual */}
@@ -564,7 +517,7 @@ export default function HeroPLG() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
-          className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 p-8 bg-white rounded-2xl shadow-soft"
+          className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 p-8 bg-white rounded-2xl shadow-soft"
         >
           {statDefs.map((stat, index) => (
             <div key={index} className="text-center">

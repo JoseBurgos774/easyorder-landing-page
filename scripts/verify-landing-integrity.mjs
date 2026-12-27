@@ -105,11 +105,15 @@ const SOCIAL_SCAN_TARGETS = [
   'src/components/landing',
   'src/components/sections',
   'src/components/shared',
-  'Docs/12-Web-Chat-Agent/02-Comercial/Casos-de-Exito.md',
+  'src/components/capacitacion',
+  'src/content/docs/producto',
+  'messages',
+  'Docs/11-Awareness-Call-Agent',
+  'Docs/12-Web-Chat-Agent',
 ]
 
 // El documento del agente es Markdown, que SCAN_EXT no cubre.
-const SOCIAL_SCAN_EXT = new Set([...SCAN_EXT, '.md'])
+const SOCIAL_SCAN_EXT = new Set([...SCAN_EXT, '.md', '.json'])
 
 // Archivos conservados a proposito: contienen el contenido fabricado y su propio
 // nombre, asi que se saltan al escanear. Lo que no se permite es importarlos.
@@ -145,6 +149,29 @@ const FORBIDDEN_SOCIAL_PROOF = [
   { label: 'cita de margen por guisado', re: /cu[aá]nto\s+gano\s+con\s+cada\s+guisado/i },
   { label: 'cita de control de inventario', re: /control\s+de\s+inventario\s+me\s+salv[oó]/i },
   { label: 'cita de pagar en la mesa', re: /aman\s+pagar\s+desde\s+su\s+mesa/i },
+]
+
+// CIFRAS SIN FUENTE — La landing publicaba numeros que no se pueden verificar
+// desde el repo (cuantos restaurantes usan el producto, calificacion promedio,
+// tasa de renovacion, volumen de pedidos). No son cifras de negocio
+// auditables: son afirmaciones comerciales sin respaldo. El guard falla si
+// vuelven al copy visible, a los diccionarios de traduccion o a los guiones de
+// los agentes.
+//
+// No se prohiben las cifras de la propia plataforma (13+ modulos, 50+
+// funciones, 24/7) porque se pueden contar en el codigo, ni los precios.
+// Los logos de restaurantes se prohiben como grupo porque son marcas reales
+// usadas como prueba social: nadie confirmo que sean clientes.
+const FORBIDDEN_UNSOURCED_NUMBERS = [
+  { label: '"500+" restaurantes', re: /\b500\s*\+/ },
+  { label: 'calificacion "4.9/5"', re: /\b4\.9\s*\/\s*5\b/ },
+  { label: 'calificacion "4.8/5"', re: /\b4\.8\s*\/\s*5\b/ },
+  { label: '"4.9 de calificacion"', re: /\b4\.9\s+de\s+calificaci/i },
+  { label: '"97%" de renovacion', re: /\b97\s*%/ },
+  { label: '"10K+" pedidos', re: /\b10\s*K\s*\+/ },
+  { label: '"50+" restaurantes', re: /\b50\s*\++\s+restaurantes/i },
+  { label: 'logos de restaurantes como prueba social', re: /\/restaurantes\// },
+  { label: 'aggregateRating inventado en JSON-LD', re: /\baggregateRating\b/ },
 ]
 
 // /proximamente ya no debe enlazarse desde el sitio: el redirect de
@@ -394,6 +421,11 @@ for (const file of socialFiles) {
     for (const link of FORBIDDEN_ROUTE_LINKS) {
       if (link.re.test(line)) {
         problems.push(`[ruta] ${rel}:${idx + 1} — ${link.label}`)
+      }
+    }
+    for (const cifra of FORBIDDEN_UNSOURCED_NUMBERS) {
+      if (cifra.re.test(line)) {
+        problems.push(`[cifra-sin-fuente] ${rel}:${idx + 1} — ${cifra.label}`)
       }
     }
   })

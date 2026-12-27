@@ -57,7 +57,7 @@ Para visitantes que aun no estan listos.
 |---------|-------|
 | Solo curiosea | "Puedes explorar los planes aqui: easyorder.mx/precios" |
 | Quiere ver como funciona | "En la seccion 'Como Funciona' de la pagina puedes ver el proceso paso a paso." |
-| Quiere ver testimonios | "Mas abajo en la pagina hay historias de restaurantes que ya lo usan." |
+| Quiere ver resultados | "No te voy a citar resultados de otros restaurantes porque no tengo mediciones que pueda mostrarte. Lo que si puedo hacer es dejarte probarlo gratis para que lo midas en tu propio negocio." |
 
 ---
 

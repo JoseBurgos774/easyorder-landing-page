@@ -33,11 +33,11 @@ En chat web las respuestas deben ser aun mas cortas que en telefono. 1-2 oracion
 
 | Objecion | Respuesta |
 |----------|-----------|
-| "No conozco esta empresa" | "Somos una empresa mexicana de Culiacan con 500+ restaurantes activos. Calificacion 4.9/5." |
+| "No conozco esta empresa" | "Somos una empresa mexicana de Culiacan, Sinaloa. Puedes ver el producto en easyorder.mx y probarlo gratis, sin tarjeta." |
 | "Y si no funciona?" | "Lo pruebas gratis. Si no te convence, no pierdes nada." |
 | "Me van a cobrar despues?" | "El plan Free es gratis para siempre. El trial de Plus no requiere tarjeta — al terminar bajas al Free sin costo." |
 | "Mis datos estan seguros?" | "Si. Cifrado SSL, respaldos diarios y cumplimos con la ley de proteccion de datos de Mexico." |
-| "Parece demasiado bueno" | "500+ restaurantes lo usan con 97% de renovacion. Puedes probarlo gratis y confirmar tu mismo." |
+| "Parece demasiado bueno" | "No te voy a citar resultados de otros restaurantes porque no tengo mediciones que pueda mostrarte. Puedes probarlo gratis y confirmar tu mismo." |
 
 ---
 

@@ -2,6 +2,50 @@
 
 Todos los cambios notables en este proyecto serán documentados en este archivo.
 
+## [Sin versión] - RETIRO-CIFRAS-SIN-FUENTE
+
+### 🧹 Retiro de las cifras agregadas sin fuente y las citas que volvieron con el i18n
+
+El retiro anterior dejo anotado como "pendiente de decision de negocio" lo que
+seguia en el aire: `500+ restaurantes`, `4.9/5`, `97% de renovacion` y los logos
+de restaurantes del hero. Se retiran ahora, junto con las cuatro citas
+inventadas de `SegmentTabs`, que el trabajo de i18n reintrodujo en los
+diccionarios al salir de una rama anterior al retiro.
+
+- **Hero** (`HeroPLG.tsx`): fuera la cifra `500+` de la barra de stats y el
+  bloque de prueba social (logos de Lilou, San Lucero, Taberna del Leon,
+  Trastevere, cinco estrellas y "500+ restaurantes cierran el dia").
+- **CTA final** (`FinalCTA.tsx`): fuera el bloque de estrellas y "4.9/5 de 500+
+  restaurantes"; el badge pasa a describir la prueba gratis, sin cifras.
+- **Segmentos** (`SegmentTabs.tsx`): fuera los tres stats por segmento
+  (`150+`, `98%`, `8 min`...), que tampoco tenian fuente.
+- **JSON-LD** (`layout.tsx`): fuera `aggregateRating` (4.9 con 500 votos), que
+  ademas se servia a buscadores como dato estructurado.
+- **Capacitacion**: los cuatro stats pasan a derivarse de `src/data/tutoriales`
+  (`41` tutoriales, `10 horas` de contenido, `4` roles), y se quita la
+  calificacion `4.9/5` de las tarjetas de tutorial.
+- **Descarga** (`/descarga`): fuera la fila de stats (`50+`, `10K+`, `4.8`) y
+  el "mas de 50 restaurantes" del texto de cierre.
+- **Docs producto** (`overview.mdx`): fuera la seccion "Resultados Reales"
+  con porcentajes y la calificacion `4.8/5`.
+- **Guiones de los agentes** (`Docs/11-Awareness-Call-Agent`,
+  `Docs/12-Web-Chat-Agent`): fuera `500+ restaurantes`, `4.9/5`, `97% de
+  renovacion` y los porcentajes de mejora; en su lugar, la instruccion de no
+  citar cifras de clientes y la de ofrecer la prueba gratuita. Los ejemplos con
+  nombres inventados pasan a marcadores de posicion.
+- **Diccionarios** (`messages/es-MX.json`, `messages/en.json`): fuera las cuatro
+  claves `testimonial`, las etiquetas de stats por segmento, `socialProof`,
+  `stat1`, `rating` y la fila de stats de descarga.
+- **Guard** (`verify-landing-integrity.mjs`): se suma `FORBIDDEN_UNSOURCED_NUMBERS`
+  (`500+`, `4.9/5`, `4.8/5`, `97%`, `10K+`, `50+ restaurantes`, `/restaurantes/`,
+  `aggregateRating`) y el escaneo cubre ahora `messages/`, `src/components/capacitacion`,
+  `src/content/docs/producto` y los guiones de los agentes.
+
+#### Verificación
+- `npm test` (los tres guards) en verde y `npm run build` completo.
+- Servida la build de produccion, la home, `/capacitacion` y `/descarga` no
+  contienen `500+`, `4.9/5`, `4.8`, `10K+` ni los logos de restaurantes.
+
 ## [Sin versión] - RETIRO-TESTIMONIOS
 
 ### 🧹 Retiro de los testimonios fabricados y cierre de /proximamente
@@ -55,6 +99,8 @@ correspondian a ningun cliente. Se retiro de las superficies vivas y se dejo
   siguen en el hero, el CTA final, Capacitación y los guiones de venta: no hay forma
   de verificarlas ni de refutarlas desde el repo, y retirarlas es decision de
   negocio. Lo mismo con los stats por segmento (150+ pedidos, 98% satisfaccion).
+  → **Resuelto en RETIRO-CIFRAS-SIN-FUENTE** (ver la entrada de arriba): se
+  decidio retirarlas.
 
 ## [Sin versión] - RETIRO-WHATSAPP-BOT
 

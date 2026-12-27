@@ -4,7 +4,7 @@ import { useProgress } from '@/contexts/ProgressContext'
 import { Tutorial } from '@/data/tutoriales'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
-import { Check, Clock, Play, Star } from 'lucide-react'
+import { Check, Clock, Play } from 'lucide-react'
 
 interface TutorialCardProps {
   tutorial: Tutorial
@@ -102,15 +102,6 @@ export default function TutorialCard({ tutorial, onClick }: TutorialCardProps) {
           ))}
         </div>
 
-        {/* Rating (Placeholder) */}
-        <div className="flex items-center gap-2 pt-3 border-t border-neutral-100">
-          <div className="flex items-center gap-1">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-3 h-3 fill-primary-yellow text-primary-yellow" />
-            ))}
-          </div>
-          <span className="text-xs text-neutral-500">4.9/5</span>
-        </div>
       </div>
     </motion.div>
   )

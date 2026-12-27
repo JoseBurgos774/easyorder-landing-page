@@ -22,6 +22,12 @@
   inutilizados**: su import y su montaje estan comentados en `src/app/page.tsx` y
   `verify-landing-integrity.mjs` falla si alguien los vuelve a importar. No los
   borres ni los vuelvas a montar: son la referencia de lo que no se debe publicar.
+  Tampoco se publican **cifras agregadas sin fuente** (500+ restaurantes, 4.9/5,
+  97% de renovacion, 10K+ pedidos): no se pueden verificar desde el repo.
+  El guard las bloquea junto con los logos de restaurantes usados como prueba
+  social y el `aggregateRating` del JSON-LD. Los guiones de los agentes
+  (`Docs/11-Awareness-Call-Agent`, `Docs/12-Web-Chat-Agent`) dicen explicitamente
+  que no hay cifras que citar.
   `/proximamente` redirige al home y esta fuera del sitemap; los archivos de la
   ruta tambien se conservan.
 - Variables de entorno: convencion Next. `NEXT_PUBLIC_*` para lo que llega al
@@ -89,8 +95,9 @@
   (no hay runner unitario — no inventes Vitest para esto):
   1. `scripts/verify-landing-integrity.mjs` — plataformas no integradas, la
      seccion retirada, el copy de bot, el canal de verificacion (EASY-2754 /
-     EASY-2776), los testimonios retirados (RETIRO-TESTIMONIOS) y los enlaces a
-     `/proximamente`.
+     EASY-2776), los testimonios retirados (RETIRO-TESTIMONIOS), las cifras
+     sin fuente (`FORBIDDEN_UNSOURCED_NUMBERS`) y los enlaces a
+     `/proximamente`. Escanea tambien `messages/` y los guiones de los agentes.
   2. `scripts/verify-brand-consistency.mjs` — la marca se escribe siempre
      "easy order".
   3. `scripts/verify-easy-2830.mjs` — verificacion de cuenta tras el pago:

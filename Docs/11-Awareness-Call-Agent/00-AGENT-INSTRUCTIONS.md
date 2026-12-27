@@ -241,7 +241,7 @@ Consulta `05-Objeciones/Objeciones-de-Precio.md` para detalle completo. Regla: e
 | "No confio en esas cosas" | "Es normal. Por eso hay plan gratuito: lo pruebas sin riesgo, sin tarjeta." |
 | "Y si no funciona?" | "Lo configuras en 20 minutos y lo pruebas gratis. Si no convence, no pierdes nada." |
 | "No me van a cobrar despues?" | "El plan gratuito es gratis para siempre. Sin tarjeta, sin trampa." |
-| "Quienes son ustedes?" | "Somos una empresa mexicana, de Culiacan. Ya hay 500+ restaurantes usandolo. Puedes checarnos en easyorder.mx." |
+| "Quienes son ustedes?" | "Somos una empresa mexicana, de Culiacan. Puedes ver el producto en easyorder.mx y probarlo gratis." |
 
 Consulta `05-Objeciones/Objeciones-de-Desconfianza.md` para detalle completo.
 
@@ -270,13 +270,11 @@ Consulta `02-Conocimiento-Producto/EasyOrder-en-30-Segundos.md` para datos clave
 | Web | easyorder.mx |
 | Que es | Sistema POS integral para restaurantes |
 | Pais | Mexico (Culiacan, Sinaloa) |
-| Clientes activos | 500+ restaurantes |
 | Propuesta core | Cerrar el dia en 10 minutos con control y tranquilidad |
 | Comisiones ocultas | 0% — solo pagan suscripcion |
 | Plan gratuito | Si, para siempre (hasta 1,000 ordenes/mes) |
 | Trial planes de pago | 14 dias sin tarjeta de credito |
 | Tiempo de setup | 20-30 minutos |
-| Calificacion | 4.9/5 estrellas |
 | WhatsApp ventas | +52 667 272 9302 |
 
 #### Planes (solo mencionar si preguntan)

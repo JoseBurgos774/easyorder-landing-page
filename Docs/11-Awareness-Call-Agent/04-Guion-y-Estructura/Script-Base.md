@@ -74,9 +74,9 @@ Usar cuando:
 
 > "EasyOrder centraliza toda esa operacion en un solo lugar. Pedidos, caja, inventario y cierre del dia. Y al final te llega un reporte automatico al WhatsApp."
 
-### Fase 4: Dato de prueba social
+### Fase 4: Ubicacion de la empresa y prueba gratuita
 
-> "Ya hay mas de 500 restaurantes usandolo, y muchos nos dicen que pasaron de cerrar en 2 horas a cerrar en 10 minutos."
+> "Somos una empresa mexicana, de Culiacan. Puedes ver el producto en easyorder.mx y probarlo gratis: el plan gratuito es sin tarjeta y el setup toma 20 minutos."
 
 ### Fase 5: Microvalidacion
 

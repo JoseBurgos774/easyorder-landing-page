@@ -69,7 +69,7 @@
   },
   "home": {
     "finalCta": {
-      "badge": "500+ restaurants already close their day with easy order",
+      "badge": "Start your free trial today",
       "headline1": "Ready to close your day",
       "headline2": "in 10 minutes?",
       "subheadline1": "Start your free trial today. No card, no commitment.",
@@ -79,7 +79,6 @@
       "benefit3": "Set up in 24h",
       "benefit4": "First close today",
       "cta": "Try easy order now",
-      "rating": "4.9/5 from 500+ restaurants",
       "guarantee": "If it does not convince you in 14 days, you do not pay. It is that simple."
     },
     "faq": {
@@ -247,9 +246,6 @@
       "titleHighlight": "your restaurant",
       "subtitle": "Simple actions that give you control from day one.",
       "perfectFor": "Perfect for",
-      "statOrders": "orders/day",
-      "statClose": "average close",
-      "statHappy": "satisfaction",
       "cta": "Try with a sample menu",
       "taqueria": {
         "name": "QR ordering",
@@ -259,8 +255,7 @@
         "description": "Process dozens of orders per hour without losing a single one. Ideal for high-traffic businesses with a fast menu.",
         "benefit1": "Orders in seconds via QR",
         "benefit2": "Instant tickets to the grill",
-        "benefit3": "Automatic close at end of shift",
-        "testimonial": "\"I used to lose orders during peak hours. Now everything flows automatically.\""
+        "benefit3": "Automatic close at end of shift"
       },
       "fonda": {
         "name": "Always-current menu",
@@ -270,8 +265,7 @@
         "description": "Change your daily menu in seconds, control cost per dish and keep a record of meals sold.",
         "benefit1": "Daily menu that is easy to update",
         "benefit2": "Portion and cost control",
-        "benefit3": "Sales report by dish",
-        "testimonial": "\"Now I know exactly how much I make on each dish.\""
+        "benefit3": "Sales report by dish"
       },
       "mariscos": {
         "name": "Inventory",
@@ -281,8 +275,7 @@
         "description": "Monitor your inventory in real time, with low-stock alerts and waste tracking.",
         "benefit1": "Low inventory alerts",
         "benefit2": "Waste and freshness tracking",
-        "benefit3": "Detailed tickets to the kitchen",
-        "testimonial": "\"Inventory control saved me from throwing product away.\""
+        "benefit3": "Detailed tickets to the kitchen"
       },
       "cafeteria": {
         "name": "Tables",
@@ -292,8 +285,7 @@
         "description": "Manage tables, split checks, record tips and control barista shifts without the hassle.",
         "benefit1": "Visual table assignment",
         "benefit2": "Easy check splitting",
-        "benefit3": "Shift and tip control",
-        "testimonial": "\"My customers love paying from their table. And I love the fast close.\""
+        "benefit3": "Shift and tip control"
       }
     },
     "hero": {
@@ -320,11 +312,9 @@
       "benefit2": "Payment control",
       "benefit3": "Stock management",
       "benefit4": "Real-time reports",
-      "stat1": "Active restaurants",
       "stat2": "Average close",
       "stat3": "Hidden fees",
       "stat4": "Free trial",
-      "socialProof": "500+ restaurants close their day with easy order",
       "stat4Value": "14 days"
     },
     "pricing": {
@@ -587,7 +577,7 @@
     "screensSubtitle": "Every feature designed to make your operation more efficient. Explore all the views easy order has for you.",
     "finalTitleLead": "Take your restaurant to the",
     "finalTitleHighlight": "next level",
-    "finalSubtitle": "Join the 50+ restaurants already transforming their operation with easy order. Download free today.",
+    "finalSubtitle": "Transform how your restaurant operates with easy order. Download free today.",
     "benefit1Title": "Mobile Access",
     "benefit1Desc": "Monitor your business from anywhere with the app on your phone.",
     "benefit2Title": "Real Time",
@@ -725,10 +715,7 @@
         "title": "Help Center",
         "desc": "Built-in support and tutorials"
       }
-    },
-    "statRestaurants": "Restaurants",
-    "statOrders": "Orders",
-    "statRating": "Rating"
+    }
   },
   "pricingPage": {
     "badge": "PLANS AND PRICING",

@@ -69,7 +69,7 @@
 **Contexto**: Roberto es gerente de un restaurante de servicio completo en Monterrey. Usan un POS basico que medio funciona.
 
 **Comportamiento del prospecto**:
-- Contesta profesional: "Restaurante Bistro 88, en que le ayudo?"
+- Contesta profesional: "Restaurante [nombre], en que le ayudo?"
 - Dice "ya tenemos sistema" inmediatamente
 - Si le preguntas si tambien hacen cierre automatico, admite que no
 - Puede dar el contacto del dueno si lo pides con respeto

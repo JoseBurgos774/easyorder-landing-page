@@ -89,24 +89,15 @@ Un agente experto explica resultados:
 
 ---
 
-##  Resultados Reales (Datos para Usar en Llamada)
+##  Resultados Reales
 
-Estos datos vienen de clientes activos de EasyOrder:
+**No hay cifras verificables de clientes.** No existe ningun caso documentado con nombre de cliente, permiso de uso y metricas medidas. **No cites resultados, porcentajes de mejora, cantidades ahorradas ni testimonios** — tampoco los inventes con otro nombre.
 
-| Metrica | Resultado |
-|---------|-----------|
-| Reduccion en tiempo de cierre | 92% (de 2+ horas a 10 minutos) |
-| Reduccion en errores de pedido | 93% (de 15/dia a 1/dia) |
-| Aumento promedio en ventas | +35-45% |
-| Reduccion de merma/desperdicio | -50 a -75% |
-| Aumento en ticket promedio | +25% (por upselling digital) |
-| Tiempo de aprendizaje del equipo | < 1 hora |
+Lo que si puedes decir es lo que se puede comprobar en el producto: cierre del dia en 3 clics, reporte automatico al WhatsApp, alertas de inventario y plan gratuito sin tarjeta.
 
-**Como usarlos en llamada** (elige solo 1-2, no los recites todos):
+**Frase segura en llamada**:
 
-> "Restaurantes como el tuyo estan cerrando el dia en 10 minutos en vez de 2 horas."
-
-> "Nuestros clientes reportan hasta 45% mas en ventas por la rapidez del servicio."
+> "No te voy a citar resultados de otros restaurantes porque no tengo mediciones que pueda mostrarte. Lo que si puedo hacer es mostrarte como funciona y dejarte probarlo gratis para que lo midas en tu propio negocio."
 
 ---
 

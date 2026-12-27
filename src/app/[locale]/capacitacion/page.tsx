@@ -9,6 +9,7 @@ import Navbar from '@/components/shared/Navbar'
 import { Button } from '@/components/ui/button'
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import { ProgressProvider } from '@/contexts/ProgressContext'
+import { tutoriales } from '@/data/tutoriales'
 import { cn } from '@/lib/utils'
 import { motion } from 'framer-motion'
 import {
@@ -16,7 +17,6 @@ import {
     Clock,
     GraduationCap,
     PlayCircle,
-    Star,
     Users
 } from 'lucide-react'
 import Link from 'next/link'
@@ -24,11 +24,12 @@ import { useState } from 'react'
 
 type VistaMode = 'roles' | 'herramientas'
 
+const totalMinutos = tutoriales.reduce((total, tutorial) => total + tutorial.duracion, 0)
+
 const stats = [
-  { icon: Users, value: '500+', label: 'Restaurantes capacitados' },
-  { icon: PlayCircle, value: '50+', label: 'Tutoriales en video' },
-  { icon: Clock, value: '8 horas', label: 'De contenido' },
-  { icon: Star, value: '4.9/5', label: 'Calificación promedio' },
+  { icon: PlayCircle, value: `${tutoriales.length}`, label: 'Tutoriales disponibles' },
+  { icon: Clock, value: `${Math.round(totalMinutos / 60)} horas`, label: 'De contenido' },
+  { icon: Users, value: `${new Set(tutoriales.flatMap((tutorial) => tutorial.roles)).size}`, label: 'Roles cubiertos' },
 ]
 
 const beneficios = [
@@ -123,7 +124,7 @@ export default function CapacitacionPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12"
             >
               {stats.map((stat, index) => {
                 const Icon = stat.icon

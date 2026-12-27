@@ -23,13 +23,13 @@ EasyOrder es una plataforma integral para restaurantes que digitaliza toda la op
 |------|-------|
 | Que es | Sistema POS integral para restaurantes |
 | Pais | Mexico (Culiacan, Sinaloa) |
-| Clientes activos | 500+ restaurantes |
 | Plan gratuito | Si, para siempre |
 | Precio desde | $0/mes (Free) a $349/mes (Plus) |
 | Setup | 20-30 minutos |
 | Hardware | Funciona con el equipo que ya tienes |
-| Calificacion | 4.9/5 estrellas |
 | Comisiones | 0% — solo suscripcion |
+
+> **Prueba social**: no hay cifras verificables de clientes; no citar cantidades, calificaciones, tasa de renovacion ni testimonios.
 
 ---
 

@@ -236,11 +236,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 highPrice: 899,
                 offerCount: 4,
               },
-              aggregateRating: {
-                '@type': 'AggregateRating',
-                ratingValue: '4.9',
-                ratingCount: '500',
-              },
               publisher: {
                 '@type': 'Organization',
                 name: 'easy order',

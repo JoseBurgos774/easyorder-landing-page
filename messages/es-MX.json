@@ -69,7 +69,7 @@
   },
   "home": {
     "finalCta": {
-      "badge": "500+ restaurantes ya cierran el día con easy order",
+      "badge": "Empieza hoy tu prueba gratis",
       "headline1": "¿Listo para cerrar el día",
       "headline2": "en 10 minutos?",
       "subheadline1": "Empieza tu prueba gratis hoy. Sin tarjeta, sin compromiso.",
@@ -79,7 +79,6 @@
       "benefit3": "Configuración en 24h",
       "benefit4": "Primer cierre hoy",
       "cta": "Probar easy order ahora",
-      "rating": "4.9/5 de 500+ restaurantes",
       "guarantee": "Si en 14 días no te convence, no pagas. Así de simple."
     },
     "faq": {
@@ -247,9 +246,6 @@
       "titleHighlight": "tu restaurante",
       "subtitle": "Acciones simples que te dan control desde el día 1.",
       "perfectFor": "Perfecto para",
-      "statOrders": "pedidos/día",
-      "statClose": "cierre promedio",
-      "statHappy": "satisfacción",
       "cta": "Probar con menú de ejemplo",
       "taqueria": {
         "name": "Pedidos con QR",
@@ -259,8 +255,7 @@
         "description": "Procesa decenas de pedidos por hora sin perder ninguno. Ideal para negocios con flujo constante y menú rápido.",
         "benefit1": "Pedidos en segundos con QR",
         "benefit2": "Comandas instantáneas a plancha",
-        "benefit3": "Cierre automático al final del turno",
-        "testimonial": "\"Antes perdía pedidos en las horas pico. Ahora todo fluye automático.\""
+        "benefit3": "Cierre automático al final del turno"
       },
       "fonda": {
         "name": "Menú actualizado",
@@ -270,8 +265,7 @@
         "description": "Cambia tu menú diario en segundos, controla costos por platillo y lleva el registro de comidas vendidas.",
         "benefit1": "Menú diario fácil de actualizar",
         "benefit2": "Control de porciones y costos",
-        "benefit3": "Reporte de ventas por platillo",
-        "testimonial": "\"Ahora sé exactamente cuánto gano con cada guisado.\""
+        "benefit3": "Reporte de ventas por platillo"
       },
       "mariscos": {
         "name": "Inventario",
@@ -281,8 +275,7 @@
         "description": "Monitorea tu inventario en tiempo real, con alertas de stock bajo y registro de merma.",
         "benefit1": "Alertas de inventario bajo",
         "benefit2": "Registro de merma y frescura",
-        "benefit3": "Comandas detalladas a cocina",
-        "testimonial": "\"El control de inventario me salvó de tirar mercancía.\""
+        "benefit3": "Comandas detalladas a cocina"
       },
       "cafeteria": {
         "name": "Mesas",
@@ -292,8 +285,7 @@
         "description": "Gestiona mesas, divide cuentas, registra propinas y controla turnos de baristas sin complicaciones.",
         "benefit1": "Asignación de mesas visual",
         "benefit2": "División de cuentas fácil",
-        "benefit3": "Control de turnos y propinas",
-        "testimonial": "\"Mis clientes aman pagar desde su mesa. Y yo amo el cierre rápido.\""
+        "benefit3": "Control de turnos y propinas"
       }
     },
     "hero": {
@@ -320,11 +312,9 @@
       "benefit2": "Control de pagos",
       "benefit3": "Gestión de stock",
       "benefit4": "Reportes en tiempo real",
-      "stat1": "Restaurantes activos",
       "stat2": "Cierre promedio",
       "stat3": "Comisiones ocultas",
       "stat4": "Trial gratis",
-      "socialProof": "500+ restaurantes cierran el día con easy order",
       "stat4Value": "14 días"
     },
     "pricing": {
@@ -587,7 +577,7 @@
     "screensSubtitle": "Cada funcionalidad diseñada para hacer tu operación más eficiente. Explora todas las vistas que easy order tiene para ti.",
     "finalTitleLead": "Lleva tu restaurante al",
     "finalTitleHighlight": "siguiente nivel",
-    "finalSubtitle": "Únete a los más de 50 restaurantes que ya están transformando su operación con easy order. Descarga gratis hoy mismo.",
+    "finalSubtitle": "Transforma la operación de tu restaurante con easy order. Descarga gratis hoy mismo.",
     "benefit1Title": "Acceso Móvil",
     "benefit1Desc": "Supervisa tu negocio desde cualquier parte con la app en tu smartphone.",
     "benefit2Title": "Tiempo Real",
@@ -725,10 +715,7 @@
         "title": "Centro de Ayuda",
         "desc": "Soporte y tutoriales integrados"
       }
-    },
-    "statRestaurants": "Restaurantes",
-    "statOrders": "Pedidos",
-    "statRating": "Calificación"
+    }
   },
   "pricingPage": {
     "badge": "PLANES Y PRECIOS",

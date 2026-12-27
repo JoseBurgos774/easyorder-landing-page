@@ -37,13 +37,13 @@
 
 ## Prueba Social
 
+**No hay cifras verificables de clientes.** No cites cantidades de restaurantes, calificaciones, tasas de renovacion ni historias de clientes; tampoco los inventes. Ver `Casos-de-Exito.md`.
+
 | Dato | Valor |
 |------|-------|
-| Restaurantes activos | 500+ |
-| Calificacion | 4.9/5 estrellas |
-| Tasa de renovacion | 97% |
 | Origen | Empresa mexicana (Culiacan, Sinaloa) |
-| Tiempo en el mercado | Activo y creciendo |
+| Plan gratuito | Si, para siempre, sin tarjeta |
+| Comisiones | 0% — solo suscripcion |
 
 ---
 
@@ -56,7 +56,7 @@
 > "Usamos el mismo nivel de cifrado que los bancos. Respaldos diarios automaticos y cumplimos todas las leyes de proteccion de datos."
 
 **Cuando dudan si es real**:
-> "Somos una empresa mexicana con 500+ restaurantes activos y 4.9 de calificacion. Puedes checarnos en easyorder.mx"
+> "Somos una empresa mexicana de Culiacan, Sinaloa. No te voy a citar resultados de otros restaurantes porque no tengo mediciones que pueda mostrarte, pero puedes ver el producto en easyorder.mx y probarlo gratis, sin tarjeta."
 
 **Cuando les preocupa quedar atados**:
 > "Sin contrato. Cancelas cuando quieras. Si no te convence, no pierdes nada."

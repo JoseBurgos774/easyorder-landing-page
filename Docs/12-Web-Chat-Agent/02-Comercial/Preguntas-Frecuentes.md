@@ -65,7 +65,7 @@
 > "Si. Usamos cifrado SSL/TLS, respaldos diarios y cumplimos con la ley de proteccion de datos de Mexico."
 
 **16. Quienes son? Son de Mexico?**
-> "Si, somos una empresa mexicana de Culiacan, Sinaloa. Ya hay 500+ restaurantes usandonos."
+> "Si, somos una empresa mexicana de Culiacan, Sinaloa. Puedes ver el producto en easyorder.mx y probarlo gratis, sin tarjeta."
 
 **17. Puedo cancelar cuando quiera?**
 > "Si, sin contratos forzosos ni penalizaciones. Cancelas cuando quieras."

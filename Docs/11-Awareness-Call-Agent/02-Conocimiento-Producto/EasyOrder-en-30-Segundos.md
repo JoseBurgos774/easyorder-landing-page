@@ -30,13 +30,12 @@
 | **Web** | easyorder.mx |
 | **Que es** | Sistema POS integral para restaurantes |
 | **Pais** | Mexico (Culiacan, Sinaloa) |
-| **Clientes activos** | 500+ restaurantes |
 | **Propuesta core** | Cerrar el dia en 10 minutos con control y tranquilidad |
 | **Comisiones ocultas** | 0% — solo pagan suscripcion |
 | **Plan gratuito** | Si, para siempre (hasta 1,000 ordenes/mes) |
 | **Trial de planes pagos** | 14 dias sin tarjeta de credito |
 | **Tiempo de setup** | 20-30 minutos |
-| **Calificacion** | 4.9/5 estrellas |
+| **Prueba social** | No hay cifras verificables de clientes; no citar cantidades, calificaciones ni testimonios |
 
 ---
 

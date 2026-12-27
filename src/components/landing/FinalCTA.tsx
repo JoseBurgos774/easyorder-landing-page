@@ -12,7 +12,6 @@ import {
   Moon,
   Play,
   Shield,
-  Star,
 } from 'lucide-react'
 import { useAuthModal } from '@/contexts/AuthModalContext'
 import { useEffect, useRef } from 'react'
@@ -176,16 +175,6 @@ export default function FinalCTA() {
             transition={{ delay: 0.5 }}
             className="flex flex-col items-center"
           >
-            {/* Rating */}
-            <div className="flex items-center gap-2 mb-4">
-              <div className="flex gap-0.5">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} className="w-5 h-5 fill-primary-yellow text-primary-yellow" />
-                ))}
-              </div>
-              <span className="text-white/80 text-sm">{t('rating')}</span>
-            </div>
-
             {/* Guarantee */}
             <p className="text-sm text-white/60">
               {t('guarantee')}
