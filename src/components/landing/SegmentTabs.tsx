@@ -28,7 +28,7 @@ const segmentDefs = [
     iconBg: '#e95730',
     benefitIcons: [Zap, Clock, CheckCircle],
     stats: { orders: '150+', time: '8 min', happy: '98%' },
-    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/MENU%CC%81+INTERACTIVO+LP+CS.mp4',
+    video: '/videos/menu-interactivo-lp-cs.mp4',
   },
   {
     id: 'fonda',
@@ -37,7 +37,7 @@ const segmentDefs = [
     iconBg: '#e97a1d',
     benefitIcons: [Utensils, CheckCircle, Clock],
     stats: { orders: '80+', time: '10 min', happy: '97%' },
-    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ACTUALIZA+EL+MENU%CC%81+LP+CS.mp4',
+    video: '/videos/actualiza-el-menu-lp-cs.mp4',
   },
   {
     id: 'mariscos',
@@ -46,7 +46,7 @@ const segmentDefs = [
     iconBg: '#ffc107',
     benefitIcons: [CheckCircle, Clock, Zap],
     stats: { orders: '60+', time: '12 min', happy: '96%' },
-    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/INSUMOS+LP+CS.mp4',
+    video: '/videos/insumos-lp-cs.mp4',
   },
   {
     id: 'cafeteria',
@@ -55,7 +55,7 @@ const segmentDefs = [
     iconBg: '#4d9863',
     benefitIcons: [Utensils, CheckCircle, Clock],
     stats: { orders: '100+', time: '9 min', happy: '99%' },
-    video: 'https://easyorder-landing-page.s3.us-east-2.amazonaws.com/Videos/ASIGNACIO%CC%81N+DE+MESAS+LP+CS.mp4',
+    video: '/videos/asignacion-de-mesas-lp-cs.mp4',
   },
 ]
 
