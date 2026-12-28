@@ -11,12 +11,12 @@
 # final lleva `.next` completo + dependencias de produccion y arranca con `next start`, que
 # respeta el PORT que inyecta Railway.
 
-FROM node:20-alpine AS deps
+FROM node:22.24.0-alpine3.24 AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --legacy-peer-deps --include=dev --no-audit --no-fund
 
-FROM node:20-alpine AS build
+FROM node:22.24.0-alpine3.24 AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -86,7 +86,7 @@ RUN for v in NEXT_PUBLIC_AUTH_SERVICE_URL; do \
 ENV NODE_ENV=production
 RUN npm run build
 
-FROM node:20-alpine AS runner
+FROM node:22.24.0-alpine3.24 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
