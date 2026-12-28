@@ -96,6 +96,10 @@ RUN npm ci --omit=dev --legacy-peer-deps --no-audit --no-fund
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/next.config.mjs ./next.config.mjs
+# El centro de ayuda (/docs) lee estos .mdx del disco al atender cada petición (src/lib/docs.ts):
+# sin ellos la página da 500. La comprobación hace fallar la construcción si vuelven a faltar.
+COPY --from=build /app/src/content ./src/content
+RUN [ "$(find src/content/docs -name '*.mdx' | wc -l)" -gt 0 ] || { echo "ERROR: faltan los .mdx del centro de ayuda"; exit 1; }
 
 EXPOSE 3000
 # `next start` lee el PORT que inyecta Railway. No fijar puerto aqui.
