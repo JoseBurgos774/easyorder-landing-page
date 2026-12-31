@@ -13,6 +13,7 @@ import {
   selectCentralizedStrictApp,
   buildGoogleAuthUrl,
 } from "@/lib/api/auth";
+import { urlDeAcceso } from "@/lib/auth/dominio-acceso";
 import { getDestinationByRole } from "@/lib/auth/portal-routing";
 import {
   trackSignupStarted,
@@ -96,6 +97,17 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
   }, [resendCooldown > 0]);
 
   const openModal = () => {
+    // En easyorder.app no se puede guardar la sesión: se entra en easyorder.mx.
+    const acceso = urlDeAcceso(
+      window.location,
+      sessionStorage.getItem("easyorder_current_utm"),
+    );
+    if (acceso) {
+      trackSignupStarted({ cta_location: "header" });
+      window.location.assign(acceso);
+      return;
+    }
+
     setErrorMessage(null);
     setSuccessMessage(null);
     setPendingVerificationEmail(null);

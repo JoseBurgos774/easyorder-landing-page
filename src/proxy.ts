@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
+import { esPaginaDeAcceso, origenDeAcceso } from "@/lib/auth/dominio-acceso";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -97,6 +98,20 @@ export default function proxy(request: NextRequest) {
   }
 
   const locale = localeEnUrl(pathname);
+
+  // El acceso se abre en easyorder.mx, que es donde la sesión se puede guardar.
+  const origenAcceso = origenDeAcceso(host);
+  const rutaSinIdioma = locale ? sinPrefijo(pathname, locale) : pathname;
+  if (origenAcceso && esPaginaDeAcceso(rutaSinIdioma)) {
+    const elegido = request.cookies.get("NEXT_LOCALE")?.value;
+    const idioma =
+      locale ??
+      routing.locales.find((l) => l === elegido) ??
+      localeDeEntrada;
+    return NextResponse.redirect(
+      new URL(`/${idioma}${rutaSinIdioma}${search}`, origenAcceso),
+    );
+  }
 
   // URL sin idioma: se redirige a la forma con prefijo del idioma de entrada.
   // Esto cubre tanto las rutas viejas (/precios) como la raiz (/).
