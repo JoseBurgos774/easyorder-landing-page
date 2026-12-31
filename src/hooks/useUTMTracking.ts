@@ -23,6 +23,7 @@
  */
 
 import { analyticsAPI } from "@/lib/analytics-api";
+import { getSessionId, getUserId } from "@/lib/user-session";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
@@ -119,8 +120,10 @@ export const useUTMTracking = () => {
       }
 
       // Enviar sesión al backend de Analytics
-      const sessionId = sessionStorage.getItem("easyorder_session_id");
-      const userId = localStorage.getItem("easyorder_user_id");
+      // Se crean aquí si faltan: al abrir la primera página nadie los ha creado
+      // todavía, y leerlos sin más dejaba esa visita sin guardar.
+      const sessionId = getSessionId();
+      const userId = getUserId();
 
       if (sessionId && userId) {
         analyticsAPI
