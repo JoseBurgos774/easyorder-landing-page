@@ -7,12 +7,12 @@
 # Variables del proceso: PORT, HOSTNAME, STRIPE_SERVICE_URL, DEMO_FORM_SERVICE_URL, CORE_SERVICE_URL, INTERNAL_MICROSERVICES_SECRET, FB_ACCESS_TOKEN.
 # No usa `output: "standalone"` (ver next.config.mjs): la imagen lleva `.next` completo y arranca con `next start`.
 
-FROM node:20-alpine AS deps
+FROM node:22.24.0-alpine3.24 AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --legacy-peer-deps --include=dev --no-audit --no-fund
 
-FROM node:20-alpine AS build
+FROM node:22.24.0-alpine3.24 AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -75,7 +75,7 @@ RUN for v in NEXT_PUBLIC_API_URL NEXT_PUBLIC_ANALYTICS_API_KEY NEXT_PUBLIC_MAPTI
 ENV NODE_ENV=production
 RUN npm run build
 
-FROM node:20-alpine AS runner
+FROM node:22.24.0-alpine3.24 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
